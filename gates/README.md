@@ -23,7 +23,7 @@ runs the same command, one group a runner (`python3 tools/gates.py
 | `tools/`, `tests/`, `runtime/` | the gates: their scheduler (`tools/gates.py`), the scripts that build and run each suite, the tests written for the crates, the runtime the test programs use |
 
 The gates are cpp2rs's, the translator's project (its source is not
-public yet), as of the commit that made this version (`e4170c61eea721045577a0bcc623129395fbcaff`,
+public yet), as of the commit that made this version (`a77d71ec66d6c0b7e23085a052d39836e1bda06b`,
 the translator `89e5bb400a708c5b169a98ae540de5355f83e485`). There they run with the translator;
 here `translations/` answers each call of it (`tools/tstore.py`), and
 everything else runs as it is: every build of the translated code, every C
