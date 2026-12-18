@@ -1,0 +1,16 @@
+{
+ "call": [
+  "cir-rust-safe",
+  [
+   "@G/safe_ext/run/dbfuzz/dbfuzz/tu0.cir",
+   "--link=@G/safe_ext/run/dbfuzz/dbfuzz/tu1.cir",
+   "-o",
+   "@G/safe_ext/run/dbfuzz/dbfuzz/src/main.rs",
+   "--records-report=@G/safe_ext/run/dbfuzz/dbfuzz/records.json",
+   "--locals-report=@G/safe_ext/run/dbfuzz/dbfuzz/locals.json"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 3
+}

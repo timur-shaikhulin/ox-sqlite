@@ -1,0 +1,34 @@
+{
+ "call": [
+  "cir-rust-safe",
+  [
+   "@G/safe_fuzz/tu0.cir",
+   "--link=@G/safe_fuzz/tu1.cir",
+   "--link=@G/safe_fuzz/tu2.cir",
+   "--link=@G/safe_fuzz/tu3.cir",
+   "--link=@G/safe_fuzz/tu4.cir",
+   "--link=@G/safe_fuzz/tu5.cir",
+   "--link=@G/safe_fuzz/tu6.cir",
+   "--link=@G/safe_fuzz/tu7.cir",
+   "--link=@G/safe_fuzz/tu8.cir",
+   "--link=@G/safe_fuzz/tu9.cir",
+   "--link=@G/safe_fuzz/tu10.cir",
+   "--link=@G/safe_fuzz/tu11.cir",
+   "--link=@G/safe_fuzz/tu12.cir",
+   "--link=@G/safe_fuzz/tu13.cir",
+   "--link=@G/safe_fuzz/tu14.cir",
+   "--link=@G/safe_fuzz/tu15.cir",
+   "--link=@G/safe_fuzz/tu16.cir",
+   "--link=@G/safe_fuzz/tu17.cir",
+   "--link=@G/safe_fuzz/tu18.cir",
+   "--link=@G/safe_fuzz/tu19.cir",
+   "-o",
+   "@G/safe_fuzz/src/main.rs",
+   "--records-report=@G/safe_fuzz/records.json",
+   "--locals-report=@G/safe_fuzz/locals.json"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 3
+}

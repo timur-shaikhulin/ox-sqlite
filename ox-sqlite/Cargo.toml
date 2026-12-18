@@ -1,0 +1,25 @@
+[package]
+name = "ox-sqlite"
+version = "0.1.0+sqlite.3.55.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.93.0"
+readme = "README.md"
+description = "SQLite 3.55.0 translated to safe Rust by cpp2rs, with SQLite's own API"
+repository = "https://github.com/timur-shaikhulin/ox-sqlite"
+keywords = ["sqlite", "database", "sql", "safe", "translation"]
+categories = ["database"]
+
+[dependencies]
+# the operating system: nix for what std lacks (the file lock, access,
+# utimes, the effective user, the page size), jiff for local time
+nix = { version = "0.32.0", default-features = false, features = ["fs", "user", "feature"] }
+jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+
+[profile.release]
+debug = false
+
+[package.metadata.docs.rs]
+# (the translation builds for the target it was made for only)
+targets = ["x86_64-unknown-linux-gnu"]
+all-features = true

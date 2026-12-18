@@ -1,0 +1,24 @@
+{
+ "records": [
+  {
+   "record": "cfg",
+   "member_accesses": 23
+  },
+  {
+   "record": "inner",
+   "member_accesses": 8
+  },
+  {
+   "record": "methods",
+   "member_accesses": 2
+  },
+  {
+   "record": "anon_0",
+   "member_accesses": 2
+  },
+  {
+   "record": "num",
+   "member_accesses": 1
+  }
+ ]
+}

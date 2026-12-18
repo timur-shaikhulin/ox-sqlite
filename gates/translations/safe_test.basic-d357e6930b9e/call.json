@@ -1,0 +1,15 @@
+{
+ "call": [
+  "cir-rust-safe",
+  [
+   "@ROOT/build/safe_test/basic/tu0.cir",
+   "-o",
+   "@ROOT/build/safe_test/basic/src/main.rs",
+   "--records-report=@ROOT/build/safe_test/basic/records.json",
+   "--locals-report=@ROOT/build/safe_test/basic/locals.json"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 3
+}

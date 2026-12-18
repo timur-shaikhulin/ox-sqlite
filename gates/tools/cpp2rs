@@ -1,0 +1,3 @@
+#!/bin/bash
+# Translate a C/C++ project into a Rust crate and build it (see tools/cpp2rs.py --help).
+exec python3 "$(dirname "$0")/cpp2rs.py" "$@"

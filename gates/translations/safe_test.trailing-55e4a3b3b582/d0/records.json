@@ -1,0 +1,76 @@
+{
+ "records": [
+  {
+   "record": "list",
+   "member_accesses": 24
+  },
+  {
+   "record": "loop_",
+   "member_accesses": 17
+  },
+  {
+   "record": "flags",
+   "member_accesses": 14
+  },
+  {
+   "record": "loop__u",
+   "member_accesses": 11
+  },
+  {
+   "record": "item",
+   "member_accesses": 10
+  },
+  {
+   "record": "holder",
+   "member_accesses": 10
+  },
+  {
+   "record": "anon_1",
+   "member_accesses": 9
+  },
+  {
+   "record": "u",
+   "member_accesses": 8
+  },
+  {
+   "record": "row",
+   "member_accesses": 7
+  },
+  {
+   "record": "pair",
+   "member_accesses": 7
+  },
+  {
+   "record": "packed4",
+   "member_accesses": 7
+  },
+  {
+   "record": "unix_file",
+   "member_accesses": 6
+  },
+  {
+   "record": "outer",
+   "member_accesses": 6
+  },
+  {
+   "record": "str_",
+   "member_accesses": 5
+  },
+  {
+   "record": "conf",
+   "member_accesses": 3
+  },
+  {
+   "record": "file",
+   "member_accesses": 2
+  },
+  {
+   "record": "methods",
+   "member_accesses": 2
+  },
+  {
+   "record": "anon_2",
+   "member_accesses": 2
+  }
+ ]
+}

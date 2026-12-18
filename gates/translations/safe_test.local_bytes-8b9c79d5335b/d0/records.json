@@ -1,0 +1,24 @@
+{
+ "records": [
+  {
+   "record": "cell",
+   "member_accesses": 18
+  },
+  {
+   "record": "value",
+   "member_accesses": 9
+  },
+  {
+   "record": "point",
+   "member_accesses": 9
+  },
+  {
+   "record": "coord",
+   "member_accesses": 8
+  },
+  {
+   "record": "tok2",
+   "member_accesses": 2
+  }
+ ]
+}

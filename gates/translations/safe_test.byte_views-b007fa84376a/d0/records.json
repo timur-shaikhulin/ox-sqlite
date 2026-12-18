@@ -1,0 +1,24 @@
+{
+ "records": [
+  {
+   "record": "rec",
+   "member_accesses": 43
+  },
+  {
+   "record": "pt",
+   "member_accesses": 18
+  },
+  {
+   "record": "slot",
+   "member_accesses": 10
+  },
+  {
+   "record": "derived",
+   "member_accesses": 7
+  },
+  {
+   "record": "base",
+   "member_accesses": 4
+  }
+ ]
+}

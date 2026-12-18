@@ -1,0 +1,12 @@
+{
+ "records": [
+  {
+   "record": "S0",
+   "member_accesses": 22
+  },
+  {
+   "record": "P0",
+   "member_accesses": 10
+  }
+ ]
+}

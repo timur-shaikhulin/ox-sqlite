@@ -1,0 +1,22 @@
+{
+ "call": [
+  "cir-rust-safe",
+  [
+   "@G/crate/ox-sqlite/tu0.cir",
+   "-o",
+   "@G/crate/ox-sqlite/src/lib.rs",
+   "--lib",
+   "--internal-crt",
+   "--records-report=@G/crate/ox-sqlite/records.json",
+   "--locals-report=@G/crate/ox-sqlite/locals.json",
+   "--api-export=@G/crate/ox-sqlite/api-export.txt",
+   "--api-facts=@G/crate/ox-sqlite/api.json",
+   "--rules=sqlite",
+   "--level2-out=@G/crate/ox-rusqlite/src/lib.rs",
+   "--level2-engine=ox_sqlite"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 5
+}

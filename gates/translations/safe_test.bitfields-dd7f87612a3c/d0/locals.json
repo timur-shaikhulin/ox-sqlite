@@ -1,0 +1,15 @@
+{
+ "summary": {
+  "locals_in_memory": 0,
+  "locals_rust": 0,
+  "pointer_params": 0,
+  "params_place": 0,
+  "params_bytes": 0,
+  "functions_generic": 0,
+  "functions_two_forms": 0,
+  "place_llvm_not_nocapture": 0,
+  "translated": true
+ },
+ "locals": [],
+ "params": []
+}

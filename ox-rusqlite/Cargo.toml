@@ -1,0 +1,61 @@
+[package]
+name = "ox-rusqlite"
+version = "0.1.0+sqlite.3.55.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.93.0"
+readme = "README.md"
+description = "rusqlite's API over SQLite 3.55.0 translated to safe Rust by cpp2rs"
+repository = "https://github.com/timur-shaikhulin/ox-sqlite"
+keywords = ["sqlite", "database", "sql", "safe", "rusqlite"]
+categories = ["database"]
+
+[dependencies]
+ox-sqlite = { version = "=0.1.0", path = "../ox-sqlite" }
+fallible-iterator = "0.3"
+fallible-streaming-iterator = "0.1"
+bitflags = "2.6"
+uuid = { version = "1.28", optional = true }
+url = { version = "2.1", optional = true }
+serde_json = { version = "1.0", optional = true }
+chrono = { version = "0.4.42", optional = true, default-features = false, features = ["clock"] }
+time = { version = "0.3.47", optional = true, features = ["formatting", "macros", "parsing"] }
+jiff = { version = "0.2", optional = true, default-features = false, features = ["std"] }
+csv = { version = "1.1", optional = true }
+
+[features]
+array = ["vtab"]
+backup = []
+blob = []
+bundled = ["modern_sqlite"]
+bundled-full = ["modern-full", "bundled"]
+cache = []
+collation = []
+column_decltype = []
+column_metadata = []
+csvtab = ["dep:csv", "vtab"]
+extra_check = []
+fallible_uint = []
+functions = []
+hooks = ["wal"]
+i128_blob = []
+limits = []
+modern-full = ["backup", "blob", "modern_sqlite", "chrono", "collation", "column_metadata", "column_decltype", "csvtab", "extra_check", "functions", "hooks", "i128_blob", "jiff", "limits", "serde_json", "serialize", "time", "trace", "url", "uuid", "vtab", "wal", "window", "array", "series", "unlock_notify", "fallible_uint"]
+modern_sqlite = []
+preupdate_hook = ["hooks"]
+serialize = []
+series = ["vtab"]
+session = ["hooks"]
+trace = []
+unlock_notify = []
+vtab = []
+wal = []
+window = ["functions"]
+
+[profile.release]
+debug = false
+
+[package.metadata.docs.rs]
+# (the translation builds for the target it was made for only)
+targets = ["x86_64-unknown-linux-gnu"]
+all-features = true

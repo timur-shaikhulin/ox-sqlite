@@ -1,0 +1,16 @@
+{
+ "records": [
+  {
+   "record": "shape",
+   "member_accesses": 20
+  },
+  {
+   "record": "point",
+   "member_accesses": 10
+  },
+  {
+   "record": "entry",
+   "member_accesses": 7
+  }
+ ]
+}

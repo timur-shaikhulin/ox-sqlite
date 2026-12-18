@@ -1,0 +1,97 @@
+{
+ "summary": {
+  "locals_in_memory": 9,
+  "locals_rust": 4,
+  "pointer_params": 2,
+  "params_place": 1,
+  "params_bytes": 0,
+  "functions_generic": 1,
+  "functions_two_forms": 0,
+  "place_llvm_not_nocapture": 0,
+  "translated": true
+ },
+ "locals": [
+  {
+   "id": 0,
+   "function": "main",
+   "local": "coerce",
+   "bytes": 8,
+   "verdict": "rust"
+  },
+  {
+   "id": 1,
+   "function": "main",
+   "local": ".compoundliteral",
+   "bytes": 8,
+   "verdict": "rust"
+  },
+  {
+   "id": 2,
+   "function": "main",
+   "local": "p",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 3,
+   "function": "main",
+   "local": "copy",
+   "bytes": 48,
+   "verdict": "memory",
+   "why": "a member's address does more than load and store"
+  },
+  {
+   "id": 4,
+   "function": "main",
+   "local": "slots",
+   "bytes": 48,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 5,
+   "function": "main",
+   "local": "arr",
+   "bytes": 40,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 6,
+   "function": "moved",
+   "local": "coerce",
+   "bytes": 8,
+   "verdict": "rust"
+  },
+  {
+   "id": 7,
+   "function": "moved",
+   "local": "",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 8,
+   "function": "moved",
+   "local": "p",
+   "bytes": 8,
+   "verdict": "rust"
+  }
+ ],
+ "params": [
+  {
+   "function": "bump",
+   "param": 0,
+   "verdict": "place",
+   "llvm": "nonnull deref(48) nocapture"
+  },
+  {
+   "function": "value_of",
+   "param": 0,
+   "verdict": "ptr",
+   "why": "a cast"
+  }
+ ]
+}
