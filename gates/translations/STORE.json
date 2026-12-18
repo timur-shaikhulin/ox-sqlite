@@ -1,9 +1,9 @@
 {
- "cpp2rs": "e4170c61eea721045577a0bcc623129395fbcaff",
+ "cpp2rs": "a77d71ec66d6c0b7e23085a052d39836e1bda06b",
  "cpp2rs_changes": 0,
  "translator": "89e5bb400a708c5b169a98ae540de5355f83e485",
  "translator_changes": 0,
  "cir_rust": "fa2e13f074fb3128",
  "inputs": "cf1ed7545f7fccf1a20d04892087fa55",
- "made": "2026-12-18 15:50:43"
+ "made": "2026-12-18 16:33:00"
 }

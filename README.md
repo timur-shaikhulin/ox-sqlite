@@ -105,7 +105,7 @@ This version was made from:
 | Input | Version |
 | --- | --- |
 | SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| cpp2rs | `e4170c61eea721045577a0bcc623129395fbcaff` |
+| cpp2rs | `a77d71ec66d6c0b7e23085a052d39836e1bda06b` |
 | the translator (cpp2rs's LLVM branch) | `89e5bb400a708c5b169a98ae540de5355f83e485`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
 | rustc | 1.100.0 |
 
