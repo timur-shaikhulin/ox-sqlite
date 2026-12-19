@@ -1,0 +1,19 @@
+{
+ "call": [
+  "cir-rust-safe",
+  [
+   "@G/tinyhash/crate/ox-tinyhash/tu0.cir",
+   "-o",
+   "@G/tinyhash/crate/ox-tinyhash/src/lib.rs",
+   "--lib",
+   "--internal-crt",
+   "--records-report=@G/tinyhash/crate/ox-tinyhash/records.json",
+   "--locals-report=@G/tinyhash/crate/ox-tinyhash/locals.json",
+   "--api-export=@G/tinyhash/crate/ox-tinyhash/api-export.txt",
+   "--api-facts=@G/tinyhash/crate/ox-tinyhash/api.json"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 4
+}

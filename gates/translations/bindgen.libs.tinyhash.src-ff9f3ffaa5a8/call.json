@@ -1,0 +1,27 @@
+{
+ "call": [
+  "bindgen",
+  [
+   "@ROOT/libs/tinyhash/src/tinyhash.h",
+   "--allowlist-file",
+   "@ROOT/libs/tinyhash/src/tinyhash\\.h",
+   "--blocklist-function",
+   ".*",
+   "--use-core",
+   "--generate-cstr",
+   "--default-macro-constant-type",
+   "signed",
+   "--no-doc-comments",
+   "--rust-target",
+   "1.85",
+   "--rust-edition",
+   "2024",
+   "-o",
+   "@G/tinyhash/crate/ox-tinyhash/src/api_consts.rs.bindgen.rs",
+   "--"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 1
+}

@@ -47974,7 +47974,7 @@ pub static GLOBALS: [Global; 2395] = [
 ];
 
 
-// (the functions, in parts: tools/modsplit.py)
+// (the functions, in parts: lang/c/modsplit.py)
 #[path = "f0.rs"]
 mod f0;
 pub use self::f0::*;

@@ -1,7 +1,7 @@
 # The gates' datasets
 
 Every input of the gates that is not generated, as its origin publishes
-it. `SHA256SUMS` lists every file; `tools/gates_prepare.sh` checks them all
+it. `SHA256SUMS` lists every file; `libs/sqlite/prepare.sh` checks them all
 (and each origin's own sums, below) before it unpacks anything.
 
 | Folder | What | Origin | Its own check | Licence |
@@ -13,5 +13,5 @@ it. `SHA256SUMS` lists every file; `tools/gates_prepare.sh` checks them all
 From outside the repository the gates take only: crates.io, for the Rust
 dependencies their packages name (pinned by Cargo.lock, which Cargo checks);
 a C compiler (clang), for the C builds the translations are compared with;
-zstd and the system's usual tools (`tools/ci_setup.sh` installs
+zstd and the system's usual tools (`core/ci_setup.sh` installs
 them on Ubuntu 24.04).
