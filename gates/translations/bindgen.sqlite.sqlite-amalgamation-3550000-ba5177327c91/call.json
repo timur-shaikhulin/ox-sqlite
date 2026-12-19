@@ -46,7 +46,8 @@
    "-DSQLITE_ENABLE_CARRAY",
    "-DSQLITE_ENABLE_NORMALIZE",
    "-DSQLITE_ENABLE_MATH_FUNCTIONS",
-   "-DSQLITE_DEFAULT_UNIX_VFS=\"unix-excl\""
+   "-DSQLITE_DEFAULT_UNIX_VFS=\"unix-excl\"",
+   "-DSQLITE_OMIT_LOOKASIDE"
   ]
  ],
  "result": null,

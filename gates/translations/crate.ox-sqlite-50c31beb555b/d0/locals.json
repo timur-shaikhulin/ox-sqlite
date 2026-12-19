@@ -2,10 +2,10 @@
  "summary": {
   "locals_in_memory": 2146,
   "locals_rust": 1372,
-  "pointer_params": 7019,
+  "pointer_params": 7017,
   "params_place": 929,
-  "params_bytes": 2168,
-  "functions_generic": 1851,
+  "params_bytes": 2166,
+  "functions_generic": 1849,
   "functions_two_forms": 311,
   "place_llvm_not_nocapture": 145,
   "translated": true
@@ -29213,11 +29213,6 @@
    "verdict": "bytes"
   },
   {
-   "function": "isLookaside",
-   "param": 0,
-   "verdict": "bytes"
-  },
-  {
    "function": "isNHex",
    "param": 0,
    "verdict": "ptr",
@@ -30590,11 +30585,6 @@
    "verdict": "ptr",
    "why": "pointer arithmetic",
    "llvm": "nonnull deref(8) readonly nocapture"
-  },
-  {
-   "function": "lookasideMallocSize",
-   "param": 0,
-   "verdict": "bytes"
   },
   {
    "function": "lookupName",
@@ -39157,7 +39147,7 @@
    "function": "sqlite3DbMallocRawNN",
    "param": 0,
    "verdict": "ptr",
-   "why": "a member's address does more"
+   "why": "passed to a parameter that is not place-like"
   },
   {
    "function": "sqlite3DbMallocSize",
@@ -44469,7 +44459,7 @@
    "function": "sqlite3LookasideUsed",
    "param": 1,
    "verdict": "place",
-   "llvm": "writeonly"
+   "llvm": "nonnull deref(4) writeonly noalias"
   },
   {
    "function": "sqlite3MPrintf",

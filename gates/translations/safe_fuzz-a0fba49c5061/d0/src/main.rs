@@ -1826,7 +1826,7 @@ pub const tkWS: u8 = 1;
 
 /// sqlite3.c:24278
 pub fn sqlite3CompileOptions(m: &mut Mem, mut pnOpt: impl crt::Place<i32>) -> Ptr {
-    pnOpt.set(m, ((size_of::<[u8; 504]>() as u64) / (size_of::<Ptr>() as u64)) as i32);
+    pnOpt.set(m, ((size_of::<[u8; 512]>() as u64) / (size_of::<Ptr>() as u64)) as i32);
     return Ptr::global(g::sqlite3azCompileOpt);
 }
 
@@ -2768,7 +2768,7 @@ pub fn strftimeFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: 
                         let v17: i32 = DateTime::view(&x).M();
                         let v18: i32 = DateTime::view(&x).D();
                         let a19 = m.va(&[Va::I(v17 as i64), Va::I(v18 as i64)]);
-                        sqlite3_str_appendf(m, pRes, Ptr::global(g::STR_02d_02d_b89e46), a19);
+                        sqlite3_str_appendf(m, pRes, Ptr::global(g::STR_02d_02d_427493), a19);
                     }
                     71 | 103 => {
                         // Fall thru
@@ -2850,7 +2850,7 @@ pub fn strftimeFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: 
                         let v43: i32 = DateTime::view(&x).h();
                         let v44: i32 = DateTime::view(&x).m();
                         let a45 = m.va(&[Va::I(v43 as i64), Va::I(v44 as i64)]);
-                        sqlite3_str_appendf(m, pRes, Ptr::global(g::STR_02d_02d_22a3d8), a45);
+                        sqlite3_str_appendf(m, pRes, Ptr::global(g::STR_02d_02d_35f781), a45);
                     }
                     115 => {
                         let v46: u32 = DateTime::view(&x).useSubsec();
@@ -3867,7 +3867,7 @@ pub fn sqlite3MemMalloc(m: &mut Mem, nByte: i32) -> Ptr {
             p = p.at(1i32 as i64, 8);
         } else {
             let a2 = m.va(&[Va::I(nByte as i64)]);
-            sqlite3_log(m, SQLITE_NOMEM, Ptr::global(g::STR_failed_to_allocate_u_byt_ef373e), a2);
+            sqlite3_log(m, SQLITE_NOMEM, Ptr::global(g::STR_failed_to_allocate_u_byt_87e681), a2);
         }
         return p;
     })
@@ -5650,73 +5650,12 @@ pub fn sqlite3DbMallocRaw(m: &mut Mem, db: Ptr, n: u64) -> Ptr {
 
 /// sqlite3.c:32739
 pub fn sqlite3DbMallocRawNN(m: &mut Mem, db: Ptr, n: u64) -> Ptr {
-    let mut pBuf: Ptr = Ptr::NULL;
-    let v1: u16 = m.view::<Lookaside>(db.add(sqlite3::lookaside)).sz();
-    if n > (v1 as u64) {
-        let v2: u32 = m.view::<Lookaside>(db.add(sqlite3::lookaside)).bDisable();
-        if !(v2 != 0) {
-            let v3: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(1i64, 4);
-            let v4: u32 = m.ld(v3);
-            m.st(v3, v4.wrapping_add(1));
-        } else {
-            let v5: u8 = m.view::<sqlite3>(db).mallocFailed();
-            if v5 != 0 {
-                return Ptr::NULL;
-            }
-        }
-        let v6: Ptr = dbMallocRawFinish(m, db, n);
-        return v6;
+    let v1: u8 = m.view::<sqlite3>(db).mallocFailed();
+    if v1 != 0 {
+        return Ptr::NULL;
     }
-    if n <= (LOOKASIDE_SMALL as u64) {
-        let v7: Ptr = m.view::<Lookaside>(db.add(sqlite3::lookaside)).pSmallFree();
-        pBuf = v7;
-        if !v7.is_null() {
-            let v8: Ptr = m.view::<LookasideSlot>(pBuf).pNext();
-            m.view_mut::<Lookaside>(db.add(sqlite3::lookaside)).set_pSmallFree(v8);
-            let v9: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(0i64, 4);
-            let v10: u32 = m.ld(v9);
-            m.st(v9, v10.wrapping_add(1));
-            return pBuf;
-        } else {
-            let v11: Ptr = m.view::<Lookaside>(db.add(sqlite3::lookaside)).pSmallInit();
-            pBuf = v11;
-            if !v11.is_null() {
-                let v12: Ptr = m.view::<LookasideSlot>(pBuf).pNext();
-                m.view_mut::<Lookaside>(db.add(sqlite3::lookaside)).set_pSmallInit(v12);
-                let v13: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(0i64, 4);
-                let v14: u32 = m.ld(v13);
-                m.st(v13, v14.wrapping_add(1));
-                return pBuf;
-            }
-        }
-    }
-    let v15: Ptr = m.view::<Lookaside>(db.add(sqlite3::lookaside)).pFree();
-    pBuf = v15;
-    if !v15.is_null() {
-        let v16: Ptr = m.view::<LookasideSlot>(pBuf).pNext();
-        m.view_mut::<Lookaside>(db.add(sqlite3::lookaside)).set_pFree(v16);
-        let v17: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(0i64, 4);
-        let v18: u32 = m.ld(v17);
-        m.st(v17, v18.wrapping_add(1));
-        return pBuf;
-    } else {
-        let v19: Ptr = m.view::<Lookaside>(db.add(sqlite3::lookaside)).pInit();
-        pBuf = v19;
-        if !v19.is_null() {
-            let v20: Ptr = m.view::<LookasideSlot>(pBuf).pNext();
-            m.view_mut::<Lookaside>(db.add(sqlite3::lookaside)).set_pInit(v20);
-            let v21: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(0i64, 4);
-            let v22: u32 = m.ld(v21);
-            m.st(v21, v22.wrapping_add(1));
-            return pBuf;
-        } else {
-            let v23: Ptr = db.add(sqlite3::lookaside).add(Lookaside::anStat).at(2i64, 4);
-            let v24: u32 = m.ld(v23);
-            m.st(v23, v24.wrapping_add(1));
-        }
-    }
-    let v25: Ptr = dbMallocRawFinish(m, db, n);
-    return v25;
+    let v2: Ptr = dbMallocRawFinish(m, db, n);
+    return v2;
 }
 
 /// sqlite3.c:32700
@@ -5766,22 +5705,9 @@ pub fn dbReallocFinish(m: &mut Mem, db: Ptr, p: Ptr, n: u64) -> Ptr {
     let mut pNew: Ptr = Ptr::NULL;
     let v1: u8 = m.view::<sqlite3>(db).mallocFailed();
     if (v1 as i32) == 0 {
-        let v2: i32 = isLookaside(m, db, p);
-        if v2 != 0 {
-            pNew = sqlite3DbMallocRawNN(m, db, n);
-            if !pNew.is_null() {
-                let v4: Ptr = pNew;
-                let v5: Ptr = p;
-                let v6: i32 = lookasideMallocSize(m, db, p);
-                let v7: u64 = v6 as u64;
-                m.memcpy(v4, v5, v7 as u64);
-                sqlite3DbFree(m, db, p);
-            }
-        } else {
-            pNew = sqlite3Realloc(m, p, n);
-            if !(!pNew.is_null()) {
-                sqlite3OomFault(m, db);
-            }
+        pNew = sqlite3Realloc(m, p, n);
+        if !(!pNew.is_null()) {
+            sqlite3OomFault(m, db);
         }
     }
     return pNew;
@@ -31806,7 +31732,7 @@ pub fn checkAppendMsg(m: &mut Mem, pCheck: Ptr, zFormat: Ptr, __va: Ptr) {
         m.va_start(ap, __va);
         let v4: u32 = m.view::<sqlite3_str>(pCheck.add(IntegrityCk::errMsg)).nChar();
         if v4 != 0 {
-            sqlite3_str_append(m, pCheck.add(IntegrityCk::errMsg), Ptr::global(g::STR_13d388), 1);
+            sqlite3_str_append(m, pCheck.add(IntegrityCk::errMsg), Ptr::global(g::STR_c86ef2), 1);
         }
         let v5: Ptr = m.view::<IntegrityCk>(pCheck).zPfx();
         if !v5.is_null() {
@@ -32830,7 +32756,7 @@ pub fn findBtree(m: &mut Mem, pErrorDb: Ptr, pDb: Ptr, zDb: Ptr) -> Ptr {
         }
         if i < 0 {
             let a7 = m.va(&[Va::P(zDb)]);
-            sqlite3ErrorWithMsg(m, pErrorDb, SQLITE_ERROR, Ptr::global(g::STR_unknown_database_s_c11c71), a7);
+            sqlite3ErrorWithMsg(m, pErrorDb, SQLITE_ERROR, Ptr::global(g::STR_unknown_database_s_280bc0), a7);
             return Ptr::NULL;
         }
         let v8: Ptr = m.view::<sqlite3>(pDb).aDb();
@@ -34094,7 +34020,7 @@ pub fn vdbeMemRenderNum(m: &mut Mem, sz: i32, zBuf: Ptr, mut p: impl crt::Bytes)
             let v4: u16 = sqlite3_value::view(p.bytes(m, 56)).flags();
             if ((v4 as i32) & MEM_IntReal) != 0 {
                 let v5: i32 = sqlite3_value::view(p.bytes(m, 56)).n();
-                m.memcpy(zBuf.at(v5 as i64, 1), Ptr::global(g::STR_0_ca03bd), 3u64 as u64);
+                m.memcpy(zBuf.at(v5 as i64, 1), Ptr::global(g::STR_0_9c71d5), 3u64 as u64);
                 let v6: i32 = sqlite3_value::view(p.bytes(m, 56)).n();
                 sqlite3_value::view_mut(p.bytes_mut(m, 56)).set_n(v6.wrapping_add(2));
             }
@@ -34110,7 +34036,7 @@ pub fn vdbeMemRenderNum(m: &mut Mem, sz: i32, zBuf: Ptr, mut p: impl crt::Bytes)
             };
             let v11: f64 = MemValue::view(p.bytes(m, 56)).r();
             let a12 = m.va(&[Va::I(v10 as i64), Va::F(v11 as f64)]);
-            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_g_9c71d5), a12);
+            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_g_8586b0), a12);
             let v13: u32 = m.view::<sqlite3_str>(acc).nChar();
             m.st(zBuf.at((v13 as u64) as i64, 1), 0i8);
             // Fast version of sqlite3StrAccumFinish(&acc)
@@ -35350,7 +35276,7 @@ pub fn valueFromExpr(m: &mut Mem, db: Ptr, mut pExpr: Ptr, enc: u8, affinity: u8
                             } else {
                                 let v38: Ptr = m.view::<Expr_u>(pExpr.add(Expr::u)).zToken();
                                 let a39 = m.va(&[Va::P(zNeg), Va::P(v38)]);
-                                zVal = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_8586b0), a39);
+                                zVal = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_669216), a39);
                                 if zVal.is_null() {
                                     { __bb1 = 1; continue 'D1 };
                                 }
@@ -55628,7 +55554,7 @@ pub fn sqlite3VdbeLogAbort(m: &mut Mem, p: impl crt::Bytes, rc: i32, pOp: Ptr, a
             if !v3.is_null() {
                 let v4: Ptr = m.view::<p4union>(aOp.at(0i64, 48).add(VdbeOp::p4)).z();
                 let a5 = m.va(&[Va::P(v4.at(3i32 as i64, 1))]);
-                sqlite3_snprintf(m, 100, zXtra, Ptr::global(g::STR_s_84d0f8), a5);
+                sqlite3_snprintf(m, 100, zXtra, Ptr::global(g::STR_s_e5afdf), a5);
                 zPrefix = zXtra;
             } else {
                 zPrefix = Ptr::global(g::STR_unknown_trigger);
@@ -61131,7 +61057,7 @@ pub fn resolveExprStep(m: &mut Mem, pWalker: Ptr, pExpr: Ptr) -> i32 {
                                                                                 m.view_mut::<NameContext>(pNC).set_nNcErr(v132.wrapping_add(1));
                                                                             } else if wrong_num_args != 0 {
                                                                                 let a133 = m.va(&[Va::P(pExpr)]);
-                                                                                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_wrong_number_of_argument_0a7011), a133);
+                                                                                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_wrong_number_of_argument_8db0c2), a133);
                                                                                 let v134: i32 = m.view::<NameContext>(pNC).nNcErr();
                                                                                 m.view_mut::<NameContext>(pNC).set_nNcErr(v134.wrapping_add(1));
                                                                             } else {
@@ -75533,7 +75459,7 @@ pub fn alterRtrimFragment(m: &mut Mem, db: Ptr, pFrag: Ptr, nFrag: i32) -> i32 {
         // Buffer containing SQL fragment
         // Size of pFrag in bytes
         let a1 = m.va(&[Va::I(nFrag as i64), Va::P(pFrag)]);
-        let zTmp: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_873197), a1);
+        let zTmp: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_f3ba10), a1);
         let mut iOff: i32 = 0;
         let mut iEnd: i32 = 0;
         if zTmp.is_null() {
@@ -75874,10 +75800,10 @@ pub fn isRealTable(m: &mut Mem, pParse: Ptr, pTab: impl crt::Bytes, iOp: i32) ->
 pub fn renameFixQuotes(m: &mut Mem, pParse: Ptr, zDb: Ptr, bTemp: i32) {
     m.framed(|m| {
         let a1 = m.va(&[Va::P(zDb), Va::P(zDb)]);
-        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_w_sqlite_master_S_465339), a1);
+        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_w_sqlite_master_S_8177bf), a1);
         if bTemp == 0 {
             let a2 = m.va(&[]);
-            sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_temp_sqlite_maste_8177bf), a2);
+            sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_temp_sqlite_maste_15887e), a2);
         }
     })
 }
@@ -77293,7 +77219,7 @@ pub fn dropColumnFunc(m: &mut Mem, mut context: impl crt::Bytes, NotUsed: i32, a
                     let v39: Ptr = zSql;
                     let v40: i64 = v38.diff(v39) as i64;
                     let a41 = m.va(&[Va::I(v40 as i64), Va::P(zSql), Va::P(zEnd)]);
-                    zNew = sqlite3MPrintf(m, v37, Ptr::global(g::STR_s_s_cb662c), a41);
+                    zNew = sqlite3MPrintf(m, v37, Ptr::global(g::STR_s_s_659d3f), a41);
                     sqlite3_result_text(m, context.re(), zNew, -1, Ptr::from_addr(18446744073709551615u64 as u64));
                     sqlite3_free(m, zNew);
                     __bb1 = 1; continue 'D1;
@@ -77606,7 +77532,7 @@ pub fn dropConstraintFunc(m: &mut Mem, ctx: Ptr, NotUsed: i32, argv: Ptr) {
             }
             db = sqlite3_context_db_handle(m, ctx);
             let a32 = m.va(&[Va::I(iStart as i64), Va::P(zSql), Va::P(zSpace), Va::P(zSql.at(iEnd as i64, 1))]);
-            zNew = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_s_c11fc5), a32);
+            zNew = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_s_0f0a6d), a32);
             sqlite3_result_text(m, ctx, zNew, -1, Ptr::func(f::sqlite3RowSetClear));
         }
     })
@@ -77674,10 +77600,10 @@ pub fn addConstraintFunc(m: &mut Mem, mut ctx: impl crt::Bytes, NotUsed: i32, ar
         let pNew: Ptr = sqlite3_str_new(m, v15);
         sqlite3_str_append(m, pNew, zSql, iOff);
         if iCol < 0 {
-            sqlite3_str_append(m, pNew, Ptr::global(g::STR_0f0a6d), 1);
+            sqlite3_str_append(m, pNew, Ptr::global(g::STR_47c032), 1);
         }
         let a17 = m.va(&[Va::P(zCons), Va::P(zSql.at(iOff as i64, 1))]);
-        sqlite3_str_appendf(m, pNew, Ptr::global(g::STR_s_s_47c032), a17);
+        sqlite3_str_appendf(m, pNew, Ptr::global(g::STR_s_s_1746ea), a17);
         sqlite3_result_str(m, ctx.re(), pNew, SQLITE_FINISH);
     })
 }
@@ -78511,7 +78437,7 @@ pub fn attachFunc(m: &mut Mem, mut context: impl crt::Bytes, NotUsed: i32, argv:
                         if pVfs.is_null() {
                             return;
                         }
-                        rc = sqlite3BtreeOpen(m, pVfs, Ptr::global(g::STR_x_af9659), db, &mut pNewBt, 0, SQLITE_OPEN_MAIN_DB);
+                        rc = sqlite3BtreeOpen(m, pVfs, Ptr::global(g::STR_x_1cc2a6), db, &mut pNewBt, 0, SQLITE_OPEN_MAIN_DB);
                         if rc == SQLITE_OK {
                             let mut pNewSchema: Ptr = Ptr::NULL;
                             pNewSchema = sqlite3SchemaGet(m, db, pNewBt);
@@ -78730,7 +78656,7 @@ pub fn attachFunc(m: &mut Mem, mut context: impl crt::Bytes, NotUsed: i32, argv:
                                 let v89: Ptr = m.ld(zErrDyn);
                                 if v89.is_null() {
                                     let a90 = m.va(&[Va::P(zFile)]);
-                                    let v91: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_unable_to_open_database_d17818), a90);
+                                    let v91: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_unable_to_open_database_d31b91), a90);
                                     m.st(zErrDyn, v91);
                                 }
                             }
@@ -84113,12 +84039,12 @@ pub fn createTableStmt(m: &mut Mem, db: Ptr, p: impl crt::Bytes) -> Ptr {
     n = n.wrapping_add(v7);
     if n < 50 {
         zSep = Ptr::global(g::STR_21);
-        zSep2 = Ptr::global(g::STR_0f0a6d);
+        zSep2 = Ptr::global(g::STR_47c032);
         zEnd = Ptr::global(g::STR_e898d8);
     } else {
-        zSep = Ptr::global(g::STR_6fce36);
-        zSep2 = Ptr::global(g::STR_3dd357);
-        zEnd = Ptr::global(g::STR_ebf4b9);
+        zSep = Ptr::global(g::STR_3dd357);
+        zSep2 = Ptr::global(g::STR_ebf4b9);
+        zEnd = Ptr::global(g::STR_d34da9);
     }
     let v8: i16 = Table::view(p.bytes(m, 120)).nCol();
     n = n.wrapping_add((35i32.wrapping_add(6i32.wrapping_mul(v8 as i32))) as i64);
@@ -85717,7 +85643,7 @@ pub fn destroyRootPage(m: &mut Mem, pParse: Ptr, iTable: i32, iDb: i32) {
         let v5: Ptr = m.view::<sqlite3>(v4).aDb();
         let v6: Ptr = m.view::<Db>(v5.at(iDb as i64, 32)).zDbSName();
         let a7 = m.va(&[Va::P(v6), Va::I(iTable as i64), Va::I(r1 as i64), Va::I(r1 as i64)]);
-        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_Q_sqlite_master_S_de59cf), a7);
+        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_Q_sqlite_master_S_ac8021), a7);
         sqlite3ReleaseTempReg(m, pParse, r1);
     })
 }
@@ -93400,7 +93326,7 @@ pub fn percentStep(m: &mut Mem, pCtx: Ptr, argc: i32, argv: Ptr) {
             rPct = v5 / mxFrac;
             if (((eType != SQLITE_INTEGER) && (eType != SQLITE_FLOAT)) || (rPct < 0.000000e+00)) || (rPct > 1.000000e+00) {
                 let a6 = m.va(&[Va::F(mxFrac as f64)]);
-                percentError(m, pCtx, Ptr::global(g::STR_the_fraction_argument_to_495c56), a6);
+                percentError(m, pCtx, Ptr::global(g::STR_the_fraction_argument_to_00bf34), a6);
                 return;
             }
         }
@@ -93420,7 +93346,7 @@ pub fn percentStep(m: &mut Mem, pCtx: Ptr, argc: i32, argv: Ptr) {
             let v10: i32 = percentSameValue(m, v9, rPct);
             if !(v10 != 0) {
                 let a11 = m.va(&[]);
-                percentError(m, pCtx, Ptr::global(g::STR_the_fraction_argument_to_00bf34), a11);
+                percentError(m, pCtx, Ptr::global(g::STR_the_fraction_argument_to_915537), a11);
                 return;
             }
         }
@@ -102562,7 +102488,7 @@ pub fn invalidateTempStorage(m: &mut Mem, pParse: Ptr) -> i32 {
             };
             if v8 {
                 let a9 = m.va(&[]);
-                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_temporary_storage_cannot_b53385), a9);
+                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_temporary_storage_cannot_2abbaf), a9);
                 return SQLITE_ERROR;
             }
             let v10: Ptr = m.view::<sqlite3>(db).aDb();
@@ -102570,7 +102496,7 @@ pub fn invalidateTempStorage(m: &mut Mem, pParse: Ptr) -> i32 {
             let v12: i32 = sqlite3BtreeIsInBackup(m, v11);
             if v12 != 0 {
                 let a13 = m.va(&[]);
-                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_temporary_storage_cannot_2abbaf), a13);
+                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_temporary_storage_cannot_a5bb20), a13);
                 return SQLITE_ERROR;
             }
             let v14: Ptr = m.view::<sqlite3>(db).aDb();
@@ -102630,7 +102556,7 @@ pub fn pragmaFunclistLine(m: &mut Mem, v: Ptr, mut p: Ptr, isBuiltin: i32, showI
                 }
                 let v4: Ptr = m.view::<FuncDef>(p).xValue();
                 if !v4.is_null() {
-                    zType = Ptr::global(g::STR_w_b2f24d);
+                    zType = Ptr::global(g::STR_w_3e1618);
                 } else {
                     let v5: Ptr = m.view::<FuncDef>(p).xFinalize();
                     if !v5.is_null() {
@@ -102954,7 +102880,7 @@ pub fn corruptSchema(m: &mut Mem, mut pData: impl crt::Bytes, azObj: Ptr, zExtra
                         };
                         if v21 {
                             let a22 = m.va(&[Va::P(z), Va::P(zExtra)]);
-                            z = sqlite3MPrintf(m, db, Ptr::global(g::STR_z_s_052610), a22);
+                            z = sqlite3MPrintf(m, db, Ptr::global(g::STR_z_s_d3dd7e), a22);
                         }
                         let v24: Ptr = InitData::view(pData.bytes(m, 40)).pzErrMsg();
                         m.st(v24, z);
@@ -114203,7 +114129,7 @@ pub fn explainIndexRange(m: &mut Mem, pStr: Ptr, pLoop: impl crt::Bytes) {
         if v5 {
             return;
         }
-        sqlite3_str_append(m, pStr, Ptr::global(g::STR_e48d46), 2);
+        sqlite3_str_append(m, pStr, Ptr::global(g::STR_691547), 2);
         i = 0;
         while i < (nEq as i32) {
             let z: Ptr = explainIndexColumnName(m, pIndex, i);
@@ -114218,13 +114144,13 @@ pub fn explainIndexRange(m: &mut Mem, pStr: Ptr, pLoop: impl crt::Bytes) {
         let v9: u32 = WhereLoop::view(pLoop.bytes(m, 104)).wsFlags();
         if (v9 & WHERE_BTM_LIMIT) != 0 {
             let v10: u16 = anon_39::view(&pLoop.bytes(m, 104)[24..]).nBtm();
-            explainAppendTerm(m, pStr, pIndex, v10 as i32, j, i, Ptr::global(g::STR_a81af1));
+            explainAppendTerm(m, pStr, pIndex, v10 as i32, j, i, Ptr::global(g::STR_657b75));
             i = 1;
         }
         let v11: u32 = WhereLoop::view(pLoop.bytes(m, 104)).wsFlags();
         if (v11 & WHERE_TOP_LIMIT) != 0 {
             let v12: u16 = anon_39::view(&pLoop.bytes(m, 104)[24..]).nTop();
-            explainAppendTerm(m, pStr, pIndex, v12 as i32, j, i, Ptr::global(g::STR_657b75));
+            explainAppendTerm(m, pStr, pIndex, v12 as i32, j, i, Ptr::global(g::STR_11e94b));
         }
         sqlite3_str_append(m, pStr, Ptr::global(g::STR_e898d8), 1);
     })
@@ -128035,10 +127961,7 @@ pub fn sqlite3_db_config(m: &mut Mem, db: Ptr, op: i32, __va: Ptr) -> i32 {
 /// space for the lookaside memory is obtained from sqlite3_malloc()
 /// or similar.  If pBuf is not NULL then it is sz*cnt bytes of memory
 /// to use for the lookaside memory.
-pub fn setupLookaside(m: &mut Mem, mut db: impl crt::Bytes, pBuf: Ptr, mut sz: i32, mut cnt: i32) -> i32 {
-    let mut pStart: Ptr = Ptr::NULL;
-    let mut nBig: i32 = 0;
-    let mut nSm: i32 = 0;
+pub fn setupLookaside(m: &mut Mem, db: impl crt::Bytes, pBuf: Ptr, sz: i32, cnt: i32) -> i32 {
     // Database connection being configured
     // Memory to use for lookaside.  May be NULL
     // Desired size of each lookaside memory slot
@@ -128047,118 +127970,16 @@ pub fn setupLookaside(m: &mut Mem, mut db: impl crt::Bytes, pBuf: Ptr, mut sz: i
     // Total space set aside for lookaside memory
     // Number of full-size slots
     // Number smaller LOOKASIDE_SMALL-byte slots
-    let v1: i32 = sqlite3LookasideUsed(m, db.re(), Ptr::NULL);
-    if v1 > 0 {
-        return SQLITE_BUSY;
-    }
     // Free any existing lookaside buffer for this handle before
     // ** allocating a new one so we don't have to have space for
     // ** both at the same time.
-    let v2: u8 = Lookaside::view(&db.bytes(m, 840)[456..]).bMalloced();
-    if v2 != 0 {
-        let v3: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pStart();
-        sqlite3_free(m, v3);
-    }
     // The size of a lookaside slot after ROUNDDOWN8 needs to be larger
     // ** than a pointer and small enough to fit in a u16.
-    sz &= -8;
-    if sz <= 8 {
-        sz = 0;
-    }
-    if sz > 65528 {
-        sz = 65528;
-    }
     // Count must be at least 1 to be useful, but not so large as to use
     // ** more than 0x7fff0000 total bytes for lookaside.
-    if cnt < 1 {
-        cnt = 0;
-    }
-    let v5: bool = if sz > 0 {
-        let v4: i32 = cnt;
-        (v4 > (2147418112 / sz))
-    } else {
-        false
-    };
-    if v5 {
-        cnt = 2147418112 / sz;
-    }
-    let mut szAlloc: i64 = (sz as i64).wrapping_mul(cnt as i64);
-    if szAlloc == 0 {
-        sz = 0;
-        pStart = Ptr::NULL;
-    } else if pBuf.is_null() {
-        sqlite3BeginBenignMalloc(m);
-        pStart = sqlite3Malloc(m, szAlloc as u64);
-        sqlite3EndBenignMalloc(m);
-        if !pStart.is_null() {
-            let v7: i32 = sqlite3MallocSize(m, pStart);
-            szAlloc = v7 as i64;
-        }
-    } else {
-        pStart = pBuf;
-    }
-    if sz >= LOOKASIDE_SMALL.wrapping_mul(3) {
-        nBig = (szAlloc / ((3i32.wrapping_mul(LOOKASIDE_SMALL)).wrapping_add(sz) as i64)) as i32;
-        nSm = (szAlloc.wrapping_sub((sz as i64).wrapping_mul(nBig as i64)) / (LOOKASIDE_SMALL as i64)) as i32;
-    } else if sz >= LOOKASIDE_SMALL.wrapping_mul(2) {
-        nBig = (szAlloc / (LOOKASIDE_SMALL.wrapping_add(sz) as i64)) as i32;
-        nSm = (szAlloc.wrapping_sub((sz as i64).wrapping_mul(nBig as i64)) / (LOOKASIDE_SMALL as i64)) as i32;
-    } else {
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        if sz > 0 {
-            nBig = (szAlloc / (sz as i64)) as i32;
-            nSm = 0;
-        } else {
-            nSm = 0;
-            nBig = nSm;
-        }
-    }
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pStart(pStart);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pInit(Ptr::NULL);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pFree(Ptr::NULL);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_sz(sz as u16);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_szTrue(sz as u16);
-    if !pStart.is_null() {
-        let mut i: i32 = 0;
-        let mut p: Ptr = pStart;
-        i = 0;
-        while i < nBig {
-            let v9: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pInit();
-            m.view_mut::<LookasideSlot>(p).set_pNext(v9);
-            Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pInit(p);
-            p = p.at(sz as i64, 1);
-            i = i.wrapping_add(1);
-        }
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pSmallInit(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pSmallFree(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pMiddle(p);
-        i = 0;
-        while i < nSm {
-            let v11: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pSmallInit();
-            m.view_mut::<LookasideSlot>(p).set_pNext(v11);
-            Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pSmallInit(p);
-            p = p.at(128i64, 1);
-            i = i.wrapping_add(1);
-        }
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pEnd(p);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_bDisable(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_bMalloced((if pBuf.is_null() { 1i32 } else { 0i32 }) as u8);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_nSlot(nBig.wrapping_add(nSm) as u32);
-    } else {
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pStart(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pSmallInit(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pSmallFree(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pMiddle(Ptr::NULL);
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pEnd(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_bDisable(1);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_sz(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_bMalloced(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_nSlot(0);
-    }
-    let v12: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pEnd();
-    Lookaside::view_mut(&mut db.bytes_mut(m, 840)[456..]).set_pTrueEnd(v12);
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
     // SQLITE_OMIT_LOOKASIDE
     return SQLITE_OK;
 }
@@ -129883,7 +129704,7 @@ pub fn createCollation(m: &mut Mem, db: Ptr, zName: Ptr, enc: u8, pCtx: Ptr, xCo
             let v5: i32 = m.view::<sqlite3>(db).nVdbeActive();
             if v5 != 0 {
                 let a6 = m.va(&[]);
-                sqlite3ErrorWithMsg(m, db, SQLITE_BUSY, Ptr::global(g::STR_unable_to_delete_modify_469afd), a6);
+                sqlite3ErrorWithMsg(m, db, SQLITE_BUSY, Ptr::global(g::STR_unable_to_delete_modify_12edf0), a6);
                 return SQLITE_BUSY;
             }
             sqlite3ExpirePreparedStatements(m, db, 0);
@@ -134931,7 +134752,7 @@ pub fn fts3auxColumnMethod(m: &mut Mem, pCursor: Ptr, mut pCtx: impl crt::Bytes,
                 let v5: i32 = m.view::<Fts3auxCursor>(p).iCol();
                 sqlite3_result_int(m, pCtx.re(), v5.wrapping_sub(1));
             } else {
-                sqlite3_result_text(m, pCtx.re(), Ptr::global(g::STR_35e7cd), -1, Ptr::NULL);
+                sqlite3_result_text(m, pCtx.re(), Ptr::global(g::STR_5b60fa), -1, Ptr::NULL);
             }
         }
         2 => {
@@ -140365,7 +140186,7 @@ pub fn fts3SpecialInsert(m: &mut Mem, p: Ptr, pVal: Ptr) -> i32 {
                 rc = fts3DoRebuild(m, p);
             } else {
                 let v10: bool = if nVal == 15 {
-                    let v9: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_integrity_check_1ce81e), 15);
+                    let v9: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_integrity_check_60f56c), 15);
                     (0 == v9)
                 } else {
                     false
@@ -140374,7 +140195,7 @@ pub fn fts3SpecialInsert(m: &mut Mem, p: Ptr, pVal: Ptr) -> i32 {
                     rc = fts3DoIntegrityCheck(m, p);
                 } else {
                     let v13: bool = if nVal > 6 {
-                        let v12: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_merge_60f56c), 6);
+                        let v12: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_merge_e08248), 6);
                         (0 == v12)
                     } else {
                         false
@@ -140383,7 +140204,7 @@ pub fn fts3SpecialInsert(m: &mut Mem, p: Ptr, pVal: Ptr) -> i32 {
                         rc = fts3DoIncrmerge(m, p, zVal.at(6i64, 1));
                     } else {
                         let v16: bool = if nVal > 10 {
-                            let v15: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_automerge_e08248), 10);
+                            let v15: i32 = sqlite3_strnicmp(m, zVal, Ptr::global(g::STR_automerge_2bd969), 10);
                             (0 == v15)
                         } else {
                             false
@@ -141959,7 +141780,7 @@ pub fn unicodeCreate(m: &mut Mem, nArg: i32, azArg: Ptr, mut pp: impl crt::Place
                     m.view_mut::<unicode_tokenizer>(pNew).set_eRemoveDiacritic(2i32);
                 } else {
                     let v12: bool = if n >= 11 {
-                        let v11: i32 = crt::c::memcmp(m, Ptr::global(g::STR_tokenchars_7b7957), z, 11);
+                        let v11: i32 = crt::c::memcmp(m, Ptr::global(g::STR_tokenchars_4f4433), z, 11);
                         (v11 == 0)
                     } else {
                         false
@@ -141968,7 +141789,7 @@ pub fn unicodeCreate(m: &mut Mem, nArg: i32, azArg: Ptr, mut pp: impl crt::Place
                         rc = unicodeAddExceptions(m, pNew, 1, z.at(11i64, 1), n.wrapping_sub(11));
                     } else {
                         let v15: bool = if n >= 11 {
-                            let v14: i32 = crt::c::memcmp(m, Ptr::global(g::STR_separators_4f4433), z, 11);
+                            let v14: i32 = crt::c::memcmp(m, Ptr::global(g::STR_separators_9a4891), z, 11);
                             (v14 == 0)
                         } else {
                             false
@@ -142571,7 +142392,7 @@ pub fn jsonArrayLengthFunc(m: &mut Mem, ctx: Ptr, argc: i32, argv: Ptr) {
         }
         let v5: Ptr = p;
         let v6: i8 = m.ld(zPath.at(0i64, 1));
-        i = jsonLookupStep(m, v5, 0, if (v6 as i32) == (b'$' as i32) { zPath.at(1i32 as i64, 1) } else { Ptr::global(g::STR_9d9d5d) }, 0);
+        i = jsonLookupStep(m, v5, 0, if (v6 as i32) == (b'$' as i32) { zPath.at(1i32 as i64, 1) } else { Ptr::global(g::STR_0abfef) }, 0);
         if i >= 4294967291 {
             if i == JSON_LOOKUP_NOTFOUND {
             } else {
@@ -142754,10 +142575,10 @@ pub fn jsonExtractFunc(m: &mut Mem, ctx: Ptr, argc: i32, argv: Ptr) {
                             let v11: Ptr = m.ld(argv.at(i as i64, 8));
                             let v12: i32 = sqlite3_value_type(m, v11);
                             if v12 == SQLITE_INTEGER {
-                                jsonAppendRawNZ(m, jx, Ptr::global(g::STR_0abfef), 1);
+                                jsonAppendRawNZ(m, jx, Ptr::global(g::STR_2d2045), 1);
                                 let v13: i8 = m.ld(zPath.at(0i64, 1));
                                 if (v13 as i32) == (b'-' as i32) {
-                                    jsonAppendRawNZ(m, jx, Ptr::global(g::STR_2d2045), 1);
+                                    jsonAppendRawNZ(m, jx, Ptr::global(g::STR_516e59), 1);
                                 }
                                 jsonAppendRaw(m, jx, zPath, nPath as u32);
                                 jsonAppendRawNZ(m, jx, Ptr::global(g::STR_817833), 2);
@@ -142777,7 +142598,7 @@ pub fn jsonExtractFunc(m: &mut Mem, ctx: Ptr, argc: i32, argv: Ptr) {
                                     if v17 {
                                         jsonAppendRaw(m, jx, zPath, nPath as u32);
                                     } else {
-                                        jsonAppendRawNZ(m, jx, Ptr::global(g::STR_516e59), 2);
+                                        jsonAppendRawNZ(m, jx, Ptr::global(g::STR_17a952), 2);
                                         jsonAppendRaw(m, jx, zPath, nPath as u32);
                                         jsonAppendRawNZ(m, jx, Ptr::global(g::STR_a9f816), 1);
                                     }
@@ -142962,7 +142783,7 @@ pub fn jsonPrettyFunc(m: &mut Mem, ctx: Ptr, argc: i32, argv: Ptr) {
             v5.is_null()
         };
         if v6 {
-            JsonPretty::view_mut(&mut x).set_zIndent(Ptr::global(g::STR_f4b9f2));
+            JsonPretty::view_mut(&mut x).set_zIndent(Ptr::global(g::STR_322441));
             JsonPretty::view_mut(&mut x).set_szIndent(4);
         } else {
             let v7: Ptr = JsonPretty::view(&x).zIndent();
@@ -143342,7 +143163,7 @@ pub fn jsonObjectStep(m: &mut Mem, ctx: Ptr, argc: i32, argv: Ptr) {
         } else {
             let v9: Ptr = m.view::<JsonString>(pStr).zBuf();
             m.st(v9.at(0i64, 1), b'@' as i8);
-            jsonAppendRawNZ(m, pStr, Ptr::global(g::STR_9d9d5d), 1);
+            jsonAppendRawNZ(m, pStr, Ptr::global(g::STR_0abfef), 1);
         }
     }
 }
@@ -143452,17 +143273,17 @@ pub fn rtreenode(m: &mut Mem, mut ctx: impl crt::Bytes, nArg: i32, apArg: Ptr) {
             }
             let v20: i64 = m.view::<RtreeCell>(cell).iRowid();
             let a21 = m.va(&[Va::I(v20 as i64)]);
-            sqlite3_str_appendf(m, pOut, Ptr::global(g::STR_lld_160ec6), a21);
+            sqlite3_str_appendf(m, pOut, Ptr::global(g::STR_lld_429cfe), a21);
             jj = 0;
             'L22: loop {
                 let v23: u8 = Rtree::view(&tree).nDim2();
                 if !(jj < (v23 as i32)) { break 'L22; }
                 let v24: f32 = m.view::<RtreeCoord>(cell.add(RtreeCell::aCoord).at(jj as i64, 4)).f();
                 let a25 = m.va(&[Va::F((v24 as f64) as f64)]);
-                sqlite3_str_appendf(m, pOut, Ptr::global(g::STR_g_429cfe), a25);
+                sqlite3_str_appendf(m, pOut, Ptr::global(g::STR_g_1a078e), a25);
                 jj = jj.wrapping_add(1);
             }
-            sqlite3_str_append(m, pOut, Ptr::global(g::STR_2fd26f), 1);
+            sqlite3_str_append(m, pOut, Ptr::global(g::STR_0f4aab), 1);
             ii = ii.wrapping_add(1);
         }
         sqlite3_result_str(m, ctx.re(), pOut, SQLITE_FINISH);
@@ -143538,7 +143359,7 @@ pub fn rtreedepth(m: &mut Mem, mut ctx: impl crt::Bytes, nArg: i32, apArg: Ptr) 
 /// %_parent table.
 pub fn rtreecheck(m: &mut Mem, mut ctx: impl crt::Bytes, nArg: i32, apArg: Ptr) {
     if (nArg != 1) && (nArg != 2) {
-        sqlite3_result_error(m, ctx.re(), Ptr::global(g::STR_wrong_number_of_argument_cda707), -1);
+        sqlite3_result_error(m, ctx.re(), Ptr::global(g::STR_wrong_number_of_argument_1383bc), -1);
     } else {
         let mut zTab: Ptr = Ptr::NULL;
         let mut zReport: Ptr = Ptr::NULL;
@@ -144158,7 +143979,7 @@ pub fn statNext(m: &mut Mem, pCursor: Ptr) -> i32 {
                             let v17: u8 = m.view::<StatCursor>(pCsr).isAgg();
                             if !(v17 != 0) {
                                 let a18 = m.va(&[]);
-                                let v19: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_5e160e), a18);
+                                let v19: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_3c3be2), a18);
                                 z = v19;
                                 m.view_mut::<StatPage>(pCsr.add(StatCursor::aPage).at(0i64, 64)).set_zPath(v19);
                                 if z.is_null() {
@@ -145709,7 +145530,7 @@ pub fn sessionTableInfo(m: &mut Mem, mut pSession: impl crt::Bytes, db: Ptr, zDb
             if bRowid != 0 {
                 let nName: u64 = 7;
                 let v22: u64 = nName.wrapping_add(1);
-                m.memcpy(pAlloc, Ptr::global(g::STR_rowid_e837aa), v22 as u64);
+                m.memcpy(pAlloc, Ptr::global(g::STR_rowid_b6b272), v22 as u64);
                 m.st(azCol.at(i as i64, 8), pAlloc);
                 pAlloc = pAlloc.at(nName.wrapping_add(1) as i64, 1);
                 m.st(abPK.at(i as i64, 1), 1u8);
@@ -150564,10 +150385,10 @@ pub fn appendYear(m: &mut Mem, pStr: Ptr, Y: i32) {
     m.framed(|m| {
         if Y < 0 {
             let a1 = m.va(&[Va::I(Y.wrapping_neg() as i64)]);
-            sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_04d_20a9f9), a1);
+            sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_04d_d32a25), a1);
         } else {
             let a2 = m.va(&[Va::I(Y as i64)]);
-            sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_04d_d32a25), a2);
+            sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_04d_ebb642), a2);
         }
     })
 }
@@ -150676,7 +150497,7 @@ pub fn memsys5MallocUnsafe(m: &mut Mem, nByte: i32) -> Ptr {
         }
         if iBin > LOGMAX {
             let a6 = m.va(&[Va::I(nByte as i64)]);
-            sqlite3_log(m, SQLITE_NOMEM, Ptr::global(g::STR_failed_to_allocate_u_byt_f7f09e), a6);
+            sqlite3_log(m, SQLITE_NOMEM, Ptr::global(g::STR_failed_to_allocate_u_byt_37863d), a6);
             return Ptr::NULL;
         }
         let i: i32 = m.ld(Ptr::global(g::mem5).add(Mem5Global::aiFreelist).at(iBin as i64, 4));
@@ -150831,30 +150652,6 @@ pub fn memsys5Log(m: &mut Mem, iValue: i32) -> i32 {
         iLog = iLog.wrapping_add(1);
     }
     return iLog;
-}
-
-/// sqlite3.c:32425
-pub fn isLookaside(m: &mut Mem, db: impl crt::Bytes, p: Ptr) -> i32 {
-    let v1: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pStart();
-    let v3: bool = if (p.addr() as u64) >= (v1.addr() as u64) {
-        let v2: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pTrueEnd();
-        ((p.addr() as u64) < (v2.addr() as u64))
-    } else {
-        false
-    };
-    return v3 as i32;
-}
-
-/// sqlite3.c:32440
-pub fn lookasideMallocSize(m: &mut Mem, db: impl crt::Bytes, p: Ptr) -> i32 {
-    let v1: Ptr = Lookaside::view(&db.bytes(m, 840)[456..]).pMiddle();
-    let v3: i32 = if p < v1 {
-        let v2: u16 = Lookaside::view(&db.bytes(m, 840)[456..]).szTrue();
-        (v2 as i32)
-    } else {
-        LOOKASIDE_SMALL
-    };
-    return v3;
 }
 
 /// sqlite3.c:38764
@@ -160550,7 +160347,7 @@ pub fn lockBtree(m: &mut Mem, pBt: Ptr) -> i32 {
                     // **
                     // ** The original design allowed these amounts to vary, but as of
                     // ** version 3.6.0, we require them to be fixed.
-                    let v24: i32 = crt::c::memcmp(m, page1.at(21i64, 1), Ptr::global(g::STR_3bdff6), 3);
+                    let v24: i32 = crt::c::memcmp(m, page1.at(21i64, 1), Ptr::global(g::STR_6e73f7), 3);
                     if v24 != 0 {
                         { __bb1 = 1; continue 'D1 };
                     }
@@ -168029,7 +167826,7 @@ pub fn lookupName(m: &mut Mem, pParse: Ptr, mut zDb: Ptr, zTab: Ptr, pRight: imp
                                                     break 'C21;
                                                 }
                                                 let v42: bool = if pSchema.is_null() {
-                                                    let v41: i32 = crt::c::strcmp(m, zDb, Ptr::global(g::STR_35e7cd));
+                                                    let v41: i32 = crt::c::strcmp(m, zDb, Ptr::global(g::STR_5b60fa));
                                                     (v41 != 0)
                                                 } else {
                                                     false
@@ -170570,7 +170367,7 @@ pub fn renameEditSql(m: &mut Mem, mut pCtx: impl crt::Bytes, pRename: Ptr, zSql:
             // ** point to zQuot so that all substitutions are made using the
             // ** quoted version of the new column name.
             let a4 = m.va(&[Va::P(zNew)]);
-            zQuot = sqlite3MPrintf(m, db, Ptr::global(g::STR_w_13a43f), a4);
+            zQuot = sqlite3MPrintf(m, db, Ptr::global(g::STR_w_7bb9cb), a4);
             if zQuot.is_null() {
                 return SQLITE_NOMEM;
             } else {
@@ -171442,7 +171239,7 @@ pub fn analyzeOneTable(m: &mut Mem, pParse: Ptr, mut pTab: impl crt::Bytes, pOnl
             return;
         }
         let v13: Ptr = Table::view(pTab.bytes(m, 120)).zName();
-        let v14: i32 = sqlite3_strlike(m, Ptr::global(g::STR_sqlite_7e6c6d), v13, 92);
+        let v14: i32 = sqlite3_strlike(m, Ptr::global(g::STR_sqlite_232159), v13, 92);
         if v14 == 0 {
             // Do not gather statistics on system tables
             return;
@@ -172644,7 +172441,7 @@ pub fn statGet(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: Ptr) 
                 v8
             };
             let a10 = m.va(&[Va::U(v9 as u64)]);
-            sqlite3_str_appendf(m, sStat, Ptr::global(g::STR_llu_f5df3f), a10);
+            sqlite3_str_appendf(m, sStat, Ptr::global(g::STR_llu_82db63), a10);
             i = 0;
             'L11: loop {
                 let v12: i32 = m.view::<StatAccum>(p).nKeyCol();
@@ -172664,7 +172461,7 @@ pub fn statGet(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: Ptr) 
                     iVal = 1;
                 }
                 let a18 = m.va(&[Va::U(iVal as u64)]);
-                sqlite3_str_appendf(m, sStat, Ptr::global(g::STR_llu_82db63), a18);
+                sqlite3_str_appendf(m, sStat, Ptr::global(g::STR_llu_2bd6b7), a18);
                 i = i.wrapping_add(1);
             }
             sqlite3_result_str(m, context.re(), sStat, SQLITE_XFER);
@@ -172720,7 +172517,7 @@ pub fn statGet(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: Ptr) 
                 if !(i_2 < v41) { break 'L40; }
                 let v42: u64 = m.ld(aCnt.at(i_2 as i64, 8));
                 let a43 = m.va(&[Va::U(v42 as u64)]);
-                sqlite3_str_appendf(m, sStat_2, Ptr::global(g::STR_llu_2bd6b7), a43);
+                sqlite3_str_appendf(m, sStat_2, Ptr::global(g::STR_llu_03576a), a43);
                 i_2 = i_2.wrapping_add(1);
             }
             let v44: u32 = m.view::<sqlite3_str>(sStat_2).nChar();
@@ -174419,7 +174216,7 @@ pub fn getTempStore(m: &mut Mem, z: Ptr) -> i32 {
         let v4: i8 = m.ld(z.at(0i64, 1));
         return (v4 as i32).wrapping_sub(b'0' as i32);
     } else {
-        let v5: i32 = sqlite3StrICmp(m, z, Ptr::global(g::STR_file_99cbaf));
+        let v5: i32 = sqlite3StrICmp(m, z, Ptr::global(g::STR_file_73d15a));
         if v5 == 0 {
             return 1;
         } else {
@@ -174446,7 +174243,7 @@ pub fn pragmaVtabConnect(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: impl 
         let mut pTab: Ptr = Ptr::NULL;
         let mut cSep: i8 = 40;
         sqlite3StrAccumInit(m, acc, Ptr::NULL, zBuf, 200, 0);
-        sqlite3_str_appendall(m, acc, Ptr::global(g::STR_CREATE_TABLE_x_d97021));
+        sqlite3_str_appendall(m, acc, Ptr::global(g::STR_CREATE_TABLE_x_9ddcad));
         i = 0;
         let v2: u8 = m.view::<PragmaName>(pPragma).iPragCName();
         j = v2 as i32;
@@ -174463,7 +174260,7 @@ pub fn pragmaVtabConnect(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: impl 
         if i == 0 {
             let v7: Ptr = m.view::<PragmaName>(pPragma).zName();
             let a8 = m.va(&[Va::P(v7)]);
-            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_s_a8be1a), a8);
+            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_s_f95570), a8);
             i = i.wrapping_add(1);
         }
         j = 0;
@@ -174652,7 +174449,7 @@ pub fn pragmaVtabFilter(m: &mut Mem, pVtabCursor: Ptr, idxNum: i32, idxStr: impl
         if !v15.is_null() {
             let v16: Ptr = m.ld(pCsr.add(PragmaVtabCursor::azArg).at(1i64, 8));
             let a17 = m.va(&[Va::P(v16)]);
-            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_Q_1ef465), a17);
+            sqlite3_str_appendf(m, acc, Ptr::global(g::STR_Q_dee2d4), a17);
         }
         let v18: Ptr = m.view::<PragmaVtab>(pTab).pName();
         let v19: Ptr = m.view::<PragmaName>(v18).zName();
@@ -174662,11 +174459,11 @@ pub fn pragmaVtabFilter(m: &mut Mem, pVtabCursor: Ptr, idxNum: i32, idxStr: impl
             if type0 <= SQLITE_FLOAT {
                 let v21: Ptr = m.ld(pCsr.add(PragmaVtabCursor::azArg).at(0i64, 8));
                 let a22 = m.va(&[Va::P(v21)]);
-                sqlite3_str_appendf(m, acc, Ptr::global(g::STR_s_dee2d4), a22);
+                sqlite3_str_appendf(m, acc, Ptr::global(g::STR_s_8c0153), a22);
             } else {
                 let v23: Ptr = m.ld(pCsr.add(PragmaVtabCursor::azArg).at(0i64, 8));
                 let a24 = m.va(&[Va::P(v23)]);
-                sqlite3_str_appendf(m, acc, Ptr::global(g::STR_Q_8c0153), a24);
+                sqlite3_str_appendf(m, acc, Ptr::global(g::STR_Q_bd3ea2), a24);
             }
         }
         let zSql: Ptr = sqlite3StrAccumFinish(m, acc);
@@ -175385,7 +175182,7 @@ pub fn selectExpander(m: &mut Mem, pWalker: Ptr, mut p: impl crt::Bytes) -> i32 
                                     let v129: Ptr = m.view::<Db>(v128.at(iDb as i64, 32)).zDbSName();
                                     v129
                                 } else {
-                                    Ptr::global(g::STR_35e7cd)
+                                    Ptr::global(g::STR_5b60fa)
                                 };
                                 zSchemaName = v130;
                             }
@@ -175411,7 +175208,7 @@ pub fn selectExpander(m: &mut Mem, pWalker: Ptr, mut p: impl crt::Bytes) -> i32 
                                         let v140: i32 = m.view::<ExprList>(pNew).nExpr();
                                         let pX: Ptr = pNew.add(ExprList::a).at(v140.wrapping_sub(1) as i64, 24);
                                         let a141 = m.va(&[Va::P(zUName)]);
-                                        let v142: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_53658d), a141);
+                                        let v142: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_738b16), a141);
                                         m.view_mut::<ExprList_item>(pX).set_zEName(v142);
                                         m.view_mut::<ExprList_item_fg>(pX.add(ExprList_item::fg)).set_eEName(ENAME_TAB as u32);
                                         let v143: u32 = ((((ENAME_TAB as u32) as u128) << 126) >> 126) as u32;
@@ -175572,7 +175369,7 @@ pub fn selectExpander(m: &mut Mem, pWalker: Ptr, mut p: impl crt::Bytes) -> i32 
                                             m.view_mut::<ExprList_item>(pX_2).set_zEName(v191);
                                         } else {
                                             let a192 = m.va(&[Va::P(zSchemaName), Va::P(zTabName), Va::P(zName)]);
-                                            let v193: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_s_738b16), a192);
+                                            let v193: Ptr = sqlite3MPrintf(m, db, Ptr::global(g::STR_s_s_s_a6c428), a192);
                                             m.view_mut::<ExprList_item>(pX_2).set_zEName(v193);
                                         }
                                         let v194: i16 = m.view::<Table>(pTab_2).nCol();
@@ -175795,7 +175592,7 @@ pub fn resolveFromTermToCte(m: &mut Mem, pParse: Ptr, pWalker: Ptr, mut pFrom: i
             if v29 != 0 {
                 let v30: Ptr = SrcItem_u1::view(&pFrom.bytes(m, 72)[40..]).zIndexedBy();
                 let a31 = m.va(&[Va::P(v30)]);
-                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_no_such_index_s_937aba), a31);
+                sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_no_such_index_s_b155e3), a31);
                 return 2;
             }
             SrcItem_fg::view_mut(&mut pFrom.bytes_mut(m, 72)[24..]).set_isCte(1u32);
@@ -177094,7 +176891,7 @@ pub fn multiSelectValues(m: &mut Mem, pParse: Ptr, mut p: Ptr, mut pDest: impl c
             nRow = nRow.wrapping_add(bShowAll);
             if !true { break 'L2; }
         }
-        let a6 = m.va(&[Va::I(nRow as i64), Va::P((if (nRow == 1) { Ptr::global(g::STR_21) } else { Ptr::global(g::STR_S_d52e7e) }))]);
+        let a6 = m.va(&[Va::I(nRow as i64), Va::P((if (nRow == 1) { Ptr::global(g::STR_21) } else { Ptr::global(g::STR_S_ad5ce2) }))]);
         sqlite3VdbeExplain(m, pParse, 0, Ptr::global(g::STR_SCAN_d_CONSTANT_ROW_s), a6);
         'L7: while !p.is_null() {
             selectInnerLoop(m, pParse, p, -1, Ptr::NULL, Ptr::NULL, pDest.re(), 1, 1);
@@ -179501,7 +179298,7 @@ pub fn explainAppendTerm(m: &mut Mem, pStr: Ptr, mut pIdx: impl crt::Bytes, nTer
     i = 0;
     while i < nTerm {
         if i != 0 {
-            sqlite3_str_append(m, pStr, Ptr::global(g::STR_0f0a6d), 1);
+            sqlite3_str_append(m, pStr, Ptr::global(g::STR_47c032), 1);
         }
         let v2: Ptr = pStr;
         let v3: Ptr = explainIndexColumnName(m, pIdx.re(), iTerm.wrapping_add(i));
@@ -179518,7 +179315,7 @@ pub fn explainAppendTerm(m: &mut Mem, pStr: Ptr, mut pIdx: impl crt::Bytes, nTer
     i = 0;
     while i < nTerm {
         if i != 0 {
-            sqlite3_str_append(m, pStr, Ptr::global(g::STR_0f0a6d), 1);
+            sqlite3_str_append(m, pStr, Ptr::global(g::STR_47c032), 1);
         }
         sqlite3_str_append(m, pStr, Ptr::global(g::STR_d567b8), 1);
         i = i.wrapping_add(1);
@@ -187359,7 +187156,7 @@ pub fn explainAutomaticIndex(m: &mut Mem, pParse: Ptr, pIdx: impl crt::Bytes, bP
                 let v14: Ptr = m.view::<Table>(pTab).aCol();
                 zName = m.view::<Column>(v14.at(iCol as i64, 16)).zCnName();
                 let a16 = m.va(&[Va::P(zSep), Va::P(zName)]);
-                sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_s_s_8586b0), a16);
+                sqlite3_str_appendf(m, pStr, Ptr::global(g::STR_s_s_669216), a16);
                 zSep = Ptr::global(g::STR_35693d);
                 ii = ii.wrapping_add(1);
             }
@@ -187369,7 +187166,7 @@ pub fn explainAutomaticIndex(m: &mut Mem, pParse: Ptr, pIdx: impl crt::Bytes, bP
                 sqlite3OomFault(m, v18);
             } else {
                 let a19 = m.va(&[Va::P(zText), Va::P((if (bPartial != 0) { Ptr::global(g::STR_WHERE_expr) } else { Ptr::global(g::STR_21) }))]);
-                let v20: i32 = sqlite3VdbeExplain(m, pParse, 0, Ptr::global(g::STR_s_s_bee313), a19);
+                let v20: i32 = sqlite3VdbeExplain(m, pParse, 0, Ptr::global(g::STR_s_s_091754), a19);
                 pAddrExplain.set(m, v20);
                 sqlite3_free(m, zText);
             }
@@ -188886,8 +188683,8 @@ pub fn fts3DestroyMethod(m: &mut Mem, pVtab: Ptr) -> i32 {
         let v6: Ptr = m.view::<Fts3Table>(p).zName();
         let v7: Ptr = m.view::<Fts3Table>(p).zContentTbl();
         let v8: Ptr = m.view::<Fts3Table>(p).zName();
-        let a9 = m.va(&[Va::P(zDb), Va::P(v3), Va::P(zDb), Va::P(v4), Va::P(zDb), Va::P(v5), Va::P(zDb), Va::P(v6), Va::P((if (!v7.is_null()) { Ptr::global(g::STR_fc33ff) } else { Ptr::global(g::STR_21) })), Va::P(zDb), Va::P(v8)]);
-        fts3DbExec(m, rc, db, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_4c3fa8), a9);
+        let a9 = m.va(&[Va::P(zDb), Va::P(v3), Va::P(zDb), Va::P(v4), Va::P(zDb), Va::P(v5), Va::P(zDb), Va::P(v6), Va::P((if (!v7.is_null()) { Ptr::global(g::STR_4e7b7a) } else { Ptr::global(g::STR_21) })), Va::P(zDb), Va::P(v8)]);
+        fts3DbExec(m, rc, db, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_fc33ff), a9);
         // If everything has worked, invoke fts3DisconnectMethod() to free the
         // ** memory associated with the Fts3Table structure and return SQLITE_OK.
         // ** Otherwise, return an SQLite error code.
@@ -189540,7 +189337,7 @@ pub fn fts3IntegrityMethod(m: &mut Mem, pVtab: Ptr, zSchema: Ptr, zTabname: Ptr,
             let v6: Ptr = zTabname;
             let v7: Ptr = sqlite3_errstr(m, rc);
             let a8 = m.va(&[Va::I(v4 as i64), Va::P(v5), Va::P(v6), Va::P(v7)]);
-            let v9: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_unable_to_validate_the_i_e5efbb), a8);
+            let v9: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_unable_to_validate_the_i_94da23), a8);
             pzErr.set(m, v9);
             let v10: Ptr = pzErr.get(m);
             if !v10.is_null() {
@@ -189549,7 +189346,7 @@ pub fn fts3IntegrityMethod(m: &mut Mem, pVtab: Ptr, zSchema: Ptr, zTabname: Ptr,
         } else if (rc == SQLITE_OK) && (bOk == 0) {
             let v11: u8 = m.view::<Fts3Table>(p).bFts4();
             let a12 = m.va(&[Va::I((if ((v11 as i32) != 0) { 4i32 } else { 3i32 }) as i64), Va::P(zSchema), Va::P(zTabname)]);
-            let v13: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_malformed_inverted_index_94da23), a12);
+            let v13: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_malformed_inverted_index_ac5eff), a12);
             pzErr.set(m, v13);
             let v14: Ptr = pzErr.get(m);
             if v14.is_null() {
@@ -189903,7 +189700,7 @@ pub fn fts3InitVtab(m: &mut Mem, isCreate: i32, db: Ptr, pAux: Ptr, argc: i32, a
                         { __bb1 = 1; continue 'D1 };
                     }
                     if nCol == 0 {
-                        m.st(aCol.at(0i64, 8), Ptr::global(g::STR_content_5682fa));
+                        m.st(aCol.at(0i64, 8), Ptr::global(g::STR_content_7de61b));
                         nString = 8;
                         nCol = 1;
                     }
@@ -190398,7 +190195,7 @@ pub fn fts3ReadExprList(m: &mut Mem, p: impl crt::Bytes, zFunc: Ptr, pRc: Ptr) -
             }
             let v9: Ptr = Fts3Table::view(p.bytes(m, 560)).zLanguageid();
             if !v9.is_null() {
-                let a10 = m.va(&[Va::P(Ptr::global(g::STR_langid_4ae0a1))]);
+                let a10 = m.va(&[Va::P(Ptr::global(g::STR_langid_a51b57))]);
                 fts3Appendf(m, pRc, zRet, Ptr::global(g::STR_x_Q), a10);
             }
             sqlite3_free(m, zFree);
@@ -190433,7 +190230,7 @@ pub fn fts3ReadExprList(m: &mut Mem, p: impl crt::Bytes, zFunc: Ptr, pRc: Ptr) -
             v24
         };
         let v26: Ptr = Fts3Table::view(p.bytes(m, 560)).zContentTbl();
-        let a27 = m.va(&[Va::P(v21), Va::P(v25), Va::P((if (!v26.is_null()) { Ptr::global(g::STR_21) } else { Ptr::global(g::STR_content_4a1a93) }))]);
+        let a27 = m.va(&[Va::P(v21), Va::P(v25), Va::P((if (!v26.is_null()) { Ptr::global(g::STR_21) } else { Ptr::global(g::STR_content_73862b) }))]);
         fts3Appendf(m, v20, zRet, Ptr::global(g::STR_FROM_q_q_s_AS_x), a27);
         let v28: Ptr = m.ld(zRet);
         return v28;
@@ -190484,13 +190281,13 @@ pub fn fts3WriteExprList(m: &mut Mem, p: impl crt::Bytes, zFunc: Ptr, pRc: Ptr) 
             let v4: i32 = Fts3Table::view(p.bytes(m, 560)).nColumn();
             if !(i < v4) { break 'L3; }
             let a5 = m.va(&[Va::P(zFunction)]);
-            fts3Appendf(m, pRc, zRet, Ptr::global(g::STR_s_73862b), a5);
+            fts3Appendf(m, pRc, zRet, Ptr::global(g::STR_s_ba1ca2), a5);
             i = i.wrapping_add(1);
         }
         let v6: Ptr = Fts3Table::view(p.bytes(m, 560)).zLanguageid();
         if !v6.is_null() {
             let a7 = m.va(&[]);
-            fts3Appendf(m, pRc, zRet, Ptr::global(g::STR_ba1ca2), a7);
+            fts3Appendf(m, pRc, zRet, Ptr::global(g::STR_9fa4ac), a7);
         }
         sqlite3_free(m, zFree);
         let v8: Ptr = m.ld(zRet);
@@ -190640,7 +190437,7 @@ pub fn fts3DeclareVtab(m: &mut Mem, mut pRc: impl crt::Place<i32>, p: impl crt::
                 let v3: Ptr = Fts3Table::view(p.bytes(m, 560)).zLanguageid();
                 v3
             } else {
-                Ptr::global(g::STR_langid_10b8d2)
+                Ptr::global(g::STR_langid_2ddbb6)
             };
             let zLanguageid: Ptr = v4;
             let v5: Ptr = Fts3Table::view(p.bytes(m, 560)).db();
@@ -190653,7 +190450,7 @@ pub fn fts3DeclareVtab(m: &mut Mem, mut pRc: impl crt::Place<i32>, p: impl crt::
             let v9: Ptr = Fts3Table::view(p.bytes(m, 560)).azColumn();
             let v10: Ptr = m.ld(v9.at(0i64, 8));
             let a11 = m.va(&[Va::P(v10)]);
-            let mut zCols: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_Q_2ddbb6), a11);
+            let mut zCols: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_Q_25ca67), a11);
             i = 1;
             'L13: loop {
                 let v15: bool = if !zCols.is_null() {
@@ -190784,7 +190581,7 @@ pub fn fts3Appendf(m: &mut Mem, pRc: Ptr, pz: Ptr, zFormat: Ptr, __va: Ptr) {
             if v4 {
                 let v5: Ptr = m.ld(pz);
                 let a6 = m.va(&[Va::P(v5), Va::P(z)]);
-                let z2: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_s_s_8586b0), a6);
+                let z2: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_s_s_669216), a6);
                 sqlite3_free(m, z);
                 z = z2;
             }
@@ -190967,7 +190764,7 @@ pub fn fts3CursorSeekStmt(m: &mut Mem, pCsr: Ptr) -> i32 {
             } else {
                 let v5: Ptr = m.view::<Fts3Table>(p).zReadExprlist();
                 let a6 = m.va(&[Va::P(v5)]);
-                zSql = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_s_WHERE_rowid_c9b967), a6);
+                zSql = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_s_WHERE_rowid_7e35c3), a6);
                 if !(!zSql.is_null()) {
                     return SQLITE_NOMEM;
                 }
@@ -192824,15 +192621,15 @@ pub fn fts3SnippetFunc(m: &mut Mem, mut pContext: impl crt::Bytes, nVal: i32, ap
     // Array of arguments
     let mut pTab: Ptr = Ptr::NULL;
     // Cursor handle passed through apVal[0]
-    let mut zStart: Ptr = Ptr::global(g::STR_b_9be790);
-    let mut zEnd: Ptr = Ptr::global(g::STR_b_fb00d2);
+    let mut zStart: Ptr = Ptr::global(g::STR_b_fb00d2);
+    let mut zEnd: Ptr = Ptr::global(g::STR_b_8befa4);
     let mut zEllipsis: Ptr = Ptr::global(g::STR_b_b);
     let mut iCol: i64 = -1;
     let mut nToken: i64 = 15;  // Default number of tokens in snippet
     // There must be at least one argument passed to this function (otherwise
     // ** the non-overloaded version would have been called instead of this one).
     if nVal > 6 {
-        sqlite3_result_error(m, pContext.re(), Ptr::global(g::STR_wrong_number_of_argument_719566), -1);
+        sqlite3_result_error(m, pContext.re(), Ptr::global(g::STR_wrong_number_of_argument_946480), -1);
         return;
     }
     let v1: Ptr = m.ld(apVal.at(0i64, 8));
@@ -199993,7 +199790,7 @@ pub fn jsonLookupStep(m: &mut Mem, mut pParse: impl crt::Bytes, mut iRoot: u32, 
             // Header of the label to be inserted
             let v53: u8 = JsonParse::view(pParse.bytes(m, 80)).eEdit();
             let v55: bool = if (v53 as i32) == JEDIT_AINS {
-                let v54: i32 = sqlite3_strglob(m, Ptr::global(g::STR_dfc17f), zPath.at((i as u64) as i64, 1));
+                let v54: i32 = sqlite3_strglob(m, Ptr::global(g::STR_f347c4), zPath.at((i as u64) as i64, 1));
                 (v54 != 0)
             } else {
                 false
@@ -202178,9 +201975,9 @@ pub fn jsonTranslateTextToBlob(m: &mut Mem, mut pParse: impl crt::Bytes, mut i: 
                                                                                                                                         JsonParse::view_mut(pParse.bytes_mut(m, 80)).set_hasNonstd(1);
                                                                                                                                         let v220: i8 = m.ld(z.at((i as u64) as i64, 1));
                                                                                                                                         if (((v220 as i32) == (b'-' as i32)) as i32) != 0 {
-                                                                                                                                            jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 6, Ptr::global(g::STR_9e999_85ae93));
+                                                                                                                                            jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 6, Ptr::global(g::STR_9e999_189477));
                                                                                                                                         } else {
-                                                                                                                                            jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_189477));
+                                                                                                                                            jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_e4ce7e));
                                                                                                                                         }
                                                                                                                                         let v225: u32 = i;
                                                                                                                                         let v227: i32 = sqlite3_strnicmp(m, z.at((i.wrapping_add(4) as u64) as i64, 1), Ptr::global(g::STR_inity), 5);
@@ -202443,7 +202240,7 @@ pub fn jsonTranslateTextToBlob(m: &mut Mem, mut pParse: impl crt::Bytes, mut i: 
                             }
                             let v309: i8 = m.view::<NanInfName>(Ptr::global(g::aNanInfName).at((k_2 as u64) as i64, 24)).eType();
                             if (v309 as i32) == JSONB_FLOAT {
-                                jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_189477));
+                                jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_e4ce7e));
                             } else {
                                 jsonBlobAppendOneByte(m, pParse.re(), JSONB_NULL as u8);
                             }
@@ -203561,7 +203358,7 @@ pub fn jsonTranslateBlobToText(m: &mut Mem, mut pParse: impl crt::Bytes, i: u32,
                                             }
                                             let v55: i8 = m.ld(zIn_2.at(0i64, 1));
                                             if (v55 as i32) == 34 {
-                                                jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_2ef8ab), 2);
+                                                jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_e6ab59), 2);
                                                 zIn_2 = zIn_2.at(1i32 as i64, 1);
                                                 sz2 = sz2.wrapping_sub(1);
                                                 break 'C49;
@@ -203606,7 +203403,7 @@ pub fn jsonTranslateBlobToText(m: &mut Mem, mut pParse: impl crt::Bytes, i: u32,
                                                             sz2 = 2;
                                                             break 'S64;
                                                         }
-                                                        jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_u00_334093), 4);
+                                                        jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_u00_8d3366), 4);
                                                         jsonAppendRawNZ(m, pOut, zIn_2.at(2i64, 1), 2);
                                                         zIn_2 = zIn_2.at(2i32 as i64, 1);
                                                         sz2 = sz2.wrapping_sub(2);
@@ -204864,7 +204661,7 @@ pub fn jsonFunctionArgToBlob(m: &mut Mem, mut ctx: impl crt::Bytes, pArg: Ptr, m
                 }
                 let v17: i8 = m.ld(z.at(0i64, 1));
                 if (v17 as i32) == (b'I' as i32) {
-                    jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_189477));
+                    jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 5, Ptr::global(g::STR_9e999_e4ce7e));
                 } else {
                     let v18: i8 = m.ld(z.at(0i64, 1));
                     let v20: bool = if (v18 as i32) == (b'-' as i32) {
@@ -204874,7 +204671,7 @@ pub fn jsonFunctionArgToBlob(m: &mut Mem, mut ctx: impl crt::Bytes, pArg: Ptr, m
                         false
                     };
                     if v20 {
-                        jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 6, Ptr::global(g::STR_9e999_85ae93));
+                        jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, 6, Ptr::global(g::STR_9e999_189477));
                     } else {
                         jsonBlobAppendNode(m, pParse.re(), JSONB_FLOAT as u8, n as u64, z);
                     }
@@ -205562,7 +205359,7 @@ pub fn jsonTranslateBlobToPrettyText(m: &mut Mem, mut pPretty: impl crt::Bytes, 
                         }
                         break 'L11;
                     }
-                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_322441), 2);
+                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_7c0c6e), 2);
                 }
                 jsonAppendChar(m, pOut, 10);
                 let v15: u32 = JsonPretty::view(pPretty.bytes(m, 32)).nIndent();
@@ -205594,12 +205391,12 @@ pub fn jsonTranslateBlobToPrettyText(m: &mut Mem, mut pPretty: impl crt::Bytes, 
                         m.view_mut::<JsonString>(pOut).set_eErr(((v21 as i32) | JSTRING_MALFORMED) as u8);
                         break 'L18;
                     }
-                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_7c0c6e), 2);
+                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_aea243), 2);
                     j = jsonTranslateBlobToPrettyText(m, pPretty.re(), j);
                     if j >= iEnd {
                         break 'L18;
                     }
-                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_322441), 2);
+                    jsonAppendRawNZ(m, pOut, Ptr::global(g::STR_7c0c6e), 2);
                 }
                 jsonAppendChar(m, pOut, 10);
                 let v23: u32 = JsonPretty::view(pPretty.bytes(m, 32)).nIndent();
@@ -205673,7 +205470,7 @@ pub fn jsonArrayCompute(m: &mut Mem, ctx: Ptr, isFinal: i32) {
     } else if (flags & JSON_BLOB) != 0 {
         sqlite3_result_blob(m, ctx, Ptr::global(g::jsonArrayCompute_emptyArray), 1, Ptr::NULL);
     } else {
-        sqlite3_result_text(m, ctx, Ptr::global(g::STR_9f2440), 2, Ptr::NULL);
+        sqlite3_result_text(m, ctx, Ptr::global(g::STR_2fd26f), 2, Ptr::NULL);
     }
     sqlite3_result_subtype(m, ctx, JSON_SUBTYPE);
 }
@@ -205687,7 +205484,7 @@ pub fn jsonObjectCompute(m: &mut Mem, ctx: Ptr, isFinal: i32) {
         let mut pStr: Ptr = sqlite3_aggregate_context(m, ctx, 0);
         if !pStr.is_null() {
             let pOgStr: Ptr = pStr;
-            jsonAppendRawNZ(m, pOgStr, Ptr::global(g::STR_2fd26f), 2);  // Ensure it is zero-terminated
+            jsonAppendRawNZ(m, pOgStr, Ptr::global(g::STR_0f4aab), 2);  // Ensure it is zero-terminated
             jsonStringTrimOneChar(m, pOgStr);  // Remove the zero terminator
             m.view_mut::<JsonString>(pStr).set_pCtx(ctx);
             let v3: u8 = m.view::<JsonString>(pStr).eErr();
@@ -205801,7 +205598,7 @@ pub fn jsonObjectCompute(m: &mut Mem, ctx: Ptr, isFinal: i32) {
         } else if (flags & JSON_BLOB) != 0 {
             sqlite3_result_blob(m, ctx, Ptr::global(g::jsonObjectCompute_emptyObject), 1, Ptr::NULL);
         } else {
-            sqlite3_result_text(m, ctx, Ptr::global(g::STR_0f4aab), 2, Ptr::NULL);
+            sqlite3_result_text(m, ctx, Ptr::global(g::STR_1465de), 2, Ptr::NULL);
         }
         sqlite3_result_subtype(m, ctx, JSON_SUBTYPE);
     })
@@ -206090,7 +205887,7 @@ pub fn jsonEachFilter(m: &mut Mem, cur: Ptr, idxNum: i32, idxStr: impl crt::Plac
         i = v37;
         m.view_mut::<JsonEachCursor>(p).set_eType(0u8);
         m.view_mut::<JsonEachCursor>(p).set_nRoot(1u32);
-        jsonAppendRaw(m, p.add(JsonEachCursor::path), Ptr::global(g::STR_08ded0), 1);
+        jsonAppendRaw(m, p.add(JsonEachCursor::path), Ptr::global(g::STR_8274a1), 1);
     }
     m.view_mut::<JsonEachCursor>(p).set_nParent(0u32);
     let n: u32 = jsonbPayloadSize(m, p.add(JsonEachCursor::sParse), i, &mut sz);
@@ -206496,7 +206293,7 @@ pub fn jsonAppendPathName(m: &mut Mem, p: Ptr) {
             let v3: u32 = m.view::<JsonEachCursor>(p).nParent();
             let v4: i64 = m.view::<JsonParent>(v2.at((v3.wrapping_sub(1) as u64) as i64, 24)).iKey();
             let a5 = m.va(&[Va::I(v4 as i64)]);
-            jsonPrintf(m, 30, p.add(JsonEachCursor::path), Ptr::global(g::STR_lld_8274a1), a5);
+            jsonPrintf(m, 30, p.add(JsonEachCursor::path), Ptr::global(g::STR_lld_539167), a5);
         } else {
             let mut i: u32 = 0;
             let mut sz: u32 = 0;
@@ -206533,7 +206330,7 @@ pub fn jsonAppendPathName(m: &mut Mem, p: Ptr) {
                 let v17: u32 = m.view::<JsonEachCursor>(p).i();
                 let v18: u8 = m.ld(v16.at((v17 as u64) as i64, 1));
                 let eLabel: u8 = ((v18 as i32) & 15) as u8;
-                jsonAppendRaw(m, p.add(JsonEachCursor::path), Ptr::global(g::STR_516e59), 2);
+                jsonAppendRaw(m, p.add(JsonEachCursor::path), Ptr::global(g::STR_17a952), 2);
                 i = 0;
                 while i < sz {
                     let mut c: i8 = m.ld(z.at((i as u64) as i64, 1));
@@ -206552,7 +206349,7 @@ pub fn jsonAppendPathName(m: &mut Mem, p: Ptr) {
                 jsonStringTerminate(m, p.add(JsonEachCursor::path));
             } else {
                 let a23 = m.va(&[Va::U(sz as u64), Va::P(z)]);
-                jsonPrintf(m, sz.wrapping_add(2) as i32, p.add(JsonEachCursor::path), Ptr::global(g::STR_s_539167), a23);
+                jsonPrintf(m, sz.wrapping_add(2) as i32, p.add(JsonEachCursor::path), Ptr::global(g::STR_s_160ec6), a23);
             }
         }
     })
@@ -206724,9 +206521,9 @@ pub fn rtreeCheckTable(m: &mut Mem, db: Ptr, zDb: Ptr, zTab: Ptr, mut pzReport: 
                 rtreeCheckNode(m, check, 0, Ptr::NULL, 1);
             }
             let v15: i32 = m.view::<RtreeCheck>(check).nLeaf();
-            rtreeCheckCount(m, check, Ptr::global(g::STR_rowid_3b033d), v15 as i64);
+            rtreeCheckCount(m, check, Ptr::global(g::STR_rowid_17b12e), v15 as i64);
             let v16: i32 = m.view::<RtreeCheck>(check).nNonLeaf();
-            rtreeCheckCount(m, check, Ptr::global(g::STR_parent_17b12e), v16 as i64);
+            rtreeCheckCount(m, check, Ptr::global(g::STR_parent_1a4f7c), v16 as i64);
         }
         // Finalize SQL statements used by the integrity-check
         let v17: Ptr = m.view::<RtreeCheck>(check).pGetNode();
@@ -206796,7 +206593,7 @@ pub fn rtreeCheckAppendMsg(m: &mut Mem, pCheck: Ptr, zFmt: Ptr, __va: Ptr) {
             } else {
                 let v5: Ptr = m.view::<RtreeCheck>(pCheck).zReport();
                 let v6: Ptr = m.view::<RtreeCheck>(pCheck).zReport();
-                let a7 = m.va(&[Va::P(v5), Va::P((if (!v6.is_null()) { Ptr::global(g::STR_13d388) } else { Ptr::global(g::STR_21) })), Va::P(z)]);
+                let a7 = m.va(&[Va::P(v5), Va::P((if (!v6.is_null()) { Ptr::global(g::STR_c86ef2) } else { Ptr::global(g::STR_21) })), Va::P(z)]);
                 let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_z_s_z), a7);
                 m.view_mut::<RtreeCheck>(pCheck).set_zReport(v8);
                 let v9: Ptr = m.view::<RtreeCheck>(pCheck).zReport();
@@ -206888,7 +206685,7 @@ pub fn rtreeCheckCount(m: &mut Mem, pCheck: Ptr, zTbl: Ptr, nExpect: i64) {
             let v2: Ptr = m.view::<RtreeCheck>(pCheck).zDb();
             let v3: Ptr = m.view::<RtreeCheck>(pCheck).zTab();
             let a4 = m.va(&[Va::P(v2), Va::P(v3), Va::P(zTbl)]);
-            let pCount: Ptr = rtreeCheckPrepare(m, pCheck, Ptr::global(g::STR_SELECT_count_FROM_Q_q_s_c69108), a4);
+            let pCount: Ptr = rtreeCheckPrepare(m, pCheck, Ptr::global(g::STR_SELECT_count_FROM_Q_q_s_18c03a), a4);
             if !pCount.is_null() {
                 let v6: i32 = sqlite3_step(m, pCount);
                 if v6 == SQLITE_ROW {
@@ -207010,7 +206807,7 @@ pub fn rtreeCheckCellCoord(m: &mut Mem, pCheck: Ptr, iNode: i64, iCell: i32, pCe
             };
             if v8 != 0 {
                 let a9 = m.va(&[Va::I(i as i64), Va::I(iCell as i64), Va::I(iNode as i64)]);
-                rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Dimension_d_of_cell_d_on_21c324), a9);
+                rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Dimension_d_of_cell_d_on_3721cc), a9);
             }
             if !pParent.is_null() {
                 readCoord(m, pParent.at((4i32.wrapping_mul(2i32)).wrapping_mul(i) as i64, 1), &mut p1);
@@ -207042,7 +206839,7 @@ pub fn rtreeCheckCellCoord(m: &mut Mem, pCheck: Ptr, iNode: i64, iCell: i32, pCe
                 };
                 if v22 {
                     let a23 = m.va(&[Va::I(i as i64), Va::I(iCell as i64), Va::I(iNode as i64)]);
-                    rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Dimension_d_of_cell_d_on_3721cc), a23);
+                    rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Dimension_d_of_cell_d_on_deeb01), a23);
                 }
             }
             i = i.wrapping_add(1);
@@ -207086,12 +206883,12 @@ pub fn rtreeCheckMapping(m: &mut Mem, pCheck: Ptr, bLeaf: i32, iKey: i64, iVal: 
         sqlite3_bind_int64(m, pStmt, 1, iKey);
         let rc: i32 = sqlite3_step(m, pStmt);
         if rc == SQLITE_DONE {
-            let a10 = m.va(&[Va::I(iKey as i64), Va::I(iVal as i64), Va::P((if (bLeaf != 0) { Ptr::global(g::STR_rowid_930de9) } else { Ptr::global(g::STR_parent_5af912) }))]);
+            let a10 = m.va(&[Va::I(iKey as i64), Va::I(iVal as i64), Va::P((if (bLeaf != 0) { Ptr::global(g::STR_rowid_5af912) } else { Ptr::global(g::STR_parent_893bef) }))]);
             rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Mapping_lld_lld_missing), a10);
         } else if rc == SQLITE_ROW {
             let ii: i64 = sqlite3_column_int64(m, pStmt, 0);
             if ii != iVal {
-                let a12 = m.va(&[Va::I(iKey as i64), Va::I(ii as i64), Va::P((if (bLeaf != 0) { Ptr::global(g::STR_rowid_930de9) } else { Ptr::global(g::STR_parent_5af912) })), Va::I(iKey as i64), Va::I(iVal as i64)]);
+                let a12 = m.va(&[Va::I(iKey as i64), Va::I(ii as i64), Va::P((if (bLeaf != 0) { Ptr::global(g::STR_rowid_5af912) } else { Ptr::global(g::STR_parent_893bef) })), Va::I(iKey as i64), Va::I(iVal as i64)]);
                 rtreeCheckAppendMsg(m, pCheck, Ptr::global(g::STR_Found_lld_lld_in_s_table), a12);
             }
         }
@@ -208145,7 +207942,7 @@ pub fn rtreeInit(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: Ptr, mut ppVt
                     let v23: u64 = nName as u64;
                     m.memcpy(v21, v22, v23 as u64);
                     let v24: Ptr = m.view::<Rtree>(pRtree).zNodeName();
-                    m.memcpy(v24.at(nName as i64, 1), Ptr::global(g::STR_node_087649), 6u64 as u64);
+                    m.memcpy(v24.at(nName as i64, 1), Ptr::global(g::STR_node_9a8f2c), 6u64 as u64);
                     // Create/Connect to the underlying relational database schema. If
                     // ** that is successful, call sqlite3_declare_vtab() to configure
                     // ** the r-tree table schema.
@@ -208167,7 +207964,7 @@ pub fn rtreeInit(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: Ptr, mut ppVt
                             let v35: Ptr = pSql;
                             let v36: i32 = rtreeTokenLength(m, zArg.at(1i32 as i64, 1));
                             let a37 = m.va(&[Va::I(v36 as i64), Va::P(zArg.at(1i32 as i64, 1))]);
-                            sqlite3_str_appendf(m, v35, Ptr::global(g::STR_s_a2ca51), a37);
+                            sqlite3_str_appendf(m, v35, Ptr::global(g::STR_s_e63407), a37);
                         } else {
                             let v38: u16 = m.view::<Rtree>(pRtree).nAux();
                             if (v38 as i32) > 0 {
@@ -208185,7 +207982,7 @@ pub fn rtreeInit(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: Ptr, mut ppVt
                         ii = ii.wrapping_add(1);
                     }
                     let a44 = m.va(&[]);
-                    sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_776f31), a44);
+                    sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_246cbb), a44);
                     zSql = sqlite3_str_finish(m, pSql);
                     if !(!zSql.is_null()) {
                         rc = SQLITE_NOMEM;
@@ -208443,7 +208240,7 @@ pub fn rtreeSqlInit(m: &mut Mem, pRtree: Ptr, db: Ptr, zDb: Ptr, zPrefix: Ptr, i
                     let v28: u16 = m.view::<Rtree>(pRtree).nAux();
                     if !(ii_2 < (v28 as i32)) { break 'L27; }
                     if ii_2 != 0 {
-                        sqlite3_str_append(m, p_2, Ptr::global(g::STR_0f0a6d), 1);
+                        sqlite3_str_append(m, p_2, Ptr::global(g::STR_47c032), 1);
                     }
                     let v29: u8 = m.view::<Rtree>(pRtree).nAuxNotNull();
                     if ii_2 < (v29 as i32) {
@@ -211445,7 +211242,7 @@ pub fn geopolyJsonFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, arg
             let mut i: i32 = 0;
             let db: Ptr = sqlite3_context_db_handle(m, context.re());
             let x: Ptr = sqlite3_str_new(m, db);
-            sqlite3_str_append(m, x, Ptr::global(g::STR_0abfef), 1);
+            sqlite3_str_append(m, x, Ptr::global(g::STR_2d2045), 1);
             i = 0;
             'L6: loop {
                 let v7: i32 = m.view::<GeoPoly>(p).nVertex();
@@ -211453,13 +211250,13 @@ pub fn geopolyJsonFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, arg
                 let v8: f32 = m.ld(p.add(GeoPoly::a).at(i.wrapping_mul(2) as i64, 4));
                 let v9: f32 = m.ld(p.add(GeoPoly::a).at(i.wrapping_mul(2).wrapping_add(1) as i64, 4));
                 let a10 = m.va(&[Va::F((v8 as f64) as f64), Va::F((v9 as f64) as f64)]);
-                sqlite3_str_appendf(m, x, Ptr::global(g::STR_0_17g_0_17g_fc417f), a10);
+                sqlite3_str_appendf(m, x, Ptr::global(g::STR_0_17g_0_17g_c14801), a10);
                 i = i.wrapping_add(1);
             }
             let v11: f32 = m.ld(p.add(GeoPoly::a).at((0i32.wrapping_mul(2i32)) as i64, 4));
             let v12: f32 = m.ld(p.add(GeoPoly::a).at((0i32.wrapping_mul(2i32)).wrapping_add(1) as i64, 4));
             let a13 = m.va(&[Va::F((v11 as f64) as f64), Va::F((v12 as f64) as f64)]);
-            sqlite3_str_appendf(m, x, Ptr::global(g::STR_0_17g_0_17g_c14801), a13);
+            sqlite3_str_appendf(m, x, Ptr::global(g::STR_0_17g_0_17g_598b24), a13);
             sqlite3_result_str(m, context.re(), x, SQLITE_FINISH);
             sqlite3_free(m, p);
         }
@@ -211513,7 +211310,7 @@ pub fn geopolySvgFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv
                 };
                 if v18 {
                     let a19 = m.va(&[Va::P(z)]);
-                    sqlite3_str_appendf(m, x, Ptr::global(g::STR_s_9139a2), a19);
+                    sqlite3_str_appendf(m, x, Ptr::global(g::STR_s_9e431c), a19);
                 }
                 i = i.wrapping_add(1);
             }
@@ -213692,7 +213489,7 @@ pub fn geopolyInit(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: Ptr, mut pp
                     let v23: u64 = nName as u64;
                     m.memcpy(v21, v22, v23 as u64);
                     let v24: Ptr = m.view::<Rtree>(pRtree).zNodeName();
-                    m.memcpy(v24.at(nName as i64, 1), Ptr::global(g::STR_node_087649), 6u64 as u64);
+                    m.memcpy(v24.at(nName as i64, 1), Ptr::global(g::STR_node_9a8f2c), 6u64 as u64);
                     // Create/Connect to the underlying relational database schema. If
                     // ** that is successful, call sqlite3_declare_vtab() to configure
                     // ** the r-tree table schema.
@@ -213707,11 +213504,11 @@ pub fn geopolyInit(m: &mut Mem, db: Ptr, pAux: Ptr, argc: i32, argv: Ptr, mut pp
                         m.view_mut::<Rtree>(pRtree).set_nAux(v28.wrapping_add(1));
                         let v29: Ptr = m.ld(argv.at(ii as i64, 8));
                         let a30 = m.va(&[Va::P(v29)]);
-                        sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_s_bfcbde), a30);
+                        sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_s_f381d1), a30);
                         ii = ii.wrapping_add(1);
                     }
                     let a31 = m.va(&[]);
-                    sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_776f31), a31);
+                    sqlite3_str_appendf(m, pSql, Ptr::global(g::STR_246cbb), a31);
                     zSql = sqlite3_str_finish(m, pSql);
                     if !(!zSql.is_null()) {
                         rc = SQLITE_NOMEM;
@@ -214614,7 +214411,7 @@ pub fn sessionSelectFindNew(m: &mut Mem, zDb1: Ptr, zDb2: Ptr, bRowid: i32, zTbl
         // Pick rows in this db only
         // But not in this one
         // Table name
-        let zSel: Ptr = if (bRowid != 0) { Ptr::global(g::STR_rowid_5ef239) } else { Ptr::global(g::STR_35e7cd) };
+        let zSel: Ptr = if (bRowid != 0) { Ptr::global(g::STR_rowid_7bd6ef) } else { Ptr::global(g::STR_5b60fa) };
         let a1 = m.va(&[Va::P(zSel), Va::P(zDb1), Va::P(zTbl), Va::P(zDb2), Va::P(zTbl), Va::P(zExpr)]);
         let zRet: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_s_FROM_w_w_WHERE), a1);
         return zRet;
@@ -215679,7 +215476,7 @@ pub fn sessionPrepareDfltStmt(m: &mut Mem, db: Ptr, pTab: impl crt::Bytes, mut p
             };
             let zDflt: Ptr = v8;
             let a9 = m.va(&[Va::P(zSep), Va::P(zDflt)]);
-            sessionAppendPrintf(m, sql, rc, Ptr::global(g::STR_s_s_8586b0), a9);
+            sessionAppendPrintf(m, sql, rc, Ptr::global(g::STR_s_s_669216), a9);
             zSep = Ptr::global(g::STR_35693d);
             ii = ii.wrapping_add(1);
         }
@@ -216047,7 +215844,7 @@ pub fn sessionExprCompareOther(m: &mut Mem, nCol: i32, zDb1: Ptr, zDb2: Ptr, zTa
                 let v4: Ptr = m.ld(azCol.at(i as i64, 8));
                 let a5 = m.va(&[Va::P(zRet), Va::P(zSep), Va::P(zDb1), Va::P(zTab), Va::P(v3), Va::P(zDb2), Va::P(zTab), Va::P(v4)]);
                 zRet = sqlite3_mprintf(m, Ptr::global(g::STR_z_s_w_w_w_IS_NOT_w_w_w), a5);
-                zSep = Ptr::global(g::STR_OR_d8e87c);
+                zSep = Ptr::global(g::STR_OR_f9dfad);
                 if zRet.is_null() {
                     break 'L1;
                 }
@@ -216177,7 +215974,7 @@ pub fn sessionSelectStmt(m: &mut Mem, db: Ptr, bIgnoreNoop: i32, zDb: Ptr, zTab:
         pkfield = m.ld_rec::<16>(Ptr::global(g::const_sessionSelectStmt_pkfield));
         m.memcpy(pkvar, Ptr::global(g::const_sessionSelectStmt_pkvar), 16);
         m.memcpy(exact, Ptr::global(g::const_sessionSelectStmt_exact), 16);
-        sessionAppendStr(m, nooptest, Ptr::global(g::STR_1_1cfb5a), rc);
+        sessionAppendStr(m, nooptest, Ptr::global(g::STR_1_d35f80), rc);
         let v1: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_sqlite_stat1), zTab);
         if 0 == v1 {
             sessionAppendStr(m, nooptest, Ptr::global(g::STR_AND_6_OR_3_IS_stat), rc);
@@ -216201,7 +215998,7 @@ pub fn sessionSelectStmt(m: &mut Mem, db: Ptr, bIgnoreNoop: i32, zDb: Ptr, zTab:
                     let v6: Ptr = m.ld(azCol.at(i as i64, 8));
                     sessionAppendIdent(m, &mut pkfield, v6, rc);
                     let a7 = m.va(&[Va::I(i.wrapping_add(1) as i64)]);
-                    sessionAppendPrintf(m, pkvar, rc, Ptr::global(g::STR_d_e901fe), a7);
+                    sessionAppendPrintf(m, pkvar, rc, Ptr::global(g::STR_d_14cc74), a7);
                     let v8: Ptr = m.ld(azCol.at(i as i64, 8));
                     let v9: Ptr = m.ld(azCol.at(i as i64, 8));
                     let a10 = m.va(&[Va::P(v8), Va::I(i.wrapping_add(1) as i64), Va::P(v9), Va::I(i.wrapping_add(1) as i64)]);
@@ -217742,7 +217539,7 @@ pub fn sessionChangesetApply(m: &mut Mem, db: Ptr, pIter: Ptr, xFilter: Ptr, xFi
             rc = sqlite3_exec(m, db, Ptr::global(g::STR_SAVEPOINT_changeset_appl), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         }
         if rc == SQLITE_OK {
-            rc = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_127a79), Ptr::NULL, Ptr::NULL, Ptr::NULL);
+            rc = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_59ddd4), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         }
         'L9: loop {
             let v11: bool = if rc == SQLITE_OK {
@@ -217926,7 +217723,7 @@ pub fn sessionChangesetApply(m: &mut Mem, db: Ptr, pIter: Ptr, xFilter: Ptr, xFi
                 }
             }
         }
-        let rc2: i32 = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_0473a5), Ptr::NULL, Ptr::NULL, Ptr::NULL);
+        let rc2: i32 = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_c1fe64), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         if rc == SQLITE_OK {
             rc = rc2;
         }
@@ -218280,7 +218077,7 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
             let v5: Ptr = m.view::<SessionApplyCtx>(p).azCol();
             let v6: Ptr = m.ld(v5.at(i as i64, 8));
             sessionAppendIdent(m, &mut buf, v6, &mut rc);
-            sessionAppendStr(m, &mut buf, Ptr::global(g::STR_357123), &mut rc);
+            sessionAppendStr(m, &mut buf, Ptr::global(g::STR_af4840), &mut rc);
             sessionAppendInteger(m, &mut buf, i.wrapping_add(1), &mut rc);
             zSep = Ptr::global(g::STR_AND_9ebbaa);
         }
@@ -218288,10 +218085,10 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
     }
     let v7: i32 = m.view::<SessionApplyCtx>(p).nCol();
     if nPk < v7 {
-        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_AND_af4840), &mut rc);
+        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_AND_13e704), &mut rc);
         let v8: i32 = m.view::<SessionApplyCtx>(p).nCol();
         sessionAppendInteger(m, &mut buf, v8.wrapping_add(1), &mut rc);
-        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_OR_d8e87c), &mut rc);
+        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_OR_f9dfad), &mut rc);
         zSep = Ptr::global(g::STR_21);
         i = 0;
         'L9: loop {
@@ -218306,7 +218103,7 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
                 sessionAppendIdent(m, &mut buf, v14, &mut rc);
                 sessionAppendStr(m, &mut buf, Ptr::global(g::STR_IS), &mut rc);
                 sessionAppendInteger(m, &mut buf, i.wrapping_add(1), &mut rc);
-                zSep = Ptr::global(g::STR_AND_d47972);
+                zSep = Ptr::global(g::STR_AND_227476);
             }
             i = i.wrapping_add(1);
         }
@@ -218358,7 +218155,7 @@ pub fn sessionInsertRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
     'L5: loop {
         let v6: i32 = m.view::<SessionApplyCtx>(p).nCol();
         if !(i < v6) { break 'L5; }
-        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_ba1ca2), &mut rc);
+        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_9fa4ac), &mut rc);
         i = i.wrapping_add(1);
     }
     sessionAppendStr(m, &mut buf, Ptr::global(g::STR_e898d8), &mut rc);
@@ -218628,7 +218425,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                                 zRand = Ptr::global(g::STR_unhex_hex_random);
                             }
                             _ => {
-                                zRand = Ptr::global(g::STR_random_ba0a45);
+                                zRand = Ptr::global(g::STR_random_203ef1);
                             }
                         }
                         let v20: i32 = SessionBuffer::view(&randset).nBuf();
@@ -218638,7 +218435,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                         let v21: Ptr = m.view::<SessionApplyCtx>(pApply).azCol();
                         let v22: Ptr = m.ld(v21.at(ii as i64, 8));
                         sessionAppendIdent(m, &mut randset, v22, rc);
-                        sessionAppendStr(m, &mut randset, Ptr::global(g::STR_203ef1), rc);
+                        sessionAppendStr(m, &mut randset, Ptr::global(g::STR_c6e010), rc);
                         sessionAppendStr(m, &mut randset, zRand, rc);
                     }
                     let v23: i32 = m.view::<SessionBuffer>(upset).nBuf();
@@ -218649,7 +218446,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                     let v25: Ptr = m.ld(v24.at(ii as i64, 8));
                     sessionAppendIdent(m, upset, v25, rc);
                     let a26 = m.va(&[Va::I(ii.wrapping_add(1) as i64)]);
-                    sessionAppendPrintf(m, upset, rc, Ptr::global(g::STR_d_c6e010), a26);
+                    sessionAppendPrintf(m, upset, rc, Ptr::global(g::STR_d_752bda), a26);
                 }
             }
             ii = ii.wrapping_add(1);
@@ -219419,7 +219216,7 @@ pub fn sessionUpdateFind(m: &mut Mem, pIter: impl crt::Bytes, p: Ptr, bPatchset:
                         let v49: Ptr = m.view::<SessionApplyCtx>(p).azCol();
                         let v50: Ptr = m.ld(v49.at(ii as i64, 8));
                         sessionAppendIdent(m, &mut buf, v50, &mut rc);
-                        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_357123), &mut rc);
+                        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_af4840), &mut rc);
                         sessionAppendInteger(m, &mut buf, ii.wrapping_mul(2).wrapping_add(1), &mut rc);
                         zSep = Ptr::global(g::STR_35693d);
                     }
@@ -221862,7 +221659,7 @@ pub fn fts5IntegrityMethod(m: &mut Mem, pVtab: Ptr, zSchema: Ptr, zTabname: Ptr,
         if v5.is_null() && (rc != SQLITE_OK) {
             if (rc & 255) == SQLITE_CORRUPT {
                 let a6 = m.va(&[Va::P(zSchema), Va::P(zTabname)]);
-                let v7: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_malformed_inverted_index_5eb7ea), a6);
+                let v7: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_malformed_inverted_index_7eb4ae), a6);
                 m.st(pzErr, v7);
                 let v8: Ptr = m.ld(pzErr);
                 rc = if (!v8.is_null()) { SQLITE_OK } else { SQLITE_NOMEM };
@@ -221871,7 +221668,7 @@ pub fn fts5IntegrityMethod(m: &mut Mem, pVtab: Ptr, zSchema: Ptr, zTabname: Ptr,
                 let v10: Ptr = zTabname;
                 let v11: Ptr = sqlite3_errstr(m, rc);
                 let a12 = m.va(&[Va::P(v9), Va::P(v10), Va::P(v11)]);
-                let v13: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_unable_to_validate_the_i_7eb4ae), a12);
+                let v13: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_unable_to_validate_the_i_2e34de), a12);
                 m.st(pzErr, v13);
             }
         } else if (rc & 255) == SQLITE_CORRUPT {
@@ -222630,7 +222427,7 @@ pub fn sqlite3Fts5ConfigParse(m: &mut Mem, pGlobal: Ptr, db: Ptr, nArg: i32, azA
             let mut zTail: Ptr = Ptr::NULL;
             let v61: i32 = m.view::<Fts5Config>(pRet).eContent();
             if v61 == FTS5_CONTENT_NORMAL {
-                zTail = Ptr::global(g::STR_content_5682fa);
+                zTail = Ptr::global(g::STR_content_7de61b);
             } else {
                 let v63: bool = if bUnindexed != 0 {
                     let v62: i32 = m.view::<Fts5Config>(pRet).bContentlessUnindexed();
@@ -222640,7 +222437,7 @@ pub fn sqlite3Fts5ConfigParse(m: &mut Mem, pGlobal: Ptr, db: Ptr, nArg: i32, azA
                 };
                 if v63 {
                     m.view_mut::<Fts5Config>(pRet).set_eContent(FTS5_CONTENT_UNINDEXED);
-                    zTail = Ptr::global(g::STR_content_5682fa);
+                    zTail = Ptr::global(g::STR_content_7de61b);
                 } else {
                     let v64: i32 = m.view::<Fts5Config>(pRet).bColumnsize();
                     if v64 != 0 {
@@ -222891,7 +222688,7 @@ pub fn sqlite3Fts5StorageOpen(m: &mut Mem, pConfig: Ptr, pIndex: Ptr, bCreate: i
                 }
                 zDefn = sqlite3_str_finish(m, pDefn);
                 if !zDefn.is_null() {
-                    rc = sqlite3Fts5CreateTable(m, pConfig, Ptr::global(g::STR_content_5682fa), zDefn, 0, pzErr.re());
+                    rc = sqlite3Fts5CreateTable(m, pConfig, Ptr::global(g::STR_content_7de61b), zDefn, 0, pzErr.re());
                     sqlite3_free(m, zDefn);
                 } else {
                     rc = SQLITE_NOMEM;
@@ -222904,10 +222701,10 @@ pub fn sqlite3Fts5StorageOpen(m: &mut Mem, pConfig: Ptr, pIndex: Ptr, bCreate: i
                 false
             };
             if v28 {
-                let mut zCols: Ptr = Ptr::global(g::STR_id_INTEGER_PRIMARY_KEY_s_b6da20);
+                let mut zCols: Ptr = Ptr::global(g::STR_id_INTEGER_PRIMARY_KEY_s_8b0cac);
                 let v29: i32 = m.view::<Fts5Config>(pConfig).bContentlessDelete();
                 if v29 != 0 {
-                    zCols = Ptr::global(g::STR_id_INTEGER_PRIMARY_KEY_s_8b0cac);
+                    zCols = Ptr::global(g::STR_id_INTEGER_PRIMARY_KEY_s_79c7f9);
                 }
                 rc = sqlite3Fts5CreateTable(m, pConfig, Ptr::global(g::STR_docsize), zCols, 0, pzErr.re());
             }
@@ -222937,7 +222734,7 @@ pub fn sqlite3Fts5ConfigDeclareVtab(m: &mut Mem, pConfig: impl crt::Bytes) -> i3
         let mut i: i32 = 0;
         m.st(rc, SQLITE_OK);
         let a1 = m.va(&[]);
-        let mut zSql: Ptr = sqlite3Fts5Mprintf(m, rc, Ptr::global(g::STR_CREATE_TABLE_x_cd2e16), a1);
+        let mut zSql: Ptr = sqlite3Fts5Mprintf(m, rc, Ptr::global(g::STR_CREATE_TABLE_x_ca3cc2), a1);
         i = 0;
         'L3: loop {
             let v5: bool = if !zSql.is_null() {
@@ -223329,7 +223126,7 @@ pub fn fts5ConfigParseSpecial(m: &mut Mem, pConfig: Ptr, zCmd: Ptr, zArg: Ptr, m
             let v56: i32 = m.ld(rc);
             return v56;
         }
-        let v57: i32 = sqlite3_strnicmp(m, Ptr::global(g::STR_content_5682fa), zCmd, nCmd);
+        let v57: i32 = sqlite3_strnicmp(m, Ptr::global(g::STR_content_7de61b), zCmd, nCmd);
         if v57 == 0 {
             let v58: i32 = m.view::<Fts5Config>(pConfig).eContent();
             if v58 != FTS5_CONTENT_NORMAL {
@@ -223590,7 +223387,7 @@ pub fn fts5ConfigMakeExprlist(m: &mut Mem, mut p: impl crt::Bytes) -> i32 {
         m.memcpy(buf, Ptr::global(g::const_fts5ConfigMakeExprlist_buf), 16);
         let v1: Ptr = Fts5Config::view(p.bytes(m, 264)).zContentRowid();
         let a2 = m.va(&[Va::P(v1)]);
-        sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_Q_b75480), a2);
+        sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_Q_b8021d), a2);
         let v3: i32 = Fts5Config::view(p.bytes(m, 264)).eContent();
         if v3 != FTS5_CONTENT_NONE {
             i = 0;
@@ -223602,7 +223399,7 @@ pub fn fts5ConfigMakeExprlist(m: &mut Mem, mut p: impl crt::Bytes) -> i32 {
                     let v7: Ptr = Fts5Config::view(p.bytes(m, 264)).azCol();
                     let v8: Ptr = m.ld(v7.at(i as i64, 8));
                     let a9 = m.va(&[Va::P(v8)]);
-                    sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_Q_b8021d), a9);
+                    sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_Q_f919bf), a9);
                 } else {
                     let v10: i32 = Fts5Config::view(p.bytes(m, 264)).eContent();
                     let v13: bool = if v10 == FTS5_CONTENT_NORMAL {
@@ -223617,7 +223414,7 @@ pub fn fts5ConfigMakeExprlist(m: &mut Mem, mut p: impl crt::Bytes) -> i32 {
                         sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_c_d), a14);
                     } else {
                         let a15 = m.va(&[]);
-                        sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_NULL_ba395c), a15);
+                        sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_NULL_b4c481), a15);
                     }
                 }
                 i = i.wrapping_add(1);
@@ -223642,7 +223439,7 @@ pub fn fts5ConfigMakeExprlist(m: &mut Mem, mut p: impl crt::Bytes) -> i32 {
                     sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_T_l_d), a23);
                 } else {
                     let a24 = m.va(&[]);
-                    sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_NULL_ba395c), a24);
+                    sqlite3Fts5BufferAppendPrintf(m, rc, buf, Ptr::global(g::STR_NULL_b4c481), a24);
                 }
                 i = i.wrapping_add(1);
             }
@@ -224492,7 +224289,7 @@ pub fn fts5StructureWrite(m: &mut Mem, p: Ptr, pStruct: Ptr) {
             if v7 > 0 {
                 let v8: Ptr = Fts5Buffer::view(&buf).p();
                 let v9: i32 = Fts5Buffer::view(&buf).n();
-                m.memcpy(v8.at(v9 as i64, 1), Ptr::global(g::STR_15df79), 4u64 as u64);
+                m.memcpy(v8.at(v9 as i64, 1), Ptr::global(g::STR_cfc344), 4u64 as u64);
                 let v10: i32 = Fts5Buffer::view(&buf).n();
                 Fts5Buffer::view_mut(&mut buf).set_n(v10.wrapping_add(4));
             }
@@ -224914,7 +224711,7 @@ pub fn fts5StorageGetStmt(m: &mut Mem, p: Ptr, eStmt: i32, mut ppStmt: impl crt:
                             ((v30 as i32) != 0)
                         };
                         if v31 {
-                            let a32 = m.va(&[Va::P(zBind), Va::P((if (!zBind.is_null()) { Ptr::global(g::STR_0f0a6d) } else { Ptr::global(g::STR_21) })), Va::I(i.wrapping_add(1) as i64)]);
+                            let a32 = m.va(&[Va::P(zBind), Va::P((if (!zBind.is_null()) { Ptr::global(g::STR_47c032) } else { Ptr::global(g::STR_21) })), Va::I(i.wrapping_add(1) as i64)]);
                             zBind = sqlite3Fts5Mprintf(m, rc, Ptr::global(g::STR_z_s_d), a32);
                         }
                         i = i.wrapping_add(1);
@@ -224961,7 +224758,7 @@ pub fn fts5StorageGetStmt(m: &mut Mem, p: Ptr, eStmt: i32, mut ppStmt: impl crt:
                     let v52: Ptr = m.view::<Fts5Config>(pC).zDb();
                     let v53: Ptr = m.view::<Fts5Config>(pC).zName();
                     let v54: i32 = m.view::<Fts5Config>(pC).bContentlessDelete();
-                    let a55 = m.va(&[Va::P(v52), Va::P(v53), Va::P((if (v54 != 0) { Ptr::global(g::STR_993485) } else { Ptr::global(g::STR_21) }))]);
+                    let a55 = m.va(&[Va::P(v52), Va::P(v53), Va::P((if (v54 != 0) { Ptr::global(g::STR_7b1814) } else { Ptr::global(g::STR_21) }))]);
                     zSql = sqlite3_mprintf(m, v51, a55);
                 }
                 FTS5_STMT_LOOKUP_DOCSIZE => {
@@ -224969,7 +224766,7 @@ pub fn fts5StorageGetStmt(m: &mut Mem, p: Ptr, eStmt: i32, mut ppStmt: impl crt:
                     let v58: i32 = m.view::<Fts5Config>(pC).bContentlessDelete();
                     let v59: Ptr = m.view::<Fts5Config>(pC).zDb();
                     let v60: Ptr = m.view::<Fts5Config>(pC).zName();
-                    let a61 = m.va(&[Va::P((if (v58 != 0) { Ptr::global(g::STR_origin_7b1814) } else { Ptr::global(g::STR_21) })), Va::P(v59), Va::P(v60)]);
+                    let a61 = m.va(&[Va::P((if (v58 != 0) { Ptr::global(g::STR_origin_cd2e16) } else { Ptr::global(g::STR_21) })), Va::P(v59), Va::P(v60)]);
                     zSql = sqlite3_mprintf(m, v57, a61);
                 }
                 _ => {
@@ -225091,7 +224888,7 @@ pub fn sqlite3Fts5ConfigSetValue(m: &mut Mem, pConfig: Ptr, zKey: Ptr, pVal: Ptr
                     m.view_mut::<Fts5Config>(pConfig).set_nHashSize(nHashSize);
                 }
             } else {
-                let v7: i32 = sqlite3_stricmp(m, zKey, Ptr::global(g::STR_automerge_bc9d24));
+                let v7: i32 = sqlite3_stricmp(m, zKey, Ptr::global(g::STR_automerge_bf6e90));
                 if 0 == v7 {
                     let mut nAutomerge: i32 = -1;
                     let v8: i32 = sqlite3_value_numeric_type(m, pVal);
@@ -225174,7 +224971,7 @@ pub fn sqlite3Fts5ConfigSetValue(m: &mut Mem, pConfig: Ptr, zKey: Ptr, pVal: Ptr
                                         bBadkey = 1;
                                     }
                                 } else {
-                                    let v24: i32 = sqlite3_stricmp(m, zKey, Ptr::global(g::STR_secure_delete_fb62d0));
+                                    let v24: i32 = sqlite3_stricmp(m, zKey, Ptr::global(g::STR_secure_delete_4aa924));
                                     if 0 == v24 {
                                         let mut bVal: i32 = -1;
                                         let v25: i32 = sqlite3_value_numeric_type(m, pVal);
@@ -225401,7 +225198,7 @@ pub fn sqlite3Fts5DropAll(m: &mut Mem, pConfig: impl crt::Bytes) -> i32 {
         let v6: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zDb();
         let v7: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zName();
         let a8 = m.va(&[Va::P(v2), Va::P(v3), Va::P(v4), Va::P(v5), Va::P(v6), Va::P(v7)]);
-        let mut rc: i32 = fts5ExecPrintf(m, v1, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_b52b2c), a8);
+        let mut rc: i32 = fts5ExecPrintf(m, v1, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_5a81c7), a8);
         let v11: bool = if rc == SQLITE_OK {
             let v10: i32 = Fts5Config::view(pConfig.bytes(m, 264)).bColumnsize();
             (v10 != 0)
@@ -225413,7 +225210,7 @@ pub fn sqlite3Fts5DropAll(m: &mut Mem, pConfig: impl crt::Bytes) -> i32 {
             let v13: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zDb();
             let v14: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zName();
             let a15 = m.va(&[Va::P(v13), Va::P(v14)]);
-            rc = fts5ExecPrintf(m, v12, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_5a81c7), a15);
+            rc = fts5ExecPrintf(m, v12, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_fbb73d), a15);
         }
         if rc == SQLITE_OK {
             let v17: i32 = Fts5Config::view(pConfig.bytes(m, 264)).eContent();
@@ -225428,7 +225225,7 @@ pub fn sqlite3Fts5DropAll(m: &mut Mem, pConfig: impl crt::Bytes) -> i32 {
                 let v21: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zDb();
                 let v22: Ptr = Fts5Config::view(pConfig.bytes(m, 264)).zName();
                 let a23 = m.va(&[Va::P(v21), Va::P(v22)]);
-                rc = fts5ExecPrintf(m, v20, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_fbb73d), a23);
+                rc = fts5ExecPrintf(m, v20, Ptr::NULL, Ptr::global(g::STR_DROP_TABLE_IF_EXISTS_Q_q_79aa72), a23);
             }
         }
         return rc;
@@ -225879,7 +225676,7 @@ pub fn fts5ExtractExprText(m: &mut Mem, pConfig: Ptr, pVal: Ptr, mut pzText: imp
             let v2: i32 = sqlite3Fts5DecodeLocaleValue(m, pVal, &mut pText, &mut nText, &mut pLoc, &mut nLoc);
             m.st(rc, v2);
             let a3 = m.va(&[Va::I(nText as i64), Va::P(pText)]);
-            let v4: Ptr = sqlite3Fts5Mprintf(m, rc, Ptr::global(g::STR_s_873197), a3);
+            let v4: Ptr = sqlite3Fts5Mprintf(m, rc, Ptr::global(g::STR_s_f3ba10), a3);
             pzText.set(m, v4);
             let v5: i32 = m.ld(rc);
             if v5 == SQLITE_OK {
@@ -226614,7 +226411,7 @@ pub fn fts5ExprGetToken(m: &mut Mem, pParse: Ptr, mut pz: impl crt::Place<Ptr>, 
                 let v24: i32 = Fts5Token::view(pToken.bytes(m, 16)).n();
                 let v27: bool = if v24 == 2 {
                     let v25: Ptr = Fts5Token::view(pToken.bytes(m, 16)).p();
-                    let v26: i32 = crt::c::memcmp(m, v25, Ptr::global(g::STR_OR_ae3860), 2);
+                    let v26: i32 = crt::c::memcmp(m, v25, Ptr::global(g::STR_OR_c6a8a0), 2);
                     (v26 == 0)
                 } else {
                     false
@@ -226636,7 +226433,7 @@ pub fn fts5ExprGetToken(m: &mut Mem, pParse: Ptr, mut pz: impl crt::Place<Ptr>, 
                 let v32: i32 = Fts5Token::view(pToken.bytes(m, 16)).n();
                 let v35: bool = if v32 == 3 {
                     let v33: Ptr = Fts5Token::view(pToken.bytes(m, 16)).p();
-                    let v34: i32 = crt::c::memcmp(m, v33, Ptr::global(g::STR_AND_c6a8a0), 3);
+                    let v34: i32 = crt::c::memcmp(m, v33, Ptr::global(g::STR_AND_3d1b8f), 3);
                     (v34 == 0)
                 } else {
                     false
@@ -231795,7 +231592,7 @@ pub fn fts5StructureDecode(m: &mut Mem, pData: Ptr, nData: i32, mut piCookie: im
     }
     i = 4;
     // Check if this is a V2 structure record. Set bStructureV2 if it is.
-    let v2: i32 = crt::c::memcmp(m, pData.at(i as i64, 1), Ptr::global(g::STR_15df79), 4);
+    let v2: i32 = crt::c::memcmp(m, pData.at(i as i64, 1), Ptr::global(g::STR_cfc344), 4);
     if 0 == v2 {
         i = i.wrapping_add(4);
         bStructureV2 = 1;
@@ -232413,7 +232210,7 @@ pub fn fts5SetupTokendataIter(m: &mut Mem, p: Ptr, pToken: Ptr, nToken: i32, pCo
             let v9: i32 = m.view::<Fts5Buffer>(pSmall).n();
             let v10: Ptr = m.view::<Fts5Buffer>(pSmall).p();
             sqlite3Fts5BufferSet(m, p.add(Fts5Index::rc), &mut bSeek, v9, v10);
-            sqlite3Fts5BufferAppendBlob(m, p.add(Fts5Index::rc), &mut bSeek, 1, Ptr::global(g::STR_2106));
+            sqlite3Fts5BufferAppendBlob(m, p.add(Fts5Index::rc), &mut bSeek, 1, Ptr::global(g::STR_2107));
         } else {
             sqlite3Fts5BufferSet(m, p.add(Fts5Index::rc), &mut bSeek, nToken, pToken);
         }
@@ -233493,7 +233290,7 @@ pub fn fts5FlushSecureDelete(m: &mut Mem, p: Ptr, pStruct: Ptr, zTerm: Ptr, nTer
             let v5: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v6: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a7 = m.va(&[Va::P(v5), Va::P(v6), Va::I(FTS5_CURRENT_VERSION_SECUREDELETE as i64)]);
-            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_REPLACE_INTO_Q_q_config_189063), a7);
+            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_REPLACE_INTO_Q_q_config_e57b86), a7);
             fts5IndexPrepareStmt(m, v4, &mut pStmt, v8);
             let v9: i32 = m.view::<Fts5Index>(p).rc();
             if v9 == SQLITE_OK {
@@ -235150,7 +234947,7 @@ pub fn fts5SecureDeleteIdxEntry(m: &mut Mem, p: Ptr, iSegid: i32, iPgno: i32) {
                 let v6: Ptr = m.view::<Fts5Index>(p).pConfig();
                 let v7: Ptr = m.view::<Fts5Config>(v6).zName();
                 let a8 = m.va(&[Va::P(v5), Va::P(v7)]);
-                let v9: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_DELETE_FROM_q_q_idx_WHER_832e69), a8);
+                let v9: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_DELETE_FROM_q_q_idx_WHER_1bf5d9), a8);
                 fts5IndexPrepareStmt(m, v2, v3, v9);
             }
             let v10: i32 = m.view::<Fts5Index>(p).rc();
@@ -235868,7 +235665,7 @@ pub fn fts5DataRemoveSegment(m: &mut Mem, p: Ptr, pSeg: impl crt::Bytes) {
             let v8: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v9: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a10 = m.va(&[Va::P(v8), Va::P(v9)]);
-            let v11: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_DELETE_FROM_q_q_idx_WHER_1bf5d9), a10);
+            let v11: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_DELETE_FROM_q_q_idx_WHER_0a17e2), a10);
             fts5IndexPrepareStmt(m, v6, v7, v11);
         }
         let v12: i32 = m.view::<Fts5Index>(p).rc();
@@ -236485,7 +236282,7 @@ pub fn fts5IdxNextStmt(m: &mut Mem, p: Ptr) -> Ptr {
             let v5: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v6: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a7 = m.va(&[Va::P(v5), Va::P(v6)]);
-            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_pgno_FROM_q_q_idx_238970), a7);
+            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_pgno_FROM_q_q_idx_a4fd88), a7);
             fts5IndexPrepareStmt(m, v3, v4, v8);
         }
         let v9: Ptr = m.view::<Fts5Index>(p).pIdxNextSelect();
@@ -237093,7 +236890,7 @@ pub fn fts5IdxSelectStmt(m: &mut Mem, p: Ptr) -> Ptr {
             let v5: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v6: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a7 = m.va(&[Va::P(v5), Va::P(v6)]);
-            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_pgno_FROM_q_q_idx_a4fd88), a7);
+            let v8: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_pgno_FROM_q_q_idx_950862), a7);
             fts5IndexPrepareStmt(m, v3, v4, v8);
         }
         let v9: Ptr = m.view::<Fts5Index>(p).pIdxSelect();
@@ -241694,13 +241491,13 @@ pub fn fts5SpecialInsert(m: &mut Mem, pTab: Ptr, zCmd: Ptr, pVal: Ptr) -> i32 {
                     let v13: Ptr = m.view::<Fts5FullTable>(pTab).pStorage();
                     rc = sqlite3Fts5StorageOptimize(m, v13);
                 } else {
-                    let v15: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_merge_81dfbe), zCmd);
+                    let v15: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_merge_4d83a1), zCmd);
                     if 0 == v15 {
                         let nMerge: i32 = sqlite3_value_int(m, pVal);
                         let v17: Ptr = m.view::<Fts5FullTable>(pTab).pStorage();
                         rc = sqlite3Fts5StorageMerge(m, v17, nMerge);
                     } else {
-                        let v19: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_integrity_check_1ce81e), zCmd);
+                        let v19: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_integrity_check_60f56c), zCmd);
                         if 0 == v19 {
                             let iArg: i32 = sqlite3_value_int(m, pVal);
                             let v21: Ptr = m.view::<Fts5FullTable>(pTab).pStorage();
@@ -242200,7 +241997,7 @@ pub fn sqlite3Fts5StorageDeleteAll(m: &mut Mem, p: Ptr) -> i32 {
             let v14: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v15: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a16 = m.va(&[Va::P(v14), Va::P(v15)]);
-            rc = fts5ExecPrintf(m, v13, Ptr::NULL, Ptr::global(g::STR_DELETE_FROM_Q_q_docsize_a0a3d0), a16);
+            rc = fts5ExecPrintf(m, v13, Ptr::NULL, Ptr::global(g::STR_DELETE_FROM_Q_q_docsize_e146c7), a16);
         }
         let v19: bool = if rc == SQLITE_OK {
             let v18: i32 = m.view::<Fts5Config>(pConfig).eContent();
@@ -242213,7 +242010,7 @@ pub fn sqlite3Fts5StorageDeleteAll(m: &mut Mem, p: Ptr) -> i32 {
             let v21: Ptr = m.view::<Fts5Config>(pConfig).zDb();
             let v22: Ptr = m.view::<Fts5Config>(pConfig).zName();
             let a23 = m.va(&[Va::P(v21), Va::P(v22)]);
-            rc = fts5ExecPrintf(m, v20, Ptr::NULL, Ptr::global(g::STR_DELETE_FROM_Q_q_content_e146c7), a23);
+            rc = fts5ExecPrintf(m, v20, Ptr::NULL, Ptr::global(g::STR_DELETE_FROM_Q_q_content_769d13), a23);
         }
         // Reinitialize the %_data table. This call creates the initial structure
         // ** and averages records. The cookie value is incremented first so that the
@@ -242553,7 +242350,7 @@ pub fn sqlite3Fts5StorageIntegrity(m: &mut Mem, p: Ptr, iArg: i32) -> i32 {
             };
             if v63 {
                 let mut nRow: i64 = 0;
-                rc = fts5StorageCount(m, p, Ptr::global(g::STR_content_5682fa), &mut nRow);
+                rc = fts5StorageCount(m, p, Ptr::global(g::STR_content_7de61b), &mut nRow);
                 let v66: bool = if rc == SQLITE_OK {
                     let v65: i64 = m.view::<Fts5Storage>(p).nTotalRow();
                     (nRow != v65)
@@ -243487,7 +243284,7 @@ pub fn fts5StorageCount(m: &mut Mem, p: impl crt::Bytes, zSuffix: Ptr, mut pnRow
         let v2: Ptr = m.view::<Fts5Config>(pConfig).zDb();
         let v3: Ptr = m.view::<Fts5Config>(pConfig).zName();
         let a4 = m.va(&[Va::P(v2), Va::P(v3), Va::P(zSuffix)]);
-        let zSql: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_count_FROM_Q_q_s_769d13), a4);
+        let zSql: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_count_FROM_Q_q_s_995eef), a4);
         if zSql.is_null() {
             rc = SQLITE_NOMEM;
         } else {
@@ -243593,7 +243390,7 @@ pub fn sqlite3Fts5IndexIntegrityCheck(m: &mut Mem, p: Ptr, cksum: u64, bUseCksum
                 let v17: Ptr = m.view::<Fts5Iter>(pIter).aFirst();
                 let v18: u16 = m.view::<Fts5CResult>(v17.at(1i64, 4)).iFirst();
                 fts5SegiterPoslist(m, p, pIter.add(Fts5Iter::aSeg).at((v18 as u64) as i64, 128), Ptr::NULL, poslist);
-                sqlite3Fts5BufferAppendBlob(m, p.add(Fts5Index::rc), poslist, 4, Ptr::global(g::STR_2125));
+                sqlite3Fts5BufferAppendBlob(m, p.add(Fts5Index::rc), poslist, 4, Ptr::global(g::STR_2126));
                 'L19: loop {
                     let v20: Ptr = m.view::<Fts5Buffer>(poslist).p();
                     let v21: i32 = m.view::<Fts5Buffer>(poslist).n();
@@ -244927,7 +244724,7 @@ pub fn sqlite3Fts5StorageRename(m: &mut Mem, mut pStorage: impl crt::Bytes, zNam
         (v5 != 0)
     };
     if v6 {
-        fts5StorageRenameOne(m, pConfig, &mut rc, Ptr::global(g::STR_content_5682fa), zName);
+        fts5StorageRenameOne(m, pConfig, &mut rc, Ptr::global(g::STR_content_7de61b), zName);
     }
     return rc;
 }
@@ -245124,7 +244921,7 @@ pub fn fts5SnippetFunction(m: &mut Mem, pApi: Ptr, pFts: Ptr, mut pCtx: impl crt
         m.st(nColSize, 0i32);  // Total size of iBestCol in tokens
         // Used to find the beginnings of sentences
         if nVal != 5 {
-            let zErr: Ptr = Ptr::global(g::STR_wrong_number_of_argument_719566);
+            let zErr: Ptr = Ptr::global(g::STR_wrong_number_of_argument_946480);
             sqlite3_result_error(m, pCtx.re(), zErr, -1);
             return;
         }
@@ -245400,7 +245197,7 @@ pub fn fts5HighlightFunction(m: &mut Mem, pApi: Ptr, pFts: Ptr, mut pCtx: impl c
         // Number of values in apVal[] array
         // Array of trailing arguments
         if nVal != 3 {
-            let zErr: Ptr = Ptr::global(g::STR_wrong_number_of_argument_8e8636);
+            let zErr: Ptr = Ptr::global(g::STR_wrong_number_of_argument_e556f6);
             sqlite3_result_error(m, pCtx.re(), zErr, -1);
             return;
         }
@@ -245581,7 +245378,7 @@ pub fn fts5GetLocaleFunction(m: &mut Mem, pApi: impl crt::Bytes, pFts: Ptr, mut 
         m.st(nLocale, 0i32);
         // xColumnLocale() must be available
         if nVal != 1 {
-            let z: Ptr = Ptr::global(g::STR_wrong_number_of_argument_e556f6);
+            let z: Ptr = Ptr::global(g::STR_wrong_number_of_argument_dc2a19);
             sqlite3_result_error(m, pCtx.re(), z, -1);
             return;
         }
@@ -245817,7 +245614,7 @@ pub fn fts5HighlightAppend(m: &mut Mem, mut pRc: impl crt::Place<i32>, mut p: im
             }
             let v3: Ptr = HighlightContext::view(p.bytes(m, 104)).zOut();
             let a4 = m.va(&[Va::P(v3), Va::I(n as i64), Va::P(z)]);
-            let v5: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_z_s_52b65e), a4);
+            let v5: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_z_s_8e8636), a4);
             HighlightContext::view_mut(p.bytes_mut(m, 104)).set_zOut(v5);
             let v6: Ptr = HighlightContext::view(p.bytes(m, 104)).zOut();
             if v6.is_null() {
@@ -246258,12 +246055,12 @@ pub fn fts5UnicodeCreate(m: &mut Mem, pUnused: Ptr, azArg: Ptr, nArg: i32, mut p
                     }
                 } else {
                     let v23: Ptr = m.ld(azArg.at(i as i64, 8));
-                    let v24: i32 = sqlite3_stricmp(m, v23, Ptr::global(g::STR_tokenchars_670846));
+                    let v24: i32 = sqlite3_stricmp(m, v23, Ptr::global(g::STR_tokenchars_669221));
                     if 0 == v24 {
                         rc = fts5UnicodeAddExceptions(m, p, zArg, 1);
                     } else {
                         let v26: Ptr = m.ld(azArg.at(i as i64, 8));
-                        let v27: i32 = sqlite3_stricmp(m, v26, Ptr::global(g::STR_separators_669221));
+                        let v27: i32 = sqlite3_stricmp(m, v26, Ptr::global(g::STR_separators_7ec02a));
                         if 0 == v27 {
                             rc = fts5UnicodeAddExceptions(m, p, zArg, 0);
                         } else {
@@ -246719,12 +246516,12 @@ pub fn fts5AsciiCreate(m: &mut Mem, pUnused: Ptr, azArg: Ptr, nArg: i32, mut ppO
             while (rc == SQLITE_OK) && (i < nArg) {
                 let zArg: Ptr = m.ld(azArg.at(i.wrapping_add(1) as i64, 8));
                 let v5: Ptr = m.ld(azArg.at(i as i64, 8));
-                let v6: i32 = sqlite3_stricmp(m, v5, Ptr::global(g::STR_tokenchars_670846));
+                let v6: i32 = sqlite3_stricmp(m, v5, Ptr::global(g::STR_tokenchars_669221));
                 if 0 == v6 {
                     fts5AsciiAddExceptions(m, p, zArg, 1);
                 } else {
                     let v7: Ptr = m.ld(azArg.at(i as i64, 8));
-                    let v8: i32 = sqlite3_stricmp(m, v7, Ptr::global(g::STR_separators_669221));
+                    let v8: i32 = sqlite3_stricmp(m, v7, Ptr::global(g::STR_separators_7ec02a));
                     if 0 == v8 {
                         fts5AsciiAddExceptions(m, p, zArg, 0);
                     } else {
@@ -249775,7 +249572,7 @@ pub fn fts5VocabTableType(m: &mut Mem, zType: Ptr, mut pzErr: impl crt::Place<Pt
             if v2 == 0 {
                 peType.set(m, FTS5_VOCAB_COL);
             } else {
-                let v3: i32 = sqlite3_stricmp(m, zCopy, Ptr::global(g::STR_row_a3e4ac));
+                let v3: i32 = sqlite3_stricmp(m, zCopy, Ptr::global(g::STR_row_9fa557));
                 if v3 == 0 {
                     peType.set(m, FTS5_VOCAB_ROW);
                 } else {
@@ -274358,2191 +274155,2192 @@ pub mod g {
     pub const STR_MAX_WORKER_THREADS_8: u32 = 1331;
     pub const STR_MUTEX_PTHREADS: u32 = 1332;
     pub const STR_OMIT_LOAD_EXTENSION: u32 = 1333;
-    pub const STR_STRICT_SUBTYPE: u32 = 1334;
-    pub const STR_SYSTEM_MALLOC: u32 = 1335;
-    pub const STR_TEMP_STORE_1: u32 = 1336;
-    pub const STR_THREADSAFE_1: u32 = 1337;
-    pub const STR_now: u32 = 1338;
-    pub const STR_subsec: u32 = 1339;
-    pub const STR_subsecond: u32 = 1340;
-    pub const STR_40f_21a_21d: u32 = 1341;
-    pub const STR_20c_20e: u32 = 1342;
-    pub const STR_20e: u32 = 1343;
-    pub const STR_20b_20e: u32 = 1344;
-    pub const STR_auto: u32 = 1345;
-    pub const STR_end_of: u32 = 1346;
-    pub const STR_month: u32 = 1347;
-    pub const STR_year: u32 = 1348;
-    pub const STR_day: u32 = 1349;
-    pub const STR_localtime: u32 = 1350;
-    pub const STR_utc: u32 = 1351;
-    pub const STR_weekday: u32 = 1352;
-    pub const STR_start_of: u32 = 1353;
-    pub const STR_40f: u32 = 1354;
-    pub const STR_50f: u32 = 1355;
-    pub const STR_40f_20a_20d: u32 = 1356;
-    pub const STR_50f_20a_20d: u32 = 1357;
-    pub const aXformType: u32 = 1358;
-    pub const STR_local_time_unavailable: u32 = 1359;
-    pub const STR_02d: u32 = 1360;
-    pub const STR_2d: u32 = 1361;
-    pub const STR_06_3f: u32 = 1362;
-    pub const STR_02d_02d_b89e46: u32 = 1363;
-    pub const STR_03d: u32 = 1364;
-    pub const STR_PM: u32 = 1365;
-    pub const STR_pm: u32 = 1366;
-    pub const STR_AM: u32 = 1367;
-    pub const STR_am: u32 = 1368;
-    pub const STR_02d_02d_22a3d8: u32 = 1369;
-    pub const STR_3f: u32 = 1370;
-    pub const STR_02d_02d_02d: u32 = 1371;
-    pub const STR_04d_20a9f9: u32 = 1372;
+    pub const STR_OMIT_LOOKASIDE: u32 = 1334;
+    pub const STR_STRICT_SUBTYPE: u32 = 1335;
+    pub const STR_SYSTEM_MALLOC: u32 = 1336;
+    pub const STR_TEMP_STORE_1: u32 = 1337;
+    pub const STR_THREADSAFE_1: u32 = 1338;
+    pub const STR_now: u32 = 1339;
+    pub const STR_subsec: u32 = 1340;
+    pub const STR_subsecond: u32 = 1341;
+    pub const STR_40f_21a_21d: u32 = 1342;
+    pub const STR_20c_20e: u32 = 1343;
+    pub const STR_20e: u32 = 1344;
+    pub const STR_20b_20e: u32 = 1345;
+    pub const STR_auto: u32 = 1346;
+    pub const STR_end_of: u32 = 1347;
+    pub const STR_month: u32 = 1348;
+    pub const STR_year: u32 = 1349;
+    pub const STR_day: u32 = 1350;
+    pub const STR_localtime: u32 = 1351;
+    pub const STR_utc: u32 = 1352;
+    pub const STR_weekday: u32 = 1353;
+    pub const STR_start_of: u32 = 1354;
+    pub const STR_40f: u32 = 1355;
+    pub const STR_50f: u32 = 1356;
+    pub const STR_40f_20a_20d: u32 = 1357;
+    pub const STR_50f_20a_20d: u32 = 1358;
+    pub const aXformType: u32 = 1359;
+    pub const STR_local_time_unavailable: u32 = 1360;
+    pub const STR_02d: u32 = 1361;
+    pub const STR_2d: u32 = 1362;
+    pub const STR_06_3f: u32 = 1363;
+    pub const STR_02d_02d_427493: u32 = 1364;
+    pub const STR_03d: u32 = 1365;
+    pub const STR_PM: u32 = 1366;
+    pub const STR_pm: u32 = 1367;
+    pub const STR_AM: u32 = 1368;
+    pub const STR_am: u32 = 1369;
+    pub const STR_02d_02d_35f781: u32 = 1370;
+    pub const STR_3f: u32 = 1371;
+    pub const STR_02d_02d_02d: u32 = 1372;
     pub const STR_04d_d32a25: u32 = 1373;
-    pub const STR_c_04d_02d_02d_02d_02d_06: u32 = 1374;
-    pub const STR_failed_to_allocate_u_byt_ef373e: u32 = 1375;
-    pub const STR_failed_memory_resize_u_t: u32 = 1376;
-    pub const mem5: u32 = 1377;
-    pub const STR_failed_to_allocate_u_byt_f7f09e: u32 = 1378;
-    pub const STR_922337203685477580: u32 = 1379;
-    pub const STR_API_call_with_s_database: u32 = 1380;
-    pub const posixIoMethods: u32 = 1381;
-    pub const aSyscall: u32 = 1382;
-    pub const STR_cannot_fstat_db_file_s: u32 = 1383;
-    pub const STR_file_unlinked_while_open: u32 = 1384;
-    pub const STR_multiple_links_to_file_s: u32 = 1385;
-    pub const STR_file_renamed_while_open: u32 = 1386;
-    pub const STR_open: u32 = 1387;
-    pub const STR_close: u32 = 1388;
-    pub const STR_getcwd: u32 = 1389;
-    pub const STR_stat: u32 = 1390;
-    pub const STR_fstat: u32 = 1391;
-    pub const STR_ftruncate: u32 = 1392;
-    pub const STR_fcntl: u32 = 1393;
-    pub const STR_read: u32 = 1394;
-    pub const STR_pread: u32 = 1395;
-    pub const STR_pread64: u32 = 1396;
-    pub const STR_write: u32 = 1397;
-    pub const STR_pwrite: u32 = 1398;
-    pub const STR_pwrite64: u32 = 1399;
-    pub const STR_fchmod: u32 = 1400;
-    pub const STR_fallocate: u32 = 1401;
-    pub const STR_unlink: u32 = 1402;
-    pub const STR_openDirectory: u32 = 1403;
-    pub const STR_mkdir: u32 = 1404;
-    pub const STR_rmdir: u32 = 1405;
-    pub const STR_fchown: u32 = 1406;
-    pub const STR_geteuid: u32 = 1407;
-    pub const STR_mmap: u32 = 1408;
-    pub const STR_munmap: u32 = 1409;
-    pub const STR_mremap: u32 = 1410;
-    pub const STR_getpagesize: u32 = 1411;
-    pub const STR_readlink: u32 = 1412;
-    pub const STR_lstat: u32 = 1413;
-    pub const STR_ioctl: u32 = 1414;
-    pub const STR_attempt_to_open_s_as_fil: u32 = 1415;
-    pub const STR_dev_null: u32 = 1416;
-    pub const STR_os_unix_c_d_d_s_s_s: u32 = 1417;
-    pub const inodeList: u32 = 1418;
-    pub const STR_full_fsync: u32 = 1419;
-    pub const STR_s_etilqs_llx_c: u32 = 1420;
-    pub const STR_SQLITE_TMPDIR: u32 = 1421;
-    pub const STR_TMPDIR: u32 = 1422;
-    pub const STR_var_tmp: u32 = 1423;
-    pub const STR_usr_tmp: u32 = 1424;
-    pub const STR_tmp: u32 = 1425;
-    pub const STR_s_shm: u32 = 1426;
-    pub const STR_readonly_shm: u32 = 1427;
-    pub const randomnessPid: u32 = 1428;
-    pub const STR_psow: u32 = 1429;
-    pub const nolockIoMethods: u32 = 1430;
-    pub const dotlockIoMethods: u32 = 1431;
-    pub const STR_s_lock: u32 = 1432;
-    pub const STR_modeof: u32 = 1433;
-    pub const STR_fsync: u32 = 1434;
-    pub const STR_dev_urandom: u32 = 1435;
-    pub const memdb_io_methods: u32 = 1436;
-    pub const memdb_g: u32 = 1437;
-    pub const STR_memdb_p_lld: u32 = 1438;
-    pub const STR_memdb: u32 = 1439;
-    pub const STR_recovered_d_pages_from_s: u32 = 1440;
-    pub const aJournalMagic: u32 = 1441;
-    pub const STR_mj: u32 = 1442;
-    pub const STR_cannot_limit_WAL_size_s: u32 = 1443;
-    pub const STR_recovered_d_frames_from: u32 = 1444;
-    pub const zMagicHeader: u32 = 1445;
-    pub const STR_3bdff6: u32 = 1446;
-    pub const STR_failed_to_get_page_u: u32 = 1447;
-    pub const STR_freelist_leaf_count_too: u32 = 1448;
-    pub const STR_s_is_u_but_should_be_u: u32 = 1449;
-    pub const STR_size: u32 = 1450;
-    pub const STR_overflow_list_length: u32 = 1451;
-    pub const STR_invalid_page_number_u: u32 = 1452;
-    pub const STR_2nd_reference_to_page_u: u32 = 1453;
-    pub const STR_13d388: u32 = 1454;
-    pub const STR_Failed_to_read_ptrmap_ke: u32 = 1455;
-    pub const STR_Bad_ptr_map_entry_key_u: u32 = 1456;
-    pub const STR_Tree_u_page_u: u32 = 1457;
-    pub const STR_unable_to_get_the_page_e: u32 = 1458;
-    pub const STR_btree_depth_exceeds_d: u32 = 1459;
-    pub const STR_btreeInitPage_returns_er: u32 = 1460;
-    pub const STR_free_space_corruption: u32 = 1461;
-    pub const STR_Tree_u_page_u_cell_u: u32 = 1462;
-    pub const STR_Tree_u_page_u_right_chil: u32 = 1463;
-    pub const STR_Offset_u_out_of_range_u: u32 = 1464;
-    pub const STR_Extends_off_end_of_page: u32 = 1465;
-    pub const STR_Bad_cell_header_size: u32 = 1466;
-    pub const STR_Rowid_lld_out_of_order: u32 = 1467;
-    pub const STR_Child_page_depth_differs: u32 = 1468;
-    pub const STR_Multiple_uses_for_byte_u: u32 = 1469;
-    pub const STR_Fragmentation_of_u_bytes: u32 = 1470;
-    pub const STR_unknown_database_s_c11c71: u32 = 1471;
-    pub const STR_destination_database_is: u32 = 1472;
-    pub const STR_0_ca03bd: u32 = 1473;
-    pub const STR_g_9c71d5: u32 = 1474;
-    pub const STR_s_s_8586b0: u32 = 1475;
-    pub const STR_FOREIGN_KEY_constraint_f: u32 = 1476;
-    pub const STR_4c_s_16c: u32 = 1477;
-    pub const STR_MJ_delete_s: u32 = 1478;
-    pub const STR_MJ_collide_s: u32 = 1479;
-    pub const STR_mj_06X9_02X: u32 = 1480;
-    pub const STR_API_called_with_finalize: u32 = 1481;
-    pub const STR_API_called_with_NULL_pre: u32 = 1482;
-    pub const iExplainColNames16: u32 = 1483;
-    pub const azExplainColNames16data: u32 = 1484;
-    pub const azExplainColNames8: u32 = 1485;
-    pub const STR_addr: u32 = 1486;
-    pub const STR_opcode: u32 = 1487;
-    pub const STR_p1: u32 = 1488;
-    pub const STR_p2: u32 = 1489;
-    pub const STR_p3: u32 = 1490;
-    pub const STR_p4: u32 = 1491;
-    pub const STR_p5: u32 = 1492;
-    pub const STR_comment: u32 = 1493;
-    pub const STR_id: u32 = 1494;
-    pub const STR_parent_b4a4e5: u32 = 1495;
-    pub const STR_notused: u32 = 1496;
-    pub const STR_detail: u32 = 1497;
-    pub const STR_s_84d0f8: u32 = 1498;
-    pub const STR_unknown_trigger: u32 = 1499;
-    pub const STR_statement_aborts_at_d_s: u32 = 1500;
-    pub const STR_cannot_open_value_of_typ: u32 = 1501;
-    pub const STR_no_such_rowid_lld: u32 = 1502;
-    pub const STR_CREATE_TABLE_x_addr_INT: u32 = 1503;
-    pub const STR_CREATE_TABLE_x_type_TEXT: u32 = 1504;
-    pub const STR_stmt_pointer: u32 = 1505;
-    pub const STR_argument_to_s_is_not_a_v: u32 = 1506;
-    pub const STR_schema_change: u32 = 1507;
-    pub const STR_FK: u32 = 1508;
-    pub const STR_r_s_BY_term_out_of_range: u32 = 1509;
-    pub const STR_the_operator: u32 = 1510;
-    pub const STR_second_argument_to_T_mus: u32 = 1511;
-    pub const STR_not_authorized_to_use_fu: u32 = 1512;
-    pub const STR_non_deterministic_functi: u32 = 1513;
-    pub const STR_T_may_not_be_used_as_a_w: u32 = 1514;
-    pub const STR_window: u32 = 1515;
-    pub const STR_aggregate: u32 = 1516;
-    pub const STR_misuse_of_s_function_T: u32 = 1517;
-    pub const STR_no_such_function_T: u32 = 1518;
-    pub const STR_wrong_number_of_argument_0a7011: u32 = 1519;
-    pub const STR_FILTER_may_not_be_used_w: u32 = 1520;
-    pub const STR_subqueries: u32 = 1521;
-    pub const STR_parameters: u32 = 1522;
-    pub const STR_partial_index_WHERE_clau: u32 = 1523;
-    pub const STR_index_expressions: u32 = 1524;
-    pub const STR_CHECK_constraints: u32 = 1525;
-    pub const STR_generated_columns: u32 = 1526;
-    pub const STR_s_prohibited_in_s: u32 = 1527;
-    pub const STR_35e7cd: u32 = 1528;
-    pub const STR_excluded: u32 = 1529;
-    pub const STR_misuse_of_aliased_aggreg: u32 = 1530;
-    pub const STR_misuse_of_aliased_window: u32 = 1531;
-    pub const STR_double_quoted_string_lit: u32 = 1532;
-    pub const STR_no_such_column: u32 = 1533;
-    pub const STR_ambiguous_column_name: u32 = 1534;
-    pub const STR_s_s_s_s: u32 = 1535;
-    pub const STR_s_s_should_this_be_a_str: u32 = 1536;
-    pub const STR_HAVING_clause_on_a_non_a: u32 = 1537;
-    pub const STR_ORDER: u32 = 1538;
-    pub const STR_GROUP: u32 = 1539;
-    pub const STR_aggregate_functions_are: u32 = 1540;
-    pub const STR_r_ORDER_BY_term_does_not: u32 = 1541;
-    pub const STR_last_entry_in_d: u32 = 1542;
-    pub const STR_first_entry_in_d: u32 = 1543;
-    pub const STR_s_expr_column_d: u32 = 1544;
-    pub const STR_0x: u32 = 1545;
-    pub const STR_hex_literal_too_big_s_T: u32 = 1546;
-    pub const STR_skip_left_operand: u32 = 1547;
-    pub const STR_skip_right_operand: u32 = 1548;
-    pub const STR_numeric: u32 = 1549;
-    pub const STR_flexnum: u32 = 1550;
-    pub const STR_none: u32 = 1551;
-    pub const STR_begin_IN_expr: u32 = 1552;
-    pub const STR_end_IN_expr: u32 = 1553;
-    pub const STR_more_than_d_aggregate_te: u32 = 1554;
-    pub const STR_table_s_may_not_be_alter: u32 = 1555;
-    pub const STR_SELECT_1_FROM_w_sqlite_m: u32 = 1556;
-    pub const STR_SELECT_1_FROM_temp_sqlit: u32 = 1557;
-    pub const STR_cannot_s_rowid_alias_s: u32 = 1558;
-    pub const STR_SELECT_sqlite_fail_Q_1_F: u32 = 1559;
-    pub const STR_s_873197: u32 = 1560;
-    pub const STR_virtual_table: u32 = 1561;
-    pub const STR_rename_columns_of: u32 = 1562;
-    pub const STR_drop_column_from: u32 = 1563;
-    pub const STR_edit_constraints_of: u32 = 1564;
-    pub const STR_cannot_s_s_s: u32 = 1565;
-    pub const STR_UPDATE_w_sqlite_master_S_465339: u32 = 1566;
-    pub const STR_UPDATE_temp_sqlite_maste_8177bf: u32 = 1567;
-    pub const STR_SELECT_typeof_w_FROM_w_w: u32 = 1568;
-    pub const STR_CREATE: u32 = 1569;
-    pub const STR_in_VIEW: u32 = 1570;
-    pub const STR_of_VIEW: u32 = 1571;
-    pub const STR_within_TRIGGER: u32 = 1572;
-    pub const STR_cannot_rename_s_because: u32 = 1573;
-    pub const STR_participates_in_a_NATURA: u32 = 1574;
-    pub const STR_appears_in_a_USING_claus: u32 = 1575;
-    pub const STR_w_13a43f: u32 = 1576;
-    pub const STR_Q_s: u32 = 1577;
-    pub const STR_error_in_s_s_s_s_s: u32 = 1578;
-    pub const STR_s_s_cb662c: u32 = 1579;
-    pub const STR_constraint_may_not_be_dr: u32 = 1580;
-    pub const STR_cannot_drop_foreign_key: u32 = 1581;
-    pub const STR_no_such_constraint_s: u32 = 1582;
-    pub const STR_s_s_s_c11fc5: u32 = 1583;
-    pub const STR_0f0a6d: u32 = 1584;
-    pub const STR_s_s_47c032: u32 = 1585;
-    pub const STR_tbl_idx_stat: u32 = 1586;
-    pub const STR_sqlite_stat4: u32 = 1587;
-    pub const STR_tbl_idx_neq_nlt_ndlt_sam: u32 = 1588;
-    pub const STR_sqlite_stat3: u32 = 1589;
-    pub const STR_CREATE_TABLE_Q_s_s: u32 = 1590;
-    pub const STR_DELETE_FROM_Q_s_WHERE_s: u32 = 1591;
-    pub const STR_DELETE_FROM_Q_s: u32 = 1592;
-    pub const STR_sqlite_7e6c6d: u32 = 1593;
-    pub const STR_Analysis_for_s_s: u32 = 1594;
-    pub const statInitFuncdef: u32 = 1595;
-    pub const statPushFuncdef: u32 = 1596;
-    pub const STR_BBB: u32 = 1597;
-    pub const STR_stat_init: u32 = 1598;
-    pub const STR_s_expr_d: u32 = 1599;
-    pub const STR_stat_push: u32 = 1600;
-    pub const statGetFuncdef: u32 = 1601;
-    pub const STR_stat_get: u32 = 1602;
-    pub const STR_llu_f5df3f: u32 = 1603;
+    pub const STR_04d_ebb642: u32 = 1374;
+    pub const STR_c_04d_02d_02d_02d_02d_06: u32 = 1375;
+    pub const STR_failed_to_allocate_u_byt_87e681: u32 = 1376;
+    pub const STR_failed_memory_resize_u_t: u32 = 1377;
+    pub const mem5: u32 = 1378;
+    pub const STR_failed_to_allocate_u_byt_37863d: u32 = 1379;
+    pub const STR_922337203685477580: u32 = 1380;
+    pub const STR_API_call_with_s_database: u32 = 1381;
+    pub const posixIoMethods: u32 = 1382;
+    pub const aSyscall: u32 = 1383;
+    pub const STR_cannot_fstat_db_file_s: u32 = 1384;
+    pub const STR_file_unlinked_while_open: u32 = 1385;
+    pub const STR_multiple_links_to_file_s: u32 = 1386;
+    pub const STR_file_renamed_while_open: u32 = 1387;
+    pub const STR_open: u32 = 1388;
+    pub const STR_close: u32 = 1389;
+    pub const STR_getcwd: u32 = 1390;
+    pub const STR_stat: u32 = 1391;
+    pub const STR_fstat: u32 = 1392;
+    pub const STR_ftruncate: u32 = 1393;
+    pub const STR_fcntl: u32 = 1394;
+    pub const STR_read: u32 = 1395;
+    pub const STR_pread: u32 = 1396;
+    pub const STR_pread64: u32 = 1397;
+    pub const STR_write: u32 = 1398;
+    pub const STR_pwrite: u32 = 1399;
+    pub const STR_pwrite64: u32 = 1400;
+    pub const STR_fchmod: u32 = 1401;
+    pub const STR_fallocate: u32 = 1402;
+    pub const STR_unlink: u32 = 1403;
+    pub const STR_openDirectory: u32 = 1404;
+    pub const STR_mkdir: u32 = 1405;
+    pub const STR_rmdir: u32 = 1406;
+    pub const STR_fchown: u32 = 1407;
+    pub const STR_geteuid: u32 = 1408;
+    pub const STR_mmap: u32 = 1409;
+    pub const STR_munmap: u32 = 1410;
+    pub const STR_mremap: u32 = 1411;
+    pub const STR_getpagesize: u32 = 1412;
+    pub const STR_readlink: u32 = 1413;
+    pub const STR_lstat: u32 = 1414;
+    pub const STR_ioctl: u32 = 1415;
+    pub const STR_attempt_to_open_s_as_fil: u32 = 1416;
+    pub const STR_dev_null: u32 = 1417;
+    pub const STR_os_unix_c_d_d_s_s_s: u32 = 1418;
+    pub const inodeList: u32 = 1419;
+    pub const STR_full_fsync: u32 = 1420;
+    pub const STR_s_etilqs_llx_c: u32 = 1421;
+    pub const STR_SQLITE_TMPDIR: u32 = 1422;
+    pub const STR_TMPDIR: u32 = 1423;
+    pub const STR_var_tmp: u32 = 1424;
+    pub const STR_usr_tmp: u32 = 1425;
+    pub const STR_tmp: u32 = 1426;
+    pub const STR_s_shm: u32 = 1427;
+    pub const STR_readonly_shm: u32 = 1428;
+    pub const randomnessPid: u32 = 1429;
+    pub const STR_psow: u32 = 1430;
+    pub const nolockIoMethods: u32 = 1431;
+    pub const dotlockIoMethods: u32 = 1432;
+    pub const STR_s_lock: u32 = 1433;
+    pub const STR_modeof: u32 = 1434;
+    pub const STR_fsync: u32 = 1435;
+    pub const STR_dev_urandom: u32 = 1436;
+    pub const memdb_io_methods: u32 = 1437;
+    pub const memdb_g: u32 = 1438;
+    pub const STR_memdb_p_lld: u32 = 1439;
+    pub const STR_memdb: u32 = 1440;
+    pub const STR_recovered_d_pages_from_s: u32 = 1441;
+    pub const aJournalMagic: u32 = 1442;
+    pub const STR_mj: u32 = 1443;
+    pub const STR_cannot_limit_WAL_size_s: u32 = 1444;
+    pub const STR_recovered_d_frames_from: u32 = 1445;
+    pub const zMagicHeader: u32 = 1446;
+    pub const STR_6e73f7: u32 = 1447;
+    pub const STR_failed_to_get_page_u: u32 = 1448;
+    pub const STR_freelist_leaf_count_too: u32 = 1449;
+    pub const STR_s_is_u_but_should_be_u: u32 = 1450;
+    pub const STR_size: u32 = 1451;
+    pub const STR_overflow_list_length: u32 = 1452;
+    pub const STR_invalid_page_number_u: u32 = 1453;
+    pub const STR_2nd_reference_to_page_u: u32 = 1454;
+    pub const STR_c86ef2: u32 = 1455;
+    pub const STR_Failed_to_read_ptrmap_ke: u32 = 1456;
+    pub const STR_Bad_ptr_map_entry_key_u: u32 = 1457;
+    pub const STR_Tree_u_page_u: u32 = 1458;
+    pub const STR_unable_to_get_the_page_e: u32 = 1459;
+    pub const STR_btree_depth_exceeds_d: u32 = 1460;
+    pub const STR_btreeInitPage_returns_er: u32 = 1461;
+    pub const STR_free_space_corruption: u32 = 1462;
+    pub const STR_Tree_u_page_u_cell_u: u32 = 1463;
+    pub const STR_Tree_u_page_u_right_chil: u32 = 1464;
+    pub const STR_Offset_u_out_of_range_u: u32 = 1465;
+    pub const STR_Extends_off_end_of_page: u32 = 1466;
+    pub const STR_Bad_cell_header_size: u32 = 1467;
+    pub const STR_Rowid_lld_out_of_order: u32 = 1468;
+    pub const STR_Child_page_depth_differs: u32 = 1469;
+    pub const STR_Multiple_uses_for_byte_u: u32 = 1470;
+    pub const STR_Fragmentation_of_u_bytes: u32 = 1471;
+    pub const STR_unknown_database_s_280bc0: u32 = 1472;
+    pub const STR_destination_database_is: u32 = 1473;
+    pub const STR_0_9c71d5: u32 = 1474;
+    pub const STR_g_8586b0: u32 = 1475;
+    pub const STR_s_s_669216: u32 = 1476;
+    pub const STR_FOREIGN_KEY_constraint_f: u32 = 1477;
+    pub const STR_4c_s_16c: u32 = 1478;
+    pub const STR_MJ_delete_s: u32 = 1479;
+    pub const STR_MJ_collide_s: u32 = 1480;
+    pub const STR_mj_06X9_02X: u32 = 1481;
+    pub const STR_API_called_with_finalize: u32 = 1482;
+    pub const STR_API_called_with_NULL_pre: u32 = 1483;
+    pub const iExplainColNames16: u32 = 1484;
+    pub const azExplainColNames16data: u32 = 1485;
+    pub const azExplainColNames8: u32 = 1486;
+    pub const STR_addr: u32 = 1487;
+    pub const STR_opcode: u32 = 1488;
+    pub const STR_p1: u32 = 1489;
+    pub const STR_p2: u32 = 1490;
+    pub const STR_p3: u32 = 1491;
+    pub const STR_p4: u32 = 1492;
+    pub const STR_p5: u32 = 1493;
+    pub const STR_comment: u32 = 1494;
+    pub const STR_id: u32 = 1495;
+    pub const STR_parent_b5f24e: u32 = 1496;
+    pub const STR_notused: u32 = 1497;
+    pub const STR_detail: u32 = 1498;
+    pub const STR_s_e5afdf: u32 = 1499;
+    pub const STR_unknown_trigger: u32 = 1500;
+    pub const STR_statement_aborts_at_d_s: u32 = 1501;
+    pub const STR_cannot_open_value_of_typ: u32 = 1502;
+    pub const STR_no_such_rowid_lld: u32 = 1503;
+    pub const STR_CREATE_TABLE_x_addr_INT: u32 = 1504;
+    pub const STR_CREATE_TABLE_x_type_TEXT: u32 = 1505;
+    pub const STR_stmt_pointer: u32 = 1506;
+    pub const STR_argument_to_s_is_not_a_v: u32 = 1507;
+    pub const STR_schema_change: u32 = 1508;
+    pub const STR_FK: u32 = 1509;
+    pub const STR_r_s_BY_term_out_of_range: u32 = 1510;
+    pub const STR_the_operator: u32 = 1511;
+    pub const STR_second_argument_to_T_mus: u32 = 1512;
+    pub const STR_not_authorized_to_use_fu: u32 = 1513;
+    pub const STR_non_deterministic_functi: u32 = 1514;
+    pub const STR_T_may_not_be_used_as_a_w: u32 = 1515;
+    pub const STR_window: u32 = 1516;
+    pub const STR_aggregate: u32 = 1517;
+    pub const STR_misuse_of_s_function_T: u32 = 1518;
+    pub const STR_no_such_function_T: u32 = 1519;
+    pub const STR_wrong_number_of_argument_8db0c2: u32 = 1520;
+    pub const STR_FILTER_may_not_be_used_w: u32 = 1521;
+    pub const STR_subqueries: u32 = 1522;
+    pub const STR_parameters: u32 = 1523;
+    pub const STR_partial_index_WHERE_clau: u32 = 1524;
+    pub const STR_index_expressions: u32 = 1525;
+    pub const STR_CHECK_constraints: u32 = 1526;
+    pub const STR_generated_columns: u32 = 1527;
+    pub const STR_s_prohibited_in_s: u32 = 1528;
+    pub const STR_5b60fa: u32 = 1529;
+    pub const STR_excluded: u32 = 1530;
+    pub const STR_misuse_of_aliased_aggreg: u32 = 1531;
+    pub const STR_misuse_of_aliased_window: u32 = 1532;
+    pub const STR_double_quoted_string_lit: u32 = 1533;
+    pub const STR_no_such_column: u32 = 1534;
+    pub const STR_ambiguous_column_name: u32 = 1535;
+    pub const STR_s_s_s_s: u32 = 1536;
+    pub const STR_s_s_should_this_be_a_str: u32 = 1537;
+    pub const STR_HAVING_clause_on_a_non_a: u32 = 1538;
+    pub const STR_ORDER: u32 = 1539;
+    pub const STR_GROUP: u32 = 1540;
+    pub const STR_aggregate_functions_are: u32 = 1541;
+    pub const STR_r_ORDER_BY_term_does_not: u32 = 1542;
+    pub const STR_last_entry_in_d: u32 = 1543;
+    pub const STR_first_entry_in_d: u32 = 1544;
+    pub const STR_s_expr_column_d: u32 = 1545;
+    pub const STR_0x: u32 = 1546;
+    pub const STR_hex_literal_too_big_s_T: u32 = 1547;
+    pub const STR_skip_left_operand: u32 = 1548;
+    pub const STR_skip_right_operand: u32 = 1549;
+    pub const STR_numeric: u32 = 1550;
+    pub const STR_flexnum: u32 = 1551;
+    pub const STR_none: u32 = 1552;
+    pub const STR_begin_IN_expr: u32 = 1553;
+    pub const STR_end_IN_expr: u32 = 1554;
+    pub const STR_more_than_d_aggregate_te: u32 = 1555;
+    pub const STR_table_s_may_not_be_alter: u32 = 1556;
+    pub const STR_SELECT_1_FROM_w_sqlite_m: u32 = 1557;
+    pub const STR_SELECT_1_FROM_temp_sqlit: u32 = 1558;
+    pub const STR_cannot_s_rowid_alias_s: u32 = 1559;
+    pub const STR_SELECT_sqlite_fail_Q_1_F: u32 = 1560;
+    pub const STR_s_f3ba10: u32 = 1561;
+    pub const STR_virtual_table: u32 = 1562;
+    pub const STR_rename_columns_of: u32 = 1563;
+    pub const STR_drop_column_from: u32 = 1564;
+    pub const STR_edit_constraints_of: u32 = 1565;
+    pub const STR_cannot_s_s_s: u32 = 1566;
+    pub const STR_UPDATE_w_sqlite_master_S_8177bf: u32 = 1567;
+    pub const STR_UPDATE_temp_sqlite_maste_15887e: u32 = 1568;
+    pub const STR_SELECT_typeof_w_FROM_w_w: u32 = 1569;
+    pub const STR_CREATE: u32 = 1570;
+    pub const STR_in_VIEW: u32 = 1571;
+    pub const STR_of_VIEW: u32 = 1572;
+    pub const STR_within_TRIGGER: u32 = 1573;
+    pub const STR_cannot_rename_s_because: u32 = 1574;
+    pub const STR_participates_in_a_NATURA: u32 = 1575;
+    pub const STR_appears_in_a_USING_claus: u32 = 1576;
+    pub const STR_w_7bb9cb: u32 = 1577;
+    pub const STR_Q_s: u32 = 1578;
+    pub const STR_error_in_s_s_s_s_s: u32 = 1579;
+    pub const STR_s_s_659d3f: u32 = 1580;
+    pub const STR_constraint_may_not_be_dr: u32 = 1581;
+    pub const STR_cannot_drop_foreign_key: u32 = 1582;
+    pub const STR_no_such_constraint_s: u32 = 1583;
+    pub const STR_s_s_s_0f0a6d: u32 = 1584;
+    pub const STR_47c032: u32 = 1585;
+    pub const STR_s_s_1746ea: u32 = 1586;
+    pub const STR_tbl_idx_stat: u32 = 1587;
+    pub const STR_sqlite_stat4: u32 = 1588;
+    pub const STR_tbl_idx_neq_nlt_ndlt_sam: u32 = 1589;
+    pub const STR_sqlite_stat3: u32 = 1590;
+    pub const STR_CREATE_TABLE_Q_s_s: u32 = 1591;
+    pub const STR_DELETE_FROM_Q_s_WHERE_s: u32 = 1592;
+    pub const STR_DELETE_FROM_Q_s: u32 = 1593;
+    pub const STR_sqlite_232159: u32 = 1594;
+    pub const STR_Analysis_for_s_s: u32 = 1595;
+    pub const statInitFuncdef: u32 = 1596;
+    pub const statPushFuncdef: u32 = 1597;
+    pub const STR_BBB: u32 = 1598;
+    pub const STR_stat_init: u32 = 1599;
+    pub const STR_s_expr_d: u32 = 1600;
+    pub const STR_stat_push: u32 = 1601;
+    pub const statGetFuncdef: u32 = 1602;
+    pub const STR_stat_get: u32 = 1603;
     pub const STR_llu_82db63: u32 = 1604;
     pub const STR_llu_2bd6b7: u32 = 1605;
-    pub const STR_unordered: u32 = 1606;
-    pub const STR_sz_0_9: u32 = 1607;
-    pub const STR_noskipscan: u32 = 1608;
-    pub const STR_SELECT_idx_count_FROM_Q: u32 = 1609;
-    pub const STR_SELECT_idx_neq_nlt_ndlt: u32 = 1610;
-    pub const STR_no_such_database_s: u32 = 1611;
-    pub const STR_cannot_detach_database_s: u32 = 1612;
-    pub const STR_database_s_is_locked: u32 = 1613;
-    pub const STR_x_af9659: u32 = 1614;
-    pub const STR_too_many_attached_databa: u32 = 1615;
-    pub const STR_database_s_is_already_in: u32 = 1616;
-    pub const STR_database_is_already_atta: u32 = 1617;
-    pub const STR_unable_to_open_database_d17818: u32 = 1618;
-    pub const STR_s_cannot_use_variables: u32 = 1619;
-    pub const STR_s_T_cannot_reference_obj: u32 = 1620;
-    pub const STR_authorizer_malfunction: u32 = 1621;
-    pub const STR_not_authorized: u32 = 1622;
-    pub const STR_generated_columns_cannot: u32 = 1623;
-    pub const STR_6fce36: u32 = 1624;
+    pub const STR_llu_03576a: u32 = 1606;
+    pub const STR_unordered: u32 = 1607;
+    pub const STR_sz_0_9: u32 = 1608;
+    pub const STR_noskipscan: u32 = 1609;
+    pub const STR_SELECT_idx_count_FROM_Q: u32 = 1610;
+    pub const STR_SELECT_idx_neq_nlt_ndlt: u32 = 1611;
+    pub const STR_no_such_database_s: u32 = 1612;
+    pub const STR_cannot_detach_database_s: u32 = 1613;
+    pub const STR_database_s_is_locked: u32 = 1614;
+    pub const STR_x_1cc2a6: u32 = 1615;
+    pub const STR_too_many_attached_databa: u32 = 1616;
+    pub const STR_database_s_is_already_in: u32 = 1617;
+    pub const STR_database_is_already_atta: u32 = 1618;
+    pub const STR_unable_to_open_database_d31b91: u32 = 1619;
+    pub const STR_s_cannot_use_variables: u32 = 1620;
+    pub const STR_s_T_cannot_reference_obj: u32 = 1621;
+    pub const STR_authorizer_malfunction: u32 = 1622;
+    pub const STR_not_authorized: u32 = 1623;
+    pub const STR_generated_columns_cannot: u32 = 1624;
     pub const STR_3dd357: u32 = 1625;
     pub const STR_ebf4b9: u32 = 1626;
-    pub const STR_CREATE_TABLE: u32 = 1627;
-    pub const STR_TEXT_3ce28e: u32 = 1628;
-    pub const STR_NUM_ef95f5: u32 = 1629;
-    pub const STR_INT_207f1b: u32 = 1630;
-    pub const STR_REAL_41f478: u32 = 1631;
-    pub const STR_view_s_is_circularly_def: u32 = 1632;
-    pub const STR_sqlite_stat_d: u32 = 1633;
-    pub const STR_corrupt_schema: u32 = 1634;
-    pub const STR_UPDATE_Q_sqlite_master_S_de59cf: u32 = 1635;
-    pub const STR_unsafe_use_of_virtual_ta: u32 = 1636;
-    pub const STR_LIKE_or_GLOB_pattern_too: u32 = 1637;
-    pub const STR_ESCAPE_expression_must_b: u32 = 1638;
-    pub const STR_integer_overflow: u32 = 1639;
-    pub const STR_f: u32 = 1640;
-    pub const STR_invalid_Unicode_escape: u32 = 1641;
-    pub const STR_the_fraction_argument_to_495c56: u32 = 1642;
+    pub const STR_d34da9: u32 = 1627;
+    pub const STR_CREATE_TABLE: u32 = 1628;
+    pub const STR_TEXT_ef95f5: u32 = 1629;
+    pub const STR_NUM_207f1b: u32 = 1630;
+    pub const STR_INT_41f478: u32 = 1631;
+    pub const STR_REAL_ee742a: u32 = 1632;
+    pub const STR_view_s_is_circularly_def: u32 = 1633;
+    pub const STR_sqlite_stat_d: u32 = 1634;
+    pub const STR_corrupt_schema: u32 = 1635;
+    pub const STR_UPDATE_Q_sqlite_master_S_ac8021: u32 = 1636;
+    pub const STR_unsafe_use_of_virtual_ta: u32 = 1637;
+    pub const STR_LIKE_or_GLOB_pattern_too: u32 = 1638;
+    pub const STR_ESCAPE_expression_must_b: u32 = 1639;
+    pub const STR_integer_overflow: u32 = 1640;
+    pub const STR_f: u32 = 1641;
+    pub const STR_invalid_Unicode_escape: u32 = 1642;
     pub const STR_the_fraction_argument_to_00bf34: u32 = 1643;
-    pub const STR_input_to_s_is_not_numeri: u32 = 1644;
-    pub const STR_Inf_input_to_s: u32 = 1645;
-    pub const STR_NUMERIC: u32 = 1646;
-    pub const pragCName: u32 = 1647;
-    pub const STR_seq: u32 = 1648;
-    pub const STR_from: u32 = 1649;
-    pub const STR_to: u32 = 1650;
-    pub const STR_on_update: u32 = 1651;
-    pub const STR_on_delete: u32 = 1652;
-    pub const STR_cid: u32 = 1653;
-    pub const STR_name: u32 = 1654;
-    pub const STR_type: u32 = 1655;
-    pub const STR_notnull: u32 = 1656;
-    pub const STR_dflt_value: u32 = 1657;
-    pub const STR_hidden: u32 = 1658;
-    pub const STR_builtin: u32 = 1659;
-    pub const STR_enc: u32 = 1660;
-    pub const STR_narg: u32 = 1661;
-    pub const STR_flags: u32 = 1662;
-    pub const STR_schema: u32 = 1663;
-    pub const STR_ncol: u32 = 1664;
-    pub const STR_wr: u32 = 1665;
-    pub const STR_strict: u32 = 1666;
-    pub const STR_seqno: u32 = 1667;
-    pub const STR_desc: u32 = 1668;
-    pub const STR_coll: u32 = 1669;
-    pub const STR_key: u32 = 1670;
-    pub const STR_unique: u32 = 1671;
-    pub const STR_origin_7a40cb: u32 = 1672;
-    pub const STR_partial: u32 = 1673;
-    pub const STR_wdth: u32 = 1674;
-    pub const STR_hght: u32 = 1675;
-    pub const STR_flgs: u32 = 1676;
-    pub const STR_fkid: u32 = 1677;
-    pub const STR_busy: u32 = 1678;
-    pub const STR_checkpointed: u32 = 1679;
-    pub const STR_file_99cbaf: u32 = 1680;
-    pub const STR_database: u32 = 1681;
-    pub const STR_status: u32 = 1682;
-    pub const STR_cache_size: u32 = 1683;
-    pub const STR_timeout: u32 = 1684;
-    pub const STR_incremental: u32 = 1685;
-    pub const STR_temporary_storage_cannot_b53385: u32 = 1686;
+    pub const STR_the_fraction_argument_to_915537: u32 = 1644;
+    pub const STR_input_to_s_is_not_numeri: u32 = 1645;
+    pub const STR_Inf_input_to_s: u32 = 1646;
+    pub const STR_NUMERIC: u32 = 1647;
+    pub const pragCName: u32 = 1648;
+    pub const STR_seq: u32 = 1649;
+    pub const STR_from: u32 = 1650;
+    pub const STR_to: u32 = 1651;
+    pub const STR_on_update: u32 = 1652;
+    pub const STR_on_delete: u32 = 1653;
+    pub const STR_cid: u32 = 1654;
+    pub const STR_name: u32 = 1655;
+    pub const STR_type: u32 = 1656;
+    pub const STR_notnull: u32 = 1657;
+    pub const STR_dflt_value: u32 = 1658;
+    pub const STR_hidden: u32 = 1659;
+    pub const STR_builtin: u32 = 1660;
+    pub const STR_enc: u32 = 1661;
+    pub const STR_narg: u32 = 1662;
+    pub const STR_flags: u32 = 1663;
+    pub const STR_schema: u32 = 1664;
+    pub const STR_ncol: u32 = 1665;
+    pub const STR_wr: u32 = 1666;
+    pub const STR_strict: u32 = 1667;
+    pub const STR_seqno: u32 = 1668;
+    pub const STR_desc: u32 = 1669;
+    pub const STR_coll: u32 = 1670;
+    pub const STR_key: u32 = 1671;
+    pub const STR_unique: u32 = 1672;
+    pub const STR_origin_ab9f4b: u32 = 1673;
+    pub const STR_partial: u32 = 1674;
+    pub const STR_wdth: u32 = 1675;
+    pub const STR_hght: u32 = 1676;
+    pub const STR_flgs: u32 = 1677;
+    pub const STR_fkid: u32 = 1678;
+    pub const STR_busy: u32 = 1679;
+    pub const STR_checkpointed: u32 = 1680;
+    pub const STR_file_73d15a: u32 = 1681;
+    pub const STR_database: u32 = 1682;
+    pub const STR_status: u32 = 1683;
+    pub const STR_cache_size: u32 = 1684;
+    pub const STR_timeout: u32 = 1685;
+    pub const STR_incremental: u32 = 1686;
     pub const STR_temporary_storage_cannot_2abbaf: u32 = 1687;
-    pub const STR_utf8: u32 = 1688;
-    pub const STR_utf16le: u32 = 1689;
-    pub const STR_utf16be: u32 = 1690;
-    pub const STR_w_b2f24d: u32 = 1691;
-    pub const STR_a: u32 = 1692;
-    pub const STR_sissii: u32 = 1693;
-    pub const STR_analysis_limit: u32 = 1694;
-    pub const STR_application_id: u32 = 1695;
-    pub const STR_auto_vacuum: u32 = 1696;
-    pub const STR_automatic_index: u32 = 1697;
-    pub const STR_busy_timeout: u32 = 1698;
-    pub const STR_cache_spill: u32 = 1699;
-    pub const STR_case_sensitive_like: u32 = 1700;
-    pub const STR_cell_size_check: u32 = 1701;
-    pub const STR_checkpoint_fullfsync: u32 = 1702;
-    pub const STR_collation_list: u32 = 1703;
-    pub const STR_compile_options: u32 = 1704;
-    pub const STR_count_changes: u32 = 1705;
-    pub const STR_data_version: u32 = 1706;
-    pub const STR_database_list: u32 = 1707;
-    pub const STR_default_cache_size: u32 = 1708;
-    pub const STR_defer_foreign_keys: u32 = 1709;
-    pub const STR_empty_result_callbacks: u32 = 1710;
-    pub const STR_encoding: u32 = 1711;
-    pub const STR_foreign_key_check: u32 = 1712;
-    pub const STR_foreign_key_list: u32 = 1713;
-    pub const STR_foreign_keys: u32 = 1714;
-    pub const STR_freelist_count: u32 = 1715;
-    pub const STR_full_column_names: u32 = 1716;
-    pub const STR_fullfsync: u32 = 1717;
-    pub const STR_function_list: u32 = 1718;
-    pub const STR_hard_heap_limit: u32 = 1719;
-    pub const STR_ignore_check_constraints: u32 = 1720;
-    pub const STR_incremental_vacuum: u32 = 1721;
-    pub const STR_index_info: u32 = 1722;
-    pub const STR_index_list: u32 = 1723;
-    pub const STR_index_xinfo: u32 = 1724;
-    pub const STR_integrity_check_c3e355: u32 = 1725;
-    pub const STR_journal_mode: u32 = 1726;
-    pub const STR_journal_size_limit: u32 = 1727;
-    pub const STR_legacy_alter_table: u32 = 1728;
-    pub const STR_locking_mode: u32 = 1729;
-    pub const STR_max_page_count: u32 = 1730;
-    pub const STR_mmap_size: u32 = 1731;
-    pub const STR_module_list: u32 = 1732;
-    pub const STR_page_count: u32 = 1733;
-    pub const STR_page_size: u32 = 1734;
-    pub const STR_pragma_list: u32 = 1735;
-    pub const STR_query_only: u32 = 1736;
-    pub const STR_quick_check: u32 = 1737;
-    pub const STR_read_uncommitted: u32 = 1738;
-    pub const STR_recursive_triggers: u32 = 1739;
-    pub const STR_reverse_unordered_select: u32 = 1740;
-    pub const STR_schema_version: u32 = 1741;
-    pub const STR_secure_delete_a05d9e: u32 = 1742;
-    pub const STR_short_column_names: u32 = 1743;
-    pub const STR_shrink_memory: u32 = 1744;
-    pub const STR_soft_heap_limit: u32 = 1745;
-    pub const STR_synchronous: u32 = 1746;
-    pub const STR_table_info: u32 = 1747;
-    pub const STR_table_list: u32 = 1748;
-    pub const STR_table_xinfo: u32 = 1749;
-    pub const STR_temp_store: u32 = 1750;
-    pub const STR_temp_store_directory: u32 = 1751;
-    pub const STR_threads: u32 = 1752;
-    pub const STR_trusted_schema: u32 = 1753;
-    pub const STR_user_version: u32 = 1754;
-    pub const STR_wal_autocheckpoint: u32 = 1755;
-    pub const STR_wal_checkpoint: u32 = 1756;
-    pub const STR_writable_schema: u32 = 1757;
-    pub const STR_SET_NULL: u32 = 1758;
-    pub const STR_SET_DEFAULT: u32 = 1759;
-    pub const STR_CASCADE: u32 = 1760;
-    pub const STR_RESTRICT: u32 = 1761;
-    pub const STR_NO_ACTION: u32 = 1762;
-    pub const STR_CREATE_TABLE_x_d97021: u32 = 1763;
-    pub const STR_c_s: u32 = 1764;
-    pub const STR_s_a8be1a: u32 = 1765;
-    pub const STR_arg_HIDDEN: u32 = 1766;
-    pub const STR_schema_HIDDEN: u32 = 1767;
-    pub const STR_PRAGMA: u32 = 1768;
-    pub const STR_Q_1ef465: u32 = 1769;
-    pub const STR_s_dee2d4: u32 = 1770;
-    pub const STR_Q_8c0153: u32 = 1771;
-    pub const STR_rename: u32 = 1772;
-    pub const STR_drop_column: u32 = 1773;
-    pub const STR_add_column: u32 = 1774;
-    pub const STR_drop_constraint: u32 = 1775;
-    pub const STR_error_in_s_s_after_s_s: u32 = 1776;
-    pub const STR_malformed_database_schem: u32 = 1777;
-    pub const STR_z_s_052610: u32 = 1778;
-    pub const STR_database_schema_is_locke: u32 = 1779;
-    pub const STR_statement_too_long: u32 = 1780;
-    pub const STR_VIEWs_and_or_subqueries: u32 = 1781;
-    pub const STR_too_many_references_to_s: u32 = 1782;
-    pub const STR_access_to_view_s_prohibi: u32 = 1783;
-    pub const STR_s_53658d: u32 = 1784;
-    pub const STR_s_s_s_738b16: u32 = 1785;
-    pub const STR_no_tables_specified: u32 = 1786;
-    pub const STR_too_many_columns_in_resu: u32 = 1787;
-    pub const STR_no_such_index_s_937aba: u32 = 1788;
-    pub const STR_multiple_references_to_r: u32 = 1789;
-    pub const STR_too_many_CTEs: u32 = 1790;
-    pub const STR_circular_reference_s: u32 = 1791;
-    pub const STR_table_s_has_d_values_for: u32 = 1792;
-    pub const STR_multiple_recursive_refer: u32 = 1793;
-    pub const STR_recursive_reference_in_a: u32 = 1794;
-    pub const STR_a_NATURAL_join_may_not_h: u32 = 1795;
-    pub const STR_cannot_join_using_column: u32 = 1796;
-    pub const STR_ambiguous_reference_to_s: u32 = 1797;
-    pub const STR_s_references_tables_to_i: u32 = 1798;
-    pub const STR_table_function_argument: u32 = 1799;
-    pub const STR_ON_clause: u32 = 1800;
-    pub const STR_COMPOUND_QUERY: u32 = 1801;
-    pub const STR_LEFT_MOST_SUBQUERY: u32 = 1802;
-    pub const STR_Jump_ahead_if_LIMIT_reac: u32 = 1803;
-    pub const STR_SCAN_d_CONSTANT_ROW_s: u32 = 1804;
-    pub const STR_S_d52e7e: u32 = 1805;
-    pub const STR_cannot_use_window_functi: u32 = 1806;
-    pub const STR_Queue_table: u32 = 1807;
-    pub const STR_recursive_aggregate_quer: u32 = 1808;
-    pub const STR_SETUP: u32 = 1809;
-    pub const STR_RECURSIVE_STEP: u32 = 1810;
-    pub const STR_OFFSET: u32 = 1811;
-    pub const STR_MERGE_s: u32 = 1812;
-    pub const STR_SUBR_next_A: u32 = 1813;
-    pub const STR_LEFT: u32 = 1814;
-    pub const STR_SUBR_next_B: u32 = 1815;
-    pub const STR_RIGHT: u32 = 1816;
-    pub const STR_SUBR_out_A: u32 = 1817;
-    pub const STR_SUBR_out_B: u32 = 1818;
-    pub const STR_SUBR_eof_A: u32 = 1819;
-    pub const STR_out_B: u32 = 1820;
-    pub const STR_next_B: u32 = 1821;
-    pub const STR_SUBR_eof_B: u32 = 1822;
-    pub const STR_out_A: u32 = 1823;
-    pub const STR_next_A: u32 = 1824;
-    pub const STR_CREATE_BLOOM_FILTER: u32 = 1825;
-    pub const STR_LIMIT_counter: u32 = 1826;
-    pub const STR_OFFSET_counter: u32 = 1827;
-    pub const STR_LIMIT_OFFSET: u32 = 1828;
-    pub const STR_DISTINCT_aggregates_must: u32 = 1829;
-    pub const STR_USE_TEMP_B_TREE_FOR_s_DI: u32 = 1830;
-    pub const STR_USE_TEMP_B_TREE_FOR_s_OR: u32 = 1831;
-    pub const STR_SCAN_s_s_s: u32 = 1832;
-    pub const STR_USING_COVERING_INDEX: u32 = 1833;
-    pub const STR_USE_TEMP_B_TREE_FOR_sORD: u32 = 1834;
-    pub const STR_LAST_TERM_OF: u32 = 1835;
-    pub const STR_USE_TEMP_B_TREE_FOR_LAST: u32 = 1836;
-    pub const STR_sqlite3_get_table_called: u32 = 1837;
-    pub const STR_qualified_table_names_ar: u32 = 1838;
-    pub const STR_s_RETURNING_is_not_avail: u32 = 1839;
-    pub const STR_DELETE: u32 = 1840;
-    pub const STR_UPDATE: u32 = 1841;
-    pub const STR_Start_s_s_s_s_s_s_ON_s: u32 = 1842;
-    pub const STR_INSERT: u32 = 1843;
-    pub const STR_TRIGGER_s: u32 = 1844;
-    pub const STR_End_s_s: u32 = 1845;
-    pub const STR_abort: u32 = 1846;
-    pub const STR_rollback: u32 = 1847;
-    pub const STR_fail: u32 = 1848;
-    pub const STR_ignore: u32 = 1849;
-    pub const STR_default: u32 = 1850;
-    pub const STR_n_a: u32 = 1851;
-    pub const STR_RETURNING_may_not_use_TA: u32 = 1852;
-    pub const STR_SELECT: u32 = 1853;
-    pub const STR_CRE: u32 = 1854;
-    pub const STR_INS: u32 = 1855;
-    pub const STR_vtable_constructor_calle: u32 = 1856;
-    pub const STR_vtable_constructor_faile: u32 = 1857;
-    pub const STR_vtable_constructor_did_n: u32 = 1858;
-    pub const STR_e48d46: u32 = 1859;
-    pub const STR_ANY_s: u32 = 1860;
-    pub const STR_a81af1: u32 = 1861;
+    pub const STR_temporary_storage_cannot_a5bb20: u32 = 1688;
+    pub const STR_utf8: u32 = 1689;
+    pub const STR_utf16le: u32 = 1690;
+    pub const STR_utf16be: u32 = 1691;
+    pub const STR_w_3e1618: u32 = 1692;
+    pub const STR_a: u32 = 1693;
+    pub const STR_sissii: u32 = 1694;
+    pub const STR_analysis_limit: u32 = 1695;
+    pub const STR_application_id: u32 = 1696;
+    pub const STR_auto_vacuum: u32 = 1697;
+    pub const STR_automatic_index: u32 = 1698;
+    pub const STR_busy_timeout: u32 = 1699;
+    pub const STR_cache_spill: u32 = 1700;
+    pub const STR_case_sensitive_like: u32 = 1701;
+    pub const STR_cell_size_check: u32 = 1702;
+    pub const STR_checkpoint_fullfsync: u32 = 1703;
+    pub const STR_collation_list: u32 = 1704;
+    pub const STR_compile_options: u32 = 1705;
+    pub const STR_count_changes: u32 = 1706;
+    pub const STR_data_version: u32 = 1707;
+    pub const STR_database_list: u32 = 1708;
+    pub const STR_default_cache_size: u32 = 1709;
+    pub const STR_defer_foreign_keys: u32 = 1710;
+    pub const STR_empty_result_callbacks: u32 = 1711;
+    pub const STR_encoding: u32 = 1712;
+    pub const STR_foreign_key_check: u32 = 1713;
+    pub const STR_foreign_key_list: u32 = 1714;
+    pub const STR_foreign_keys: u32 = 1715;
+    pub const STR_freelist_count: u32 = 1716;
+    pub const STR_full_column_names: u32 = 1717;
+    pub const STR_fullfsync: u32 = 1718;
+    pub const STR_function_list: u32 = 1719;
+    pub const STR_hard_heap_limit: u32 = 1720;
+    pub const STR_ignore_check_constraints: u32 = 1721;
+    pub const STR_incremental_vacuum: u32 = 1722;
+    pub const STR_index_info: u32 = 1723;
+    pub const STR_index_list: u32 = 1724;
+    pub const STR_index_xinfo: u32 = 1725;
+    pub const STR_integrity_check_b0e9b7: u32 = 1726;
+    pub const STR_journal_mode: u32 = 1727;
+    pub const STR_journal_size_limit: u32 = 1728;
+    pub const STR_legacy_alter_table: u32 = 1729;
+    pub const STR_locking_mode: u32 = 1730;
+    pub const STR_max_page_count: u32 = 1731;
+    pub const STR_mmap_size: u32 = 1732;
+    pub const STR_module_list: u32 = 1733;
+    pub const STR_page_count: u32 = 1734;
+    pub const STR_page_size: u32 = 1735;
+    pub const STR_pragma_list: u32 = 1736;
+    pub const STR_query_only: u32 = 1737;
+    pub const STR_quick_check: u32 = 1738;
+    pub const STR_read_uncommitted: u32 = 1739;
+    pub const STR_recursive_triggers: u32 = 1740;
+    pub const STR_reverse_unordered_select: u32 = 1741;
+    pub const STR_schema_version: u32 = 1742;
+    pub const STR_secure_delete_0ac0de: u32 = 1743;
+    pub const STR_short_column_names: u32 = 1744;
+    pub const STR_shrink_memory: u32 = 1745;
+    pub const STR_soft_heap_limit: u32 = 1746;
+    pub const STR_synchronous: u32 = 1747;
+    pub const STR_table_info: u32 = 1748;
+    pub const STR_table_list: u32 = 1749;
+    pub const STR_table_xinfo: u32 = 1750;
+    pub const STR_temp_store: u32 = 1751;
+    pub const STR_temp_store_directory: u32 = 1752;
+    pub const STR_threads: u32 = 1753;
+    pub const STR_trusted_schema: u32 = 1754;
+    pub const STR_user_version: u32 = 1755;
+    pub const STR_wal_autocheckpoint: u32 = 1756;
+    pub const STR_wal_checkpoint: u32 = 1757;
+    pub const STR_writable_schema: u32 = 1758;
+    pub const STR_SET_NULL: u32 = 1759;
+    pub const STR_SET_DEFAULT: u32 = 1760;
+    pub const STR_CASCADE: u32 = 1761;
+    pub const STR_RESTRICT: u32 = 1762;
+    pub const STR_NO_ACTION: u32 = 1763;
+    pub const STR_CREATE_TABLE_x_9ddcad: u32 = 1764;
+    pub const STR_c_s: u32 = 1765;
+    pub const STR_s_f95570: u32 = 1766;
+    pub const STR_arg_HIDDEN: u32 = 1767;
+    pub const STR_schema_HIDDEN: u32 = 1768;
+    pub const STR_PRAGMA: u32 = 1769;
+    pub const STR_Q_dee2d4: u32 = 1770;
+    pub const STR_s_8c0153: u32 = 1771;
+    pub const STR_Q_bd3ea2: u32 = 1772;
+    pub const STR_rename: u32 = 1773;
+    pub const STR_drop_column: u32 = 1774;
+    pub const STR_add_column: u32 = 1775;
+    pub const STR_drop_constraint: u32 = 1776;
+    pub const STR_error_in_s_s_after_s_s: u32 = 1777;
+    pub const STR_malformed_database_schem: u32 = 1778;
+    pub const STR_z_s_d3dd7e: u32 = 1779;
+    pub const STR_database_schema_is_locke: u32 = 1780;
+    pub const STR_statement_too_long: u32 = 1781;
+    pub const STR_VIEWs_and_or_subqueries: u32 = 1782;
+    pub const STR_too_many_references_to_s: u32 = 1783;
+    pub const STR_access_to_view_s_prohibi: u32 = 1784;
+    pub const STR_s_738b16: u32 = 1785;
+    pub const STR_s_s_s_a6c428: u32 = 1786;
+    pub const STR_no_tables_specified: u32 = 1787;
+    pub const STR_too_many_columns_in_resu: u32 = 1788;
+    pub const STR_no_such_index_s_b155e3: u32 = 1789;
+    pub const STR_multiple_references_to_r: u32 = 1790;
+    pub const STR_too_many_CTEs: u32 = 1791;
+    pub const STR_circular_reference_s: u32 = 1792;
+    pub const STR_table_s_has_d_values_for: u32 = 1793;
+    pub const STR_multiple_recursive_refer: u32 = 1794;
+    pub const STR_recursive_reference_in_a: u32 = 1795;
+    pub const STR_a_NATURAL_join_may_not_h: u32 = 1796;
+    pub const STR_cannot_join_using_column: u32 = 1797;
+    pub const STR_ambiguous_reference_to_s: u32 = 1798;
+    pub const STR_s_references_tables_to_i: u32 = 1799;
+    pub const STR_table_function_argument: u32 = 1800;
+    pub const STR_ON_clause: u32 = 1801;
+    pub const STR_COMPOUND_QUERY: u32 = 1802;
+    pub const STR_LEFT_MOST_SUBQUERY: u32 = 1803;
+    pub const STR_Jump_ahead_if_LIMIT_reac: u32 = 1804;
+    pub const STR_SCAN_d_CONSTANT_ROW_s: u32 = 1805;
+    pub const STR_S_ad5ce2: u32 = 1806;
+    pub const STR_cannot_use_window_functi: u32 = 1807;
+    pub const STR_Queue_table: u32 = 1808;
+    pub const STR_recursive_aggregate_quer: u32 = 1809;
+    pub const STR_SETUP: u32 = 1810;
+    pub const STR_RECURSIVE_STEP: u32 = 1811;
+    pub const STR_OFFSET: u32 = 1812;
+    pub const STR_MERGE_s: u32 = 1813;
+    pub const STR_SUBR_next_A: u32 = 1814;
+    pub const STR_LEFT: u32 = 1815;
+    pub const STR_SUBR_next_B: u32 = 1816;
+    pub const STR_RIGHT: u32 = 1817;
+    pub const STR_SUBR_out_A: u32 = 1818;
+    pub const STR_SUBR_out_B: u32 = 1819;
+    pub const STR_SUBR_eof_A: u32 = 1820;
+    pub const STR_out_B: u32 = 1821;
+    pub const STR_next_B: u32 = 1822;
+    pub const STR_SUBR_eof_B: u32 = 1823;
+    pub const STR_out_A: u32 = 1824;
+    pub const STR_next_A: u32 = 1825;
+    pub const STR_CREATE_BLOOM_FILTER: u32 = 1826;
+    pub const STR_LIMIT_counter: u32 = 1827;
+    pub const STR_OFFSET_counter: u32 = 1828;
+    pub const STR_LIMIT_OFFSET: u32 = 1829;
+    pub const STR_DISTINCT_aggregates_must: u32 = 1830;
+    pub const STR_USE_TEMP_B_TREE_FOR_s_DI: u32 = 1831;
+    pub const STR_USE_TEMP_B_TREE_FOR_s_OR: u32 = 1832;
+    pub const STR_SCAN_s_s_s: u32 = 1833;
+    pub const STR_USING_COVERING_INDEX: u32 = 1834;
+    pub const STR_USE_TEMP_B_TREE_FOR_sORD: u32 = 1835;
+    pub const STR_LAST_TERM_OF: u32 = 1836;
+    pub const STR_USE_TEMP_B_TREE_FOR_LAST: u32 = 1837;
+    pub const STR_sqlite3_get_table_called: u32 = 1838;
+    pub const STR_qualified_table_names_ar: u32 = 1839;
+    pub const STR_s_RETURNING_is_not_avail: u32 = 1840;
+    pub const STR_DELETE: u32 = 1841;
+    pub const STR_UPDATE: u32 = 1842;
+    pub const STR_Start_s_s_s_s_s_s_ON_s: u32 = 1843;
+    pub const STR_INSERT: u32 = 1844;
+    pub const STR_TRIGGER_s: u32 = 1845;
+    pub const STR_End_s_s: u32 = 1846;
+    pub const STR_abort: u32 = 1847;
+    pub const STR_rollback: u32 = 1848;
+    pub const STR_fail: u32 = 1849;
+    pub const STR_ignore: u32 = 1850;
+    pub const STR_default: u32 = 1851;
+    pub const STR_n_a: u32 = 1852;
+    pub const STR_RETURNING_may_not_use_TA: u32 = 1853;
+    pub const STR_SELECT: u32 = 1854;
+    pub const STR_CRE: u32 = 1855;
+    pub const STR_INS: u32 = 1856;
+    pub const STR_vtable_constructor_calle: u32 = 1857;
+    pub const STR_vtable_constructor_faile: u32 = 1858;
+    pub const STR_vtable_constructor_did_n: u32 = 1859;
+    pub const STR_691547: u32 = 1860;
+    pub const STR_ANY_s: u32 = 1861;
     pub const STR_657b75: u32 = 1862;
-    pub const STR_expr: u32 = 1863;
-    pub const STR_begin_skip_scan_on_s: u32 = 1864;
-    pub const STR_NOCASE: u32 = 1865;
-    pub const STR_inf: u32 = 1866;
-    pub const STR_abbreviated_query_algori: u32 = 1867;
-    pub const STR_s_xBestIndex_malfunction: u32 = 1868;
-    pub const STR_no_query_solution: u32 = 1869;
-    pub const STR_automatic_index_on_s_s: u32 = 1870;
-    pub const STR_auto_index: u32 = 1871;
-    pub const STR_CREATE_AUTOMATIC_INDEX_O: u32 = 1872;
-    pub const STR_s_s_bee313: u32 = 1873;
-    pub const STR_WHERE_expr: u32 = 1874;
-    pub const STR_argument_of_ntile_must_b: u32 = 1875;
-    pub const STR_second_argument_to_nth_v: u32 = 1876;
-    pub const STR_no_such_window_s: u32 = 1877;
-    pub const STR_misuse_of_aggregate_s: u32 = 1878;
-    pub const STR_frame_starting_offset_mu_17a770: u32 = 1879;
-    pub const STR_frame_ending_offset_must_c3b1ad: u32 = 1880;
-    pub const STR_frame_starting_offset_mu_9cd31d: u32 = 1881;
-    pub const STR_frame_ending_offset_must_6d0a44: u32 = 1882;
-    pub const yy_shift_ofst: u32 = 1883;
-    pub const yy_lookahead: u32 = 1884;
-    pub const yy_action: u32 = 1885;
-    pub const yy_default: u32 = 1886;
-    pub const STR_Recursion_limit: u32 = 1887;
-    pub const STR_unknown_table_option_s: u32 = 1888;
-    pub const STR_set_list: u32 = 1889;
-    pub const STR_the_INDEXED_BY_clause_is: u32 = 1890;
-    pub const STR_the_NOT_INDEXED_clause_i: u32 = 1891;
-    pub const yyRuleInfoLhs: u32 = 1892;
-    pub const STR_s_clause_should_come_aft: u32 = 1893;
-    pub const STR_ORDER_BY: u32 = 1894;
-    pub const STR_LIMIT: u32 = 1895;
-    pub const STR_too_many_terms_in_compou: u32 = 1896;
-    pub const STR_near_T_syntax_error: u32 = 1897;
-    pub const STR_syntax_error_after_colum: u32 = 1898;
-    pub const yy_reduce_ofst: u32 = 1899;
-    pub const STR_incomplete_input: u32 = 1900;
-    pub const aKWHash: u32 = 1901;
-    pub const aKWCode: u32 = 1902;
-    pub const aKWNext: u32 = 1903;
-    pub const STR_unable_to_close_due_to_u: u32 = 1904;
-    pub const STR_unable_to_use_function_s: u32 = 1905;
-    pub const STR_RTRIM: u32 = 1906;
-    pub const sqlite3BuiltinExtensions: u32 = 1907;
-    pub const STR_unable_to_delete_modify_469afd: u32 = 1908;
-    pub const STR_tokenize: u32 = 1909;
-    pub const STR_prefix: u32 = 1910;
-    pub const STR_compress: u32 = 1911;
-    pub const STR_uncompress: u32 = 1912;
-    pub const STR_order: u32 = 1913;
-    pub const STR_content_5682fa: u32 = 1914;
-    pub const STR_languageid: u32 = 1915;
-    pub const STR_notindexed: u32 = 1916;
-    pub const STR_unrecognized_matchinfo_s: u32 = 1917;
-    pub const STR_asc: u32 = 1918;
-    pub const STR_unrecognized_order_s: u32 = 1919;
-    pub const STR_unrecognized_parameter_s: u32 = 1920;
-    pub const STR_error_parsing_prefix_par: u32 = 1921;
-    pub const STR_missing_s_parameter_in_f: u32 = 1922;
-    pub const STR_SELECT_FROM_Q_Q: u32 = 1923;
-    pub const STR_docid: u32 = 1924;
-    pub const STR_s_x_c_d_q: u32 = 1925;
-    pub const STR_x_Q: u32 = 1926;
-    pub const STR_langid_4ae0a1: u32 = 1927;
-    pub const STR_x_q: u32 = 1928;
-    pub const STR_FROM_q_q_s_AS_x: u32 = 1929;
-    pub const STR_content_4a1a93: u32 = 1930;
-    pub const STR_s_73862b: u32 = 1931;
-    pub const STR_ba1ca2: u32 = 1932;
-    pub const STR_docid_INTEGER_PRIMARY_KE: u32 = 1933;
-    pub const STR_z_c_d_q: u32 = 1934;
-    pub const STR_z_langid: u32 = 1935;
-    pub const STR_CREATE_TABLE_Q_q_content: u32 = 1936;
-    pub const STR_CREATE_TABLE_Q_q_segment: u32 = 1937;
-    pub const STR_CREATE_TABLE_Q_q_segdir: u32 = 1938;
-    pub const STR_CREATE_TABLE_Q_q_docsize: u32 = 1939;
-    pub const STR_PRAGMA_Q_page_size: u32 = 1940;
-    pub const STR_langid_10b8d2: u32 = 1941;
-    pub const STR_Q_2ddbb6: u32 = 1942;
-    pub const STR_z_Q: u32 = 1943;
-    pub const STR_CREATE_TABLE_x_s_Q_HIDDE: u32 = 1944;
-    pub const STR_DESC: u32 = 1945;
-    pub const STR_ASC: u32 = 1946;
-    pub const STR_DROP_TABLE_IF_EXISTS_Q_q_4c3fa8: u32 = 1947;
-    pub const STR_fc33ff: u32 = 1948;
-    pub const STR_SELECT_s_WHERE_rowid_BET: u32 = 1949;
-    pub const STR_SELECT_s_ORDER_BY_rowid: u32 = 1950;
-    pub const STR_SELECT_s_WHERE_rowid_c9b967: u32 = 1951;
-    pub const STR_fts3cursor: u32 = 1952;
-    pub const STR_s_stat: u32 = 1953;
-    pub const STR_b_9be790: u32 = 1954;
+    pub const STR_11e94b: u32 = 1863;
+    pub const STR_expr: u32 = 1864;
+    pub const STR_begin_skip_scan_on_s: u32 = 1865;
+    pub const STR_NOCASE: u32 = 1866;
+    pub const STR_inf: u32 = 1867;
+    pub const STR_abbreviated_query_algori: u32 = 1868;
+    pub const STR_s_xBestIndex_malfunction: u32 = 1869;
+    pub const STR_no_query_solution: u32 = 1870;
+    pub const STR_automatic_index_on_s_s: u32 = 1871;
+    pub const STR_auto_index: u32 = 1872;
+    pub const STR_CREATE_AUTOMATIC_INDEX_O: u32 = 1873;
+    pub const STR_s_s_091754: u32 = 1874;
+    pub const STR_WHERE_expr: u32 = 1875;
+    pub const STR_argument_of_ntile_must_b: u32 = 1876;
+    pub const STR_second_argument_to_nth_v: u32 = 1877;
+    pub const STR_no_such_window_s: u32 = 1878;
+    pub const STR_misuse_of_aggregate_s: u32 = 1879;
+    pub const STR_frame_starting_offset_mu_c3b1ad: u32 = 1880;
+    pub const STR_frame_ending_offset_must_9cd31d: u32 = 1881;
+    pub const STR_frame_starting_offset_mu_6d0a44: u32 = 1882;
+    pub const STR_frame_ending_offset_must_3c19bf: u32 = 1883;
+    pub const yy_shift_ofst: u32 = 1884;
+    pub const yy_lookahead: u32 = 1885;
+    pub const yy_action: u32 = 1886;
+    pub const yy_default: u32 = 1887;
+    pub const STR_Recursion_limit: u32 = 1888;
+    pub const STR_unknown_table_option_s: u32 = 1889;
+    pub const STR_set_list: u32 = 1890;
+    pub const STR_the_INDEXED_BY_clause_is: u32 = 1891;
+    pub const STR_the_NOT_INDEXED_clause_i: u32 = 1892;
+    pub const yyRuleInfoLhs: u32 = 1893;
+    pub const STR_s_clause_should_come_aft: u32 = 1894;
+    pub const STR_ORDER_BY: u32 = 1895;
+    pub const STR_LIMIT: u32 = 1896;
+    pub const STR_too_many_terms_in_compou: u32 = 1897;
+    pub const STR_near_T_syntax_error: u32 = 1898;
+    pub const STR_syntax_error_after_colum: u32 = 1899;
+    pub const yy_reduce_ofst: u32 = 1900;
+    pub const STR_incomplete_input: u32 = 1901;
+    pub const aKWHash: u32 = 1902;
+    pub const aKWCode: u32 = 1903;
+    pub const aKWNext: u32 = 1904;
+    pub const STR_unable_to_close_due_to_u: u32 = 1905;
+    pub const STR_unable_to_use_function_s: u32 = 1906;
+    pub const STR_RTRIM: u32 = 1907;
+    pub const sqlite3BuiltinExtensions: u32 = 1908;
+    pub const STR_unable_to_delete_modify_12edf0: u32 = 1909;
+    pub const STR_tokenize: u32 = 1910;
+    pub const STR_prefix: u32 = 1911;
+    pub const STR_compress: u32 = 1912;
+    pub const STR_uncompress: u32 = 1913;
+    pub const STR_order: u32 = 1914;
+    pub const STR_content_7de61b: u32 = 1915;
+    pub const STR_languageid: u32 = 1916;
+    pub const STR_notindexed: u32 = 1917;
+    pub const STR_unrecognized_matchinfo_s: u32 = 1918;
+    pub const STR_asc: u32 = 1919;
+    pub const STR_unrecognized_order_s: u32 = 1920;
+    pub const STR_unrecognized_parameter_s: u32 = 1921;
+    pub const STR_error_parsing_prefix_par: u32 = 1922;
+    pub const STR_missing_s_parameter_in_f: u32 = 1923;
+    pub const STR_SELECT_FROM_Q_Q: u32 = 1924;
+    pub const STR_docid: u32 = 1925;
+    pub const STR_s_x_c_d_q: u32 = 1926;
+    pub const STR_x_Q: u32 = 1927;
+    pub const STR_langid_a51b57: u32 = 1928;
+    pub const STR_x_q: u32 = 1929;
+    pub const STR_FROM_q_q_s_AS_x: u32 = 1930;
+    pub const STR_content_73862b: u32 = 1931;
+    pub const STR_s_ba1ca2: u32 = 1932;
+    pub const STR_9fa4ac: u32 = 1933;
+    pub const STR_docid_INTEGER_PRIMARY_KE: u32 = 1934;
+    pub const STR_z_c_d_q: u32 = 1935;
+    pub const STR_z_langid: u32 = 1936;
+    pub const STR_CREATE_TABLE_Q_q_content: u32 = 1937;
+    pub const STR_CREATE_TABLE_Q_q_segment: u32 = 1938;
+    pub const STR_CREATE_TABLE_Q_q_segdir: u32 = 1939;
+    pub const STR_CREATE_TABLE_Q_q_docsize: u32 = 1940;
+    pub const STR_PRAGMA_Q_page_size: u32 = 1941;
+    pub const STR_langid_2ddbb6: u32 = 1942;
+    pub const STR_Q_25ca67: u32 = 1943;
+    pub const STR_z_Q: u32 = 1944;
+    pub const STR_CREATE_TABLE_x_s_Q_HIDDE: u32 = 1945;
+    pub const STR_DESC: u32 = 1946;
+    pub const STR_ASC: u32 = 1947;
+    pub const STR_DROP_TABLE_IF_EXISTS_Q_q_fc33ff: u32 = 1948;
+    pub const STR_4e7b7a: u32 = 1949;
+    pub const STR_SELECT_s_WHERE_rowid_BET: u32 = 1950;
+    pub const STR_SELECT_s_ORDER_BY_rowid: u32 = 1951;
+    pub const STR_SELECT_s_WHERE_rowid_7e35c3: u32 = 1952;
+    pub const STR_fts3cursor: u32 = 1953;
+    pub const STR_s_stat: u32 = 1954;
     pub const STR_b_fb00d2: u32 = 1955;
-    pub const STR_b_b: u32 = 1956;
-    pub const STR_wrong_number_of_argument_719566: u32 = 1957;
-    pub const STR_illegal_first_argument_t: u32 = 1958;
-    pub const STR_Index_optimized: u32 = 1959;
-    pub const STR_Index_already_optimal: u32 = 1960;
-    pub const STR_ALTER_TABLE_Q_q_content: u32 = 1961;
-    pub const STR_ALTER_TABLE_Q_q_docsize: u32 = 1962;
-    pub const STR_ALTER_TABLE_Q_q_stat_REN: u32 = 1963;
-    pub const STR_ALTER_TABLE_Q_q_segments: u32 = 1964;
-    pub const STR_ALTER_TABLE_Q_q_segdir_R: u32 = 1965;
-    pub const STR_INSERT_INTO_Q_Q_Q_VALUES: u32 = 1966;
-    pub const STR_docsize: u32 = 1967;
-    pub const STR_segdir: u32 = 1968;
-    pub const STR_segments: u32 = 1969;
-    pub const STR_unable_to_validate_the_i_e5efbb: u32 = 1970;
-    pub const STR_malformed_inverted_index_94da23: u32 = 1971;
-    pub const STR_CREATE_TABLE_x_term_col: u32 = 1972;
-    pub const STR_invalid_arguments_to_fts: u32 = 1973;
-    pub const STR_binary: u32 = 1974;
-    pub const STR_PRAGMA_Q_table_info_Q: u32 = 1975;
-    pub const STR_OR_ae3860: u32 = 1976;
-    pub const STR_AND_c6a8a0: u32 = 1977;
-    pub const STR_NOT: u32 = 1978;
-    pub const STR_NEAR: u32 = 1979;
-    pub const porterIdChar: u32 = 1980;
-    pub const STR_sess: u32 = 1981;
-    pub const STR_ss: u32 = 1982;
-    pub const STR_sei: u32 = 1983;
-    pub const STR_i: u32 = 1984;
-    pub const STR_dee: u32 = 1985;
-    pub const STR_ee: u32 = 1986;
-    pub const STR_gni: u32 = 1987;
-    pub const STR_de: u32 = 1988;
-    pub const STR_ta: u32 = 1989;
-    pub const STR_ate: u32 = 1990;
-    pub const STR_lb: u32 = 1991;
-    pub const STR_ble: u32 = 1992;
-    pub const STR_zi: u32 = 1993;
-    pub const STR_ize: u32 = 1994;
-    pub const STR_lanoita: u32 = 1995;
-    pub const STR_lanoit: u32 = 1996;
-    pub const STR_tion: u32 = 1997;
-    pub const STR_icne: u32 = 1998;
-    pub const STR_ence: u32 = 1999;
-    pub const STR_icna: u32 = 2000;
-    pub const STR_ance: u32 = 2001;
-    pub const STR_rezi: u32 = 2002;
-    pub const STR_igol: u32 = 2003;
-    pub const STR_ilb: u32 = 2004;
-    pub const STR_illa: u32 = 2005;
-    pub const STR_al: u32 = 2006;
-    pub const STR_iltne: u32 = 2007;
-    pub const STR_ent: u32 = 2008;
-    pub const STR_ile: u32 = 2009;
-    pub const STR_e: u32 = 2010;
-    pub const STR_ilsuo: u32 = 2011;
-    pub const STR_ous: u32 = 2012;
-    pub const STR_noitazi: u32 = 2013;
-    pub const STR_noita: u32 = 2014;
-    pub const STR_rota: u32 = 2015;
-    pub const STR_msila: u32 = 2016;
-    pub const STR_ssenevi: u32 = 2017;
-    pub const STR_ive: u32 = 2018;
-    pub const STR_ssenluf: u32 = 2019;
-    pub const STR_ful: u32 = 2020;
-    pub const STR_ssensuo: u32 = 2021;
-    pub const STR_itila: u32 = 2022;
-    pub const STR_itivi: u32 = 2023;
-    pub const STR_itilib: u32 = 2024;
-    pub const STR_etaci: u32 = 2025;
-    pub const STR_ic: u32 = 2026;
-    pub const STR_evita: u32 = 2027;
-    pub const STR_ezila: u32 = 2028;
-    pub const STR_itici: u32 = 2029;
-    pub const STR_laci: u32 = 2030;
-    pub const STR_luf: u32 = 2031;
-    pub const STR_ssen: u32 = 2032;
-    pub const STR_tneme: u32 = 2033;
-    pub const STR_tnem: u32 = 2034;
-    pub const STR_tne: u32 = 2035;
-    pub const STR_noi: u32 = 2036;
-    pub const STR_eta: u32 = 2037;
-    pub const STR_iti: u32 = 2038;
-    pub const cType: u32 = 2039;
-    pub const STR_argument_type_mismatch: u32 = 2040;
-    pub const STR_fts3tokenize_disabled: u32 = 2041;
-    pub const STR_CREATE_TABLE_x_input_tok: u32 = 2042;
-    pub const STR_DELETE_FROM_Q_q_content_75ba4c: u32 = 2043;
-    pub const STR_SELECT_NOT_EXISTS_SELECT: u32 = 2044;
-    pub const STR_DELETE_FROM_Q_q_content_87e9e1: u32 = 2045;
-    pub const STR_DELETE_FROM_Q_q_segments_69b0e6: u32 = 2046;
-    pub const STR_DELETE_FROM_Q_q_segdir: u32 = 2047;
-    pub const STR_DELETE_FROM_Q_q_docsize_f365d3: u32 = 2048;
-    pub const STR_DELETE_FROM_Q_q_stat: u32 = 2049;
-    pub const STR_SELECT_s_WHERE_rowid_6ad927: u32 = 2050;
-    pub const STR_SELECT_SELECT_max_idx_FR: u32 = 2051;
-    pub const STR_REPLACE_INTO_Q_q_segment: u32 = 2052;
-    pub const STR_SELECT_coalesce_SELECT_m: u32 = 2053;
-    pub const STR_REPLACE_INTO_Q_q_segdir: u32 = 2054;
-    pub const STR_SELECT_idx_start_block_l_5f2041: u32 = 2055;
+    pub const STR_b_8befa4: u32 = 1956;
+    pub const STR_b_b: u32 = 1957;
+    pub const STR_wrong_number_of_argument_946480: u32 = 1958;
+    pub const STR_illegal_first_argument_t: u32 = 1959;
+    pub const STR_Index_optimized: u32 = 1960;
+    pub const STR_Index_already_optimal: u32 = 1961;
+    pub const STR_ALTER_TABLE_Q_q_content: u32 = 1962;
+    pub const STR_ALTER_TABLE_Q_q_docsize: u32 = 1963;
+    pub const STR_ALTER_TABLE_Q_q_stat_REN: u32 = 1964;
+    pub const STR_ALTER_TABLE_Q_q_segments: u32 = 1965;
+    pub const STR_ALTER_TABLE_Q_q_segdir_R: u32 = 1966;
+    pub const STR_INSERT_INTO_Q_Q_Q_VALUES: u32 = 1967;
+    pub const STR_docsize: u32 = 1968;
+    pub const STR_segdir: u32 = 1969;
+    pub const STR_segments: u32 = 1970;
+    pub const STR_unable_to_validate_the_i_94da23: u32 = 1971;
+    pub const STR_malformed_inverted_index_ac5eff: u32 = 1972;
+    pub const STR_CREATE_TABLE_x_term_col: u32 = 1973;
+    pub const STR_invalid_arguments_to_fts: u32 = 1974;
+    pub const STR_binary: u32 = 1975;
+    pub const STR_PRAGMA_Q_table_info_Q: u32 = 1976;
+    pub const STR_OR_c6a8a0: u32 = 1977;
+    pub const STR_AND_3d1b8f: u32 = 1978;
+    pub const STR_NOT: u32 = 1979;
+    pub const STR_NEAR: u32 = 1980;
+    pub const porterIdChar: u32 = 1981;
+    pub const STR_sess: u32 = 1982;
+    pub const STR_ss: u32 = 1983;
+    pub const STR_sei: u32 = 1984;
+    pub const STR_i: u32 = 1985;
+    pub const STR_dee: u32 = 1986;
+    pub const STR_ee: u32 = 1987;
+    pub const STR_gni: u32 = 1988;
+    pub const STR_de: u32 = 1989;
+    pub const STR_ta: u32 = 1990;
+    pub const STR_ate: u32 = 1991;
+    pub const STR_lb: u32 = 1992;
+    pub const STR_ble: u32 = 1993;
+    pub const STR_zi: u32 = 1994;
+    pub const STR_ize: u32 = 1995;
+    pub const STR_lanoita: u32 = 1996;
+    pub const STR_lanoit: u32 = 1997;
+    pub const STR_tion: u32 = 1998;
+    pub const STR_icne: u32 = 1999;
+    pub const STR_ence: u32 = 2000;
+    pub const STR_icna: u32 = 2001;
+    pub const STR_ance: u32 = 2002;
+    pub const STR_rezi: u32 = 2003;
+    pub const STR_igol: u32 = 2004;
+    pub const STR_ilb: u32 = 2005;
+    pub const STR_illa: u32 = 2006;
+    pub const STR_al: u32 = 2007;
+    pub const STR_iltne: u32 = 2008;
+    pub const STR_ent: u32 = 2009;
+    pub const STR_ile: u32 = 2010;
+    pub const STR_e: u32 = 2011;
+    pub const STR_ilsuo: u32 = 2012;
+    pub const STR_ous: u32 = 2013;
+    pub const STR_noitazi: u32 = 2014;
+    pub const STR_noita: u32 = 2015;
+    pub const STR_rota: u32 = 2016;
+    pub const STR_msila: u32 = 2017;
+    pub const STR_ssenevi: u32 = 2018;
+    pub const STR_ive: u32 = 2019;
+    pub const STR_ssenluf: u32 = 2020;
+    pub const STR_ful: u32 = 2021;
+    pub const STR_ssensuo: u32 = 2022;
+    pub const STR_itila: u32 = 2023;
+    pub const STR_itivi: u32 = 2024;
+    pub const STR_itilib: u32 = 2025;
+    pub const STR_etaci: u32 = 2026;
+    pub const STR_ic: u32 = 2027;
+    pub const STR_evita: u32 = 2028;
+    pub const STR_ezila: u32 = 2029;
+    pub const STR_itici: u32 = 2030;
+    pub const STR_laci: u32 = 2031;
+    pub const STR_luf: u32 = 2032;
+    pub const STR_ssen: u32 = 2033;
+    pub const STR_tneme: u32 = 2034;
+    pub const STR_tnem: u32 = 2035;
+    pub const STR_tne: u32 = 2036;
+    pub const STR_noi: u32 = 2037;
+    pub const STR_eta: u32 = 2038;
+    pub const STR_iti: u32 = 2039;
+    pub const cType: u32 = 2040;
+    pub const STR_argument_type_mismatch: u32 = 2041;
+    pub const STR_fts3tokenize_disabled: u32 = 2042;
+    pub const STR_CREATE_TABLE_x_input_tok: u32 = 2043;
+    pub const STR_DELETE_FROM_Q_q_content_7f0637: u32 = 2044;
+    pub const STR_SELECT_NOT_EXISTS_SELECT: u32 = 2045;
+    pub const STR_DELETE_FROM_Q_q_content_69b0e6: u32 = 2046;
+    pub const STR_DELETE_FROM_Q_q_segments_d3b011: u32 = 2047;
+    pub const STR_DELETE_FROM_Q_q_segdir: u32 = 2048;
+    pub const STR_DELETE_FROM_Q_q_docsize_965887: u32 = 2049;
+    pub const STR_DELETE_FROM_Q_q_stat: u32 = 2050;
+    pub const STR_SELECT_s_WHERE_rowid_216d18: u32 = 2051;
+    pub const STR_SELECT_SELECT_max_idx_FR: u32 = 2052;
+    pub const STR_REPLACE_INTO_Q_q_segment: u32 = 2053;
+    pub const STR_SELECT_coalesce_SELECT_m: u32 = 2054;
+    pub const STR_REPLACE_INTO_Q_q_segdir: u32 = 2055;
     pub const STR_SELECT_idx_start_block_l_375d84: u32 = 2056;
-    pub const STR_SELECT_count_FROM_Q_q_se: u32 = 2057;
-    pub const STR_SELECT_max_level_FROM_Q: u32 = 2058;
-    pub const STR_DELETE_FROM_Q_q_segdir_W_223559: u32 = 2059;
-    pub const STR_DELETE_FROM_Q_q_segments_70f1d4: u32 = 2060;
-    pub const STR_INSERT_INTO_Q_q_content: u32 = 2061;
-    pub const STR_DELETE_FROM_Q_q_docsize_6433c0: u32 = 2062;
-    pub const STR_REPLACE_INTO_Q_q_docsize_d6e69b: u32 = 2063;
-    pub const STR_SELECT_size_FROM_Q_q_doc: u32 = 2064;
-    pub const STR_SELECT_value_FROM_Q_q_st: u32 = 2065;
-    pub const STR_REPLACE_INTO_Q_q_stat_VA: u32 = 2066;
-    pub const STR_DELETE_FROM_Q_q_segdir_W_f78925: u32 = 2067;
-    pub const STR_SELECT_UNION_SELECT_leve: u32 = 2068;
-    pub const STR_SELECT_level_count_AS_cn: u32 = 2069;
-    pub const STR_SELECT_2_total_1_leaves: u32 = 2070;
-    pub const STR_DELETE_FROM_Q_q_segdir_W_c0cdcc: u32 = 2071;
-    pub const STR_UPDATE_Q_q_segdir_SET_id: u32 = 2072;
-    pub const STR_SELECT_idx_start_block_l_d4e990: u32 = 2073;
-    pub const STR_UPDATE_Q_q_segdir_SET_st: u32 = 2074;
-    pub const STR_SELECT_1_FROM_Q_q_segmen: u32 = 2075;
-    pub const STR_SELECT_idx_FROM_Q_q_segd: u32 = 2076;
-    pub const STR_SELECT_max_level_1024_FR: u32 = 2077;
-    pub const STR_SELECT_level_idx_end_blo: u32 = 2078;
-    pub const STR_UPDATE_OR_FAIL_Q_q_segdi_a51dbf: u32 = 2079;
+    pub const STR_SELECT_idx_start_block_l_99868e: u32 = 2057;
+    pub const STR_SELECT_count_FROM_Q_q_se: u32 = 2058;
+    pub const STR_SELECT_max_level_FROM_Q: u32 = 2059;
+    pub const STR_DELETE_FROM_Q_q_segdir_W_70f1d4: u32 = 2060;
+    pub const STR_DELETE_FROM_Q_q_segments_439aaa: u32 = 2061;
+    pub const STR_INSERT_INTO_Q_q_content: u32 = 2062;
+    pub const STR_DELETE_FROM_Q_q_docsize_d6e69b: u32 = 2063;
+    pub const STR_REPLACE_INTO_Q_q_docsize_28e439: u32 = 2064;
+    pub const STR_SELECT_size_FROM_Q_q_doc: u32 = 2065;
+    pub const STR_SELECT_value_FROM_Q_q_st: u32 = 2066;
+    pub const STR_REPLACE_INTO_Q_q_stat_VA: u32 = 2067;
+    pub const STR_DELETE_FROM_Q_q_segdir_W_bfa232: u32 = 2068;
+    pub const STR_SELECT_UNION_SELECT_leve: u32 = 2069;
+    pub const STR_SELECT_level_count_AS_cn: u32 = 2070;
+    pub const STR_SELECT_2_total_1_leaves: u32 = 2071;
+    pub const STR_DELETE_FROM_Q_q_segdir_W_b29562: u32 = 2072;
+    pub const STR_UPDATE_Q_q_segdir_SET_id: u32 = 2073;
+    pub const STR_SELECT_idx_start_block_l_5a6dfe: u32 = 2074;
+    pub const STR_UPDATE_Q_q_segdir_SET_st: u32 = 2075;
+    pub const STR_SELECT_1_FROM_Q_q_segmen: u32 = 2076;
+    pub const STR_SELECT_idx_FROM_Q_q_segd: u32 = 2077;
+    pub const STR_SELECT_max_level_1024_FR: u32 = 2078;
+    pub const STR_SELECT_level_idx_end_blo: u32 = 2079;
     pub const STR_UPDATE_OR_FAIL_Q_q_segdi_e86364: u32 = 2080;
-    pub const STR_lld_lld: u32 = 2081;
-    pub const STR_rebuild: u32 = 2082;
-    pub const STR_integrity_check_1ce81e: u32 = 2083;
-    pub const STR_merge_60f56c: u32 = 2084;
-    pub const STR_automerge_e08248: u32 = 2085;
-    pub const STR_flush: u32 = 2086;
-    pub const STR_unrecognized_matchinfo_r: u32 = 2087;
-    pub const STR_remove_diacritics_1: u32 = 2088;
-    pub const STR_remove_diacritics_0: u32 = 2089;
-    pub const STR_remove_diacritics_2: u32 = 2090;
-    pub const STR_tokenchars_7b7957: u32 = 2091;
-    pub const STR_separators_4f4433: u32 = 2092;
-    pub const fts3Utf8Trans1: u32 = 2093;
-    pub const STR_malformed_JSON: u32 = 2094;
-    pub const jsonIsOk: u32 = 2095;
-    pub const STR_bfnrt: u32 = 2096;
-    pub const jsonIsSpace: u32 = 2097;
-    pub const jsonSpaces: u32 = 2098;
-    pub const STR_9e999_85ae93: u32 = 2099;
+    pub const STR_UPDATE_OR_FAIL_Q_q_segdi_93d524: u32 = 2081;
+    pub const STR_lld_lld: u32 = 2082;
+    pub const STR_rebuild: u32 = 2083;
+    pub const STR_integrity_check_60f56c: u32 = 2084;
+    pub const STR_merge_e08248: u32 = 2085;
+    pub const STR_automerge_2bd969: u32 = 2086;
+    pub const STR_flush: u32 = 2087;
+    pub const STR_unrecognized_matchinfo_r: u32 = 2088;
+    pub const STR_remove_diacritics_1: u32 = 2089;
+    pub const STR_remove_diacritics_0: u32 = 2090;
+    pub const STR_remove_diacritics_2: u32 = 2091;
+    pub const STR_tokenchars_4f4433: u32 = 2092;
+    pub const STR_separators_9a4891: u32 = 2093;
+    pub const fts3Utf8Trans1: u32 = 2094;
+    pub const STR_malformed_JSON: u32 = 2095;
+    pub const jsonIsOk: u32 = 2096;
+    pub const STR_bfnrt: u32 = 2097;
+    pub const jsonIsSpace: u32 = 2098;
+    pub const jsonSpaces: u32 = 2099;
     pub const STR_9e999_189477: u32 = 2100;
-    pub const STR_inity: u32 = 2101;
-    pub const aNanInfName: u32 = 2102;
-    pub const STR_9_0e999: u32 = 2103;
-    pub const STR_infinity: u32 = 2104;
-    pub const STR_QNaN: u32 = 2105;
-    pub const STR_SNaN: u32 = 2106;
-    pub const STR_dfc17f: u32 = 2107;
-    pub const STR_not_an_array_element_Q: u32 = 2108;
-    pub const STR_JSON_path_too_deep: u32 = 2109;
-    pub const STR_bad_JSON_path_Q: u32 = 2110;
-    pub const STR_2ef8ab: u32 = 2111;
-    pub const STR_u000b: u32 = 2112;
-    pub const STR_u00_334093: u32 = 2113;
-    pub const STR_u0000: u32 = 2114;
-    pub const STR_0123456789abcdef: u32 = 2115;
-    pub const STR_JSON_nested_too_deep: u32 = 2116;
-    pub const STR_JSON_cannot_hold_BLOB_va: u32 = 2117;
-    pub const STR_insert: u32 = 2118;
-    pub const STR_set: u32 = 2119;
-    pub const STR_array_insert: u32 = 2120;
-    pub const STR_json_s_needs_an_odd_numb: u32 = 2121;
-    pub const STR_9d9d5d: u32 = 2122;
+    pub const STR_9e999_e4ce7e: u32 = 2101;
+    pub const STR_inity: u32 = 2102;
+    pub const aNanInfName: u32 = 2103;
+    pub const STR_9_0e999: u32 = 2104;
+    pub const STR_infinity: u32 = 2105;
+    pub const STR_QNaN: u32 = 2106;
+    pub const STR_SNaN: u32 = 2107;
+    pub const STR_f347c4: u32 = 2108;
+    pub const STR_not_an_array_element_Q: u32 = 2109;
+    pub const STR_JSON_path_too_deep: u32 = 2110;
+    pub const STR_bad_JSON_path_Q: u32 = 2111;
+    pub const STR_e6ab59: u32 = 2112;
+    pub const STR_u000b: u32 = 2113;
+    pub const STR_u00_8d3366: u32 = 2114;
+    pub const STR_u0000: u32 = 2115;
+    pub const STR_0123456789abcdef: u32 = 2116;
+    pub const STR_JSON_nested_too_deep: u32 = 2117;
+    pub const STR_JSON_cannot_hold_BLOB_va: u32 = 2118;
+    pub const STR_insert: u32 = 2119;
+    pub const STR_set: u32 = 2120;
+    pub const STR_array_insert: u32 = 2121;
+    pub const STR_json_s_needs_an_odd_numb: u32 = 2122;
     pub const STR_0abfef: u32 = 2123;
     pub const STR_2d2045: u32 = 2124;
     pub const STR_516e59: u32 = 2125;
-    pub const STR_json_object_requires_an: u32 = 2126;
-    pub const STR_json_object_labels_must: u32 = 2127;
-    pub const STR_f4b9f2: u32 = 2128;
+    pub const STR_17a952: u32 = 2126;
+    pub const STR_json_object_requires_an: u32 = 2127;
+    pub const STR_json_object_labels_must: u32 = 2128;
     pub const STR_322441: u32 = 2129;
     pub const STR_7c0c6e: u32 = 2130;
-    pub const jsonbType: u32 = 2131;
-    pub const STR_array: u32 = 2132;
-    pub const STR_object: u32 = 2133;
-    pub const STR_FLAGS_parameter_to_json: u32 = 2134;
-    pub const STR_9f2440: u32 = 2135;
+    pub const STR_aea243: u32 = 2131;
+    pub const jsonbType: u32 = 2132;
+    pub const STR_array: u32 = 2133;
+    pub const STR_object: u32 = 2134;
+    pub const STR_FLAGS_parameter_to_json: u32 = 2135;
     pub const STR_2fd26f: u32 = 2136;
     pub const STR_0f4aab: u32 = 2137;
-    pub const STR_CREATE_TABLE_x_key_value: u32 = 2138;
-    pub const STR_08ded0: u32 = 2139;
-    pub const STR_lld_8274a1: u32 = 2140;
-    pub const STR_s_539167: u32 = 2141;
-    pub const STR_lld_160ec6: u32 = 2142;
-    pub const STR_g_429cfe: u32 = 2143;
-    pub const STR_Invalid_argument_to_rtre: u32 = 2144;
-    pub const STR_wrong_number_of_argument_cda707: u32 = 2145;
-    pub const STR_SELECT_FROM_Q_q_rowid: u32 = 2146;
-    pub const STR_Schema_corrupt_or_not_an: u32 = 2147;
-    pub const STR_rowid_3b033d: u32 = 2148;
-    pub const STR_parent_17b12e: u32 = 2149;
-    pub const STR_z_s_z: u32 = 2150;
-    pub const STR_Node_lld_is_too_small_d: u32 = 2151;
-    pub const STR_Rtree_depth_out_of_range: u32 = 2152;
-    pub const STR_Node_lld_is_too_small_fo: u32 = 2153;
-    pub const STR_SELECT_data_FROM_Q_q_nod: u32 = 2154;
-    pub const STR_Node_lld_missing_from_da: u32 = 2155;
-    pub const STR_Dimension_d_of_cell_d_on_21c324: u32 = 2156;
+    pub const STR_1465de: u32 = 2138;
+    pub const STR_CREATE_TABLE_x_key_value: u32 = 2139;
+    pub const STR_8274a1: u32 = 2140;
+    pub const STR_lld_539167: u32 = 2141;
+    pub const STR_s_160ec6: u32 = 2142;
+    pub const STR_lld_429cfe: u32 = 2143;
+    pub const STR_g_1a078e: u32 = 2144;
+    pub const STR_Invalid_argument_to_rtre: u32 = 2145;
+    pub const STR_wrong_number_of_argument_1383bc: u32 = 2146;
+    pub const STR_SELECT_FROM_Q_q_rowid: u32 = 2147;
+    pub const STR_Schema_corrupt_or_not_an: u32 = 2148;
+    pub const STR_rowid_17b12e: u32 = 2149;
+    pub const STR_parent_1a4f7c: u32 = 2150;
+    pub const STR_z_s_z: u32 = 2151;
+    pub const STR_Node_lld_is_too_small_d: u32 = 2152;
+    pub const STR_Rtree_depth_out_of_range: u32 = 2153;
+    pub const STR_Node_lld_is_too_small_fo: u32 = 2154;
+    pub const STR_SELECT_data_FROM_Q_q_nod: u32 = 2155;
+    pub const STR_Node_lld_missing_from_da: u32 = 2156;
     pub const STR_Dimension_d_of_cell_d_on_3721cc: u32 = 2157;
-    pub const STR_SELECT_parentnode_FROM_Q: u32 = 2158;
-    pub const STR_SELECT_nodeno_FROM_Q_q_r: u32 = 2159;
-    pub const STR_Mapping_lld_lld_missing: u32 = 2160;
-    pub const STR_rowid_930de9: u32 = 2161;
-    pub const STR_parent_5af912: u32 = 2162;
-    pub const STR_Found_lld_lld_in_s_table: u32 = 2163;
-    pub const STR_SELECT_count_FROM_Q_q_s_c69108: u32 = 2164;
-    pub const STR_Wrong_number_of_entries: u32 = 2165;
-    pub const STR_Wrong_number_of_columns: u32 = 2166;
-    pub const STR_Too_few_columns_for_an_r: u32 = 2167;
-    pub const STR_Too_many_columns_for_an: u32 = 2168;
-    pub const STR_Auxiliary_rtree_columns: u32 = 2169;
-    pub const STR_node_087649: u32 = 2170;
-    pub const STR_CREATE_TABLE_x_s_INT: u32 = 2171;
-    pub const STR_s_a2ca51: u32 = 2172;
-    pub const STR_s_REAL: u32 = 2173;
-    pub const STR_s_INT: u32 = 2174;
-    pub const STR_776f31: u32 = 2175;
-    pub const STR_SELECT_length_data_FROM: u32 = 2176;
-    pub const STR_undersize_RTree_blobs_in: u32 = 2177;
-    pub const STR_INSERT_OR_REPLACE_INTO_q_931688: u32 = 2178;
-    pub const STR_DELETE_FROM_q_q_node_WHE: u32 = 2179;
-    pub const STR_SELECT_nodeno_FROM_q_q_r: u32 = 2180;
-    pub const STR_INSERT_OR_REPLACE_INTO_q_be6a21: u32 = 2181;
-    pub const STR_DELETE_FROM_q_q_rowid_WH: u32 = 2182;
-    pub const STR_SELECT_parentnode_FROM_q: u32 = 2183;
-    pub const STR_INSERT_OR_REPLACE_INTO_q_df4f52: u32 = 2184;
-    pub const STR_DELETE_FROM_q_q_parent_W: u32 = 2185;
-    pub const STR_CREATE_TABLE_w_w_rowid_r: u32 = 2186;
-    pub const STR_a_d: u32 = 2187;
-    pub const STR_CREATE_TABLE_w_w_node_no: u32 = 2188;
-    pub const STR_CREATE_TABLE_w_w_parent: u32 = 2189;
-    pub const STR_INSERT_INTO_w_w_node_VAL: u32 = 2190;
-    pub const STR_INSERT_INTO_w_w_rowid_ro: u32 = 2191;
-    pub const STR_SELECT_FROM_w_w_rowid_WH: u32 = 2192;
-    pub const STR_UPDATE_w_w_rowid_SET: u32 = 2193;
-    pub const STR_a_d_coalesce_d_a_d: u32 = 2194;
-    pub const STR_a_d_d: u32 = 2195;
-    pub const STR_WHERE_rowid_1: u32 = 2196;
-    pub const STR_SELECT_stat_FROM_Q_sqlit: u32 = 2197;
-    pub const STR_DROP_TABLE_q_q_node_DROP: u32 = 2198;
-    pub const STR_data: u32 = 2199;
-    pub const STR_RtreeMatchArg: u32 = 2200;
-    pub const STR_UNIQUE_constraint_failed: u32 = 2201;
-    pub const STR_rtree_constraint_failed: u32 = 2202;
-    pub const STR_ALTER_TABLE_Q_q_node_REN: u32 = 2203;
-    pub const STR_node_c9c664: u32 = 2204;
-    pub const STR_In_RTree_s_s_z: u32 = 2205;
-    pub const STR_geopoly_area: u32 = 2206;
-    pub const STR_geopoly_blob: u32 = 2207;
-    pub const STR_geopoly_json: u32 = 2208;
-    pub const STR_geopoly_svg: u32 = 2209;
-    pub const STR_geopoly_within: u32 = 2210;
-    pub const STR_geopoly_contains_point: u32 = 2211;
-    pub const STR_geopoly_overlap: u32 = 2212;
-    pub const STR_geopoly_debug: u32 = 2213;
-    pub const STR_geopoly_bbox: u32 = 2214;
-    pub const STR_geopoly_xform: u32 = 2215;
-    pub const STR_geopoly_regular: u32 = 2216;
-    pub const STR_geopoly_ccw: u32 = 2217;
-    pub const STR_geopoly_group_bbox: u32 = 2218;
-    pub const STR_geopoly: u32 = 2219;
-    pub const geopolyModule: u32 = 2220;
-    pub const geopolyIsSpace: u32 = 2221;
-    pub const STR_0_17g_0_17g_fc417f: u32 = 2222;
+    pub const STR_Dimension_d_of_cell_d_on_deeb01: u32 = 2158;
+    pub const STR_SELECT_parentnode_FROM_Q: u32 = 2159;
+    pub const STR_SELECT_nodeno_FROM_Q_q_r: u32 = 2160;
+    pub const STR_Mapping_lld_lld_missing: u32 = 2161;
+    pub const STR_rowid_5af912: u32 = 2162;
+    pub const STR_parent_893bef: u32 = 2163;
+    pub const STR_Found_lld_lld_in_s_table: u32 = 2164;
+    pub const STR_SELECT_count_FROM_Q_q_s_18c03a: u32 = 2165;
+    pub const STR_Wrong_number_of_entries: u32 = 2166;
+    pub const STR_Wrong_number_of_columns: u32 = 2167;
+    pub const STR_Too_few_columns_for_an_r: u32 = 2168;
+    pub const STR_Too_many_columns_for_an: u32 = 2169;
+    pub const STR_Auxiliary_rtree_columns: u32 = 2170;
+    pub const STR_node_9a8f2c: u32 = 2171;
+    pub const STR_CREATE_TABLE_x_s_INT: u32 = 2172;
+    pub const STR_s_e63407: u32 = 2173;
+    pub const STR_s_REAL: u32 = 2174;
+    pub const STR_s_INT: u32 = 2175;
+    pub const STR_246cbb: u32 = 2176;
+    pub const STR_SELECT_length_data_FROM: u32 = 2177;
+    pub const STR_undersize_RTree_blobs_in: u32 = 2178;
+    pub const STR_INSERT_OR_REPLACE_INTO_q_708b12: u32 = 2179;
+    pub const STR_DELETE_FROM_q_q_node_WHE: u32 = 2180;
+    pub const STR_SELECT_nodeno_FROM_q_q_r: u32 = 2181;
+    pub const STR_INSERT_OR_REPLACE_INTO_q_efc0f0: u32 = 2182;
+    pub const STR_DELETE_FROM_q_q_rowid_WH: u32 = 2183;
+    pub const STR_SELECT_parentnode_FROM_q: u32 = 2184;
+    pub const STR_INSERT_OR_REPLACE_INTO_q_de6faf: u32 = 2185;
+    pub const STR_DELETE_FROM_q_q_parent_W: u32 = 2186;
+    pub const STR_CREATE_TABLE_w_w_rowid_r: u32 = 2187;
+    pub const STR_a_d: u32 = 2188;
+    pub const STR_CREATE_TABLE_w_w_node_no: u32 = 2189;
+    pub const STR_CREATE_TABLE_w_w_parent: u32 = 2190;
+    pub const STR_INSERT_INTO_w_w_node_VAL: u32 = 2191;
+    pub const STR_INSERT_INTO_w_w_rowid_ro: u32 = 2192;
+    pub const STR_SELECT_FROM_w_w_rowid_WH: u32 = 2193;
+    pub const STR_UPDATE_w_w_rowid_SET: u32 = 2194;
+    pub const STR_a_d_coalesce_d_a_d: u32 = 2195;
+    pub const STR_a_d_d: u32 = 2196;
+    pub const STR_WHERE_rowid_1: u32 = 2197;
+    pub const STR_SELECT_stat_FROM_Q_sqlit: u32 = 2198;
+    pub const STR_DROP_TABLE_q_q_node_DROP: u32 = 2199;
+    pub const STR_data: u32 = 2200;
+    pub const STR_RtreeMatchArg: u32 = 2201;
+    pub const STR_UNIQUE_constraint_failed: u32 = 2202;
+    pub const STR_rtree_constraint_failed: u32 = 2203;
+    pub const STR_ALTER_TABLE_Q_q_node_REN: u32 = 2204;
+    pub const STR_node_d0ed83: u32 = 2205;
+    pub const STR_In_RTree_s_s_z: u32 = 2206;
+    pub const STR_geopoly_area: u32 = 2207;
+    pub const STR_geopoly_blob: u32 = 2208;
+    pub const STR_geopoly_json: u32 = 2209;
+    pub const STR_geopoly_svg: u32 = 2210;
+    pub const STR_geopoly_within: u32 = 2211;
+    pub const STR_geopoly_contains_point: u32 = 2212;
+    pub const STR_geopoly_overlap: u32 = 2213;
+    pub const STR_geopoly_debug: u32 = 2214;
+    pub const STR_geopoly_bbox: u32 = 2215;
+    pub const STR_geopoly_xform: u32 = 2216;
+    pub const STR_geopoly_regular: u32 = 2217;
+    pub const STR_geopoly_ccw: u32 = 2218;
+    pub const STR_geopoly_group_bbox: u32 = 2219;
+    pub const STR_geopoly: u32 = 2220;
+    pub const geopolyModule: u32 = 2221;
+    pub const geopolyIsSpace: u32 = 2222;
     pub const STR_0_17g_0_17g_c14801: u32 = 2223;
-    pub const STR_polyline_points: u32 = 2224;
-    pub const STR_c_g_g: u32 = 2225;
-    pub const STR_g_g: u32 = 2226;
-    pub const STR_s_9139a2: u32 = 2227;
-    pub const STR_polyline: u32 = 2228;
-    pub const STR_Too_many_columns_for_a_g: u32 = 2229;
-    pub const STR_CREATE_TABLE_x_shape: u32 = 2230;
-    pub const STR_s_bfcbde: u32 = 2231;
-    pub const STR_fullscan: u32 = 2232;
-    pub const STR_shape_does_not_contain_a: u32 = 2233;
-    pub const zDbstatSchema: u32 = 2234;
-    pub const STR_SELECT_FROM_SELECT_sqlit: u32 = 2235;
-    pub const STR_WHERE_name_Q: u32 = 2236;
-    pub const STR_ORDER_BY_name: u32 = 2237;
-    pub const STR_5e160e: u32 = 2238;
-    pub const STR_overflow: u32 = 2239;
-    pub const STR_s_3x_6x: u32 = 2240;
-    pub const STR_s_3x: u32 = 2241;
-    pub const STR_internal: u32 = 2242;
-    pub const STR_leaf: u32 = 2243;
-    pub const STR_corrupted: u32 = 2244;
-    pub const STR_CREATE_TABLE_x_pgno_INTE: u32 = 2245;
-    pub const STR_read_only: u32 = 2246;
-    pub const STR_cannot_delete: u32 = 2247;
-    pub const STR_cannot_insert: u32 = 2248;
-    pub const STR_no_such_schema: u32 = 2249;
-    pub const STR_bad_page_number: u32 = 2250;
-    pub const STR_bad_page_value: u32 = 2251;
-    pub const STR_failed_to_open_transacti: u32 = 2252;
-    pub const STR_CREATE_TABLE_x_value_poi: u32 = 2253;
-    pub const azCarrayType: u32 = 2254;
-    pub const STR_unknown_datatype_Q: u32 = 2255;
-    pub const STR_int32: u32 = 2256;
-    pub const STR_int64: u32 = 2257;
-    pub const STR_double: u32 = 2258;
-    pub const STR_char_39afa6: u32 = 2259;
-    pub const STR_struct_iovec: u32 = 2260;
-    pub const STR_SELECT_0_tbl_0_1_0_UNION: u32 = 2261;
-    pub const STR_PRAGMA_q_table_xinfo_q: u32 = 2262;
-    pub const STR_rowid_e837aa: u32 = 2263;
-    pub const STR_z_s_w_w_w_w_w_w: u32 = 2264;
-    pub const STR_rowid_5ef239: u32 = 2265;
-    pub const STR_SELECT_s_FROM_w_w_WHERE: u32 = 2266;
-    pub const STR_SELECT_s_s_FROM_w_w_w_w: u32 = 2267;
-    pub const STR_z_s_w_w_w_IS_NOT_w_w_w: u32 = 2268;
-    pub const STR_OR_d8e87c: u32 = 2269;
-    pub const STR_z_s_w_w_w: u32 = 2270;
-    pub const STR_SAVEPOINT_changeset: u32 = 2271;
-    pub const STR_RELEASE_changeset: u32 = 2272;
-    pub const STR_1_1cfb5a: u32 = 2273;
-    pub const STR_AND_6_OR_3_IS_stat: u32 = 2274;
-    pub const STR_tbl_idx: u32 = 2275;
-    pub const STR_1_CASE_WHEN_2_X_THEN_NUL: u32 = 2276;
-    pub const STR_tbl_2_stat: u32 = 2277;
-    pub const STR_d_e901fe: u32 = 2278;
-    pub const STR_AND_typeof_w_typeof_d_AN: u32 = 2279;
-    pub const STR_AND_d_OR_d_IS_w_w: u32 = 2280;
-    pub const STR_SELECT_s_s_FROM_Q_Q_WHER: u32 = 2281;
-    pub const STR_SAVEPOINT_changeset_appl: u32 = 2282;
-    pub const STR_PRAGMA_defer_foreign_key_127a79: u32 = 2283;
-    pub const STR_sqlite3changeset_apply_n: u32 = 2284;
-    pub const STR_sqlite3changeset_apply_t: u32 = 2285;
-    pub const STR_sqlite3changeset_apply_p: u32 = 2286;
-    pub const STR_PRAGMA_defer_foreign_key_0473a5: u32 = 2287;
-    pub const STR_RELEASE_changeset_apply: u32 = 2288;
-    pub const STR_ROLLBACK_TO_changeset_ap: u32 = 2289;
-    pub const STR_SAVEPOINT_update_op: u32 = 2290;
-    pub const STR_ROLLBACK_TO_update_op: u32 = 2291;
-    pub const STR_RELEASE_update_op: u32 = 2292;
-    pub const STR_IS_d: u32 = 2293;
-    pub const STR_CAST_random_AS_TEXT: u32 = 2294;
-    pub const STR_unhex_hex_random: u32 = 2295;
-    pub const STR_random_ba0a45: u32 = 2296;
-    pub const STR_203ef1: u32 = 2297;
-    pub const STR_d_c6e010: u32 = 2298;
-    pub const STR_UPDATE_main_w_SET_s_WHER: u32 = 2299;
-    pub const STR_PRAGMA_main_index_list_Q: u32 = 2300;
-    pub const STR_PRAGMA_main_index_xinfo: u32 = 2301;
-    pub const STR_INSERT_INTO_main_sqlite: u32 = 2302;
-    pub const STR_DELETE_FROM_main_sqlite: u32 = 2303;
-    pub const STR_DELETE_FROM_main: u32 = 2304;
-    pub const STR_WHERE: u32 = 2305;
-    pub const STR_357123: u32 = 2306;
-    pub const STR_AND_af4840: u32 = 2307;
-    pub const STR_IS: u32 = 2308;
-    pub const STR_AND_d47972: u32 = 2309;
-    pub const STR_INSERT_INTO_main: u32 = 2310;
-    pub const STR_VALUES: u32 = 2311;
-    pub const STR_SAVEPOINT_replace_op: u32 = 2312;
-    pub const STR_ROLLBACK_TO_replace_op: u32 = 2313;
-    pub const STR_RELEASE_replace_op: u32 = 2314;
-    pub const STR_UPDATE_main: u32 = 2315;
-    pub const STR_SET: u32 = 2316;
-    pub const STR_idx_IS_CASE_WHEN_length: u32 = 2317;
-    pub const STR_fts5: u32 = 2318;
-    pub const STR_fts5_source_id: u32 = 2319;
-    pub const STR_fts5_locale: u32 = 2320;
-    pub const STR_fts5_insttoken: u32 = 2321;
-    pub const STR_rank: u32 = 2322;
-    pub const STR_reserved_fts5_table_name: u32 = 2323;
-    pub const STR_parse_error_in_s: u32 = 2324;
-    pub const STR_contentless_delete_1_req: u32 = 2325;
-    pub const STR_contentless_delete_1_is: u32 = 2326;
-    pub const STR_contentless_unindexed_1: u32 = 2327;
-    pub const STR_Q_q_s: u32 = 2328;
-    pub const STR_malformed_prefix_directi: u32 = 2329;
-    pub const STR_too_many_prefix_indexes: u32 = 2330;
-    pub const STR_prefix_length_out_of_ran: u32 = 2331;
-    pub const STR_multiple_tokenize_direct: u32 = 2332;
-    pub const STR_parse_error_in_tokenize: u32 = 2333;
-    pub const STR_multiple_content_directi: u32 = 2334;
-    pub const STR_Q_Q: u32 = 2335;
-    pub const STR_contentless_delete: u32 = 2336;
-    pub const STR_malformed_contentless_de: u32 = 2337;
-    pub const STR_contentless_unindexed: u32 = 2338;
-    pub const STR_content_rowid: u32 = 2339;
-    pub const STR_multiple_content_rowid_d: u32 = 2340;
-    pub const STR_columnsize: u32 = 2341;
-    pub const STR_malformed_columnsize_dir: u32 = 2342;
-    pub const STR_locale: u32 = 2343;
-    pub const STR_malformed_locale_directi: u32 = 2344;
-    pub const STR_columns: u32 = 2345;
-    pub const STR_malformed_detail_directi: u32 = 2346;
-    pub const STR_tokendata: u32 = 2347;
-    pub const STR_malformed_tokendata_dire: u32 = 2348;
-    pub const STR_unrecognized_option_s: u32 = 2349;
-    pub const STR_reserved_fts5_column_nam: u32 = 2350;
-    pub const STR_unindexed: u32 = 2351;
-    pub const STR_unrecognized_column_opti: u32 = 2352;
-    pub const STR_T_Q_b75480: u32 = 2353;
+    pub const STR_0_17g_0_17g_598b24: u32 = 2224;
+    pub const STR_polyline_points: u32 = 2225;
+    pub const STR_c_g_g: u32 = 2226;
+    pub const STR_g_g: u32 = 2227;
+    pub const STR_s_9e431c: u32 = 2228;
+    pub const STR_polyline: u32 = 2229;
+    pub const STR_Too_many_columns_for_a_g: u32 = 2230;
+    pub const STR_CREATE_TABLE_x_shape: u32 = 2231;
+    pub const STR_s_f381d1: u32 = 2232;
+    pub const STR_fullscan: u32 = 2233;
+    pub const STR_shape_does_not_contain_a: u32 = 2234;
+    pub const zDbstatSchema: u32 = 2235;
+    pub const STR_SELECT_FROM_SELECT_sqlit: u32 = 2236;
+    pub const STR_WHERE_name_Q: u32 = 2237;
+    pub const STR_ORDER_BY_name: u32 = 2238;
+    pub const STR_3c3be2: u32 = 2239;
+    pub const STR_overflow: u32 = 2240;
+    pub const STR_s_3x_6x: u32 = 2241;
+    pub const STR_s_3x: u32 = 2242;
+    pub const STR_internal: u32 = 2243;
+    pub const STR_leaf: u32 = 2244;
+    pub const STR_corrupted: u32 = 2245;
+    pub const STR_CREATE_TABLE_x_pgno_INTE: u32 = 2246;
+    pub const STR_read_only: u32 = 2247;
+    pub const STR_cannot_delete: u32 = 2248;
+    pub const STR_cannot_insert: u32 = 2249;
+    pub const STR_no_such_schema: u32 = 2250;
+    pub const STR_bad_page_number: u32 = 2251;
+    pub const STR_bad_page_value: u32 = 2252;
+    pub const STR_failed_to_open_transacti: u32 = 2253;
+    pub const STR_CREATE_TABLE_x_value_poi: u32 = 2254;
+    pub const azCarrayType: u32 = 2255;
+    pub const STR_unknown_datatype_Q: u32 = 2256;
+    pub const STR_int32: u32 = 2257;
+    pub const STR_int64: u32 = 2258;
+    pub const STR_double: u32 = 2259;
+    pub const STR_char_356691: u32 = 2260;
+    pub const STR_struct_iovec: u32 = 2261;
+    pub const STR_SELECT_0_tbl_0_1_0_UNION: u32 = 2262;
+    pub const STR_PRAGMA_q_table_xinfo_q: u32 = 2263;
+    pub const STR_rowid_b6b272: u32 = 2264;
+    pub const STR_z_s_w_w_w_w_w_w: u32 = 2265;
+    pub const STR_rowid_7bd6ef: u32 = 2266;
+    pub const STR_SELECT_s_FROM_w_w_WHERE: u32 = 2267;
+    pub const STR_SELECT_s_s_FROM_w_w_w_w: u32 = 2268;
+    pub const STR_z_s_w_w_w_IS_NOT_w_w_w: u32 = 2269;
+    pub const STR_OR_f9dfad: u32 = 2270;
+    pub const STR_z_s_w_w_w: u32 = 2271;
+    pub const STR_SAVEPOINT_changeset: u32 = 2272;
+    pub const STR_RELEASE_changeset: u32 = 2273;
+    pub const STR_1_d35f80: u32 = 2274;
+    pub const STR_AND_6_OR_3_IS_stat: u32 = 2275;
+    pub const STR_tbl_idx: u32 = 2276;
+    pub const STR_1_CASE_WHEN_2_X_THEN_NUL: u32 = 2277;
+    pub const STR_tbl_2_stat: u32 = 2278;
+    pub const STR_d_14cc74: u32 = 2279;
+    pub const STR_AND_typeof_w_typeof_d_AN: u32 = 2280;
+    pub const STR_AND_d_OR_d_IS_w_w: u32 = 2281;
+    pub const STR_SELECT_s_s_FROM_Q_Q_WHER: u32 = 2282;
+    pub const STR_SAVEPOINT_changeset_appl: u32 = 2283;
+    pub const STR_PRAGMA_defer_foreign_key_59ddd4: u32 = 2284;
+    pub const STR_sqlite3changeset_apply_n: u32 = 2285;
+    pub const STR_sqlite3changeset_apply_t: u32 = 2286;
+    pub const STR_sqlite3changeset_apply_p: u32 = 2287;
+    pub const STR_PRAGMA_defer_foreign_key_c1fe64: u32 = 2288;
+    pub const STR_RELEASE_changeset_apply: u32 = 2289;
+    pub const STR_ROLLBACK_TO_changeset_ap: u32 = 2290;
+    pub const STR_SAVEPOINT_update_op: u32 = 2291;
+    pub const STR_ROLLBACK_TO_update_op: u32 = 2292;
+    pub const STR_RELEASE_update_op: u32 = 2293;
+    pub const STR_IS_d: u32 = 2294;
+    pub const STR_CAST_random_AS_TEXT: u32 = 2295;
+    pub const STR_unhex_hex_random: u32 = 2296;
+    pub const STR_random_203ef1: u32 = 2297;
+    pub const STR_c6e010: u32 = 2298;
+    pub const STR_d_752bda: u32 = 2299;
+    pub const STR_UPDATE_main_w_SET_s_WHER: u32 = 2300;
+    pub const STR_PRAGMA_main_index_list_Q: u32 = 2301;
+    pub const STR_PRAGMA_main_index_xinfo: u32 = 2302;
+    pub const STR_INSERT_INTO_main_sqlite: u32 = 2303;
+    pub const STR_DELETE_FROM_main_sqlite: u32 = 2304;
+    pub const STR_DELETE_FROM_main: u32 = 2305;
+    pub const STR_WHERE: u32 = 2306;
+    pub const STR_af4840: u32 = 2307;
+    pub const STR_AND_13e704: u32 = 2308;
+    pub const STR_IS: u32 = 2309;
+    pub const STR_AND_227476: u32 = 2310;
+    pub const STR_INSERT_INTO_main: u32 = 2311;
+    pub const STR_VALUES: u32 = 2312;
+    pub const STR_SAVEPOINT_replace_op: u32 = 2313;
+    pub const STR_ROLLBACK_TO_replace_op: u32 = 2314;
+    pub const STR_RELEASE_replace_op: u32 = 2315;
+    pub const STR_UPDATE_main: u32 = 2316;
+    pub const STR_SET: u32 = 2317;
+    pub const STR_idx_IS_CASE_WHEN_length: u32 = 2318;
+    pub const STR_fts5: u32 = 2319;
+    pub const STR_fts5_source_id: u32 = 2320;
+    pub const STR_fts5_locale: u32 = 2321;
+    pub const STR_fts5_insttoken: u32 = 2322;
+    pub const STR_rank: u32 = 2323;
+    pub const STR_reserved_fts5_table_name: u32 = 2324;
+    pub const STR_parse_error_in_s: u32 = 2325;
+    pub const STR_contentless_delete_1_req: u32 = 2326;
+    pub const STR_contentless_delete_1_is: u32 = 2327;
+    pub const STR_contentless_unindexed_1: u32 = 2328;
+    pub const STR_Q_q_s: u32 = 2329;
+    pub const STR_malformed_prefix_directi: u32 = 2330;
+    pub const STR_too_many_prefix_indexes: u32 = 2331;
+    pub const STR_prefix_length_out_of_ran: u32 = 2332;
+    pub const STR_multiple_tokenize_direct: u32 = 2333;
+    pub const STR_parse_error_in_tokenize: u32 = 2334;
+    pub const STR_multiple_content_directi: u32 = 2335;
+    pub const STR_Q_Q: u32 = 2336;
+    pub const STR_contentless_delete: u32 = 2337;
+    pub const STR_malformed_contentless_de: u32 = 2338;
+    pub const STR_contentless_unindexed: u32 = 2339;
+    pub const STR_content_rowid: u32 = 2340;
+    pub const STR_multiple_content_rowid_d: u32 = 2341;
+    pub const STR_columnsize: u32 = 2342;
+    pub const STR_malformed_columnsize_dir: u32 = 2343;
+    pub const STR_locale: u32 = 2344;
+    pub const STR_malformed_locale_directi: u32 = 2345;
+    pub const STR_columns: u32 = 2346;
+    pub const STR_malformed_detail_directi: u32 = 2347;
+    pub const STR_tokendata: u32 = 2348;
+    pub const STR_malformed_tokendata_dire: u32 = 2349;
+    pub const STR_unrecognized_option_s: u32 = 2350;
+    pub const STR_reserved_fts5_column_nam: u32 = 2351;
+    pub const STR_unindexed: u32 = 2352;
+    pub const STR_unrecognized_column_opti: u32 = 2353;
     pub const STR_T_Q_b8021d: u32 = 2354;
-    pub const STR_T_c_d: u32 = 2355;
-    pub const STR_NULL_ba395c: u32 = 2356;
-    pub const STR_T_l_d: u32 = 2357;
-    pub const STR_trigram: u32 = 2358;
-    pub const STR_no_such_tokenizer_s: u32 = 2359;
-    pub const STR_error_in_tokenizer_const: u32 = 2360;
-    pub const STR_case_sensitive: u32 = 2361;
-    pub const STR_remove_diacritics: u32 = 2362;
-    pub const STR_s_data: u32 = 2363;
-    pub const STR_id_INTEGER_PRIMARY_KEY_b: u32 = 2364;
-    pub const STR_segid_term_pgno_PRIMARY: u32 = 2365;
-    pub const STR_CREATE_TABLE_Q_q_q_s_s: u32 = 2366;
-    pub const STR_WITHOUT_ROWID: u32 = 2367;
-    pub const STR_fts5_error_creating_shad: u32 = 2368;
-    pub const STR_REPLACE_INTO_q_q_data_id: u32 = 2369;
-    pub const STR_15df79: u32 = 2370;
-    pub const STR_id_INTEGER_PRIMARY_KEY: u32 = 2371;
-    pub const STR_c_d: u32 = 2372;
-    pub const STR_l_d: u32 = 2373;
-    pub const STR_id_INTEGER_PRIMARY_KEY_s_b6da20: u32 = 2374;
+    pub const STR_T_Q_f919bf: u32 = 2355;
+    pub const STR_T_c_d: u32 = 2356;
+    pub const STR_NULL_b4c481: u32 = 2357;
+    pub const STR_T_l_d: u32 = 2358;
+    pub const STR_trigram: u32 = 2359;
+    pub const STR_no_such_tokenizer_s: u32 = 2360;
+    pub const STR_error_in_tokenizer_const: u32 = 2361;
+    pub const STR_case_sensitive: u32 = 2362;
+    pub const STR_remove_diacritics: u32 = 2363;
+    pub const STR_s_data: u32 = 2364;
+    pub const STR_id_INTEGER_PRIMARY_KEY_b: u32 = 2365;
+    pub const STR_segid_term_pgno_PRIMARY: u32 = 2366;
+    pub const STR_CREATE_TABLE_Q_q_q_s_s: u32 = 2367;
+    pub const STR_WITHOUT_ROWID: u32 = 2368;
+    pub const STR_fts5_error_creating_shad: u32 = 2369;
+    pub const STR_REPLACE_INTO_q_q_data_id: u32 = 2370;
+    pub const STR_cfc344: u32 = 2371;
+    pub const STR_id_INTEGER_PRIMARY_KEY: u32 = 2372;
+    pub const STR_c_d: u32 = 2373;
+    pub const STR_l_d: u32 = 2374;
     pub const STR_id_INTEGER_PRIMARY_KEY_s_8b0cac: u32 = 2375;
-    pub const STR_config: u32 = 2376;
-    pub const STR_k_PRIMARY_KEY_v: u32 = 2377;
-    pub const STR_version: u32 = 2378;
-    pub const STR_SELECT_s_FROM_s_T_WHERE_a4000d: u32 = 2379;
+    pub const STR_id_INTEGER_PRIMARY_KEY_s_79c7f9: u32 = 2376;
+    pub const STR_config: u32 = 2377;
+    pub const STR_k_PRIMARY_KEY_v: u32 = 2378;
+    pub const STR_version: u32 = 2379;
     pub const STR_SELECT_s_FROM_s_T_WHERE_2ea0d5: u32 = 2380;
     pub const STR_SELECT_s_FROM_s_T_WHERE_0f7b69: u32 = 2381;
-    pub const STR_REPLACE_INTO_Q_q_content: u32 = 2382;
-    pub const STR_DELETE_FROM_Q_q_content_42ea6f: u32 = 2383;
-    pub const STR_REPLACE_INTO_Q_q_docsize_7034a3: u32 = 2384;
-    pub const STR_DELETE_FROM_Q_q_docsize_a04e0c: u32 = 2385;
-    pub const STR_SELECT_sz_s_FROM_Q_q_doc: u32 = 2386;
-    pub const STR_REPLACE_INTO_Q_q_config_f00475: u32 = 2387;
-    pub const STR_SELECT_s_FROM_s_AS_T: u32 = 2388;
-    pub const STR_z_s_d: u32 = 2389;
-    pub const STR_z_d: u32 = 2390;
-    pub const STR_993485: u32 = 2391;
-    pub const STR_origin_7b1814: u32 = 2392;
-    pub const STR_CREATE_TABLE_x_cd2e16: u32 = 2393;
-    pub const STR_z_s_Q: u32 = 2394;
-    pub const STR_z_Q_BLOB_HIDDEN_s_HIDDEN: u32 = 2395;
-    pub const STR_SELECT_k_v_FROM_Q_q_conf: u32 = 2396;
-    pub const STR_invalid_fts5_file_format: u32 = 2397;
-    pub const STR_pgsz: u32 = 2398;
-    pub const STR_hashsize: u32 = 2399;
-    pub const STR_automerge_bc9d24: u32 = 2400;
-    pub const STR_usermerge: u32 = 2401;
-    pub const STR_crisismerge: u32 = 2402;
-    pub const STR_deletemerge: u32 = 2403;
-    pub const STR_secure_delete_fb62d0: u32 = 2404;
-    pub const STR_secure_delete_may_not_be: u32 = 2405;
-    pub const STR_insttoken: u32 = 2406;
-    pub const STR_recursively_defined_fts5: u32 = 2407;
-    pub const STR_DROP_TABLE_IF_EXISTS_Q_q_b52b2c: u32 = 2408;
+    pub const STR_SELECT_s_FROM_s_T_WHERE_271731: u32 = 2382;
+    pub const STR_REPLACE_INTO_Q_q_content: u32 = 2383;
+    pub const STR_DELETE_FROM_Q_q_content_7034a3: u32 = 2384;
+    pub const STR_REPLACE_INTO_Q_q_docsize_a04e0c: u32 = 2385;
+    pub const STR_DELETE_FROM_Q_q_docsize_01f373: u32 = 2386;
+    pub const STR_SELECT_sz_s_FROM_Q_q_doc: u32 = 2387;
+    pub const STR_REPLACE_INTO_Q_q_config_007105: u32 = 2388;
+    pub const STR_SELECT_s_FROM_s_AS_T: u32 = 2389;
+    pub const STR_z_s_d: u32 = 2390;
+    pub const STR_z_d: u32 = 2391;
+    pub const STR_7b1814: u32 = 2392;
+    pub const STR_origin_cd2e16: u32 = 2393;
+    pub const STR_CREATE_TABLE_x_ca3cc2: u32 = 2394;
+    pub const STR_z_s_Q: u32 = 2395;
+    pub const STR_z_Q_BLOB_HIDDEN_s_HIDDEN: u32 = 2396;
+    pub const STR_SELECT_k_v_FROM_Q_q_conf: u32 = 2397;
+    pub const STR_invalid_fts5_file_format: u32 = 2398;
+    pub const STR_pgsz: u32 = 2399;
+    pub const STR_hashsize: u32 = 2400;
+    pub const STR_automerge_bf6e90: u32 = 2401;
+    pub const STR_usermerge: u32 = 2402;
+    pub const STR_crisismerge: u32 = 2403;
+    pub const STR_deletemerge: u32 = 2404;
+    pub const STR_secure_delete_4aa924: u32 = 2405;
+    pub const STR_secure_delete_may_not_be: u32 = 2406;
+    pub const STR_insttoken: u32 = 2407;
+    pub const STR_recursively_defined_fts5: u32 = 2408;
     pub const STR_DROP_TABLE_IF_EXISTS_Q_q_5a81c7: u32 = 2409;
     pub const STR_DROP_TABLE_IF_EXISTS_Q_q_fbb73d: u32 = 2410;
-    pub const STR_PRAGMA_Q_data_version: u32 = 2411;
-    pub const STR_s_table_does_not_support: u32 = 2412;
-    pub const STR_fts5_tokenizer_error: u32 = 2413;
-    pub const STR_reads: u32 = 2414;
-    pub const STR_unknown_special_query_s: u32 = 2415;
-    pub const STR_unterminated_string: u32 = 2416;
-    pub const STR_fts5_syntax_error_near_1: u32 = 2417;
-    pub const fts5yyRuleInfoNRhs: u32 = 2418;
-    pub const fts5yy_shift_ofst: u32 = 2419;
-    pub const fts5yy_lookahead: u32 = 2420;
-    pub const fts5yy_default: u32 = 2421;
-    pub const fts5yy_action: u32 = 2422;
-    pub const STR_fts5_parser_stack_overfl: u32 = 2423;
-    pub const fts5yyRuleInfoLhs: u32 = 2424;
-    pub const STR_fts5_s_queries_are_not_s: u32 = 2425;
-    pub const STR_phrase: u32 = 2426;
-    pub const STR_fts5_expression_tree_is: u32 = 2427;
-    pub const STR_fts5_corruption_found_re: u32 = 2428;
-    pub const STR_fts5_corruption_in_table: u32 = 2429;
-    pub const STR_fts5_corruption_on_page: u32 = 2430;
-    pub const STR_fts5_syntax_error_near_s: u32 = 2431;
-    pub const STR_expected_integer_got_s: u32 = 2432;
-    pub const fts5yy_reduce_ofst: u32 = 2433;
-    pub const STR_fts5_column_queries_are: u32 = 2434;
-    pub const STR_fts5_corrupt_structure_r: u32 = 2435;
-    pub const STR_INSERT_INTO_q_q_idx_segi: u32 = 2436;
-    pub const STR_REPLACE_INTO_Q_q_config_189063: u32 = 2437;
-    pub const STR_UPDATE_q_q_idx_SET_pgno: u32 = 2438;
-    pub const STR_UPDATE_OR_FAIL_q_q_idx_S: u32 = 2439;
-    pub const STR_DELETE_FROM_q_q_idx_WHER_832e69: u32 = 2440;
+    pub const STR_DROP_TABLE_IF_EXISTS_Q_q_79aa72: u32 = 2411;
+    pub const STR_PRAGMA_Q_data_version: u32 = 2412;
+    pub const STR_s_table_does_not_support: u32 = 2413;
+    pub const STR_fts5_tokenizer_error: u32 = 2414;
+    pub const STR_reads: u32 = 2415;
+    pub const STR_unknown_special_query_s: u32 = 2416;
+    pub const STR_unterminated_string: u32 = 2417;
+    pub const STR_fts5_syntax_error_near_1: u32 = 2418;
+    pub const fts5yyRuleInfoNRhs: u32 = 2419;
+    pub const fts5yy_shift_ofst: u32 = 2420;
+    pub const fts5yy_lookahead: u32 = 2421;
+    pub const fts5yy_default: u32 = 2422;
+    pub const fts5yy_action: u32 = 2423;
+    pub const STR_fts5_parser_stack_overfl: u32 = 2424;
+    pub const fts5yyRuleInfoLhs: u32 = 2425;
+    pub const STR_fts5_s_queries_are_not_s: u32 = 2426;
+    pub const STR_phrase: u32 = 2427;
+    pub const STR_fts5_expression_tree_is: u32 = 2428;
+    pub const STR_fts5_corruption_found_re: u32 = 2429;
+    pub const STR_fts5_corruption_in_table: u32 = 2430;
+    pub const STR_fts5_corruption_on_page: u32 = 2431;
+    pub const STR_fts5_syntax_error_near_s: u32 = 2432;
+    pub const STR_expected_integer_got_s: u32 = 2433;
+    pub const fts5yy_reduce_ofst: u32 = 2434;
+    pub const STR_fts5_column_queries_are: u32 = 2435;
+    pub const STR_fts5_corrupt_structure_r: u32 = 2436;
+    pub const STR_INSERT_INTO_q_q_idx_segi: u32 = 2437;
+    pub const STR_REPLACE_INTO_Q_q_config_e57b86: u32 = 2438;
+    pub const STR_UPDATE_q_q_idx_SET_pgno: u32 = 2439;
+    pub const STR_UPDATE_OR_FAIL_q_q_idx_S: u32 = 2440;
     pub const STR_DELETE_FROM_q_q_idx_WHER_1bf5d9: u32 = 2441;
-    pub const STR_DELETE_FROM_q_q_data_WHE: u32 = 2442;
-    pub const STR_2106: u32 = 2443;
-    pub const STR_SELECT_pgno_FROM_q_q_idx_238970: u32 = 2444;
+    pub const STR_DELETE_FROM_q_q_idx_WHER_0a17e2: u32 = 2442;
+    pub const STR_DELETE_FROM_q_q_data_WHE: u32 = 2443;
+    pub const STR_2107: u32 = 2444;
     pub const STR_SELECT_pgno_FROM_q_q_idx_a4fd88: u32 = 2445;
-    pub const STR_parse_error_in_rank_func: u32 = 2446;
-    pub const STR_bm25: u32 = 2447;
-    pub const STR_SELECT_rowid_rank_FROM_Q: u32 = 2448;
-    pub const STR_no_such_function_s: u32 = 2449;
-    pub const sFts5Api: u32 = 2450;
-    pub const STR_fts5_missing_row_lld_fro: u32 = 2451;
-    pub const STR_delete_may_not_be_used_w: u32 = 2452;
-    pub const STR_cannot_DELETE_from_conte: u32 = 2453;
-    pub const STR_fts5_locale_requires_loc: u32 = 2454;
-    pub const STR_delete_all: u32 = 2455;
-    pub const STR_delete_all_may_only_be_u: u32 = 2456;
-    pub const STR_rebuild_may_not_be_used: u32 = 2457;
-    pub const STR_merge_81dfbe: u32 = 2458;
-    pub const STR_DELETE_FROM_Q_q_data_DEL: u32 = 2459;
-    pub const STR_DELETE_FROM_Q_q_docsize_a0a3d0: u32 = 2460;
-    pub const STR_DELETE_FROM_Q_q_content_e146c7: u32 = 2461;
-    pub const STR_SELECT_count_FROM_Q_q_s_769d13: u32 = 2462;
-    pub const STR_2125: u32 = 2463;
-    pub const STR_fts5_checksum_mismatch_f: u32 = 2464;
-    pub const STR_SELECT_segid_term_pgno_1: u32 = 2465;
-    pub const STR_s_a_subset_of_columns_on: u32 = 2466;
-    pub const STR_s_contentless_fts5_table: u32 = 2467;
-    pub const STR_cannot_UPDATE: u32 = 2468;
-    pub const STR_no_such_cursor_lld: u32 = 2469;
-    pub const STR_ALTER_TABLE_Q_q_s_RENAME: u32 = 2470;
-    pub const STR_malformed_inverted_index_5eb7ea: u32 = 2471;
-    pub const STR_unable_to_validate_the_i_7eb4ae: u32 = 2472;
-    pub const STR_highlight: u32 = 2473;
-    pub const STR_fts5_get_locale: u32 = 2474;
-    pub const STR_z_s_52b65e: u32 = 2475;
-    pub const STR_wrong_number_of_argument_8e8636: u32 = 2476;
+    pub const STR_SELECT_pgno_FROM_q_q_idx_950862: u32 = 2446;
+    pub const STR_parse_error_in_rank_func: u32 = 2447;
+    pub const STR_bm25: u32 = 2448;
+    pub const STR_SELECT_rowid_rank_FROM_Q: u32 = 2449;
+    pub const STR_no_such_function_s: u32 = 2450;
+    pub const sFts5Api: u32 = 2451;
+    pub const STR_fts5_missing_row_lld_fro: u32 = 2452;
+    pub const STR_delete_may_not_be_used_w: u32 = 2453;
+    pub const STR_cannot_DELETE_from_conte: u32 = 2454;
+    pub const STR_fts5_locale_requires_loc: u32 = 2455;
+    pub const STR_delete_all: u32 = 2456;
+    pub const STR_delete_all_may_only_be_u: u32 = 2457;
+    pub const STR_rebuild_may_not_be_used: u32 = 2458;
+    pub const STR_merge_4d83a1: u32 = 2459;
+    pub const STR_DELETE_FROM_Q_q_data_DEL: u32 = 2460;
+    pub const STR_DELETE_FROM_Q_q_docsize_e146c7: u32 = 2461;
+    pub const STR_DELETE_FROM_Q_q_content_769d13: u32 = 2462;
+    pub const STR_SELECT_count_FROM_Q_q_s_995eef: u32 = 2463;
+    pub const STR_2126: u32 = 2464;
+    pub const STR_fts5_checksum_mismatch_f: u32 = 2465;
+    pub const STR_SELECT_segid_term_pgno_1: u32 = 2466;
+    pub const STR_s_a_subset_of_columns_on: u32 = 2467;
+    pub const STR_s_contentless_fts5_table: u32 = 2468;
+    pub const STR_cannot_UPDATE: u32 = 2469;
+    pub const STR_no_such_cursor_lld: u32 = 2470;
+    pub const STR_ALTER_TABLE_Q_q_s_RENAME: u32 = 2471;
+    pub const STR_malformed_inverted_index_7eb4ae: u32 = 2472;
+    pub const STR_unable_to_validate_the_i_2e34de: u32 = 2473;
+    pub const STR_highlight: u32 = 2474;
+    pub const STR_fts5_get_locale: u32 = 2475;
+    pub const STR_z_s_8e8636: u32 = 2476;
     pub const STR_wrong_number_of_argument_e556f6: u32 = 2477;
-    pub const STR_non_integer_argument_pas: u32 = 2478;
-    pub const STR_ascii: u32 = 2479;
-    pub const STR_L_N_Co: u32 = 2480;
-    pub const STR_categories: u32 = 2481;
-    pub const STR_tokenchars_670846: u32 = 2482;
-    pub const STR_separators_669221: u32 = 2483;
-    pub const aFts5UnicodeData: u32 = 2484;
-    pub const fts5Utf8Trans1: u32 = 2485;
-    pub const aFts5UnicodeBlock: u32 = 2486;
-    pub const aFts5UnicodeMap: u32 = 2487;
-    pub const aAsciiTokenChar: u32 = 2488;
-    pub const STR_eed: u32 = 2489;
-    pub const STR_ed: u32 = 2490;
-    pub const STR_ing: u32 = 2491;
-    pub const STR_at: u32 = 2492;
-    pub const STR_bl: u32 = 2493;
-    pub const STR_iz: u32 = 2494;
-    pub const STR_ational: u32 = 2495;
-    pub const STR_tional: u32 = 2496;
-    pub const STR_enci: u32 = 2497;
-    pub const STR_anci: u32 = 2498;
-    pub const STR_izer: u32 = 2499;
-    pub const STR_logi: u32 = 2500;
-    pub const STR_bli: u32 = 2501;
-    pub const STR_alli: u32 = 2502;
-    pub const STR_entli: u32 = 2503;
-    pub const STR_eli: u32 = 2504;
-    pub const STR_ousli: u32 = 2505;
-    pub const STR_ization: u32 = 2506;
-    pub const STR_ation: u32 = 2507;
-    pub const STR_ator: u32 = 2508;
-    pub const STR_alism: u32 = 2509;
-    pub const STR_iveness: u32 = 2510;
-    pub const STR_fulness: u32 = 2511;
-    pub const STR_ousness: u32 = 2512;
-    pub const STR_aliti: u32 = 2513;
-    pub const STR_iviti: u32 = 2514;
-    pub const STR_biliti: u32 = 2515;
-    pub const STR_ical: u32 = 2516;
-    pub const STR_ness: u32 = 2517;
-    pub const STR_icate: u32 = 2518;
-    pub const STR_iciti: u32 = 2519;
-    pub const STR_ative: u32 = 2520;
-    pub const STR_alize: u32 = 2521;
-    pub const STR_er: u32 = 2522;
-    pub const STR_able: u32 = 2523;
-    pub const STR_ible: u32 = 2524;
-    pub const STR_ant: u32 = 2525;
-    pub const STR_ement: u32 = 2526;
-    pub const STR_ment: u32 = 2527;
-    pub const STR_ion: u32 = 2528;
-    pub const STR_ou: u32 = 2529;
-    pub const STR_ism: u32 = 2530;
-    pub const STR_fts5vocab: u32 = 2531;
-    pub const STR_CREATE_TABlE_vocab_term_b71a98: u32 = 2532;
+    pub const STR_wrong_number_of_argument_dc2a19: u32 = 2478;
+    pub const STR_non_integer_argument_pas: u32 = 2479;
+    pub const STR_ascii: u32 = 2480;
+    pub const STR_L_N_Co: u32 = 2481;
+    pub const STR_categories: u32 = 2482;
+    pub const STR_tokenchars_669221: u32 = 2483;
+    pub const STR_separators_7ec02a: u32 = 2484;
+    pub const aFts5UnicodeData: u32 = 2485;
+    pub const fts5Utf8Trans1: u32 = 2486;
+    pub const aFts5UnicodeBlock: u32 = 2487;
+    pub const aFts5UnicodeMap: u32 = 2488;
+    pub const aAsciiTokenChar: u32 = 2489;
+    pub const STR_eed: u32 = 2490;
+    pub const STR_ed: u32 = 2491;
+    pub const STR_ing: u32 = 2492;
+    pub const STR_at: u32 = 2493;
+    pub const STR_bl: u32 = 2494;
+    pub const STR_iz: u32 = 2495;
+    pub const STR_ational: u32 = 2496;
+    pub const STR_tional: u32 = 2497;
+    pub const STR_enci: u32 = 2498;
+    pub const STR_anci: u32 = 2499;
+    pub const STR_izer: u32 = 2500;
+    pub const STR_logi: u32 = 2501;
+    pub const STR_bli: u32 = 2502;
+    pub const STR_alli: u32 = 2503;
+    pub const STR_entli: u32 = 2504;
+    pub const STR_eli: u32 = 2505;
+    pub const STR_ousli: u32 = 2506;
+    pub const STR_ization: u32 = 2507;
+    pub const STR_ation: u32 = 2508;
+    pub const STR_ator: u32 = 2509;
+    pub const STR_alism: u32 = 2510;
+    pub const STR_iveness: u32 = 2511;
+    pub const STR_fulness: u32 = 2512;
+    pub const STR_ousness: u32 = 2513;
+    pub const STR_aliti: u32 = 2514;
+    pub const STR_iviti: u32 = 2515;
+    pub const STR_biliti: u32 = 2516;
+    pub const STR_ical: u32 = 2517;
+    pub const STR_ness: u32 = 2518;
+    pub const STR_icate: u32 = 2519;
+    pub const STR_iciti: u32 = 2520;
+    pub const STR_ative: u32 = 2521;
+    pub const STR_alize: u32 = 2522;
+    pub const STR_er: u32 = 2523;
+    pub const STR_able: u32 = 2524;
+    pub const STR_ible: u32 = 2525;
+    pub const STR_ant: u32 = 2526;
+    pub const STR_ement: u32 = 2527;
+    pub const STR_ment: u32 = 2528;
+    pub const STR_ion: u32 = 2529;
+    pub const STR_ou: u32 = 2530;
+    pub const STR_ism: u32 = 2531;
+    pub const STR_fts5vocab: u32 = 2532;
     pub const STR_CREATE_TABlE_vocab_term_7b89f1: u32 = 2533;
     pub const STR_CREATE_TABlE_vocab_term_e19ad8: u32 = 2534;
-    pub const STR_wrong_number_of_vtable_a: u32 = 2535;
-    pub const STR_col: u32 = 2536;
-    pub const STR_row_a3e4ac: u32 = 2537;
-    pub const STR_instance: u32 = 2538;
-    pub const STR_fts5vocab_unknown_table: u32 = 2539;
-    pub const STR_PRAGMA_encoding: u32 = 2540;
-    pub const STR_recursive_definition_for: u32 = 2541;
-    pub const STR_SELECT_t_Q_FROM_Q_Q_AS_t: u32 = 2542;
-    pub const STR_no_such_fts5_table_s_s: u32 = 2543;
-    pub const STR_fts5_api_ptr: u32 = 2544;
-    pub const STR_fts5_2026_12_07_14_18_39: u32 = 2545;
-    pub const STR_CREATE_TABLE_x_sql_ncol: u32 = 2546;
-    pub const integerValue_aMult: u32 = 2547;
-    pub const inmemVfsRegister_inmemVfs: u32 = 2548;
-    pub const bindDebugParameters_aPrimes: u32 = 2549;
-    pub const bindDebugParameters_azColorNames: u32 = 2550;
-    pub const block_troublesome_sql_azBadFuncs: u32 = 2551;
-    pub const timeOfDay_clockVfs: u32 = 2552;
-    pub const main_prevAmt_1: u32 = 2553;
-    pub const main_prevAmt: u32 = 2554;
-    pub const eVerbosity: u32 = 2555;
-    pub const str_tu1: u32 = 2556;
-    pub const oomRepeat: u32 = 2557;
-    pub const oomCounter: u32 = 2558;
-    pub const str_1_tu1: u32 = 2559;
-    pub const str_2_tu1: u32 = 2560;
-    pub const str_3_tu1: u32 = 2561;
-    pub const aDbConfigSettings: u32 = 2562;
-    pub const bVdbeDebug: u32 = 2563;
-    pub const str_4_tu1: u32 = 2564;
-    pub const giTimeout: u32 = 2565;
-    pub const mxProgressCb: u32 = 2566;
-    pub const vdbeOpLimit: u32 = 2567;
-    pub const lengthLimit: u32 = 2568;
-    pub const depthLimit: u32 = 2569;
-    pub const heapLimit: u32 = 2570;
-    pub const str_5_tu1: u32 = 2571;
-    pub const str_6_tu1: u32 = 2572;
-    pub const maxDbSize: u32 = 2573;
-    pub const str_7_tu1: u32 = 2574;
-    pub const str_8_tu1: u32 = 2575;
-    pub const bNoRecover: u32 = 2576;
-    pub const str_9_tu1: u32 = 2577;
-    pub const str_10_tu1: u32 = 2578;
-    pub const str_11_tu1: u32 = 2579;
-    pub const str_12_tu1: u32 = 2580;
-    pub const str_13_tu1: u32 = 2581;
-    pub const g: u32 = 2582;
-    pub const str_14_tu1: u32 = 2583;
-    pub const str_15_tu1: u32 = 2584;
-    pub const str_16_tu1: u32 = 2585;
-    pub const str_17_tu1: u32 = 2586;
-    pub const str_18_tu1: u32 = 2587;
-    pub const str_19_tu1: u32 = 2588;
-    pub const str_20_tu1: u32 = 2589;
-    pub const str_21_tu1: u32 = 2590;
-    pub const str_22_tu1: u32 = 2591;
-    pub const str_23_tu1: u32 = 2592;
-    pub const str_24_tu1: u32 = 2593;
-    pub const str_25_tu1: u32 = 2594;
-    pub const str_26_tu1: u32 = 2595;
-    pub const str_27_tu1: u32 = 2596;
-    pub const str_28_tu1: u32 = 2597;
-    pub const str_29_tu1: u32 = 2598;
-    pub const str_30_tu1: u32 = 2599;
-    pub const str_31_tu1: u32 = 2600;
-    pub const str_32_tu1: u32 = 2601;
-    pub const str_33_tu1: u32 = 2602;
-    pub const str_34_tu1: u32 = 2603;
-    pub const str_35_tu1: u32 = 2604;
-    pub const str_36_tu1: u32 = 2605;
-    pub const str_37_tu1: u32 = 2606;
-    pub const str_38_tu1: u32 = 2607;
-    pub const str_39_tu1: u32 = 2608;
-    pub const str_40_tu1: u32 = 2609;
-    pub const str_41_tu1: u32 = 2610;
-    pub const str_42_tu1: u32 = 2611;
-    pub const str_43_tu1: u32 = 2612;
-    pub const str_44_tu1: u32 = 2613;
-    pub const str_45_tu1: u32 = 2614;
-    pub const str_46_tu1: u32 = 2615;
-    pub const str_47_tu1: u32 = 2616;
-    pub const str_48_tu1: u32 = 2617;
-    pub const str_49_tu1: u32 = 2618;
-    pub const str_50_tu1: u32 = 2619;
-    pub const str_51_tu1: u32 = 2620;
-    pub const str_52_tu1: u32 = 2621;
-    pub const str_53_tu1: u32 = 2622;
-    pub const str_54_tu1: u32 = 2623;
-    pub const str_55_tu1: u32 = 2624;
-    pub const str_56_tu1: u32 = 2625;
-    pub const str_57_tu1: u32 = 2626;
-    pub const str_58_tu1: u32 = 2627;
-    pub const str_59_tu1: u32 = 2628;
-    pub const str_60_tu1: u32 = 2629;
-    pub const str_61_tu1: u32 = 2630;
-    pub const str_62_tu1: u32 = 2631;
-    pub const str_63_tu1: u32 = 2632;
-    pub const str_64_tu1: u32 = 2633;
-    pub const str_65_tu1: u32 = 2634;
-    pub const str_66_tu1: u32 = 2635;
-    pub const str_67_tu1: u32 = 2636;
-    pub const str_68_tu1: u32 = 2637;
-    pub const str_69_tu1: u32 = 2638;
-    pub const str_70_tu1: u32 = 2639;
-    pub const str_71_tu1: u32 = 2640;
-    pub const str_72_tu1: u32 = 2641;
-    pub const str_73_tu1: u32 = 2642;
-    pub const str_74_tu1: u32 = 2643;
-    pub const str_75_tu1: u32 = 2644;
-    pub const str_76_tu1: u32 = 2645;
-    pub const str_77_tu1: u32 = 2646;
-    pub const str_78_tu1: u32 = 2647;
-    pub const str_79_tu1: u32 = 2648;
-    pub const str_80_tu1: u32 = 2649;
-    pub const str_81_tu1: u32 = 2650;
-    pub const str_82_tu1: u32 = 2651;
-    pub const str_83_tu1: u32 = 2652;
-    pub const str_84_tu1: u32 = 2653;
-    pub const str_85_tu1: u32 = 2654;
-    pub const str_86_tu1: u32 = 2655;
-    pub const str_87_tu1: u32 = 2656;
-    pub const str_88_tu1: u32 = 2657;
-    pub const str_89_tu1: u32 = 2658;
-    pub const str_90_tu1: u32 = 2659;
-    pub const str_91_tu1: u32 = 2660;
-    pub const str_92_tu1: u32 = 2661;
-    pub const str_93_tu1: u32 = 2662;
-    pub const str_94_tu1: u32 = 2663;
-    pub const str_95_tu1: u32 = 2664;
-    pub const str_96_tu1: u32 = 2665;
-    pub const str_97_tu1: u32 = 2666;
-    pub const str_98_tu1: u32 = 2667;
-    pub const str_99_tu1: u32 = 2668;
-    pub const str_100_tu1: u32 = 2669;
-    pub const str_101_tu1: u32 = 2670;
-    pub const str_102_tu1: u32 = 2671;
-    pub const str_103_tu1: u32 = 2672;
-    pub const str_104_tu1: u32 = 2673;
-    pub const str_105_tu1: u32 = 2674;
-    pub const str_106_tu1: u32 = 2675;
-    pub const str_107_tu1: u32 = 2676;
-    pub const str_108_tu1: u32 = 2677;
-    pub const str_109_tu1: u32 = 2678;
-    pub const str_110_tu1: u32 = 2679;
-    pub const str_111_tu1: u32 = 2680;
-    pub const str_112_tu1: u32 = 2681;
-    pub const str_113_tu1: u32 = 2682;
-    pub const str_114_tu1: u32 = 2683;
-    pub const str_115_tu1: u32 = 2684;
-    pub const str_116_tu1: u32 = 2685;
-    pub const str_117_tu1: u32 = 2686;
-    pub const str_118_tu1: u32 = 2687;
-    pub const str_119_tu1: u32 = 2688;
-    pub const str_120_tu1: u32 = 2689;
-    pub const str_121_tu1: u32 = 2690;
-    pub const str_122_tu1: u32 = 2691;
-    pub const str_123_tu1: u32 = 2692;
-    pub const str_124_tu1: u32 = 2693;
-    pub const str_125_tu1: u32 = 2694;
-    pub const str_126_tu1: u32 = 2695;
-    pub const str_127_tu1: u32 = 2696;
-    pub const str_128_tu1: u32 = 2697;
-    pub const str_129_tu1: u32 = 2698;
-    pub const str_130_tu1: u32 = 2699;
-    pub const str_131_tu1: u32 = 2700;
-    pub const str_132_tu1: u32 = 2701;
-    pub const str_133_tu1: u32 = 2702;
-    pub const str_134_tu1: u32 = 2703;
-    pub const str_135_tu1: u32 = 2704;
-    pub const str_136_tu1: u32 = 2705;
-    pub const str_137_tu1: u32 = 2706;
-    pub const str_138_tu1: u32 = 2707;
-    pub const str_139_tu1: u32 = 2708;
-    pub const str_140_tu1: u32 = 2709;
-    pub const str_141_tu1: u32 = 2710;
-    pub const PRETTY_FUNCTION___decodeDatabase: u32 = 2711;
-    pub const str_142_tu1: u32 = 2712;
-    pub const str_143_tu1: u32 = 2713;
-    pub const str_144_tu1: u32 = 2714;
-    pub const str_145_tu1: u32 = 2715;
-    pub const str_146_tu1: u32 = 2716;
-    pub const str_147_tu1: u32 = 2717;
-    pub const str_148_tu1: u32 = 2718;
-    pub const str_149_tu1: u32 = 2719;
-    pub const str_150_tu1: u32 = 2720;
-    pub const str_151_tu1: u32 = 2721;
-    pub const str_152_tu1: u32 = 2722;
-    pub const str_153_tu1: u32 = 2723;
-    pub const str_154_tu1: u32 = 2724;
-    pub const str_155_tu1: u32 = 2725;
-    pub const str_156_tu1: u32 = 2726;
-    pub const str_157_tu1: u32 = 2727;
-    pub const str_158_tu1: u32 = 2728;
-    pub const str_159_tu1: u32 = 2729;
-    pub const str_160_tu1: u32 = 2730;
-    pub const str_161_tu1: u32 = 2731;
-    pub const str_162_tu1: u32 = 2732;
-    pub const str_163_tu1: u32 = 2733;
-    pub const str_164_tu1: u32 = 2734;
-    pub const str_165_tu1: u32 = 2735;
-    pub const str_166_tu1: u32 = 2736;
-    pub const str_167_tu1: u32 = 2737;
-    pub const str_168_tu1: u32 = 2738;
-    pub const str_169_tu1: u32 = 2739;
-    pub const str_170_tu1: u32 = 2740;
-    pub const str_171_tu1: u32 = 2741;
-    pub const str_172_tu1: u32 = 2742;
-    pub const str_173_tu1: u32 = 2743;
-    pub const str_174_tu1: u32 = 2744;
-    pub const str_175_tu1: u32 = 2745;
-    pub const str_176_tu1: u32 = 2746;
-    pub const str_177_tu1: u32 = 2747;
-    pub const str_178_tu1: u32 = 2748;
-    pub const str_179_tu1: u32 = 2749;
-    pub const str_180_tu1: u32 = 2750;
-    pub const str_181_tu1: u32 = 2751;
-    pub const str_182_tu1: u32 = 2752;
-    pub const str_183_tu1: u32 = 2753;
-    pub const str_184_tu1: u32 = 2754;
-    pub const str_185_tu1: u32 = 2755;
-    pub const str_186_tu1: u32 = 2756;
-    pub const str_187_tu1: u32 = 2757;
-    pub const str_188_tu1: u32 = 2758;
-    pub const str_189_tu1: u32 = 2759;
-    pub const str_190_tu1: u32 = 2760;
-    pub const str_191_tu1: u32 = 2761;
-    pub const str_192_tu1: u32 = 2762;
-    pub const str_193_tu1: u32 = 2763;
-    pub const str_194_tu1: u32 = 2764;
-    pub const str_195_tu1: u32 = 2765;
-    pub const str_196_tu1: u32 = 2766;
-    pub const str_197_tu1: u32 = 2767;
-    pub const str_198_tu1: u32 = 2768;
-    pub const str_199_tu1: u32 = 2769;
-    pub const str_200_tu1: u32 = 2770;
-    pub const str_201_tu1: u32 = 2771;
-    pub const str_202_tu1: u32 = 2772;
-    pub const str_203_tu1: u32 = 2773;
-    pub const str_204_tu1: u32 = 2774;
-    pub const str_205_tu1: u32 = 2775;
-    pub const str_206_tu1: u32 = 2776;
-    pub const str_207_tu1: u32 = 2777;
-    pub const str_208_tu1: u32 = 2778;
-    pub const str_209_tu1: u32 = 2779;
-    pub const str_210_tu1: u32 = 2780;
-    pub const str_211_tu1: u32 = 2781;
-    pub const str_212_tu1: u32 = 2782;
-    pub const str_213_tu1: u32 = 2783;
-    pub const str_214_tu1: u32 = 2784;
-    pub const str_215_tu1: u32 = 2785;
-    pub const str_216_tu1: u32 = 2786;
-    pub const str_217_tu1: u32 = 2787;
-    pub const str_218_tu1: u32 = 2788;
-    pub const str_219_tu1: u32 = 2789;
-    pub const str_220_tu1: u32 = 2790;
-    pub const str_221_tu1: u32 = 2791;
-    pub const str_222_tu1: u32 = 2792;
-    pub const str_223_tu1: u32 = 2793;
-    pub const str_224_tu1: u32 = 2794;
-    pub const str_225_tu1: u32 = 2795;
-    pub const str_226_tu1: u32 = 2796;
-    pub const str_227_tu1: u32 = 2797;
-    pub const str_228_tu1: u32 = 2798;
-    pub const str_229_tu1: u32 = 2799;
-    pub const str_230_tu1: u32 = 2800;
-    pub const str_231_tu1: u32 = 2801;
-    pub const str_232_tu1: u32 = 2802;
-    pub const str_233_tu1: u32 = 2803;
-    pub const str_234_tu1: u32 = 2804;
-    pub const str_235_tu1: u32 = 2805;
-    pub const str_236_tu1: u32 = 2806;
-    pub const str_237_tu1: u32 = 2807;
-    pub const str_238_tu1: u32 = 2808;
-    pub const str_239_tu1: u32 = 2809;
-    pub const str_240_tu1: u32 = 2810;
-    pub const str_241_tu1: u32 = 2811;
-    pub const str_242_tu1: u32 = 2812;
-    pub const str_243_tu1: u32 = 2813;
-    pub const str_244_tu1: u32 = 2814;
-    pub const str_245_tu1: u32 = 2815;
-    pub const str_246_tu1: u32 = 2816;
-    pub const str_247_tu1: u32 = 2817;
-    pub const str_248_tu1: u32 = 2818;
-    pub const str_249_tu1: u32 = 2819;
-    pub const str_250_tu1: u32 = 2820;
-    pub const str_251_tu1: u32 = 2821;
-    pub const str_252_tu1: u32 = 2822;
-    pub const str_253_tu1: u32 = 2823;
-    pub const str_254_tu1: u32 = 2824;
-    pub const str_255_tu1: u32 = 2825;
-    pub const str_256_tu1: u32 = 2826;
-    pub const str_257_tu1: u32 = 2827;
-    pub const str_258_tu1: u32 = 2828;
-    pub const defaultMalloc: u32 = 2829;
-    pub const str_259_tu1: u32 = 2830;
-    pub const str_260_tu1: u32 = 2831;
-    pub const str_261_tu1: u32 = 2832;
-    pub const VHandleMethods: u32 = 2833;
-    pub const str_262_tu1: u32 = 2834;
-    pub const str_263_tu1: u32 = 2835;
-    pub const str_264_tu1: u32 = 2836;
-    pub const str_265_tu1: u32 = 2837;
-    pub const str_266_tu1: u32 = 2838;
-    pub const str_267_tu1: u32 = 2839;
-    pub const str_268_tu1: u32 = 2840;
-    pub const str_269_tu1: u32 = 2841;
-    pub const str_270_tu1: u32 = 2842;
-    pub const str_271_tu1: u32 = 2843;
-    pub const str_272_tu1: u32 = 2844;
-    pub const str_273_tu1: u32 = 2845;
-    pub const str_274_tu1: u32 = 2846;
-    pub const str_275_tu1: u32 = 2847;
-    pub const str_276_tu1: u32 = 2848;
-    pub const str_277_tu1: u32 = 2849;
-    pub const str_278_tu1: u32 = 2850;
-    pub const str_279_tu1: u32 = 2851;
-    pub const str_280_tu1: u32 = 2852;
-    pub const str_281_tu1: u32 = 2853;
-    pub const str_282_tu1: u32 = 2854;
-    pub const str_283_tu1: u32 = 2855;
-    pub const str_284_tu1: u32 = 2856;
-    pub const str_285_tu1: u32 = 2857;
-    pub const str_286_tu1: u32 = 2858;
-    pub const str_287_tu1: u32 = 2859;
-    pub const str_288_tu1: u32 = 2860;
-    pub const str_289_tu1: u32 = 2861;
-    pub const str_290_tu1: u32 = 2862;
-    pub const str_291_tu1: u32 = 2863;
-    pub const str_292_tu1: u32 = 2864;
-    pub const str_293_tu1: u32 = 2865;
-    pub const str_294_tu1: u32 = 2866;
-    pub const str_295_tu1: u32 = 2867;
-    pub const timeOfDay_clockVfs_tu2: u32 = 2868;
-    pub const mDebug: u32 = 2869;
-    pub const str_tu2: u32 = 2870;
-    pub const str_1_tu2: u32 = 2871;
-    pub const str_2_tu2: u32 = 2872;
-    pub const str_3_tu2: u32 = 2873;
-    pub const str_4_tu2: u32 = 2874;
-    pub const str_5_tu2: u32 = 2875;
-    pub const str_6_tu2: u32 = 2876;
-    pub const str_7_tu2: u32 = 2877;
-    pub const str_8_tu2: u32 = 2878;
-    pub const bindDebugParameters_aPrimes_tu3: u32 = 2879;
-    pub const bindDebugParameters_azColorNames_tu3: u32 = 2880;
-    pub const str_tu3: u32 = 2881;
-    pub const str_1_tu3: u32 = 2882;
-    pub const str_2_tu3: u32 = 2883;
-    pub const str_3_tu3: u32 = 2884;
-    pub const str_4_tu3: u32 = 2885;
-    pub const str_5_tu3: u32 = 2886;
-    pub const str_6_tu3: u32 = 2887;
-    pub const str_7_tu3: u32 = 2888;
-    pub const str_8_tu3: u32 = 2889;
-    pub const str_9_tu3: u32 = 2890;
-    pub const str_10_tu3: u32 = 2891;
-    pub const str_11_tu3: u32 = 2892;
-    pub const str_12_tu3: u32 = 2893;
-    pub const str_13_tu3: u32 = 2894;
-    pub const str_14_tu3: u32 = 2895;
-    pub const str_15_tu3: u32 = 2896;
-    pub const str_16_tu3: u32 = 2897;
-    pub const str_17_tu3: u32 = 2898;
-    pub const str_18_tu3: u32 = 2899;
-    pub const str_19_tu3: u32 = 2900;
-    pub const str_20_tu3: u32 = 2901;
-    pub const str_21_tu3: u32 = 2902;
-    pub const str_22_tu3: u32 = 2903;
-    pub const str_23_tu3: u32 = 2904;
-    pub const str_24_tu3: u32 = 2905;
-    pub const str_25_tu3: u32 = 2906;
-    pub const str_26_tu3: u32 = 2907;
-    pub const str_27_tu3: u32 = 2908;
-    pub const str_28_tu3: u32 = 2909;
-    pub const str_29_tu3: u32 = 2910;
-    pub const str_30_tu3: u32 = 2911;
-    pub const str_31_tu3: u32 = 2912;
-    pub const str_32_tu3: u32 = 2913;
-    pub const str_33_tu3: u32 = 2914;
-    pub const str_34_tu3: u32 = 2915;
-    pub const str_35_tu3: u32 = 2916;
-    pub const str_36_tu3: u32 = 2917;
-    pub const str_37_tu3: u32 = 2918;
-    pub const str_38_tu3: u32 = 2919;
-    pub const str_39_tu3: u32 = 2920;
-    pub const str_40_tu3: u32 = 2921;
-    pub const str_41_tu3: u32 = 2922;
-    pub const str_42_tu3: u32 = 2923;
-    pub const str_43_tu3: u32 = 2924;
-    pub const str_44_tu3: u32 = 2925;
-    pub const str_45_tu3: u32 = 2926;
-    pub const str_46_tu3: u32 = 2927;
-    pub const str_47_tu3: u32 = 2928;
-    pub const str_48_tu3: u32 = 2929;
-    pub const str_49_tu3: u32 = 2930;
-    pub const str_50_tu3: u32 = 2931;
-    pub const str_51_tu3: u32 = 2932;
-    pub const str_52_tu3: u32 = 2933;
-    pub const str_53_tu3: u32 = 2934;
-    pub const str_54_tu3: u32 = 2935;
-    pub const str_55_tu3: u32 = 2936;
-    pub const str_56_tu3: u32 = 2937;
-    pub const str_57_tu3: u32 = 2938;
-    pub const str_58_tu3: u32 = 2939;
-    pub const str_59_tu3: u32 = 2940;
-    pub const str_60_tu3: u32 = 2941;
-    pub const str_61_tu3: u32 = 2942;
-    pub const str_62_tu3: u32 = 2943;
-    pub const str_63_tu3: u32 = 2944;
-    pub const str_64_tu3: u32 = 2945;
-    pub const str_65_tu3: u32 = 2946;
-    pub const str_66_tu3: u32 = 2947;
-    pub const str_67_tu3: u32 = 2948;
-    pub const str_68_tu3: u32 = 2949;
-    pub const str_69_tu3: u32 = 2950;
-    pub const str_70_tu3: u32 = 2951;
-    pub const str_71_tu3: u32 = 2952;
-    pub const str_tu4: u32 = 2953;
-    pub const str_1_tu4: u32 = 2954;
-    pub const str_2_tu4: u32 = 2955;
-    pub const str_3_tu4: u32 = 2956;
-    pub const str_4_tu4: u32 = 2957;
-    pub const str_5_tu4: u32 = 2958;
-    pub const str_6_tu4: u32 = 2959;
-    pub const PRETTY_FUNCTION___dbdataFilter: u32 = 2960;
-    pub const str_7_tu4: u32 = 2961;
-    pub const str_8_tu4: u32 = 2962;
-    pub const str_9_tu4: u32 = 2963;
-    pub const str_10_tu4: u32 = 2964;
-    pub const str_11_tu4: u32 = 2965;
-    pub const str_12_tu4: u32 = 2966;
-    pub const str_13_tu4: u32 = 2967;
-    pub const PRETTY_FUNCTION___dbdataNext: u32 = 2968;
-    pub const str_14_tu4: u32 = 2969;
-    pub const str_15_tu4: u32 = 2970;
-    pub const str_16_tu4: u32 = 2971;
-    pub const str_17_tu4: u32 = 2972;
-    pub const str_18_tu4: u32 = 2973;
-    pub const sqlite3DbdataRegister_dbdata_module: u32 = 2974;
-    pub const const_recoverVfsRead_aHdr: u32 = 2975;
-    pub const const_recoverVfsRead_aPreserve: u32 = 2976;
-    pub const const_recoverTransferSettings_aPragma: u32 = 2977;
-    pub const const_recoverOpenOutput_aFunc: u32 = 2978;
-    pub const recoverAddTable_azRowid: u32 = 2979;
-    pub const str_tu5: u32 = 2980;
-    pub const str_1_tu5: u32 = 2981;
-    pub const str_2_tu5: u32 = 2982;
-    pub const str_3_tu5: u32 = 2983;
-    pub const str_4_tu5: u32 = 2984;
-    pub const str_5_tu5: u32 = 2985;
-    pub const PRETTY_FUNCTION___recoverStep: u32 = 2986;
-    pub const str_6_tu5: u32 = 2987;
-    pub const str_7_tu5: u32 = 2988;
-    pub const str_8_tu5: u32 = 2989;
-    pub const str_9_tu5: u32 = 2990;
-    pub const str_10_tu5: u32 = 2991;
-    pub const str_11_tu5: u32 = 2992;
-    pub const str_12_tu5: u32 = 2993;
-    pub const str_13_tu5: u32 = 2994;
-    pub const str_14_tu5: u32 = 2995;
-    pub const str_15_tu5: u32 = 2996;
-    pub const str_16_tu5: u32 = 2997;
-    pub const str_17_tu5: u32 = 2998;
-    pub const str_18_tu5: u32 = 2999;
-    pub const PRETTY_FUNCTION___recoverOpenOutput: u32 = 3000;
-    pub const str_19_tu5: u32 = 3001;
-    pub const PRETTY_FUNCTION___recoverGetPage: u32 = 3002;
-    pub const str_20_tu5: u32 = 3003;
-    pub const str_21_tu5: u32 = 3004;
-    pub const str_22_tu5: u32 = 3005;
-    pub const PRETTY_FUNCTION___recoverPageIsUsed: u32 = 3006;
-    pub const str_23_tu5: u32 = 3007;
-    pub const PRETTY_FUNCTION___recoverReadI32: u32 = 3008;
-    pub const str_24_tu5: u32 = 3009;
-    pub const str_25_tu5: u32 = 3010;
-    pub const str_26_tu5: u32 = 3011;
-    pub const str_27_tu5: u32 = 3012;
-    pub const str_28_tu5: u32 = 3013;
-    pub const str_29_tu5: u32 = 3014;
-    pub const str_30_tu5: u32 = 3015;
-    pub const str_31_tu5: u32 = 3016;
-    pub const str_32_tu5: u32 = 3017;
-    pub const str_33_tu5: u32 = 3018;
-    pub const recover_g: u32 = 3019;
-    pub const str_34_tu5: u32 = 3020;
-    pub const PRETTY_FUNCTION___recoverInstallWrapper: u32 = 3021;
-    pub const recover_methods: u32 = 3022;
-    pub const str_35_tu5: u32 = 3023;
-    pub const str_36_tu5: u32 = 3024;
-    pub const PRETTY_FUNCTION___recoverVfsClose: u32 = 3025;
-    pub const str_37_tu5: u32 = 3026;
-    pub const PRETTY_FUNCTION___recoverMalloc: u32 = 3027;
-    pub const str_38_tu5: u32 = 3028;
-    pub const str_39_tu5: u32 = 3029;
-    pub const str_40_tu5: u32 = 3030;
-    pub const str_41_tu5: u32 = 3031;
-    pub const str_42_tu5: u32 = 3032;
-    pub const str_43_tu5: u32 = 3033;
-    pub const str_44_tu5: u32 = 3034;
-    pub const str_45_tu5: u32 = 3035;
-    pub const str_46_tu5: u32 = 3036;
-    pub const str_47_tu5: u32 = 3037;
-    pub const str_48_tu5: u32 = 3038;
-    pub const str_49_tu5: u32 = 3039;
-    pub const str_50_tu5: u32 = 3040;
-    pub const str_51_tu5: u32 = 3041;
-    pub const str_52_tu5: u32 = 3042;
-    pub const str_53_tu5: u32 = 3043;
-    pub const str_54_tu5: u32 = 3044;
-    pub const str_55_tu5: u32 = 3045;
-    pub const str_56_tu5: u32 = 3046;
-    pub const str_57_tu5: u32 = 3047;
-    pub const str_58_tu5: u32 = 3048;
-    pub const str_59_tu5: u32 = 3049;
-    pub const str_60_tu5: u32 = 3050;
-    pub const PRETTY_FUNCTION___recoverAddTable: u32 = 3051;
-    pub const str_61_tu5: u32 = 3052;
-    pub const str_62_tu5: u32 = 3053;
-    pub const str_63_tu5: u32 = 3054;
-    pub const str_64_tu5: u32 = 3055;
-    pub const str_65_tu5: u32 = 3056;
-    pub const PRETTY_FUNCTION___recoverWriteDataInit: u32 = 3057;
-    pub const str_66_tu5: u32 = 3058;
-    pub const str_67_tu5: u32 = 3059;
-    pub const str_68_tu5: u32 = 3060;
-    pub const str_69_tu5: u32 = 3061;
-    pub const str_70_tu5: u32 = 3062;
-    pub const PRETTY_FUNCTION___recoverWriteDataStep: u32 = 3063;
-    pub const str_71_tu5: u32 = 3064;
-    pub const str_72_tu5: u32 = 3065;
-    pub const str_73_tu5: u32 = 3066;
-    pub const str_74_tu5: u32 = 3067;
-    pub const str_75_tu5: u32 = 3068;
-    pub const str_76_tu5: u32 = 3069;
-    pub const PRETTY_FUNCTION___recoverInsertStmt: u32 = 3070;
-    pub const str_77_tu5: u32 = 3071;
-    pub const str_78_tu5: u32 = 3072;
-    pub const str_79_tu5: u32 = 3073;
-    pub const str_80_tu5: u32 = 3074;
-    pub const str_81_tu5: u32 = 3075;
-    pub const str_82_tu5: u32 = 3076;
-    pub const str_83_tu5: u32 = 3077;
-    pub const str_84_tu5: u32 = 3078;
-    pub const str_85_tu5: u32 = 3079;
-    pub const str_86_tu5: u32 = 3080;
-    pub const str_87_tu5: u32 = 3081;
-    pub const str_88_tu5: u32 = 3082;
-    pub const str_89_tu5: u32 = 3083;
-    pub const str_90_tu5: u32 = 3084;
-    pub const str_91_tu5: u32 = 3085;
-    pub const str_92_tu5: u32 = 3086;
-    pub const str_93_tu5: u32 = 3087;
-    pub const PRETTY_FUNCTION___recoverLostAndFound1Init: u32 = 3088;
-    pub const str_94_tu5: u32 = 3089;
-    pub const str_95_tu5: u32 = 3090;
-    pub const PRETTY_FUNCTION___recoverLostAndFound2Init: u32 = 3091;
-    pub const str_96_tu5: u32 = 3092;
-    pub const str_97_tu5: u32 = 3093;
-    pub const str_98_tu5: u32 = 3094;
-    pub const str_99_tu5: u32 = 3095;
-    pub const str_100_tu5: u32 = 3096;
-    pub const str_101_tu5: u32 = 3097;
-    pub const str_102_tu5: u32 = 3098;
-    pub const str_103_tu5: u32 = 3099;
-    pub const str_104_tu5: u32 = 3100;
-    pub const str_105_tu5: u32 = 3101;
-    pub const str_106_tu5: u32 = 3102;
-    pub const str_107_tu5: u32 = 3103;
-    pub const str_108_tu5: u32 = 3104;
-    pub const str_109_tu5: u32 = 3105;
-    pub const str_110_tu5: u32 = 3106;
-    pub const str_111_tu5: u32 = 3107;
-    pub const str_112_tu5: u32 = 3108;
-    pub const str_113_tu5: u32 = 3109;
-    pub const str_114_tu5: u32 = 3110;
-    pub const str_115_tu5: u32 = 3111;
-    pub const PRETTY_FUNCTION___recoverLostAndFoundOnePage: u32 = 3112;
-    pub const str_116_tu5: u32 = 3113;
-    pub const str_117_tu5: u32 = 3114;
-    pub const str_118_tu5: u32 = 3115;
-    pub const str_119_tu5: u32 = 3116;
-    pub const str_120_tu5: u32 = 3117;
-    pub const PRETTY_FUNCTION___recoverFinalCleanup: u32 = 3118;
-    pub const vt02CoreInit_zPkABCDSchema: u32 = 3119;
-    pub const vt02CoreInit_zPkXSchema: u32 = 3120;
-    pub const vt02Column_iDivisor: u32 = 3121;
-    pub const vt02BestIndex_azColname: u32 = 3122;
-    pub const str_tu6: u32 = 3123;
-    pub const vt02Module: u32 = 3124;
-    pub const str_1_tu6: u32 = 3125;
-    pub const str_2_tu6: u32 = 3126;
-    pub const str_3_tu6: u32 = 3127;
-    pub const str_4_tu6: u32 = 3128;
-    pub const str_5_tu6: u32 = 3129;
-    pub const str_6_tu6: u32 = 3130;
-    pub const str_7_tu6: u32 = 3131;
-    pub const str_8_tu6: u32 = 3132;
-    pub const str_9_tu6: u32 = 3133;
-    pub const str_10_tu6: u32 = 3134;
-    pub const str_11_tu6: u32 = 3135;
-    pub const str_12_tu6: u32 = 3136;
-    pub const str_13_tu6: u32 = 3137;
-    pub const str_14_tu6: u32 = 3138;
-    pub const str_15_tu6: u32 = 3139;
-    pub const str_16_tu6: u32 = 3140;
-    pub const str_17_tu6: u32 = 3141;
-    pub const str_18_tu6: u32 = 3142;
-    pub const PRETTY_FUNCTION___sqlite3BestIndexLog: u32 = 3143;
-    pub const str_19_tu6: u32 = 3144;
-    pub const str_20_tu6: u32 = 3145;
-    pub const str_21_tu6: u32 = 3146;
-    pub const str_22_tu6: u32 = 3147;
-    pub const str_23_tu6: u32 = 3148;
-    pub const str_24_tu6: u32 = 3149;
-    pub const str_25_tu6: u32 = 3150;
-    pub const str_26_tu6: u32 = 3151;
-    pub const str_27_tu6: u32 = 3152;
-    pub const str_28_tu6: u32 = 3153;
-    pub const str_29_tu6: u32 = 3154;
-    pub const str_30_tu6: u32 = 3155;
-    pub const str_31_tu6: u32 = 3156;
-    pub const str_32_tu6: u32 = 3157;
-    pub const str_33_tu6: u32 = 3158;
-    pub const str_34_tu6: u32 = 3159;
-    pub const PRETTY_FUNCTION___vt02Filter: u32 = 3160;
-    pub const str_35_tu6: u32 = 3161;
-    pub const str_36_tu6: u32 = 3162;
-    pub const str_37_tu6: u32 = 3163;
-    pub const str_38_tu6: u32 = 3164;
-    pub const str_39_tu6: u32 = 3165;
-    pub const str_40_tu6: u32 = 3166;
-    pub const str_41_tu6: u32 = 3167;
-    pub const str_42_tu6: u32 = 3168;
-    pub const vt02Connect_zDefaultSchema: u32 = 3169;
-    pub const fromBase64_nboi: u32 = 3170;
-    pub const str_tu7: u32 = 3171;
-    pub const str_1_tu7: u32 = 3172;
-    pub const str_2_tu7: u32 = 3173;
-    pub const PRETTY_FUNCTION___base64: u32 = 3174;
-    pub const str_3_tu7: u32 = 3175;
-    pub const str_4_tu7: u32 = 3176;
-    pub const str_5_tu7: u32 = 3177;
-    pub const str_6_tu7: u32 = 3178;
-    pub const str_7_tu7: u32 = 3179;
-    pub const b64Numerals: u32 = 3180;
-    pub const b64DigitValues: u32 = 3181;
-    pub const fromBase85_nboi: u32 = 3182;
-    pub const str_tu8: u32 = 3183;
-    pub const str_1_tu8: u32 = 3184;
-    pub const str_2_tu8: u32 = 3185;
-    pub const str_3_tu8: u32 = 3186;
-    pub const PRETTY_FUNCTION___is_base85: u32 = 3187;
-    pub const str_4_tu8: u32 = 3188;
-    pub const PRETTY_FUNCTION___base85: u32 = 3189;
-    pub const str_5_tu8: u32 = 3190;
-    pub const str_6_tu8: u32 = 3191;
-    pub const str_7_tu8: u32 = 3192;
-    pub const str_8_tu8: u32 = 3193;
-    pub const str_9_tu8: u32 = 3194;
-    pub const str_10_tu8: u32 = 3195;
-    pub const b85_cOffset: u32 = 3196;
-    pub const str_tu9: u32 = 3197;
-    pub const completionModule: u32 = 3198;
-    pub const str_1_tu9: u32 = 3199;
-    pub const str_2_tu9: u32 = 3200;
-    pub const str_3_tu9: u32 = 3201;
-    pub const str_4_tu9: u32 = 3202;
-    pub const str_5_tu9: u32 = 3203;
-    pub const str_6_tu9: u32 = 3204;
-    pub const str_7_tu9: u32 = 3205;
-    pub const str_8_tu9: u32 = 3206;
-    pub const str_tu10: u32 = 3207;
-    pub const str_1_tu10: u32 = 3208;
-    pub const str_2_tu10: u32 = 3209;
-    pub const str_3_tu10: u32 = 3210;
-    pub const str_4_tu10: u32 = 3211;
-    pub const str_5_tu10: u32 = 3212;
-    pub const str_6_tu10: u32 = 3213;
-    pub const str_7_tu10: u32 = 3214;
-    pub const str_8_tu10: u32 = 3215;
-    pub const str_9_tu10: u32 = 3216;
-    pub const str_10_tu10: u32 = 3217;
-    pub const str_11_tu10: u32 = 3218;
-    pub const str_12_tu10: u32 = 3219;
-    pub const str_13_tu10: u32 = 3220;
-    pub const str_14_tu10: u32 = 3221;
-    pub const PRETTY_FUNCTION___decimal_round: u32 = 3222;
-    pub const str_15_tu10: u32 = 3223;
-    pub const PRETTY_FUNCTION___decimal_expand: u32 = 3224;
-    pub const str_16_tu10: u32 = 3225;
-    pub const sqlite3_decimal_init_aFunc: u32 = 3226;
-    pub const str_tu11: u32 = 3227;
-    pub const str_1_tu11: u32 = 3228;
-    pub const str_2_tu11: u32 = 3229;
-    pub const str_3_tu11: u32 = 3230;
-    pub const str_4_tu11: u32 = 3231;
-    pub const str_5_tu11: u32 = 3232;
-    pub const str_6_tu11: u32 = 3233;
-    pub const str_7_tu11: u32 = 3234;
-    pub const str_8_tu11: u32 = 3235;
-    pub const str_9_tu11: u32 = 3236;
-    pub const str_10_tu11: u32 = 3237;
-    pub const str_11_tu11: u32 = 3238;
-    pub const str_12_tu11: u32 = 3239;
-    pub const str_13_tu11: u32 = 3240;
-    pub const str_14_tu11: u32 = 3241;
-    pub const str_15_tu11: u32 = 3242;
-    pub const str_16_tu11: u32 = 3243;
-    pub const str_17_tu11: u32 = 3244;
-    pub const str_18_tu11: u32 = 3245;
-    pub const str_19_tu11: u32 = 3246;
-    pub const str_20_tu11: u32 = 3247;
-    pub const str_21_tu11: u32 = 3248;
-    pub const str_22_tu11: u32 = 3249;
-    pub const str_23_tu11: u32 = 3250;
-    pub const str_24_tu11: u32 = 3251;
-    pub const str_25_tu11: u32 = 3252;
-    pub const str_26_tu11: u32 = 3253;
-    pub const str_27_tu11: u32 = 3254;
-    pub const str_28_tu11: u32 = 3255;
-    pub const str_29_tu11: u32 = 3256;
-    pub const str_30_tu11: u32 = 3257;
-    pub const str_31_tu11: u32 = 3258;
-    pub const str_32_tu11: u32 = 3259;
-    pub const str_33_tu11: u32 = 3260;
-    pub const str_34_tu11: u32 = 3261;
-    pub const str_35_tu11: u32 = 3262;
-    pub const str_36_tu11: u32 = 3263;
-    pub const str_37_tu11: u32 = 3264;
-    pub const str_38_tu11: u32 = 3265;
-    pub const str_39_tu11: u32 = 3266;
-    pub const str_40_tu11: u32 = 3267;
-    pub const str_41_tu11: u32 = 3268;
-    pub const str_42_tu11: u32 = 3269;
-    pub const str_43_tu11: u32 = 3270;
-    pub const str_44_tu11: u32 = 3271;
-    pub const str_45_tu11: u32 = 3272;
-    pub const str_46_tu11: u32 = 3273;
-    pub const str_47_tu11: u32 = 3274;
-    pub const str_48_tu11: u32 = 3275;
-    pub const str_49_tu11: u32 = 3276;
-    pub const str_50_tu11: u32 = 3277;
-    pub const str_51_tu11: u32 = 3278;
-    pub const str_52_tu11: u32 = 3279;
-    pub const str_53_tu11: u32 = 3280;
-    pub const str_54_tu11: u32 = 3281;
-    pub const str_55_tu11: u32 = 3282;
-    pub const str_56_tu11: u32 = 3283;
-    pub const str_57_tu11: u32 = 3284;
-    pub const str_58_tu11: u32 = 3285;
-    pub const str_59_tu11: u32 = 3286;
-    pub const str_60_tu11: u32 = 3287;
-    pub const str_61_tu11: u32 = 3288;
-    pub const str_62_tu11: u32 = 3289;
-    pub const str_63_tu11: u32 = 3290;
-    pub const str_64_tu11: u32 = 3291;
-    pub const str_65_tu11: u32 = 3292;
-    pub const str_66_tu11: u32 = 3293;
-    pub const str_67_tu11: u32 = 3294;
-    pub const str_68_tu11: u32 = 3295;
-    pub const str_69_tu11: u32 = 3296;
-    pub const str_70_tu11: u32 = 3297;
-    pub const str_71_tu11: u32 = 3298;
-    pub const str_72_tu11: u32 = 3299;
-    pub const str_73_tu11: u32 = 3300;
-    pub const str_74_tu11: u32 = 3301;
-    pub const str_75_tu11: u32 = 3302;
-    pub const str_76_tu11: u32 = 3303;
-    pub const str_77_tu11: u32 = 3304;
-    pub const str_78_tu11: u32 = 3305;
-    pub const str_79_tu11: u32 = 3306;
-    pub const str_80_tu11: u32 = 3307;
-    pub const str_81_tu11: u32 = 3308;
-    pub const str_82_tu11: u32 = 3309;
-    pub const str_83_tu11: u32 = 3310;
-    pub const str_84_tu11: u32 = 3311;
-    pub const str_85_tu11: u32 = 3312;
-    pub const str_86_tu11: u32 = 3313;
-    pub const str_87_tu11: u32 = 3314;
-    pub const str_88_tu11: u32 = 3315;
-    pub const str_89_tu11: u32 = 3316;
-    pub const str_90_tu11: u32 = 3317;
-    pub const str_91_tu11: u32 = 3318;
-    pub const str_92_tu11: u32 = 3319;
-    pub const str_93_tu11: u32 = 3320;
-    pub const str_94_tu11: u32 = 3321;
-    pub const str_95_tu11: u32 = 3322;
-    pub const str_96_tu11: u32 = 3323;
-    pub const str_97_tu11: u32 = 3324;
-    pub const str_98_tu11: u32 = 3325;
-    pub const str_99_tu11: u32 = 3326;
-    pub const str_100_tu11: u32 = 3327;
-    pub const str_101_tu11: u32 = 3328;
-    pub const str_102_tu11: u32 = 3329;
-    pub const str_103_tu11: u32 = 3330;
-    pub const str_104_tu11: u32 = 3331;
-    pub const str_105_tu11: u32 = 3332;
-    pub const str_106_tu11: u32 = 3333;
-    pub const str_107_tu11: u32 = 3334;
-    pub const str_tu12: u32 = 3335;
-    pub const str_1_tu12: u32 = 3336;
-    pub const str_2_tu12: u32 = 3337;
-    pub const str_3_tu12: u32 = 3338;
-    pub const str_4_tu12: u32 = 3339;
-    pub const str_5_tu12: u32 = 3340;
-    pub const str_6_tu12: u32 = 3341;
-    pub const str_7_tu12: u32 = 3342;
-    pub const str_8_tu12: u32 = 3343;
-    pub const sqlite3_ieee_init_aFunc: u32 = 3344;
-    pub const str_tu13: u32 = 3345;
-    pub const str_1_tu13: u32 = 3346;
-    pub const str_2_tu13: u32 = 3347;
-    pub const azJsonAtoms: u32 = 3348;
-    pub const azJsonTemplate: u32 = 3349;
-    pub const str_3_tu13: u32 = 3350;
-    pub const str_4_tu13: u32 = 3351;
-    pub const str_5_tu13: u32 = 3352;
-    pub const str_6_tu13: u32 = 3353;
-    pub const str_7_tu13: u32 = 3354;
-    pub const str_8_tu13: u32 = 3355;
-    pub const PRETTY_FUNCTION___jsonExpand: u32 = 3356;
-    pub const str_9_tu13: u32 = 3357;
-    pub const str_10_tu13: u32 = 3358;
-    pub const str_11_tu13: u32 = 3359;
-    pub const str_12_tu13: u32 = 3360;
-    pub const str_13_tu13: u32 = 3361;
-    pub const str_14_tu13: u32 = 3362;
-    pub const str_15_tu13: u32 = 3363;
-    pub const str_16_tu13: u32 = 3364;
-    pub const str_17_tu13: u32 = 3365;
-    pub const str_18_tu13: u32 = 3366;
-    pub const str_19_tu13: u32 = 3367;
-    pub const str_20_tu13: u32 = 3368;
-    pub const str_21_tu13: u32 = 3369;
-    pub const str_22_tu13: u32 = 3370;
-    pub const str_23_tu13: u32 = 3371;
-    pub const str_24_tu13: u32 = 3372;
-    pub const str_25_tu13: u32 = 3373;
-    pub const str_26_tu13: u32 = 3374;
-    pub const str_27_tu13: u32 = 3375;
-    pub const str_28_tu13: u32 = 3376;
-    pub const str_29_tu13: u32 = 3377;
-    pub const str_30_tu13: u32 = 3378;
-    pub const str_31_tu13: u32 = 3379;
-    pub const str_32_tu13: u32 = 3380;
-    pub const str_33_tu13: u32 = 3381;
-    pub const str_34_tu13: u32 = 3382;
-    pub const str_35_tu13: u32 = 3383;
-    pub const str_36_tu13: u32 = 3384;
-    pub const str_37_tu13: u32 = 3385;
-    pub const str_38_tu13: u32 = 3386;
-    pub const str_39_tu13: u32 = 3387;
-    pub const str_40_tu13: u32 = 3388;
-    pub const str_41_tu13: u32 = 3389;
-    pub const str_42_tu13: u32 = 3390;
-    pub const str_43_tu13: u32 = 3391;
-    pub const str_44_tu13: u32 = 3392;
-    pub const str_45_tu13: u32 = 3393;
-    pub const str_46_tu13: u32 = 3394;
-    pub const str_47_tu13: u32 = 3395;
-    pub const str_48_tu13: u32 = 3396;
-    pub const str_49_tu13: u32 = 3397;
-    pub const str_50_tu13: u32 = 3398;
-    pub const str_51_tu13: u32 = 3399;
-    pub const str_52_tu13: u32 = 3400;
-    pub const str_53_tu13: u32 = 3401;
-    pub const str_54_tu13: u32 = 3402;
-    pub const str_55_tu13: u32 = 3403;
-    pub const str_56_tu13: u32 = 3404;
-    pub const str_57_tu13: u32 = 3405;
-    pub const str_58_tu13: u32 = 3406;
-    pub const str_59_tu13: u32 = 3407;
-    pub const str_60_tu13: u32 = 3408;
-    pub const str_61_tu13: u32 = 3409;
-    pub const str_62_tu13: u32 = 3410;
-    pub const str_63_tu13: u32 = 3411;
-    pub const str_64_tu13: u32 = 3412;
-    pub const str_65_tu13: u32 = 3413;
-    pub const str_66_tu13: u32 = 3414;
-    pub const str_67_tu13: u32 = 3415;
-    pub const str_68_tu13: u32 = 3416;
-    pub const str_69_tu13: u32 = 3417;
-    pub const str_70_tu13: u32 = 3418;
-    pub const str_71_tu13: u32 = 3419;
-    pub const str_72_tu13: u32 = 3420;
-    pub const str_73_tu13: u32 = 3421;
-    pub const str_74_tu13: u32 = 3422;
-    pub const str_75_tu13: u32 = 3423;
-    pub const str_76_tu13: u32 = 3424;
-    pub const str_77_tu13: u32 = 3425;
-    pub const str_78_tu13: u32 = 3426;
-    pub const str_79_tu13: u32 = 3427;
-    pub const str_80_tu13: u32 = 3428;
-    pub const str_81_tu13: u32 = 3429;
-    pub const str_82_tu13: u32 = 3430;
-    pub const str_83_tu13: u32 = 3431;
-    pub const str_84_tu13: u32 = 3432;
-    pub const str_85_tu13: u32 = 3433;
-    pub const str_86_tu13: u32 = 3434;
-    pub const str_87_tu13: u32 = 3435;
-    pub const str_88_tu13: u32 = 3436;
-    pub const str_89_tu13: u32 = 3437;
-    pub const sqlite3_randomjson_init_cZero: u32 = 3438;
-    pub const sqlite3_randomjson_init_cOne: u32 = 3439;
-    pub const re_esc_char_zTrans: u32 = 3440;
-    pub const re_esc_char_zEsc: u32 = 3441;
-    pub const str_tu14: u32 = 3442;
-    pub const str_1_tu14: u32 = 3443;
-    pub const str_2_tu14: u32 = 3444;
-    pub const str_3_tu14: u32 = 3445;
-    pub const str_4_tu14: u32 = 3446;
-    pub const str_5_tu14: u32 = 3447;
-    pub const str_6_tu14: u32 = 3448;
-    pub const str_7_tu14: u32 = 3449;
-    pub const str_8_tu14: u32 = 3450;
-    pub const str_9_tu14: u32 = 3451;
-    pub const str_10_tu14: u32 = 3452;
-    pub const str_11_tu14: u32 = 3453;
-    pub const str_12_tu14: u32 = 3454;
-    pub const str_13_tu14: u32 = 3455;
-    pub const str_14_tu14: u32 = 3456;
-    pub const str_15_tu14: u32 = 3457;
-    pub const str_16_tu14: u32 = 3458;
-    pub const str_tu15: u32 = 3459;
-    pub const str_1_tu15: u32 = 3460;
-    pub const seriesModule: u32 = 3461;
-    pub const str_2_tu15: u32 = 3462;
-    pub const str_3_tu15: u32 = 3463;
-    pub const str_4_tu15: u32 = 3464;
-    pub const PRETTY_FUNCTION___seriesBestIndex: u32 = 3465;
-    pub const str_5_tu15: u32 = 3466;
-    pub const str_6_tu15: u32 = 3467;
-    pub const str_7_tu15: u32 = 3468;
-    pub const PRETTY_FUNCTION___seriesFilter: u32 = 3469;
-    pub const str_8_tu15: u32 = 3470;
-    pub const PRETTY_FUNCTION___span64: u32 = 3471;
-    pub const str_9_tu15: u32 = 3472;
-    pub const PRETTY_FUNCTION___seriesSteps: u32 = 3473;
-    pub const str_10_tu15: u32 = 3474;
-    pub const str_11_tu15: u32 = 3475;
-    pub const PRETTY_FUNCTION___seriesNext: u32 = 3476;
-    pub const str_12_tu15: u32 = 3477;
-    pub const KeccakF1600Step_RC: u32 = 3478;
-    pub const str_tu16: u32 = 3479;
-    pub const str_1_tu16: u32 = 3480;
-    pub const str_2_tu16: u32 = 3481;
-    pub const str_3_tu16: u32 = 3482;
-    pub const str_4_tu16: u32 = 3483;
-    pub const str_5_tu16: u32 = 3484;
-    pub const str_6_tu16: u32 = 3485;
-    pub const str_7_tu16: u32 = 3486;
-    pub const str_8_tu16: u32 = 3487;
-    pub const str_9_tu16: u32 = 3488;
-    pub const str_10_tu16: u32 = 3489;
-    pub const str_11_tu16: u32 = 3490;
-    pub const str_12_tu16: u32 = 3491;
-    pub const hash_finish_zEncode: u32 = 3492;
-    pub const SHA1Transform_one: u32 = 3493;
-    pub const str_tu17: u32 = 3494;
-    pub const str_1_tu17: u32 = 3495;
-    pub const str_2_tu17: u32 = 3496;
-    pub const str_3_tu17: u32 = 3497;
-    pub const str_4_tu17: u32 = 3498;
-    pub const PRETTY_FUNCTION___sha1Func: u32 = 3499;
-    pub const str_5_tu17: u32 = 3500;
-    pub const str_6_tu17: u32 = 3501;
-    pub const str_7_tu17: u32 = 3502;
-    pub const PRETTY_FUNCTION___sha1QueryFunc: u32 = 3503;
-    pub const str_8_tu17: u32 = 3504;
-    pub const str_9_tu17: u32 = 3505;
-    pub const str_10_tu17: u32 = 3506;
-    pub const str_11_tu17: u32 = 3507;
-    pub const str_12_tu17: u32 = 3508;
-    pub const str_13_tu17: u32 = 3509;
-    pub const str_14_tu17: u32 = 3510;
-    pub const str_15_tu17: u32 = 3511;
-    pub const str_16_tu17: u32 = 3512;
-    pub const sqlite3_sha_init_one: u32 = 3513;
-    pub const str_tu18: u32 = 3514;
-    pub const str_tu19: u32 = 3515;
-    pub const str_1_tu19: u32 = 3516;
-    pub const str_2_tu19: u32 = 3517;
-    pub const PRETTY_FUNCTION___strdupfunc: u32 = 3518;
+    pub const STR_CREATE_TABlE_vocab_term_9495ae: u32 = 2535;
+    pub const STR_wrong_number_of_vtable_a: u32 = 2536;
+    pub const STR_col: u32 = 2537;
+    pub const STR_row_9fa557: u32 = 2538;
+    pub const STR_instance: u32 = 2539;
+    pub const STR_fts5vocab_unknown_table: u32 = 2540;
+    pub const STR_PRAGMA_encoding: u32 = 2541;
+    pub const STR_recursive_definition_for: u32 = 2542;
+    pub const STR_SELECT_t_Q_FROM_Q_Q_AS_t: u32 = 2543;
+    pub const STR_no_such_fts5_table_s_s: u32 = 2544;
+    pub const STR_fts5_api_ptr: u32 = 2545;
+    pub const STR_fts5_2026_12_07_14_18_39: u32 = 2546;
+    pub const STR_CREATE_TABLE_x_sql_ncol: u32 = 2547;
+    pub const integerValue_aMult: u32 = 2548;
+    pub const inmemVfsRegister_inmemVfs: u32 = 2549;
+    pub const bindDebugParameters_aPrimes: u32 = 2550;
+    pub const bindDebugParameters_azColorNames: u32 = 2551;
+    pub const block_troublesome_sql_azBadFuncs: u32 = 2552;
+    pub const timeOfDay_clockVfs: u32 = 2553;
+    pub const main_prevAmt_1: u32 = 2554;
+    pub const main_prevAmt: u32 = 2555;
+    pub const eVerbosity: u32 = 2556;
+    pub const str_tu1: u32 = 2557;
+    pub const oomRepeat: u32 = 2558;
+    pub const oomCounter: u32 = 2559;
+    pub const str_1_tu1: u32 = 2560;
+    pub const str_2_tu1: u32 = 2561;
+    pub const str_3_tu1: u32 = 2562;
+    pub const aDbConfigSettings: u32 = 2563;
+    pub const bVdbeDebug: u32 = 2564;
+    pub const str_4_tu1: u32 = 2565;
+    pub const giTimeout: u32 = 2566;
+    pub const mxProgressCb: u32 = 2567;
+    pub const vdbeOpLimit: u32 = 2568;
+    pub const lengthLimit: u32 = 2569;
+    pub const depthLimit: u32 = 2570;
+    pub const heapLimit: u32 = 2571;
+    pub const str_5_tu1: u32 = 2572;
+    pub const str_6_tu1: u32 = 2573;
+    pub const maxDbSize: u32 = 2574;
+    pub const str_7_tu1: u32 = 2575;
+    pub const str_8_tu1: u32 = 2576;
+    pub const bNoRecover: u32 = 2577;
+    pub const str_9_tu1: u32 = 2578;
+    pub const str_10_tu1: u32 = 2579;
+    pub const str_11_tu1: u32 = 2580;
+    pub const str_12_tu1: u32 = 2581;
+    pub const str_13_tu1: u32 = 2582;
+    pub const g: u32 = 2583;
+    pub const str_14_tu1: u32 = 2584;
+    pub const str_15_tu1: u32 = 2585;
+    pub const str_16_tu1: u32 = 2586;
+    pub const str_17_tu1: u32 = 2587;
+    pub const str_18_tu1: u32 = 2588;
+    pub const str_19_tu1: u32 = 2589;
+    pub const str_20_tu1: u32 = 2590;
+    pub const str_21_tu1: u32 = 2591;
+    pub const str_22_tu1: u32 = 2592;
+    pub const str_23_tu1: u32 = 2593;
+    pub const str_24_tu1: u32 = 2594;
+    pub const str_25_tu1: u32 = 2595;
+    pub const str_26_tu1: u32 = 2596;
+    pub const str_27_tu1: u32 = 2597;
+    pub const str_28_tu1: u32 = 2598;
+    pub const str_29_tu1: u32 = 2599;
+    pub const str_30_tu1: u32 = 2600;
+    pub const str_31_tu1: u32 = 2601;
+    pub const str_32_tu1: u32 = 2602;
+    pub const str_33_tu1: u32 = 2603;
+    pub const str_34_tu1: u32 = 2604;
+    pub const str_35_tu1: u32 = 2605;
+    pub const str_36_tu1: u32 = 2606;
+    pub const str_37_tu1: u32 = 2607;
+    pub const str_38_tu1: u32 = 2608;
+    pub const str_39_tu1: u32 = 2609;
+    pub const str_40_tu1: u32 = 2610;
+    pub const str_41_tu1: u32 = 2611;
+    pub const str_42_tu1: u32 = 2612;
+    pub const str_43_tu1: u32 = 2613;
+    pub const str_44_tu1: u32 = 2614;
+    pub const str_45_tu1: u32 = 2615;
+    pub const str_46_tu1: u32 = 2616;
+    pub const str_47_tu1: u32 = 2617;
+    pub const str_48_tu1: u32 = 2618;
+    pub const str_49_tu1: u32 = 2619;
+    pub const str_50_tu1: u32 = 2620;
+    pub const str_51_tu1: u32 = 2621;
+    pub const str_52_tu1: u32 = 2622;
+    pub const str_53_tu1: u32 = 2623;
+    pub const str_54_tu1: u32 = 2624;
+    pub const str_55_tu1: u32 = 2625;
+    pub const str_56_tu1: u32 = 2626;
+    pub const str_57_tu1: u32 = 2627;
+    pub const str_58_tu1: u32 = 2628;
+    pub const str_59_tu1: u32 = 2629;
+    pub const str_60_tu1: u32 = 2630;
+    pub const str_61_tu1: u32 = 2631;
+    pub const str_62_tu1: u32 = 2632;
+    pub const str_63_tu1: u32 = 2633;
+    pub const str_64_tu1: u32 = 2634;
+    pub const str_65_tu1: u32 = 2635;
+    pub const str_66_tu1: u32 = 2636;
+    pub const str_67_tu1: u32 = 2637;
+    pub const str_68_tu1: u32 = 2638;
+    pub const str_69_tu1: u32 = 2639;
+    pub const str_70_tu1: u32 = 2640;
+    pub const str_71_tu1: u32 = 2641;
+    pub const str_72_tu1: u32 = 2642;
+    pub const str_73_tu1: u32 = 2643;
+    pub const str_74_tu1: u32 = 2644;
+    pub const str_75_tu1: u32 = 2645;
+    pub const str_76_tu1: u32 = 2646;
+    pub const str_77_tu1: u32 = 2647;
+    pub const str_78_tu1: u32 = 2648;
+    pub const str_79_tu1: u32 = 2649;
+    pub const str_80_tu1: u32 = 2650;
+    pub const str_81_tu1: u32 = 2651;
+    pub const str_82_tu1: u32 = 2652;
+    pub const str_83_tu1: u32 = 2653;
+    pub const str_84_tu1: u32 = 2654;
+    pub const str_85_tu1: u32 = 2655;
+    pub const str_86_tu1: u32 = 2656;
+    pub const str_87_tu1: u32 = 2657;
+    pub const str_88_tu1: u32 = 2658;
+    pub const str_89_tu1: u32 = 2659;
+    pub const str_90_tu1: u32 = 2660;
+    pub const str_91_tu1: u32 = 2661;
+    pub const str_92_tu1: u32 = 2662;
+    pub const str_93_tu1: u32 = 2663;
+    pub const str_94_tu1: u32 = 2664;
+    pub const str_95_tu1: u32 = 2665;
+    pub const str_96_tu1: u32 = 2666;
+    pub const str_97_tu1: u32 = 2667;
+    pub const str_98_tu1: u32 = 2668;
+    pub const str_99_tu1: u32 = 2669;
+    pub const str_100_tu1: u32 = 2670;
+    pub const str_101_tu1: u32 = 2671;
+    pub const str_102_tu1: u32 = 2672;
+    pub const str_103_tu1: u32 = 2673;
+    pub const str_104_tu1: u32 = 2674;
+    pub const str_105_tu1: u32 = 2675;
+    pub const str_106_tu1: u32 = 2676;
+    pub const str_107_tu1: u32 = 2677;
+    pub const str_108_tu1: u32 = 2678;
+    pub const str_109_tu1: u32 = 2679;
+    pub const str_110_tu1: u32 = 2680;
+    pub const str_111_tu1: u32 = 2681;
+    pub const str_112_tu1: u32 = 2682;
+    pub const str_113_tu1: u32 = 2683;
+    pub const str_114_tu1: u32 = 2684;
+    pub const str_115_tu1: u32 = 2685;
+    pub const str_116_tu1: u32 = 2686;
+    pub const str_117_tu1: u32 = 2687;
+    pub const str_118_tu1: u32 = 2688;
+    pub const str_119_tu1: u32 = 2689;
+    pub const str_120_tu1: u32 = 2690;
+    pub const str_121_tu1: u32 = 2691;
+    pub const str_122_tu1: u32 = 2692;
+    pub const str_123_tu1: u32 = 2693;
+    pub const str_124_tu1: u32 = 2694;
+    pub const str_125_tu1: u32 = 2695;
+    pub const str_126_tu1: u32 = 2696;
+    pub const str_127_tu1: u32 = 2697;
+    pub const str_128_tu1: u32 = 2698;
+    pub const str_129_tu1: u32 = 2699;
+    pub const str_130_tu1: u32 = 2700;
+    pub const str_131_tu1: u32 = 2701;
+    pub const str_132_tu1: u32 = 2702;
+    pub const str_133_tu1: u32 = 2703;
+    pub const str_134_tu1: u32 = 2704;
+    pub const str_135_tu1: u32 = 2705;
+    pub const str_136_tu1: u32 = 2706;
+    pub const str_137_tu1: u32 = 2707;
+    pub const str_138_tu1: u32 = 2708;
+    pub const str_139_tu1: u32 = 2709;
+    pub const str_140_tu1: u32 = 2710;
+    pub const str_141_tu1: u32 = 2711;
+    pub const PRETTY_FUNCTION___decodeDatabase: u32 = 2712;
+    pub const str_142_tu1: u32 = 2713;
+    pub const str_143_tu1: u32 = 2714;
+    pub const str_144_tu1: u32 = 2715;
+    pub const str_145_tu1: u32 = 2716;
+    pub const str_146_tu1: u32 = 2717;
+    pub const str_147_tu1: u32 = 2718;
+    pub const str_148_tu1: u32 = 2719;
+    pub const str_149_tu1: u32 = 2720;
+    pub const str_150_tu1: u32 = 2721;
+    pub const str_151_tu1: u32 = 2722;
+    pub const str_152_tu1: u32 = 2723;
+    pub const str_153_tu1: u32 = 2724;
+    pub const str_154_tu1: u32 = 2725;
+    pub const str_155_tu1: u32 = 2726;
+    pub const str_156_tu1: u32 = 2727;
+    pub const str_157_tu1: u32 = 2728;
+    pub const str_158_tu1: u32 = 2729;
+    pub const str_159_tu1: u32 = 2730;
+    pub const str_160_tu1: u32 = 2731;
+    pub const str_161_tu1: u32 = 2732;
+    pub const str_162_tu1: u32 = 2733;
+    pub const str_163_tu1: u32 = 2734;
+    pub const str_164_tu1: u32 = 2735;
+    pub const str_165_tu1: u32 = 2736;
+    pub const str_166_tu1: u32 = 2737;
+    pub const str_167_tu1: u32 = 2738;
+    pub const str_168_tu1: u32 = 2739;
+    pub const str_169_tu1: u32 = 2740;
+    pub const str_170_tu1: u32 = 2741;
+    pub const str_171_tu1: u32 = 2742;
+    pub const str_172_tu1: u32 = 2743;
+    pub const str_173_tu1: u32 = 2744;
+    pub const str_174_tu1: u32 = 2745;
+    pub const str_175_tu1: u32 = 2746;
+    pub const str_176_tu1: u32 = 2747;
+    pub const str_177_tu1: u32 = 2748;
+    pub const str_178_tu1: u32 = 2749;
+    pub const str_179_tu1: u32 = 2750;
+    pub const str_180_tu1: u32 = 2751;
+    pub const str_181_tu1: u32 = 2752;
+    pub const str_182_tu1: u32 = 2753;
+    pub const str_183_tu1: u32 = 2754;
+    pub const str_184_tu1: u32 = 2755;
+    pub const str_185_tu1: u32 = 2756;
+    pub const str_186_tu1: u32 = 2757;
+    pub const str_187_tu1: u32 = 2758;
+    pub const str_188_tu1: u32 = 2759;
+    pub const str_189_tu1: u32 = 2760;
+    pub const str_190_tu1: u32 = 2761;
+    pub const str_191_tu1: u32 = 2762;
+    pub const str_192_tu1: u32 = 2763;
+    pub const str_193_tu1: u32 = 2764;
+    pub const str_194_tu1: u32 = 2765;
+    pub const str_195_tu1: u32 = 2766;
+    pub const str_196_tu1: u32 = 2767;
+    pub const str_197_tu1: u32 = 2768;
+    pub const str_198_tu1: u32 = 2769;
+    pub const str_199_tu1: u32 = 2770;
+    pub const str_200_tu1: u32 = 2771;
+    pub const str_201_tu1: u32 = 2772;
+    pub const str_202_tu1: u32 = 2773;
+    pub const str_203_tu1: u32 = 2774;
+    pub const str_204_tu1: u32 = 2775;
+    pub const str_205_tu1: u32 = 2776;
+    pub const str_206_tu1: u32 = 2777;
+    pub const str_207_tu1: u32 = 2778;
+    pub const str_208_tu1: u32 = 2779;
+    pub const str_209_tu1: u32 = 2780;
+    pub const str_210_tu1: u32 = 2781;
+    pub const str_211_tu1: u32 = 2782;
+    pub const str_212_tu1: u32 = 2783;
+    pub const str_213_tu1: u32 = 2784;
+    pub const str_214_tu1: u32 = 2785;
+    pub const str_215_tu1: u32 = 2786;
+    pub const str_216_tu1: u32 = 2787;
+    pub const str_217_tu1: u32 = 2788;
+    pub const str_218_tu1: u32 = 2789;
+    pub const str_219_tu1: u32 = 2790;
+    pub const str_220_tu1: u32 = 2791;
+    pub const str_221_tu1: u32 = 2792;
+    pub const str_222_tu1: u32 = 2793;
+    pub const str_223_tu1: u32 = 2794;
+    pub const str_224_tu1: u32 = 2795;
+    pub const str_225_tu1: u32 = 2796;
+    pub const str_226_tu1: u32 = 2797;
+    pub const str_227_tu1: u32 = 2798;
+    pub const str_228_tu1: u32 = 2799;
+    pub const str_229_tu1: u32 = 2800;
+    pub const str_230_tu1: u32 = 2801;
+    pub const str_231_tu1: u32 = 2802;
+    pub const str_232_tu1: u32 = 2803;
+    pub const str_233_tu1: u32 = 2804;
+    pub const str_234_tu1: u32 = 2805;
+    pub const str_235_tu1: u32 = 2806;
+    pub const str_236_tu1: u32 = 2807;
+    pub const str_237_tu1: u32 = 2808;
+    pub const str_238_tu1: u32 = 2809;
+    pub const str_239_tu1: u32 = 2810;
+    pub const str_240_tu1: u32 = 2811;
+    pub const str_241_tu1: u32 = 2812;
+    pub const str_242_tu1: u32 = 2813;
+    pub const str_243_tu1: u32 = 2814;
+    pub const str_244_tu1: u32 = 2815;
+    pub const str_245_tu1: u32 = 2816;
+    pub const str_246_tu1: u32 = 2817;
+    pub const str_247_tu1: u32 = 2818;
+    pub const str_248_tu1: u32 = 2819;
+    pub const str_249_tu1: u32 = 2820;
+    pub const str_250_tu1: u32 = 2821;
+    pub const str_251_tu1: u32 = 2822;
+    pub const str_252_tu1: u32 = 2823;
+    pub const str_253_tu1: u32 = 2824;
+    pub const str_254_tu1: u32 = 2825;
+    pub const str_255_tu1: u32 = 2826;
+    pub const str_256_tu1: u32 = 2827;
+    pub const str_257_tu1: u32 = 2828;
+    pub const str_258_tu1: u32 = 2829;
+    pub const defaultMalloc: u32 = 2830;
+    pub const str_259_tu1: u32 = 2831;
+    pub const str_260_tu1: u32 = 2832;
+    pub const str_261_tu1: u32 = 2833;
+    pub const VHandleMethods: u32 = 2834;
+    pub const str_262_tu1: u32 = 2835;
+    pub const str_263_tu1: u32 = 2836;
+    pub const str_264_tu1: u32 = 2837;
+    pub const str_265_tu1: u32 = 2838;
+    pub const str_266_tu1: u32 = 2839;
+    pub const str_267_tu1: u32 = 2840;
+    pub const str_268_tu1: u32 = 2841;
+    pub const str_269_tu1: u32 = 2842;
+    pub const str_270_tu1: u32 = 2843;
+    pub const str_271_tu1: u32 = 2844;
+    pub const str_272_tu1: u32 = 2845;
+    pub const str_273_tu1: u32 = 2846;
+    pub const str_274_tu1: u32 = 2847;
+    pub const str_275_tu1: u32 = 2848;
+    pub const str_276_tu1: u32 = 2849;
+    pub const str_277_tu1: u32 = 2850;
+    pub const str_278_tu1: u32 = 2851;
+    pub const str_279_tu1: u32 = 2852;
+    pub const str_280_tu1: u32 = 2853;
+    pub const str_281_tu1: u32 = 2854;
+    pub const str_282_tu1: u32 = 2855;
+    pub const str_283_tu1: u32 = 2856;
+    pub const str_284_tu1: u32 = 2857;
+    pub const str_285_tu1: u32 = 2858;
+    pub const str_286_tu1: u32 = 2859;
+    pub const str_287_tu1: u32 = 2860;
+    pub const str_288_tu1: u32 = 2861;
+    pub const str_289_tu1: u32 = 2862;
+    pub const str_290_tu1: u32 = 2863;
+    pub const str_291_tu1: u32 = 2864;
+    pub const str_292_tu1: u32 = 2865;
+    pub const str_293_tu1: u32 = 2866;
+    pub const str_294_tu1: u32 = 2867;
+    pub const str_295_tu1: u32 = 2868;
+    pub const timeOfDay_clockVfs_tu2: u32 = 2869;
+    pub const mDebug: u32 = 2870;
+    pub const str_tu2: u32 = 2871;
+    pub const str_1_tu2: u32 = 2872;
+    pub const str_2_tu2: u32 = 2873;
+    pub const str_3_tu2: u32 = 2874;
+    pub const str_4_tu2: u32 = 2875;
+    pub const str_5_tu2: u32 = 2876;
+    pub const str_6_tu2: u32 = 2877;
+    pub const str_7_tu2: u32 = 2878;
+    pub const str_8_tu2: u32 = 2879;
+    pub const bindDebugParameters_aPrimes_tu3: u32 = 2880;
+    pub const bindDebugParameters_azColorNames_tu3: u32 = 2881;
+    pub const str_tu3: u32 = 2882;
+    pub const str_1_tu3: u32 = 2883;
+    pub const str_2_tu3: u32 = 2884;
+    pub const str_3_tu3: u32 = 2885;
+    pub const str_4_tu3: u32 = 2886;
+    pub const str_5_tu3: u32 = 2887;
+    pub const str_6_tu3: u32 = 2888;
+    pub const str_7_tu3: u32 = 2889;
+    pub const str_8_tu3: u32 = 2890;
+    pub const str_9_tu3: u32 = 2891;
+    pub const str_10_tu3: u32 = 2892;
+    pub const str_11_tu3: u32 = 2893;
+    pub const str_12_tu3: u32 = 2894;
+    pub const str_13_tu3: u32 = 2895;
+    pub const str_14_tu3: u32 = 2896;
+    pub const str_15_tu3: u32 = 2897;
+    pub const str_16_tu3: u32 = 2898;
+    pub const str_17_tu3: u32 = 2899;
+    pub const str_18_tu3: u32 = 2900;
+    pub const str_19_tu3: u32 = 2901;
+    pub const str_20_tu3: u32 = 2902;
+    pub const str_21_tu3: u32 = 2903;
+    pub const str_22_tu3: u32 = 2904;
+    pub const str_23_tu3: u32 = 2905;
+    pub const str_24_tu3: u32 = 2906;
+    pub const str_25_tu3: u32 = 2907;
+    pub const str_26_tu3: u32 = 2908;
+    pub const str_27_tu3: u32 = 2909;
+    pub const str_28_tu3: u32 = 2910;
+    pub const str_29_tu3: u32 = 2911;
+    pub const str_30_tu3: u32 = 2912;
+    pub const str_31_tu3: u32 = 2913;
+    pub const str_32_tu3: u32 = 2914;
+    pub const str_33_tu3: u32 = 2915;
+    pub const str_34_tu3: u32 = 2916;
+    pub const str_35_tu3: u32 = 2917;
+    pub const str_36_tu3: u32 = 2918;
+    pub const str_37_tu3: u32 = 2919;
+    pub const str_38_tu3: u32 = 2920;
+    pub const str_39_tu3: u32 = 2921;
+    pub const str_40_tu3: u32 = 2922;
+    pub const str_41_tu3: u32 = 2923;
+    pub const str_42_tu3: u32 = 2924;
+    pub const str_43_tu3: u32 = 2925;
+    pub const str_44_tu3: u32 = 2926;
+    pub const str_45_tu3: u32 = 2927;
+    pub const str_46_tu3: u32 = 2928;
+    pub const str_47_tu3: u32 = 2929;
+    pub const str_48_tu3: u32 = 2930;
+    pub const str_49_tu3: u32 = 2931;
+    pub const str_50_tu3: u32 = 2932;
+    pub const str_51_tu3: u32 = 2933;
+    pub const str_52_tu3: u32 = 2934;
+    pub const str_53_tu3: u32 = 2935;
+    pub const str_54_tu3: u32 = 2936;
+    pub const str_55_tu3: u32 = 2937;
+    pub const str_56_tu3: u32 = 2938;
+    pub const str_57_tu3: u32 = 2939;
+    pub const str_58_tu3: u32 = 2940;
+    pub const str_59_tu3: u32 = 2941;
+    pub const str_60_tu3: u32 = 2942;
+    pub const str_61_tu3: u32 = 2943;
+    pub const str_62_tu3: u32 = 2944;
+    pub const str_63_tu3: u32 = 2945;
+    pub const str_64_tu3: u32 = 2946;
+    pub const str_65_tu3: u32 = 2947;
+    pub const str_66_tu3: u32 = 2948;
+    pub const str_67_tu3: u32 = 2949;
+    pub const str_68_tu3: u32 = 2950;
+    pub const str_69_tu3: u32 = 2951;
+    pub const str_70_tu3: u32 = 2952;
+    pub const str_71_tu3: u32 = 2953;
+    pub const str_tu4: u32 = 2954;
+    pub const str_1_tu4: u32 = 2955;
+    pub const str_2_tu4: u32 = 2956;
+    pub const str_3_tu4: u32 = 2957;
+    pub const str_4_tu4: u32 = 2958;
+    pub const str_5_tu4: u32 = 2959;
+    pub const str_6_tu4: u32 = 2960;
+    pub const PRETTY_FUNCTION___dbdataFilter: u32 = 2961;
+    pub const str_7_tu4: u32 = 2962;
+    pub const str_8_tu4: u32 = 2963;
+    pub const str_9_tu4: u32 = 2964;
+    pub const str_10_tu4: u32 = 2965;
+    pub const str_11_tu4: u32 = 2966;
+    pub const str_12_tu4: u32 = 2967;
+    pub const str_13_tu4: u32 = 2968;
+    pub const PRETTY_FUNCTION___dbdataNext: u32 = 2969;
+    pub const str_14_tu4: u32 = 2970;
+    pub const str_15_tu4: u32 = 2971;
+    pub const str_16_tu4: u32 = 2972;
+    pub const str_17_tu4: u32 = 2973;
+    pub const str_18_tu4: u32 = 2974;
+    pub const sqlite3DbdataRegister_dbdata_module: u32 = 2975;
+    pub const const_recoverVfsRead_aHdr: u32 = 2976;
+    pub const const_recoverVfsRead_aPreserve: u32 = 2977;
+    pub const const_recoverTransferSettings_aPragma: u32 = 2978;
+    pub const const_recoverOpenOutput_aFunc: u32 = 2979;
+    pub const recoverAddTable_azRowid: u32 = 2980;
+    pub const str_tu5: u32 = 2981;
+    pub const str_1_tu5: u32 = 2982;
+    pub const str_2_tu5: u32 = 2983;
+    pub const str_3_tu5: u32 = 2984;
+    pub const str_4_tu5: u32 = 2985;
+    pub const str_5_tu5: u32 = 2986;
+    pub const PRETTY_FUNCTION___recoverStep: u32 = 2987;
+    pub const str_6_tu5: u32 = 2988;
+    pub const str_7_tu5: u32 = 2989;
+    pub const str_8_tu5: u32 = 2990;
+    pub const str_9_tu5: u32 = 2991;
+    pub const str_10_tu5: u32 = 2992;
+    pub const str_11_tu5: u32 = 2993;
+    pub const str_12_tu5: u32 = 2994;
+    pub const str_13_tu5: u32 = 2995;
+    pub const str_14_tu5: u32 = 2996;
+    pub const str_15_tu5: u32 = 2997;
+    pub const str_16_tu5: u32 = 2998;
+    pub const str_17_tu5: u32 = 2999;
+    pub const str_18_tu5: u32 = 3000;
+    pub const PRETTY_FUNCTION___recoverOpenOutput: u32 = 3001;
+    pub const str_19_tu5: u32 = 3002;
+    pub const PRETTY_FUNCTION___recoverGetPage: u32 = 3003;
+    pub const str_20_tu5: u32 = 3004;
+    pub const str_21_tu5: u32 = 3005;
+    pub const str_22_tu5: u32 = 3006;
+    pub const PRETTY_FUNCTION___recoverPageIsUsed: u32 = 3007;
+    pub const str_23_tu5: u32 = 3008;
+    pub const PRETTY_FUNCTION___recoverReadI32: u32 = 3009;
+    pub const str_24_tu5: u32 = 3010;
+    pub const str_25_tu5: u32 = 3011;
+    pub const str_26_tu5: u32 = 3012;
+    pub const str_27_tu5: u32 = 3013;
+    pub const str_28_tu5: u32 = 3014;
+    pub const str_29_tu5: u32 = 3015;
+    pub const str_30_tu5: u32 = 3016;
+    pub const str_31_tu5: u32 = 3017;
+    pub const str_32_tu5: u32 = 3018;
+    pub const str_33_tu5: u32 = 3019;
+    pub const recover_g: u32 = 3020;
+    pub const str_34_tu5: u32 = 3021;
+    pub const PRETTY_FUNCTION___recoverInstallWrapper: u32 = 3022;
+    pub const recover_methods: u32 = 3023;
+    pub const str_35_tu5: u32 = 3024;
+    pub const str_36_tu5: u32 = 3025;
+    pub const PRETTY_FUNCTION___recoverVfsClose: u32 = 3026;
+    pub const str_37_tu5: u32 = 3027;
+    pub const PRETTY_FUNCTION___recoverMalloc: u32 = 3028;
+    pub const str_38_tu5: u32 = 3029;
+    pub const str_39_tu5: u32 = 3030;
+    pub const str_40_tu5: u32 = 3031;
+    pub const str_41_tu5: u32 = 3032;
+    pub const str_42_tu5: u32 = 3033;
+    pub const str_43_tu5: u32 = 3034;
+    pub const str_44_tu5: u32 = 3035;
+    pub const str_45_tu5: u32 = 3036;
+    pub const str_46_tu5: u32 = 3037;
+    pub const str_47_tu5: u32 = 3038;
+    pub const str_48_tu5: u32 = 3039;
+    pub const str_49_tu5: u32 = 3040;
+    pub const str_50_tu5: u32 = 3041;
+    pub const str_51_tu5: u32 = 3042;
+    pub const str_52_tu5: u32 = 3043;
+    pub const str_53_tu5: u32 = 3044;
+    pub const str_54_tu5: u32 = 3045;
+    pub const str_55_tu5: u32 = 3046;
+    pub const str_56_tu5: u32 = 3047;
+    pub const str_57_tu5: u32 = 3048;
+    pub const str_58_tu5: u32 = 3049;
+    pub const str_59_tu5: u32 = 3050;
+    pub const str_60_tu5: u32 = 3051;
+    pub const PRETTY_FUNCTION___recoverAddTable: u32 = 3052;
+    pub const str_61_tu5: u32 = 3053;
+    pub const str_62_tu5: u32 = 3054;
+    pub const str_63_tu5: u32 = 3055;
+    pub const str_64_tu5: u32 = 3056;
+    pub const str_65_tu5: u32 = 3057;
+    pub const PRETTY_FUNCTION___recoverWriteDataInit: u32 = 3058;
+    pub const str_66_tu5: u32 = 3059;
+    pub const str_67_tu5: u32 = 3060;
+    pub const str_68_tu5: u32 = 3061;
+    pub const str_69_tu5: u32 = 3062;
+    pub const str_70_tu5: u32 = 3063;
+    pub const PRETTY_FUNCTION___recoverWriteDataStep: u32 = 3064;
+    pub const str_71_tu5: u32 = 3065;
+    pub const str_72_tu5: u32 = 3066;
+    pub const str_73_tu5: u32 = 3067;
+    pub const str_74_tu5: u32 = 3068;
+    pub const str_75_tu5: u32 = 3069;
+    pub const str_76_tu5: u32 = 3070;
+    pub const PRETTY_FUNCTION___recoverInsertStmt: u32 = 3071;
+    pub const str_77_tu5: u32 = 3072;
+    pub const str_78_tu5: u32 = 3073;
+    pub const str_79_tu5: u32 = 3074;
+    pub const str_80_tu5: u32 = 3075;
+    pub const str_81_tu5: u32 = 3076;
+    pub const str_82_tu5: u32 = 3077;
+    pub const str_83_tu5: u32 = 3078;
+    pub const str_84_tu5: u32 = 3079;
+    pub const str_85_tu5: u32 = 3080;
+    pub const str_86_tu5: u32 = 3081;
+    pub const str_87_tu5: u32 = 3082;
+    pub const str_88_tu5: u32 = 3083;
+    pub const str_89_tu5: u32 = 3084;
+    pub const str_90_tu5: u32 = 3085;
+    pub const str_91_tu5: u32 = 3086;
+    pub const str_92_tu5: u32 = 3087;
+    pub const str_93_tu5: u32 = 3088;
+    pub const PRETTY_FUNCTION___recoverLostAndFound1Init: u32 = 3089;
+    pub const str_94_tu5: u32 = 3090;
+    pub const str_95_tu5: u32 = 3091;
+    pub const PRETTY_FUNCTION___recoverLostAndFound2Init: u32 = 3092;
+    pub const str_96_tu5: u32 = 3093;
+    pub const str_97_tu5: u32 = 3094;
+    pub const str_98_tu5: u32 = 3095;
+    pub const str_99_tu5: u32 = 3096;
+    pub const str_100_tu5: u32 = 3097;
+    pub const str_101_tu5: u32 = 3098;
+    pub const str_102_tu5: u32 = 3099;
+    pub const str_103_tu5: u32 = 3100;
+    pub const str_104_tu5: u32 = 3101;
+    pub const str_105_tu5: u32 = 3102;
+    pub const str_106_tu5: u32 = 3103;
+    pub const str_107_tu5: u32 = 3104;
+    pub const str_108_tu5: u32 = 3105;
+    pub const str_109_tu5: u32 = 3106;
+    pub const str_110_tu5: u32 = 3107;
+    pub const str_111_tu5: u32 = 3108;
+    pub const str_112_tu5: u32 = 3109;
+    pub const str_113_tu5: u32 = 3110;
+    pub const str_114_tu5: u32 = 3111;
+    pub const str_115_tu5: u32 = 3112;
+    pub const PRETTY_FUNCTION___recoverLostAndFoundOnePage: u32 = 3113;
+    pub const str_116_tu5: u32 = 3114;
+    pub const str_117_tu5: u32 = 3115;
+    pub const str_118_tu5: u32 = 3116;
+    pub const str_119_tu5: u32 = 3117;
+    pub const str_120_tu5: u32 = 3118;
+    pub const PRETTY_FUNCTION___recoverFinalCleanup: u32 = 3119;
+    pub const vt02CoreInit_zPkABCDSchema: u32 = 3120;
+    pub const vt02CoreInit_zPkXSchema: u32 = 3121;
+    pub const vt02Column_iDivisor: u32 = 3122;
+    pub const vt02BestIndex_azColname: u32 = 3123;
+    pub const str_tu6: u32 = 3124;
+    pub const vt02Module: u32 = 3125;
+    pub const str_1_tu6: u32 = 3126;
+    pub const str_2_tu6: u32 = 3127;
+    pub const str_3_tu6: u32 = 3128;
+    pub const str_4_tu6: u32 = 3129;
+    pub const str_5_tu6: u32 = 3130;
+    pub const str_6_tu6: u32 = 3131;
+    pub const str_7_tu6: u32 = 3132;
+    pub const str_8_tu6: u32 = 3133;
+    pub const str_9_tu6: u32 = 3134;
+    pub const str_10_tu6: u32 = 3135;
+    pub const str_11_tu6: u32 = 3136;
+    pub const str_12_tu6: u32 = 3137;
+    pub const str_13_tu6: u32 = 3138;
+    pub const str_14_tu6: u32 = 3139;
+    pub const str_15_tu6: u32 = 3140;
+    pub const str_16_tu6: u32 = 3141;
+    pub const str_17_tu6: u32 = 3142;
+    pub const str_18_tu6: u32 = 3143;
+    pub const PRETTY_FUNCTION___sqlite3BestIndexLog: u32 = 3144;
+    pub const str_19_tu6: u32 = 3145;
+    pub const str_20_tu6: u32 = 3146;
+    pub const str_21_tu6: u32 = 3147;
+    pub const str_22_tu6: u32 = 3148;
+    pub const str_23_tu6: u32 = 3149;
+    pub const str_24_tu6: u32 = 3150;
+    pub const str_25_tu6: u32 = 3151;
+    pub const str_26_tu6: u32 = 3152;
+    pub const str_27_tu6: u32 = 3153;
+    pub const str_28_tu6: u32 = 3154;
+    pub const str_29_tu6: u32 = 3155;
+    pub const str_30_tu6: u32 = 3156;
+    pub const str_31_tu6: u32 = 3157;
+    pub const str_32_tu6: u32 = 3158;
+    pub const str_33_tu6: u32 = 3159;
+    pub const str_34_tu6: u32 = 3160;
+    pub const PRETTY_FUNCTION___vt02Filter: u32 = 3161;
+    pub const str_35_tu6: u32 = 3162;
+    pub const str_36_tu6: u32 = 3163;
+    pub const str_37_tu6: u32 = 3164;
+    pub const str_38_tu6: u32 = 3165;
+    pub const str_39_tu6: u32 = 3166;
+    pub const str_40_tu6: u32 = 3167;
+    pub const str_41_tu6: u32 = 3168;
+    pub const str_42_tu6: u32 = 3169;
+    pub const vt02Connect_zDefaultSchema: u32 = 3170;
+    pub const fromBase64_nboi: u32 = 3171;
+    pub const str_tu7: u32 = 3172;
+    pub const str_1_tu7: u32 = 3173;
+    pub const str_2_tu7: u32 = 3174;
+    pub const PRETTY_FUNCTION___base64: u32 = 3175;
+    pub const str_3_tu7: u32 = 3176;
+    pub const str_4_tu7: u32 = 3177;
+    pub const str_5_tu7: u32 = 3178;
+    pub const str_6_tu7: u32 = 3179;
+    pub const str_7_tu7: u32 = 3180;
+    pub const b64Numerals: u32 = 3181;
+    pub const b64DigitValues: u32 = 3182;
+    pub const fromBase85_nboi: u32 = 3183;
+    pub const str_tu8: u32 = 3184;
+    pub const str_1_tu8: u32 = 3185;
+    pub const str_2_tu8: u32 = 3186;
+    pub const str_3_tu8: u32 = 3187;
+    pub const PRETTY_FUNCTION___is_base85: u32 = 3188;
+    pub const str_4_tu8: u32 = 3189;
+    pub const PRETTY_FUNCTION___base85: u32 = 3190;
+    pub const str_5_tu8: u32 = 3191;
+    pub const str_6_tu8: u32 = 3192;
+    pub const str_7_tu8: u32 = 3193;
+    pub const str_8_tu8: u32 = 3194;
+    pub const str_9_tu8: u32 = 3195;
+    pub const str_10_tu8: u32 = 3196;
+    pub const b85_cOffset: u32 = 3197;
+    pub const str_tu9: u32 = 3198;
+    pub const completionModule: u32 = 3199;
+    pub const str_1_tu9: u32 = 3200;
+    pub const str_2_tu9: u32 = 3201;
+    pub const str_3_tu9: u32 = 3202;
+    pub const str_4_tu9: u32 = 3203;
+    pub const str_5_tu9: u32 = 3204;
+    pub const str_6_tu9: u32 = 3205;
+    pub const str_7_tu9: u32 = 3206;
+    pub const str_8_tu9: u32 = 3207;
+    pub const str_tu10: u32 = 3208;
+    pub const str_1_tu10: u32 = 3209;
+    pub const str_2_tu10: u32 = 3210;
+    pub const str_3_tu10: u32 = 3211;
+    pub const str_4_tu10: u32 = 3212;
+    pub const str_5_tu10: u32 = 3213;
+    pub const str_6_tu10: u32 = 3214;
+    pub const str_7_tu10: u32 = 3215;
+    pub const str_8_tu10: u32 = 3216;
+    pub const str_9_tu10: u32 = 3217;
+    pub const str_10_tu10: u32 = 3218;
+    pub const str_11_tu10: u32 = 3219;
+    pub const str_12_tu10: u32 = 3220;
+    pub const str_13_tu10: u32 = 3221;
+    pub const str_14_tu10: u32 = 3222;
+    pub const PRETTY_FUNCTION___decimal_round: u32 = 3223;
+    pub const str_15_tu10: u32 = 3224;
+    pub const PRETTY_FUNCTION___decimal_expand: u32 = 3225;
+    pub const str_16_tu10: u32 = 3226;
+    pub const sqlite3_decimal_init_aFunc: u32 = 3227;
+    pub const str_tu11: u32 = 3228;
+    pub const str_1_tu11: u32 = 3229;
+    pub const str_2_tu11: u32 = 3230;
+    pub const str_3_tu11: u32 = 3231;
+    pub const str_4_tu11: u32 = 3232;
+    pub const str_5_tu11: u32 = 3233;
+    pub const str_6_tu11: u32 = 3234;
+    pub const str_7_tu11: u32 = 3235;
+    pub const str_8_tu11: u32 = 3236;
+    pub const str_9_tu11: u32 = 3237;
+    pub const str_10_tu11: u32 = 3238;
+    pub const str_11_tu11: u32 = 3239;
+    pub const str_12_tu11: u32 = 3240;
+    pub const str_13_tu11: u32 = 3241;
+    pub const str_14_tu11: u32 = 3242;
+    pub const str_15_tu11: u32 = 3243;
+    pub const str_16_tu11: u32 = 3244;
+    pub const str_17_tu11: u32 = 3245;
+    pub const str_18_tu11: u32 = 3246;
+    pub const str_19_tu11: u32 = 3247;
+    pub const str_20_tu11: u32 = 3248;
+    pub const str_21_tu11: u32 = 3249;
+    pub const str_22_tu11: u32 = 3250;
+    pub const str_23_tu11: u32 = 3251;
+    pub const str_24_tu11: u32 = 3252;
+    pub const str_25_tu11: u32 = 3253;
+    pub const str_26_tu11: u32 = 3254;
+    pub const str_27_tu11: u32 = 3255;
+    pub const str_28_tu11: u32 = 3256;
+    pub const str_29_tu11: u32 = 3257;
+    pub const str_30_tu11: u32 = 3258;
+    pub const str_31_tu11: u32 = 3259;
+    pub const str_32_tu11: u32 = 3260;
+    pub const str_33_tu11: u32 = 3261;
+    pub const str_34_tu11: u32 = 3262;
+    pub const str_35_tu11: u32 = 3263;
+    pub const str_36_tu11: u32 = 3264;
+    pub const str_37_tu11: u32 = 3265;
+    pub const str_38_tu11: u32 = 3266;
+    pub const str_39_tu11: u32 = 3267;
+    pub const str_40_tu11: u32 = 3268;
+    pub const str_41_tu11: u32 = 3269;
+    pub const str_42_tu11: u32 = 3270;
+    pub const str_43_tu11: u32 = 3271;
+    pub const str_44_tu11: u32 = 3272;
+    pub const str_45_tu11: u32 = 3273;
+    pub const str_46_tu11: u32 = 3274;
+    pub const str_47_tu11: u32 = 3275;
+    pub const str_48_tu11: u32 = 3276;
+    pub const str_49_tu11: u32 = 3277;
+    pub const str_50_tu11: u32 = 3278;
+    pub const str_51_tu11: u32 = 3279;
+    pub const str_52_tu11: u32 = 3280;
+    pub const str_53_tu11: u32 = 3281;
+    pub const str_54_tu11: u32 = 3282;
+    pub const str_55_tu11: u32 = 3283;
+    pub const str_56_tu11: u32 = 3284;
+    pub const str_57_tu11: u32 = 3285;
+    pub const str_58_tu11: u32 = 3286;
+    pub const str_59_tu11: u32 = 3287;
+    pub const str_60_tu11: u32 = 3288;
+    pub const str_61_tu11: u32 = 3289;
+    pub const str_62_tu11: u32 = 3290;
+    pub const str_63_tu11: u32 = 3291;
+    pub const str_64_tu11: u32 = 3292;
+    pub const str_65_tu11: u32 = 3293;
+    pub const str_66_tu11: u32 = 3294;
+    pub const str_67_tu11: u32 = 3295;
+    pub const str_68_tu11: u32 = 3296;
+    pub const str_69_tu11: u32 = 3297;
+    pub const str_70_tu11: u32 = 3298;
+    pub const str_71_tu11: u32 = 3299;
+    pub const str_72_tu11: u32 = 3300;
+    pub const str_73_tu11: u32 = 3301;
+    pub const str_74_tu11: u32 = 3302;
+    pub const str_75_tu11: u32 = 3303;
+    pub const str_76_tu11: u32 = 3304;
+    pub const str_77_tu11: u32 = 3305;
+    pub const str_78_tu11: u32 = 3306;
+    pub const str_79_tu11: u32 = 3307;
+    pub const str_80_tu11: u32 = 3308;
+    pub const str_81_tu11: u32 = 3309;
+    pub const str_82_tu11: u32 = 3310;
+    pub const str_83_tu11: u32 = 3311;
+    pub const str_84_tu11: u32 = 3312;
+    pub const str_85_tu11: u32 = 3313;
+    pub const str_86_tu11: u32 = 3314;
+    pub const str_87_tu11: u32 = 3315;
+    pub const str_88_tu11: u32 = 3316;
+    pub const str_89_tu11: u32 = 3317;
+    pub const str_90_tu11: u32 = 3318;
+    pub const str_91_tu11: u32 = 3319;
+    pub const str_92_tu11: u32 = 3320;
+    pub const str_93_tu11: u32 = 3321;
+    pub const str_94_tu11: u32 = 3322;
+    pub const str_95_tu11: u32 = 3323;
+    pub const str_96_tu11: u32 = 3324;
+    pub const str_97_tu11: u32 = 3325;
+    pub const str_98_tu11: u32 = 3326;
+    pub const str_99_tu11: u32 = 3327;
+    pub const str_100_tu11: u32 = 3328;
+    pub const str_101_tu11: u32 = 3329;
+    pub const str_102_tu11: u32 = 3330;
+    pub const str_103_tu11: u32 = 3331;
+    pub const str_104_tu11: u32 = 3332;
+    pub const str_105_tu11: u32 = 3333;
+    pub const str_106_tu11: u32 = 3334;
+    pub const str_107_tu11: u32 = 3335;
+    pub const str_tu12: u32 = 3336;
+    pub const str_1_tu12: u32 = 3337;
+    pub const str_2_tu12: u32 = 3338;
+    pub const str_3_tu12: u32 = 3339;
+    pub const str_4_tu12: u32 = 3340;
+    pub const str_5_tu12: u32 = 3341;
+    pub const str_6_tu12: u32 = 3342;
+    pub const str_7_tu12: u32 = 3343;
+    pub const str_8_tu12: u32 = 3344;
+    pub const sqlite3_ieee_init_aFunc: u32 = 3345;
+    pub const str_tu13: u32 = 3346;
+    pub const str_1_tu13: u32 = 3347;
+    pub const str_2_tu13: u32 = 3348;
+    pub const azJsonAtoms: u32 = 3349;
+    pub const azJsonTemplate: u32 = 3350;
+    pub const str_3_tu13: u32 = 3351;
+    pub const str_4_tu13: u32 = 3352;
+    pub const str_5_tu13: u32 = 3353;
+    pub const str_6_tu13: u32 = 3354;
+    pub const str_7_tu13: u32 = 3355;
+    pub const str_8_tu13: u32 = 3356;
+    pub const PRETTY_FUNCTION___jsonExpand: u32 = 3357;
+    pub const str_9_tu13: u32 = 3358;
+    pub const str_10_tu13: u32 = 3359;
+    pub const str_11_tu13: u32 = 3360;
+    pub const str_12_tu13: u32 = 3361;
+    pub const str_13_tu13: u32 = 3362;
+    pub const str_14_tu13: u32 = 3363;
+    pub const str_15_tu13: u32 = 3364;
+    pub const str_16_tu13: u32 = 3365;
+    pub const str_17_tu13: u32 = 3366;
+    pub const str_18_tu13: u32 = 3367;
+    pub const str_19_tu13: u32 = 3368;
+    pub const str_20_tu13: u32 = 3369;
+    pub const str_21_tu13: u32 = 3370;
+    pub const str_22_tu13: u32 = 3371;
+    pub const str_23_tu13: u32 = 3372;
+    pub const str_24_tu13: u32 = 3373;
+    pub const str_25_tu13: u32 = 3374;
+    pub const str_26_tu13: u32 = 3375;
+    pub const str_27_tu13: u32 = 3376;
+    pub const str_28_tu13: u32 = 3377;
+    pub const str_29_tu13: u32 = 3378;
+    pub const str_30_tu13: u32 = 3379;
+    pub const str_31_tu13: u32 = 3380;
+    pub const str_32_tu13: u32 = 3381;
+    pub const str_33_tu13: u32 = 3382;
+    pub const str_34_tu13: u32 = 3383;
+    pub const str_35_tu13: u32 = 3384;
+    pub const str_36_tu13: u32 = 3385;
+    pub const str_37_tu13: u32 = 3386;
+    pub const str_38_tu13: u32 = 3387;
+    pub const str_39_tu13: u32 = 3388;
+    pub const str_40_tu13: u32 = 3389;
+    pub const str_41_tu13: u32 = 3390;
+    pub const str_42_tu13: u32 = 3391;
+    pub const str_43_tu13: u32 = 3392;
+    pub const str_44_tu13: u32 = 3393;
+    pub const str_45_tu13: u32 = 3394;
+    pub const str_46_tu13: u32 = 3395;
+    pub const str_47_tu13: u32 = 3396;
+    pub const str_48_tu13: u32 = 3397;
+    pub const str_49_tu13: u32 = 3398;
+    pub const str_50_tu13: u32 = 3399;
+    pub const str_51_tu13: u32 = 3400;
+    pub const str_52_tu13: u32 = 3401;
+    pub const str_53_tu13: u32 = 3402;
+    pub const str_54_tu13: u32 = 3403;
+    pub const str_55_tu13: u32 = 3404;
+    pub const str_56_tu13: u32 = 3405;
+    pub const str_57_tu13: u32 = 3406;
+    pub const str_58_tu13: u32 = 3407;
+    pub const str_59_tu13: u32 = 3408;
+    pub const str_60_tu13: u32 = 3409;
+    pub const str_61_tu13: u32 = 3410;
+    pub const str_62_tu13: u32 = 3411;
+    pub const str_63_tu13: u32 = 3412;
+    pub const str_64_tu13: u32 = 3413;
+    pub const str_65_tu13: u32 = 3414;
+    pub const str_66_tu13: u32 = 3415;
+    pub const str_67_tu13: u32 = 3416;
+    pub const str_68_tu13: u32 = 3417;
+    pub const str_69_tu13: u32 = 3418;
+    pub const str_70_tu13: u32 = 3419;
+    pub const str_71_tu13: u32 = 3420;
+    pub const str_72_tu13: u32 = 3421;
+    pub const str_73_tu13: u32 = 3422;
+    pub const str_74_tu13: u32 = 3423;
+    pub const str_75_tu13: u32 = 3424;
+    pub const str_76_tu13: u32 = 3425;
+    pub const str_77_tu13: u32 = 3426;
+    pub const str_78_tu13: u32 = 3427;
+    pub const str_79_tu13: u32 = 3428;
+    pub const str_80_tu13: u32 = 3429;
+    pub const str_81_tu13: u32 = 3430;
+    pub const str_82_tu13: u32 = 3431;
+    pub const str_83_tu13: u32 = 3432;
+    pub const str_84_tu13: u32 = 3433;
+    pub const str_85_tu13: u32 = 3434;
+    pub const str_86_tu13: u32 = 3435;
+    pub const str_87_tu13: u32 = 3436;
+    pub const str_88_tu13: u32 = 3437;
+    pub const str_89_tu13: u32 = 3438;
+    pub const sqlite3_randomjson_init_cZero: u32 = 3439;
+    pub const sqlite3_randomjson_init_cOne: u32 = 3440;
+    pub const re_esc_char_zTrans: u32 = 3441;
+    pub const re_esc_char_zEsc: u32 = 3442;
+    pub const str_tu14: u32 = 3443;
+    pub const str_1_tu14: u32 = 3444;
+    pub const str_2_tu14: u32 = 3445;
+    pub const str_3_tu14: u32 = 3446;
+    pub const str_4_tu14: u32 = 3447;
+    pub const str_5_tu14: u32 = 3448;
+    pub const str_6_tu14: u32 = 3449;
+    pub const str_7_tu14: u32 = 3450;
+    pub const str_8_tu14: u32 = 3451;
+    pub const str_9_tu14: u32 = 3452;
+    pub const str_10_tu14: u32 = 3453;
+    pub const str_11_tu14: u32 = 3454;
+    pub const str_12_tu14: u32 = 3455;
+    pub const str_13_tu14: u32 = 3456;
+    pub const str_14_tu14: u32 = 3457;
+    pub const str_15_tu14: u32 = 3458;
+    pub const str_16_tu14: u32 = 3459;
+    pub const str_tu15: u32 = 3460;
+    pub const str_1_tu15: u32 = 3461;
+    pub const seriesModule: u32 = 3462;
+    pub const str_2_tu15: u32 = 3463;
+    pub const str_3_tu15: u32 = 3464;
+    pub const str_4_tu15: u32 = 3465;
+    pub const PRETTY_FUNCTION___seriesBestIndex: u32 = 3466;
+    pub const str_5_tu15: u32 = 3467;
+    pub const str_6_tu15: u32 = 3468;
+    pub const str_7_tu15: u32 = 3469;
+    pub const PRETTY_FUNCTION___seriesFilter: u32 = 3470;
+    pub const str_8_tu15: u32 = 3471;
+    pub const PRETTY_FUNCTION___span64: u32 = 3472;
+    pub const str_9_tu15: u32 = 3473;
+    pub const PRETTY_FUNCTION___seriesSteps: u32 = 3474;
+    pub const str_10_tu15: u32 = 3475;
+    pub const str_11_tu15: u32 = 3476;
+    pub const PRETTY_FUNCTION___seriesNext: u32 = 3477;
+    pub const str_12_tu15: u32 = 3478;
+    pub const KeccakF1600Step_RC: u32 = 3479;
+    pub const str_tu16: u32 = 3480;
+    pub const str_1_tu16: u32 = 3481;
+    pub const str_2_tu16: u32 = 3482;
+    pub const str_3_tu16: u32 = 3483;
+    pub const str_4_tu16: u32 = 3484;
+    pub const str_5_tu16: u32 = 3485;
+    pub const str_6_tu16: u32 = 3486;
+    pub const str_7_tu16: u32 = 3487;
+    pub const str_8_tu16: u32 = 3488;
+    pub const str_9_tu16: u32 = 3489;
+    pub const str_10_tu16: u32 = 3490;
+    pub const str_11_tu16: u32 = 3491;
+    pub const str_12_tu16: u32 = 3492;
+    pub const hash_finish_zEncode: u32 = 3493;
+    pub const SHA1Transform_one: u32 = 3494;
+    pub const str_tu17: u32 = 3495;
+    pub const str_1_tu17: u32 = 3496;
+    pub const str_2_tu17: u32 = 3497;
+    pub const str_3_tu17: u32 = 3498;
+    pub const str_4_tu17: u32 = 3499;
+    pub const PRETTY_FUNCTION___sha1Func: u32 = 3500;
+    pub const str_5_tu17: u32 = 3501;
+    pub const str_6_tu17: u32 = 3502;
+    pub const str_7_tu17: u32 = 3503;
+    pub const PRETTY_FUNCTION___sha1QueryFunc: u32 = 3504;
+    pub const str_8_tu17: u32 = 3505;
+    pub const str_9_tu17: u32 = 3506;
+    pub const str_10_tu17: u32 = 3507;
+    pub const str_11_tu17: u32 = 3508;
+    pub const str_12_tu17: u32 = 3509;
+    pub const str_13_tu17: u32 = 3510;
+    pub const str_14_tu17: u32 = 3511;
+    pub const str_15_tu17: u32 = 3512;
+    pub const str_16_tu17: u32 = 3513;
+    pub const sqlite3_sha_init_one: u32 = 3514;
+    pub const str_tu18: u32 = 3515;
+    pub const str_tu19: u32 = 3516;
+    pub const str_1_tu19: u32 = 3517;
+    pub const str_2_tu19: u32 = 3518;
+    pub const PRETTY_FUNCTION___strdupfunc: u32 = 3519;
 }
 
 /// The functions whose address the program takes (Ptr::func(f::NAME)).
@@ -290149,10 +289947,6 @@ impl Lookaside_view<'_> {
         crt::get(self.0, 88)
     }
     #[inline(always)]
-    pub fn sz(&self) -> u16 {
-        crt::get(self.0, 4)
-    }
-    #[inline(always)]
     pub fn szTrue(&self) -> u16 {
         crt::get(self.0, 6)
     }
@@ -290162,14 +289956,6 @@ impl Lookaside_view_mut<'_> {
     #[inline(always)]
     pub fn set_bDisable(&mut self, v: u32) {
         crt::set(self.0, 0, v)
-    }
-    #[inline(always)]
-    pub fn set_bMalloced(&mut self, v: u8) {
-        crt::set(self.0, 8, v)
-    }
-    #[inline(always)]
-    pub fn set_nSlot(&mut self, v: u32) {
-        crt::set(self.0, 12, v)
     }
     #[inline(always)]
     pub fn set_pEnd(&mut self, v: Ptr) {
@@ -290184,10 +289970,6 @@ impl Lookaside_view_mut<'_> {
         crt::set(self.0, 32, v)
     }
     #[inline(always)]
-    pub fn set_pMiddle(&mut self, v: Ptr) {
-        crt::set(self.0, 64, v)
-    }
-    #[inline(always)]
     pub fn set_pSmallFree(&mut self, v: Ptr) {
         crt::set(self.0, 56, v)
     }
@@ -290196,20 +289978,8 @@ impl Lookaside_view_mut<'_> {
         crt::set(self.0, 48, v)
     }
     #[inline(always)]
-    pub fn set_pStart(&mut self, v: Ptr) {
-        crt::set(self.0, 72, v)
-    }
-    #[inline(always)]
-    pub fn set_pTrueEnd(&mut self, v: Ptr) {
-        crt::set(self.0, 88, v)
-    }
-    #[inline(always)]
     pub fn set_sz(&mut self, v: u16) {
         crt::set(self.0, 4, v)
-    }
-    #[inline(always)]
-    pub fn set_szTrue(&mut self, v: u16) {
-        crt::set(self.0, 6, v)
     }
 }
 
@@ -315151,9 +314921,9 @@ pub static b64Numerals: [i8; 65] = [65i8, 66i8, 67i8, 68i8, 69i8, 70i8, 71i8, 72
 pub static b64DigitValues: [u8; 128] = [130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 129u8, 129u8, 129u8, 129u8, 129u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 129u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 62u8, 130u8, 130u8, 130u8, 63u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 58u8, 59u8, 60u8, 61u8, 130u8, 130u8, 130u8, 128u8, 130u8, 130u8, 130u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8, 17u8, 18u8, 19u8, 20u8, 21u8, 22u8, 23u8, 24u8, 25u8, 130u8, 130u8, 130u8, 130u8, 130u8, 130u8, 26u8, 27u8, 28u8, 29u8, 30u8, 31u8, 32u8, 33u8, 34u8, 35u8, 36u8, 37u8, 38u8, 39u8, 40u8, 41u8, 42u8, 43u8, 44u8, 45u8, 46u8, 47u8, 48u8, 49u8, 50u8, 51u8, 130u8, 130u8, 130u8, 130u8, 130u8];
 /// b85_cOffset, a table of constants.
 pub static b85_cOffset: [u8; 5] = [0u8, 35u8, 0u8, 38u8, 0u8];
-pub static GLOBALS: [Global; 3519] = [
+pub static GLOBALS: [Global; 3520] = [
     // __const.fts5VocabInitVtab.azSchema
-    Global { size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_b71a98), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_7b89f1), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_e19ad8), add: 0 }] },
+    Global { size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_7b89f1), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_e19ad8), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_CREATE_TABlE_vocab_term_9495ae), add: 0 }] },
     // __const.fts5_remove_diacritic.aChar
     Global { size: 126, init: &[0, 97, 99, 101, 105, 110, 111, 117, 121, 121, 97, 99, 100, 101, 101, 103, 104, 105, 106, 107, 108, 110, 111, 114, 115, 116, 117, 117, 119, 121, 122, 111, 117, 97, 105, 111, 117, 245, 225, 103, 107, 111, 239, 106, 103, 110, 225, 97, 101, 105, 111, 114, 117, 115, 116, 104, 97, 101, 239, 111, 239, 121, 0, 0, 0, 0, 0, 0, 0, 0, 97, 98, 227, 100, 100, 229, 101, 229, 102, 103, 104, 104, 105, 233, 107, 108, 236, 108, 109, 110, 239, 112, 114, 242, 114, 115, 243, 116, 117, 245, 118, 119, 119, 120, 121, 122, 104, 116, 119, 121, 97, 225, 225, 225, 101, 229, 229, 105, 111, 239, 239, 239, 117, 245, 245, 121], relocs: &[] },
     // __const.fts5_remove_diacritic.aDia
@@ -315189,7 +314959,7 @@ pub static GLOBALS: [Global; 3519] = [
     // __const.fts5ExprPhraseIsMatch.writer
     Global { size: 8, init: &[], relocs: &[] },
     // __const.fts5StorageGetStmt.azStmt
-    Global { size: 96, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_a4000d), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_2ea0d5), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_0f7b69), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_0f7b69), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_INSERT_INTO_Q_q_content), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_REPLACE_INTO_Q_q_content), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_42ea6f), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_REPLACE_INTO_Q_q_docsize_7034a3), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_a04e0c), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_SELECT_sz_s_FROM_Q_q_doc), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_REPLACE_INTO_Q_q_config_f00475), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_SELECT_s_FROM_s_AS_T), add: 0 }] },
+    Global { size: 96, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_2ea0d5), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_0f7b69), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_271731), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_SELECT_s_FROM_s_T_WHERE_271731), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_INSERT_INTO_Q_q_content), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_REPLACE_INTO_Q_q_content), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_7034a3), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_REPLACE_INTO_Q_q_docsize_a04e0c), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_01f373), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_SELECT_sz_s_FROM_Q_q_doc), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_REPLACE_INTO_Q_q_config_007105), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_SELECT_s_FROM_s_AS_T), add: 0 }] },
     // __const.sqlite3Fts5IsBareword.aBareword
     Global { size: 128, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], relocs: &[] },
     // __const.fts5ConfigMakeExprlist.buf
@@ -315241,7 +315011,7 @@ pub static GLOBALS: [Global; 3519] = [
     // __const.fts3TruncateSegment.root
     Global { size: 16, init: &[], relocs: &[] },
     // __const.fts3InitVtab.aFts4Opt
-    Global { size: 128, init: &[0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_matchinfo), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_prefix), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_compress), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_uncompress), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_order), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_content_5682fa), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_languageid), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_notindexed), add: 0 }] },
+    Global { size: 128, init: &[0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_matchinfo), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_prefix), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_compress), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_uncompress), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_order), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_content_7de61b), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_languageid), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_notindexed), add: 0 }] },
     // __const.fts3FindFunctionMethod.aOverload
     Global { size: 64, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_snippet), add: 0 }, Reloc { off: 8, to: Target::Func(f::fts3SnippetFunc), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_offsets), add: 0 }, Reloc { off: 24, to: Target::Func(f::fts3OffsetsFunc), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_optimize), add: 0 }, Reloc { off: 40, to: Target::Func(f::fts3OptimizeFunc), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_matchinfo), add: 0 }, Reloc { off: 56, to: Target::Func(f::fts3MatchinfoFunc), add: 0 }] },
     // __const.bytecodevtabConnect.azSchema
@@ -315271,7 +315041,7 @@ pub static GLOBALS: [Global; 3519] = [
     // __const.sqlite3Fts3Incrmerge.hint
     Global { size: 16, init: &[], relocs: &[] },
     // __const.fts3SqlStmt.azSql
-    Global { size: 320, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_75ba4c), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_SELECT_NOT_EXISTS_SELECT), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_87e9e1), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_DELETE_FROM_Q_q_segments_69b0e6), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_f365d3), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DELETE_FROM_Q_q_stat), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_SELECT_s_WHERE_rowid_6ad927), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_SELECT_SELECT_max_idx_FR), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_REPLACE_INTO_Q_q_segment), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_SELECT_coalesce_SELECT_m), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_REPLACE_INTO_Q_q_segdir), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_SELECT_idx_start_block_l_5f2041), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_SELECT_idx_start_block_l_375d84), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_SELECT_count_FROM_Q_q_se), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_SELECT_max_level_FROM_Q), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_223559), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_DELETE_FROM_Q_q_segments_70f1d4), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_INSERT_INTO_Q_q_content), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_6433c0), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_REPLACE_INTO_Q_q_docsize_d6e69b), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_SELECT_size_FROM_Q_q_doc), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_SELECT_value_FROM_Q_q_st), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_REPLACE_INTO_Q_q_stat_VA), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_f78925), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_SELECT_UNION_SELECT_leve), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_SELECT_level_count_AS_cn), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_SELECT_2_total_1_leaves), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_c0cdcc), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_UPDATE_Q_q_segdir_SET_id), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_SELECT_idx_start_block_l_d4e990), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_UPDATE_Q_q_segdir_SET_st), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_SELECT_1_FROM_Q_q_segmen), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_SELECT_idx_FROM_Q_q_segd), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_SELECT_max_level_1024_FR), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_SELECT_level_idx_end_blo), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_UPDATE_OR_FAIL_Q_q_segdi_a51dbf), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_UPDATE_OR_FAIL_Q_q_segdi_e86364), add: 0 }] },
+    Global { size: 320, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_7f0637), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_SELECT_NOT_EXISTS_SELECT), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_DELETE_FROM_Q_q_content_69b0e6), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_DELETE_FROM_Q_q_segments_d3b011), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_965887), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DELETE_FROM_Q_q_stat), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_SELECT_s_WHERE_rowid_216d18), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_SELECT_SELECT_max_idx_FR), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_REPLACE_INTO_Q_q_segment), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_SELECT_coalesce_SELECT_m), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_REPLACE_INTO_Q_q_segdir), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_SELECT_idx_start_block_l_375d84), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_SELECT_idx_start_block_l_99868e), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_SELECT_count_FROM_Q_q_se), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_SELECT_max_level_FROM_Q), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_70f1d4), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_DELETE_FROM_Q_q_segments_439aaa), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_INSERT_INTO_Q_q_content), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_DELETE_FROM_Q_q_docsize_d6e69b), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_REPLACE_INTO_Q_q_docsize_28e439), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_SELECT_size_FROM_Q_q_doc), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_SELECT_value_FROM_Q_q_st), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_REPLACE_INTO_Q_q_stat_VA), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_bfa232), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_SELECT_UNION_SELECT_leve), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_SELECT_level_count_AS_cn), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_SELECT_2_total_1_leaves), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_DELETE_FROM_Q_q_segdir_W_b29562), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_UPDATE_Q_q_segdir_SET_id), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_SELECT_idx_start_block_l_5a6dfe), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_UPDATE_Q_q_segdir_SET_st), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_SELECT_1_FROM_Q_q_segmen), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_SELECT_idx_FROM_Q_q_segd), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_SELECT_max_level_1024_FR), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_SELECT_level_idx_end_blo), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_UPDATE_OR_FAIL_Q_q_segdi_e86364), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_UPDATE_OR_FAIL_Q_q_segdi_93d524), add: 0 }] },
     // __const.yy_reduce.dest
     Global { size: 40, init: &[7], relocs: &[] },
     // __const.sqlite3WindowUpdate.aUp
@@ -315299,7 +315069,7 @@ pub static GLOBALS: [Global; 3519] = [
     // sqlite3Fts5UnicodeFold.aEntry
     Global { size: 652, init: &[65, 0, 14, 26, 181, 0, 64, 1, 192, 0, 14, 23, 216, 0, 14, 7, 0, 1, 1, 48, 50, 1, 1, 6, 57, 1, 1, 16, 74, 1, 1, 46, 120, 1, 116, 1, 121, 1, 1, 6, 127, 1, 104, 1, 129, 1, 50, 1, 130, 1, 1, 4, 134, 1, 44, 1, 135, 1, 0, 1, 137, 1, 42, 2, 139, 1, 0, 1, 142, 1, 32, 1, 143, 1, 38, 1, 144, 1, 40, 1, 145, 1, 0, 1, 147, 1, 42, 1, 148, 1, 46, 1, 150, 1, 52, 1, 151, 1, 48, 1, 152, 1, 0, 1, 156, 1, 52, 1, 157, 1, 54, 1, 159, 1, 56, 1, 160, 1, 1, 6, 166, 1, 60, 1, 167, 1, 0, 1, 169, 1, 60, 1, 172, 1, 0, 1, 174, 1, 60, 1, 175, 1, 0, 1, 177, 1, 58, 2, 179, 1, 1, 4, 183, 1, 62, 1, 184, 1, 0, 1, 188, 1, 0, 1, 196, 1, 2, 1, 197, 1, 0, 1, 199, 1, 2, 1, 200, 1, 0, 1, 202, 1, 2, 1, 203, 1, 1, 18, 222, 1, 1, 18, 241, 1, 2, 1, 242, 1, 1, 4, 246, 1, 122, 1, 247, 1, 134, 1, 248, 1, 1, 40, 32, 2, 110, 1, 34, 2, 1, 18, 58, 2, 70, 1, 59, 2, 0, 1, 61, 2, 108, 1, 62, 2, 68, 1, 65, 2, 0, 1, 67, 2, 106, 1, 68, 2, 28, 1, 69, 2, 30, 1, 70, 2, 1, 10, 69, 3, 36, 1, 112, 3, 1, 4, 118, 3, 0, 1, 134, 3, 18, 1, 136, 3, 16, 3, 140, 3, 26, 1, 142, 3, 24, 2, 145, 3, 14, 17, 163, 3, 14, 9, 194, 3, 0, 1, 207, 3, 4, 1, 208, 3, 140, 1, 209, 3, 142, 1, 213, 3, 146, 1, 214, 3, 144, 1, 216, 3, 1, 24, 240, 3, 136, 1, 241, 3, 138, 1, 244, 3, 130, 1, 245, 3, 128, 1, 247, 3, 0, 1, 249, 3, 152, 1, 250, 3, 0, 1, 253, 3, 110, 3, 0, 4, 34, 16, 16, 4, 14, 32, 96, 4, 1, 34, 138, 4, 1, 54, 192, 4, 6, 1, 193, 4, 1, 14, 208, 4, 1, 88, 49, 5, 22, 38, 160, 16, 66, 38, 199, 16, 66, 1, 205, 16, 66, 1, 0, 30, 1, 150, 155, 30, 132, 1, 158, 30, 96, 1, 160, 30, 1, 96, 8, 31, 150, 8, 24, 31, 150, 6, 40, 31, 150, 8, 56, 31, 150, 8, 72, 31, 150, 6, 89, 31, 151, 8, 104, 31, 150, 8, 136, 31, 150, 8, 152, 31, 150, 8, 168, 31, 150, 8, 184, 31, 150, 2, 186, 31, 126, 2, 188, 31, 148, 1, 190, 31, 100, 1, 200, 31, 124, 4, 204, 31, 148, 1, 216, 31, 150, 2, 218, 31, 120, 2, 232, 31, 150, 2, 234, 31, 118, 2, 236, 31, 152, 1, 248, 31, 112, 2, 250, 31, 114, 2, 252, 31, 148, 1, 38, 33, 98, 1, 42, 33, 92, 1, 43, 33, 94, 1, 50, 33, 12, 1, 96, 33, 8, 16, 131, 33, 0, 1, 182, 36, 10, 26, 0, 44, 22, 47, 96, 44, 0, 1, 98, 44, 88, 1, 99, 44, 102, 1, 100, 44, 90, 1, 103, 44, 1, 6, 109, 44, 84, 1, 110, 44, 86, 1, 111, 44, 80, 1, 112, 44, 82, 1, 114, 44, 0, 1, 117, 44, 0, 1, 126, 44, 78, 2, 128, 44, 1, 100, 235, 44, 1, 4, 242, 44, 0, 1, 64, 166, 1, 46, 128, 166, 1, 24, 34, 167, 1, 14, 50, 167, 1, 62, 121, 167, 1, 4, 125, 167, 76, 1, 126, 167, 1, 10, 139, 167, 0, 1, 141, 167, 74, 1, 144, 167, 1, 4, 160, 167, 1, 10, 170, 167, 72, 1, 33, 255, 14, 26], relocs: &[] },
     // fts5ShadowName.azName
-    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_config), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_content_5682fa), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_data), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_docsize), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_idx), add: 0 }] },
+    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_config), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_content_7de61b), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_data), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_docsize), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_idx), add: 0 }] },
     // fts5WriteFlushLeaf.zero
     Global { size: 4, init: &[], relocs: &[] },
     // sqlite3Fts5PoslistSafeAppend.colmask
@@ -315311,9 +315081,9 @@ pub static GLOBALS: [Global; 3519] = [
     // sqlite3_geopoly_init.aFunc
     Global { size: 288, init: &[0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1], relocs: &[Reloc { off: 0, to: Target::Func(f::geopolyAreaFunc), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_geopoly_area), add: 0 }, Reloc { off: 24, to: Target::Func(f::geopolyBlobFunc), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_geopoly_blob), add: 0 }, Reloc { off: 48, to: Target::Func(f::geopolyJsonFunc), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_geopoly_json), add: 0 }, Reloc { off: 72, to: Target::Func(f::geopolySvgFunc), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_geopoly_svg), add: 0 }, Reloc { off: 96, to: Target::Func(f::geopolyWithinFunc), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_geopoly_within), add: 0 }, Reloc { off: 120, to: Target::Func(f::geopolyContainsPointFunc), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_geopoly_contains_point), add: 0 }, Reloc { off: 144, to: Target::Func(f::geopolyOverlapFunc), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_geopoly_overlap), add: 0 }, Reloc { off: 168, to: Target::Func(f::geopolyDebugFunc), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_geopoly_debug), add: 0 }, Reloc { off: 192, to: Target::Func(f::geopolyBBoxFunc), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_geopoly_bbox), add: 0 }, Reloc { off: 216, to: Target::Func(f::geopolyXformFunc), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_geopoly_xform), add: 0 }, Reloc { off: 240, to: Target::Func(f::geopolyRegularFunc), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_geopoly_regular), add: 0 }, Reloc { off: 264, to: Target::Func(f::geopolyCcwFunc), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_geopoly_ccw), add: 0 }] },
     // rtreeShadowName.azName
-    Global { size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_node_c9c664), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_parent_b4a4e5), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_rowid_994dfa), add: 0 }] },
+    Global { size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_node_d0ed83), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_parent_b5f24e), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_rowid_994dfa), add: 0 }] },
     // rtreeSqlInit.azSql
-    Global { size: 64, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_931688), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_DELETE_FROM_q_q_node_WHE), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_SELECT_nodeno_FROM_q_q_r), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_be6a21), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DELETE_FROM_q_q_rowid_WH), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_SELECT_parentnode_FROM_q), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_df4f52), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_DELETE_FROM_q_q_parent_W), add: 0 }] },
+    Global { size: 64, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_708b12), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_DELETE_FROM_q_q_node_WHE), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_SELECT_nodeno_FROM_q_q_r), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_efc0f0), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DELETE_FROM_q_q_rowid_WH), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_SELECT_parentnode_FROM_q), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_INSERT_OR_REPLACE_INTO_q_de6faf), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_DELETE_FROM_q_q_parent_W), add: 0 }] },
     // rtreeInit.azFormat
     Global { size: 16, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_s_REAL), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_s_INT), add: 0 }] },
     // jsonObjectCompute.emptyObject
@@ -315333,9 +315103,9 @@ pub static GLOBALS: [Global; 3519] = [
     // jsonBlobOverwrite.aType
     Global { size: 8, init: &[192, 208, 0, 224, 0, 0, 0, 240], relocs: &[] },
     // getNextNode.aKeyword
-    Global { size: 64, init: &[0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_OR_ae3860), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_AND_c6a8a0), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_NOT), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_NEAR), add: 0 }] },
+    Global { size: 64, init: &[0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_OR_c6a8a0), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_AND_3d1b8f), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_NOT), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_NEAR), add: 0 }] },
     // fts3ShadowName.azName
-    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_content_5682fa), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_docsize), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_segdir), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_segments), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_stat), add: 0 }] },
+    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_content_7de61b), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_docsize), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_segdir), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_segments), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_stat), add: 0 }] },
     // sqliteDefaultBusyCallback.totals
     Global { size: 12, init: &[0, 1, 3, 8, 18, 33, 53, 78, 103, 128, 178, 228], relocs: &[] },
     // sqliteDefaultBusyCallback.delays
@@ -315343,7 +315113,7 @@ pub static GLOBALS: [Global; 3519] = [
     // windowCheckValue.aOp
     Global { size: 20, init: &[58, 0, 0, 0, 58, 0, 0, 0, 55, 0, 0, 0, 58, 0, 0, 0, 58], relocs: &[] },
     // windowCheckValue.azErr
-    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_frame_starting_offset_mu_17a770), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_frame_ending_offset_must_c3b1ad), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_second_argument_to_nth_v), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_frame_starting_offset_mu_9cd31d), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_frame_ending_offset_must_6d0a44), add: 0 }] },
+    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_frame_starting_offset_mu_c3b1ad), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_frame_ending_offset_must_9cd31d), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_second_argument_to_nth_v), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_frame_starting_offset_mu_6d0a44), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_frame_ending_offset_must_3c19bf), add: 0 }] },
     // exprAnalyze.ops
     Global { size: 2, init: &[58, 56], relocs: &[] },
     // sqlite3ProcessJoin.tkCoalesce
@@ -315375,7 +315145,7 @@ pub static GLOBALS: [Global; 3519] = [
     // synthCollSeq.aEnc
     Global { size: 3, init: &[3, 2, 1], relocs: &[] },
     // createTableStmt.azType
-    Global { size: 48, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_TEXT_3ce28e), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_NUM_ef95f5), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_INT_207f1b), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_REAL_41f478), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_NUM_ef95f5), add: 0 }] },
+    Global { size: 48, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_TEXT_ef95f5), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_NUM_207f1b), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_INT_41f478), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_REAL_ee742a), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_NUM_207f1b), add: 0 }] },
     // openStatTable.aTable
     Global { size: 48, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_sqlite_stat1), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_tbl_idx_stat), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_sqlite_stat4), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_tbl_idx_neq_nlt_ndlt_sam), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_sqlite_stat3), add: 0 }] },
     // vdbeSorterCompareInt.aLen
@@ -315579,7 +315349,7 @@ pub static GLOBALS: [Global; 3519] = [
     // sqlite3_version
     Global { size: 7, init: &[51, 46, 53, 53, 46, 48], relocs: &[] },
     // sqlite3azCompileOpt
-    Global { size: 504, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_ATOMIC_INTRINSICS_1), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_COMPILER_clang_24_0_0), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_DEFAULT_AUTOVACUUM), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_DEFAULT_CACHE_SIZE_2000), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DEFAULT_FILE_FORMAT_4), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_DEFAULT_JOURNAL_SIZE_LIM), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DEFAULT_MMAP_SIZE_0), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_DEFAULT_PAGE_SIZE_4096), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_DEFAULT_PCACHE_INITSZ_20), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_DEFAULT_RECURSIVE_TRIGGE), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_DEFAULT_SECTOR_SIZE_4096), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_DEFAULT_SYNCHRONOUS_2), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_DEFAULT_WAL_AUTOCHECKPOI), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_DEFAULT_WAL_SYNCHRONOUS), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_DEFAULT_WORKER_THREADS_0), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_DIRECT_OVERFLOW_READ), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_ENABLE_BYTECODE_VTAB), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_ENABLE_CARRAY), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_ENABLE_DBPAGE_VTAB), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_ENABLE_DBSTAT_VTAB), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_ENABLE_EXPLAIN_COMMENTS), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_ENABLE_FTS3), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_ENABLE_FTS3_PARENTHESIS), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_ENABLE_FTS4), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_ENABLE_FTS5), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_ENABLE_GEOPOLY), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_ENABLE_MATH_FUNCTIONS), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_ENABLE_MEMSYS5), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_ENABLE_NORMALIZE), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_ENABLE_OFFSET_SQL_FUNC), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_ENABLE_PERCENTILE), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_ENABLE_PREUPDATE_HOOK), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_ENABLE_RTREE), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_ENABLE_SESSION), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_ENABLE_STAT4), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_ENABLE_STMTVTAB), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_ENABLE_STMT_SCANSTATUS), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_ENABLE_UNKNOWN_SQL_FUNCT), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_MALLOC_SOFT_LIMIT_1024), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_MAX_ATTACHED_10), add: 0 }, Reloc { off: 320, to: Target::Global(g::STR_MAX_COLUMN_2000), add: 0 }, Reloc { off: 328, to: Target::Global(g::STR_MAX_COMPOUND_SELECT_500), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_MAX_DEFAULT_PAGE_SIZE_81), add: 0 }, Reloc { off: 344, to: Target::Global(g::STR_MAX_EXPR_DEPTH_1000), add: 0 }, Reloc { off: 352, to: Target::Global(g::STR_MAX_FUNCTION_ARG_1000), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_MAX_LENGTH_1000000000), add: 0 }, Reloc { off: 368, to: Target::Global(g::STR_MAX_LIKE_PATTERN_LENGTH), add: 0 }, Reloc { off: 376, to: Target::Global(g::STR_MAX_MEMORY_50000000), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_MAX_MMAP_SIZE_0), add: 0 }, Reloc { off: 392, to: Target::Global(g::STR_MAX_PAGE_COUNT_0xfffffff), add: 0 }, Reloc { off: 400, to: Target::Global(g::STR_MAX_PAGE_SIZE_65536), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_MAX_SCHEMA_10000000), add: 0 }, Reloc { off: 416, to: Target::Global(g::STR_MAX_SQL_LENGTH_100000000), add: 0 }, Reloc { off: 424, to: Target::Global(g::STR_MAX_TRIGGER_DEPTH_1000), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_MAX_VARIABLE_NUMBER_3276), add: 0 }, Reloc { off: 440, to: Target::Global(g::STR_MAX_VDBE_OP_250000000), add: 0 }, Reloc { off: 448, to: Target::Global(g::STR_MAX_WORKER_THREADS_8), add: 0 }, Reloc { off: 456, to: Target::Global(g::STR_MUTEX_PTHREADS), add: 0 }, Reloc { off: 464, to: Target::Global(g::STR_OMIT_LOAD_EXTENSION), add: 0 }, Reloc { off: 472, to: Target::Global(g::STR_STRICT_SUBTYPE), add: 0 }, Reloc { off: 480, to: Target::Global(g::STR_SYSTEM_MALLOC), add: 0 }, Reloc { off: 488, to: Target::Global(g::STR_TEMP_STORE_1), add: 0 }, Reloc { off: 496, to: Target::Global(g::STR_THREADSAFE_1), add: 0 }] },
+    Global { size: 512, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_ATOMIC_INTRINSICS_1), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_COMPILER_clang_24_0_0), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_DEFAULT_AUTOVACUUM), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_DEFAULT_CACHE_SIZE_2000), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_DEFAULT_FILE_FORMAT_4), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_DEFAULT_JOURNAL_SIZE_LIM), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_DEFAULT_MMAP_SIZE_0), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_DEFAULT_PAGE_SIZE_4096), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_DEFAULT_PCACHE_INITSZ_20), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_DEFAULT_RECURSIVE_TRIGGE), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_DEFAULT_SECTOR_SIZE_4096), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_DEFAULT_SYNCHRONOUS_2), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_DEFAULT_WAL_AUTOCHECKPOI), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_DEFAULT_WAL_SYNCHRONOUS), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_DEFAULT_WORKER_THREADS_0), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_DIRECT_OVERFLOW_READ), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_ENABLE_BYTECODE_VTAB), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_ENABLE_CARRAY), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_ENABLE_DBPAGE_VTAB), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_ENABLE_DBSTAT_VTAB), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_ENABLE_EXPLAIN_COMMENTS), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_ENABLE_FTS3), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_ENABLE_FTS3_PARENTHESIS), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_ENABLE_FTS4), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_ENABLE_FTS5), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_ENABLE_GEOPOLY), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_ENABLE_MATH_FUNCTIONS), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_ENABLE_MEMSYS5), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_ENABLE_NORMALIZE), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_ENABLE_OFFSET_SQL_FUNC), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_ENABLE_PERCENTILE), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_ENABLE_PREUPDATE_HOOK), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_ENABLE_RTREE), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_ENABLE_SESSION), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_ENABLE_STAT4), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_ENABLE_STMTVTAB), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_ENABLE_STMT_SCANSTATUS), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_ENABLE_UNKNOWN_SQL_FUNCT), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_MALLOC_SOFT_LIMIT_1024), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_MAX_ATTACHED_10), add: 0 }, Reloc { off: 320, to: Target::Global(g::STR_MAX_COLUMN_2000), add: 0 }, Reloc { off: 328, to: Target::Global(g::STR_MAX_COMPOUND_SELECT_500), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_MAX_DEFAULT_PAGE_SIZE_81), add: 0 }, Reloc { off: 344, to: Target::Global(g::STR_MAX_EXPR_DEPTH_1000), add: 0 }, Reloc { off: 352, to: Target::Global(g::STR_MAX_FUNCTION_ARG_1000), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_MAX_LENGTH_1000000000), add: 0 }, Reloc { off: 368, to: Target::Global(g::STR_MAX_LIKE_PATTERN_LENGTH), add: 0 }, Reloc { off: 376, to: Target::Global(g::STR_MAX_MEMORY_50000000), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_MAX_MMAP_SIZE_0), add: 0 }, Reloc { off: 392, to: Target::Global(g::STR_MAX_PAGE_COUNT_0xfffffff), add: 0 }, Reloc { off: 400, to: Target::Global(g::STR_MAX_PAGE_SIZE_65536), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_MAX_SCHEMA_10000000), add: 0 }, Reloc { off: 416, to: Target::Global(g::STR_MAX_SQL_LENGTH_100000000), add: 0 }, Reloc { off: 424, to: Target::Global(g::STR_MAX_TRIGGER_DEPTH_1000), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_MAX_VARIABLE_NUMBER_3276), add: 0 }, Reloc { off: 440, to: Target::Global(g::STR_MAX_VDBE_OP_250000000), add: 0 }, Reloc { off: 448, to: Target::Global(g::STR_MAX_WORKER_THREADS_8), add: 0 }, Reloc { off: 456, to: Target::Global(g::STR_MUTEX_PTHREADS), add: 0 }, Reloc { off: 464, to: Target::Global(g::STR_OMIT_LOAD_EXTENSION), add: 0 }, Reloc { off: 472, to: Target::Global(g::STR_OMIT_LOOKASIDE), add: 0 }, Reloc { off: 480, to: Target::Global(g::STR_STRICT_SUBTYPE), add: 0 }, Reloc { off: 488, to: Target::Global(g::STR_SYSTEM_MALLOC), add: 0 }, Reloc { off: 496, to: Target::Global(g::STR_TEMP_STORE_1), add: 0 }, Reloc { off: 504, to: Target::Global(g::STR_THREADSAFE_1), add: 0 }] },
     // sqlite3UpperToLower
     Global { size: 274, init: &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1], relocs: &[] },
     // sqlite3aLTb
@@ -317021,7 +316791,7 @@ pub static GLOBALS: [Global; 3519] = [
     // .str.673
     Global { size: 3, init: &[105, 115], relocs: &[] },
     // aPragmaName
-    Global { size: 1584, init: &[0, 0, 0, 0, 0, 0, 0, 0, 1, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 16, 56, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 16, 33, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 24, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 16, 50, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 149, 55, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 113, 43, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 97, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 16, 15, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 97, 27, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 97, 33, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 97, 27, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 144, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 144, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 16, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 16, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 97, 8, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 33, 21, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 97, 8, 7, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 1, 47, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_analysis_limit), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_application_id), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_auto_vacuum), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_automatic_index), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_busy_timeout), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_cache_size), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_cache_spill), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_case_sensitive_like), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_cell_size_check), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_checkpoint_fullfsync), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_collation_list), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_compile_options), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_count_changes), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_data_version), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_database_list), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_default_cache_size), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_defer_foreign_keys), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_empty_result_callbacks), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_encoding), add: 0 }, Reloc { off: 456, to: Target::Global(g::STR_foreign_key_check), add: 0 }, Reloc { off: 480, to: Target::Global(g::STR_foreign_key_list), add: 0 }, Reloc { off: 504, to: Target::Global(g::STR_foreign_keys), add: 0 }, Reloc { off: 528, to: Target::Global(g::STR_freelist_count), add: 0 }, Reloc { off: 552, to: Target::Global(g::STR_full_column_names), add: 0 }, Reloc { off: 576, to: Target::Global(g::STR_fullfsync), add: 0 }, Reloc { off: 600, to: Target::Global(g::STR_function_list), add: 0 }, Reloc { off: 624, to: Target::Global(g::STR_hard_heap_limit), add: 0 }, Reloc { off: 648, to: Target::Global(g::STR_ignore_check_constraints), add: 0 }, Reloc { off: 672, to: Target::Global(g::STR_incremental_vacuum), add: 0 }, Reloc { off: 696, to: Target::Global(g::STR_index_info), add: 0 }, Reloc { off: 720, to: Target::Global(g::STR_index_list), add: 0 }, Reloc { off: 744, to: Target::Global(g::STR_index_xinfo), add: 0 }, Reloc { off: 768, to: Target::Global(g::STR_integrity_check_c3e355), add: 0 }, Reloc { off: 792, to: Target::Global(g::STR_journal_mode), add: 0 }, Reloc { off: 816, to: Target::Global(g::STR_journal_size_limit), add: 0 }, Reloc { off: 840, to: Target::Global(g::STR_legacy_alter_table), add: 0 }, Reloc { off: 864, to: Target::Global(g::STR_locking_mode), add: 0 }, Reloc { off: 888, to: Target::Global(g::STR_max_page_count), add: 0 }, Reloc { off: 912, to: Target::Global(g::STR_mmap_size), add: 0 }, Reloc { off: 936, to: Target::Global(g::STR_module_list), add: 0 }, Reloc { off: 960, to: Target::Global(g::STR_optimize), add: 0 }, Reloc { off: 984, to: Target::Global(g::STR_page_count), add: 0 }, Reloc { off: 1008, to: Target::Global(g::STR_page_size), add: 0 }, Reloc { off: 1032, to: Target::Global(g::STR_pragma_list), add: 0 }, Reloc { off: 1056, to: Target::Global(g::STR_query_only), add: 0 }, Reloc { off: 1080, to: Target::Global(g::STR_quick_check), add: 0 }, Reloc { off: 1104, to: Target::Global(g::STR_read_uncommitted), add: 0 }, Reloc { off: 1128, to: Target::Global(g::STR_recursive_triggers), add: 0 }, Reloc { off: 1152, to: Target::Global(g::STR_reverse_unordered_select), add: 0 }, Reloc { off: 1176, to: Target::Global(g::STR_schema_version), add: 0 }, Reloc { off: 1200, to: Target::Global(g::STR_secure_delete_a05d9e), add: 0 }, Reloc { off: 1224, to: Target::Global(g::STR_short_column_names), add: 0 }, Reloc { off: 1248, to: Target::Global(g::STR_shrink_memory), add: 0 }, Reloc { off: 1272, to: Target::Global(g::STR_soft_heap_limit), add: 0 }, Reloc { off: 1296, to: Target::Global(g::STR_synchronous), add: 0 }, Reloc { off: 1320, to: Target::Global(g::STR_table_info), add: 0 }, Reloc { off: 1344, to: Target::Global(g::STR_table_list), add: 0 }, Reloc { off: 1368, to: Target::Global(g::STR_table_xinfo), add: 0 }, Reloc { off: 1392, to: Target::Global(g::STR_temp_store), add: 0 }, Reloc { off: 1416, to: Target::Global(g::STR_temp_store_directory), add: 0 }, Reloc { off: 1440, to: Target::Global(g::STR_threads), add: 0 }, Reloc { off: 1464, to: Target::Global(g::STR_trusted_schema), add: 0 }, Reloc { off: 1488, to: Target::Global(g::STR_user_version), add: 0 }, Reloc { off: 1512, to: Target::Global(g::STR_wal_autocheckpoint), add: 0 }, Reloc { off: 1536, to: Target::Global(g::STR_wal_checkpoint), add: 0 }, Reloc { off: 1560, to: Target::Global(g::STR_writable_schema), add: 0 }] },
+    Global { size: 1584, init: &[0, 0, 0, 0, 0, 0, 0, 0, 1, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 16, 56, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 16, 33, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 24, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 16, 50, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 149, 55, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 113, 43, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 97, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 16, 15, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 97, 27, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 97, 33, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 97, 27, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 144, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 144, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 16, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 16, 9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 97, 8, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 33, 21, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 97, 8, 7, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 20, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 1, 47, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 20, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_analysis_limit), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_application_id), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_auto_vacuum), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_automatic_index), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_busy_timeout), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_cache_size), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_cache_spill), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_case_sensitive_like), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_cell_size_check), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_checkpoint_fullfsync), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_collation_list), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_compile_options), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_count_changes), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_data_version), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_database_list), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_default_cache_size), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_defer_foreign_keys), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_empty_result_callbacks), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_encoding), add: 0 }, Reloc { off: 456, to: Target::Global(g::STR_foreign_key_check), add: 0 }, Reloc { off: 480, to: Target::Global(g::STR_foreign_key_list), add: 0 }, Reloc { off: 504, to: Target::Global(g::STR_foreign_keys), add: 0 }, Reloc { off: 528, to: Target::Global(g::STR_freelist_count), add: 0 }, Reloc { off: 552, to: Target::Global(g::STR_full_column_names), add: 0 }, Reloc { off: 576, to: Target::Global(g::STR_fullfsync), add: 0 }, Reloc { off: 600, to: Target::Global(g::STR_function_list), add: 0 }, Reloc { off: 624, to: Target::Global(g::STR_hard_heap_limit), add: 0 }, Reloc { off: 648, to: Target::Global(g::STR_ignore_check_constraints), add: 0 }, Reloc { off: 672, to: Target::Global(g::STR_incremental_vacuum), add: 0 }, Reloc { off: 696, to: Target::Global(g::STR_index_info), add: 0 }, Reloc { off: 720, to: Target::Global(g::STR_index_list), add: 0 }, Reloc { off: 744, to: Target::Global(g::STR_index_xinfo), add: 0 }, Reloc { off: 768, to: Target::Global(g::STR_integrity_check_b0e9b7), add: 0 }, Reloc { off: 792, to: Target::Global(g::STR_journal_mode), add: 0 }, Reloc { off: 816, to: Target::Global(g::STR_journal_size_limit), add: 0 }, Reloc { off: 840, to: Target::Global(g::STR_legacy_alter_table), add: 0 }, Reloc { off: 864, to: Target::Global(g::STR_locking_mode), add: 0 }, Reloc { off: 888, to: Target::Global(g::STR_max_page_count), add: 0 }, Reloc { off: 912, to: Target::Global(g::STR_mmap_size), add: 0 }, Reloc { off: 936, to: Target::Global(g::STR_module_list), add: 0 }, Reloc { off: 960, to: Target::Global(g::STR_optimize), add: 0 }, Reloc { off: 984, to: Target::Global(g::STR_page_count), add: 0 }, Reloc { off: 1008, to: Target::Global(g::STR_page_size), add: 0 }, Reloc { off: 1032, to: Target::Global(g::STR_pragma_list), add: 0 }, Reloc { off: 1056, to: Target::Global(g::STR_query_only), add: 0 }, Reloc { off: 1080, to: Target::Global(g::STR_quick_check), add: 0 }, Reloc { off: 1104, to: Target::Global(g::STR_read_uncommitted), add: 0 }, Reloc { off: 1128, to: Target::Global(g::STR_recursive_triggers), add: 0 }, Reloc { off: 1152, to: Target::Global(g::STR_reverse_unordered_select), add: 0 }, Reloc { off: 1176, to: Target::Global(g::STR_schema_version), add: 0 }, Reloc { off: 1200, to: Target::Global(g::STR_secure_delete_0ac0de), add: 0 }, Reloc { off: 1224, to: Target::Global(g::STR_short_column_names), add: 0 }, Reloc { off: 1248, to: Target::Global(g::STR_shrink_memory), add: 0 }, Reloc { off: 1272, to: Target::Global(g::STR_soft_heap_limit), add: 0 }, Reloc { off: 1296, to: Target::Global(g::STR_synchronous), add: 0 }, Reloc { off: 1320, to: Target::Global(g::STR_table_info), add: 0 }, Reloc { off: 1344, to: Target::Global(g::STR_table_list), add: 0 }, Reloc { off: 1368, to: Target::Global(g::STR_table_xinfo), add: 0 }, Reloc { off: 1392, to: Target::Global(g::STR_temp_store), add: 0 }, Reloc { off: 1416, to: Target::Global(g::STR_temp_store_directory), add: 0 }, Reloc { off: 1440, to: Target::Global(g::STR_threads), add: 0 }, Reloc { off: 1464, to: Target::Global(g::STR_trusted_schema), add: 0 }, Reloc { off: 1488, to: Target::Global(g::STR_user_version), add: 0 }, Reloc { off: 1512, to: Target::Global(g::STR_wal_autocheckpoint), add: 0 }, Reloc { off: 1536, to: Target::Global(g::STR_wal_checkpoint), add: 0 }, Reloc { off: 1560, to: Target::Global(g::STR_writable_schema), add: 0 }] },
     // .str.674
     Global { size: 9, init: &[105, 105, 115, 115, 115, 115, 115, 115], relocs: &[] },
     // .str.675
@@ -317821,1102 +317591,1104 @@ pub static GLOBALS: [Global; 3519] = [
     // .str.1044
     Global { size: 20, init: &[79, 77, 73, 84, 95, 76, 79, 65, 68, 95, 69, 88, 84, 69, 78, 83, 73, 79, 78], relocs: &[] },
     // .str.1045
-    Global { size: 15, init: &[83, 84, 82, 73, 67, 84, 95, 83, 85, 66, 84, 89, 80, 69], relocs: &[] },
+    Global { size: 15, init: &[79, 77, 73, 84, 95, 76, 79, 79, 75, 65, 83, 73, 68, 69], relocs: &[] },
     // .str.1046
-    Global { size: 14, init: &[83, 89, 83, 84, 69, 77, 95, 77, 65, 76, 76, 79, 67], relocs: &[] },
+    Global { size: 15, init: &[83, 84, 82, 73, 67, 84, 95, 83, 85, 66, 84, 89, 80, 69], relocs: &[] },
     // .str.1047
-    Global { size: 13, init: &[84, 69, 77, 80, 95, 83, 84, 79, 82, 69, 61, 49], relocs: &[] },
+    Global { size: 14, init: &[83, 89, 83, 84, 69, 77, 95, 77, 65, 76, 76, 79, 67], relocs: &[] },
     // .str.1048
-    Global { size: 13, init: &[84, 72, 82, 69, 65, 68, 83, 65, 70, 69, 61, 49], relocs: &[] },
+    Global { size: 13, init: &[84, 69, 77, 80, 95, 83, 84, 79, 82, 69, 61, 49], relocs: &[] },
     // .str.1049
-    Global { size: 4, init: &[110, 111, 119], relocs: &[] },
+    Global { size: 13, init: &[84, 72, 82, 69, 65, 68, 83, 65, 70, 69, 61, 49], relocs: &[] },
     // .str.1050
-    Global { size: 7, init: &[115, 117, 98, 115, 101, 99], relocs: &[] },
+    Global { size: 4, init: &[110, 111, 119], relocs: &[] },
     // .str.1051
-    Global { size: 10, init: &[115, 117, 98, 115, 101, 99, 111, 110, 100], relocs: &[] },
+    Global { size: 7, init: &[115, 117, 98, 115, 101, 99], relocs: &[] },
     // .str.1052
-    Global { size: 12, init: &[52, 48, 102, 45, 50, 49, 97, 45, 50, 49, 100], relocs: &[] },
+    Global { size: 10, init: &[115, 117, 98, 115, 101, 99, 111, 110, 100], relocs: &[] },
     // .str.1053
-    Global { size: 8, init: &[50, 48, 99, 58, 50, 48, 101], relocs: &[] },
+    Global { size: 12, init: &[52, 48, 102, 45, 50, 49, 97, 45, 50, 49, 100], relocs: &[] },
     // .str.1054
-    Global { size: 4, init: &[50, 48, 101], relocs: &[] },
+    Global { size: 8, init: &[50, 48, 99, 58, 50, 48, 101], relocs: &[] },
     // .str.1055
-    Global { size: 8, init: &[50, 48, 98, 58, 50, 48, 101], relocs: &[] },
+    Global { size: 4, init: &[50, 48, 101], relocs: &[] },
     // .str.1056
-    Global { size: 5, init: &[97, 117, 116, 111], relocs: &[] },
+    Global { size: 8, init: &[50, 48, 98, 58, 50, 48, 101], relocs: &[] },
     // .str.1057
-    Global { size: 8, init: &[101, 110, 100, 32, 111, 102, 32], relocs: &[] },
+    Global { size: 5, init: &[97, 117, 116, 111], relocs: &[] },
     // .str.1058
-    Global { size: 6, init: &[109, 111, 110, 116, 104], relocs: &[] },
+    Global { size: 8, init: &[101, 110, 100, 32, 111, 102, 32], relocs: &[] },
     // .str.1059
-    Global { size: 5, init: &[121, 101, 97, 114], relocs: &[] },
+    Global { size: 6, init: &[109, 111, 110, 116, 104], relocs: &[] },
     // .str.1060
-    Global { size: 4, init: &[100, 97, 121], relocs: &[] },
+    Global { size: 5, init: &[121, 101, 97, 114], relocs: &[] },
     // .str.1061
-    Global { size: 10, init: &[108, 111, 99, 97, 108, 116, 105, 109, 101], relocs: &[] },
+    Global { size: 4, init: &[100, 97, 121], relocs: &[] },
     // .str.1062
-    Global { size: 4, init: &[117, 116, 99], relocs: &[] },
+    Global { size: 10, init: &[108, 111, 99, 97, 108, 116, 105, 109, 101], relocs: &[] },
     // .str.1063
-    Global { size: 9, init: &[119, 101, 101, 107, 100, 97, 121, 32], relocs: &[] },
+    Global { size: 4, init: &[117, 116, 99], relocs: &[] },
     // .str.1064
-    Global { size: 10, init: &[115, 116, 97, 114, 116, 32, 111, 102, 32], relocs: &[] },
+    Global { size: 9, init: &[119, 101, 101, 107, 100, 97, 121, 32], relocs: &[] },
     // .str.1065
-    Global { size: 4, init: &[52, 48, 102], relocs: &[] },
+    Global { size: 10, init: &[115, 116, 97, 114, 116, 32, 111, 102, 32], relocs: &[] },
     // .str.1066
-    Global { size: 4, init: &[53, 48, 102], relocs: &[] },
+    Global { size: 4, init: &[52, 48, 102], relocs: &[] },
     // .str.1067
-    Global { size: 12, init: &[52, 48, 102, 45, 50, 48, 97, 45, 50, 48, 100], relocs: &[] },
+    Global { size: 4, init: &[53, 48, 102], relocs: &[] },
     // .str.1068
+    Global { size: 12, init: &[52, 48, 102, 45, 50, 48, 97, 45, 50, 48, 100], relocs: &[] },
+    // .str.1069
     Global { size: 12, init: &[53, 48, 102, 45, 50, 48, 97, 45, 50, 48, 100], relocs: &[] },
     // aXformType
     Global { size: 96, init: &[6, 115, 101, 99, 111, 110, 100, 0, 36, 32, 211, 87, 0, 0, 128, 63, 6, 109, 105, 110, 117, 116, 101, 0, 217, 51, 225, 84, 0, 0, 112, 66, 4, 104, 111, 117, 114, 0, 0, 0, 176, 57, 240, 81, 0, 0, 97, 69, 3, 100, 97, 121, 0, 0, 0, 0, 90, 252, 163, 74, 0, 192, 168, 71, 5, 109, 111, 110, 116, 104, 0, 0, 128, 104, 44, 72, 0, 52, 30, 74, 4, 121, 101, 97, 114, 0, 0, 0, 0, 228, 101, 70, 192, 153, 240, 75], relocs: &[] },
-    // .str.1069
-    Global { size: 23, init: &[108, 111, 99, 97, 108, 32, 116, 105, 109, 101, 32, 117, 110, 97, 118, 97, 105, 108, 97, 98, 108, 101], relocs: &[] },
     // .str.1070
-    Global { size: 5, init: &[37, 48, 50, 100], relocs: &[] },
+    Global { size: 23, init: &[108, 111, 99, 97, 108, 32, 116, 105, 109, 101, 32, 117, 110, 97, 118, 97, 105, 108, 97, 98, 108, 101], relocs: &[] },
     // .str.1071
-    Global { size: 4, init: &[37, 50, 100], relocs: &[] },
+    Global { size: 5, init: &[37, 48, 50, 100], relocs: &[] },
     // .str.1072
-    Global { size: 7, init: &[37, 48, 54, 46, 51, 102], relocs: &[] },
+    Global { size: 4, init: &[37, 50, 100], relocs: &[] },
     // .str.1073
-    Global { size: 11, init: &[45, 37, 48, 50, 100, 45, 37, 48, 50, 100], relocs: &[] },
+    Global { size: 7, init: &[37, 48, 54, 46, 51, 102], relocs: &[] },
     // .str.1074
-    Global { size: 5, init: &[37, 48, 51, 100], relocs: &[] },
+    Global { size: 11, init: &[45, 37, 48, 50, 100, 45, 37, 48, 50, 100], relocs: &[] },
     // .str.1075
-    Global { size: 3, init: &[80, 77], relocs: &[] },
+    Global { size: 5, init: &[37, 48, 51, 100], relocs: &[] },
     // .str.1076
-    Global { size: 3, init: &[112, 109], relocs: &[] },
+    Global { size: 3, init: &[80, 77], relocs: &[] },
     // .str.1077
-    Global { size: 3, init: &[65, 77], relocs: &[] },
+    Global { size: 3, init: &[112, 109], relocs: &[] },
     // .str.1078
-    Global { size: 3, init: &[97, 109], relocs: &[] },
+    Global { size: 3, init: &[65, 77], relocs: &[] },
     // .str.1079
-    Global { size: 10, init: &[37, 48, 50, 100, 58, 37, 48, 50, 100], relocs: &[] },
+    Global { size: 3, init: &[97, 109], relocs: &[] },
     // .str.1080
-    Global { size: 5, init: &[37, 46, 51, 102], relocs: &[] },
+    Global { size: 10, init: &[37, 48, 50, 100, 58, 37, 48, 50, 100], relocs: &[] },
     // .str.1081
-    Global { size: 15, init: &[37, 48, 50, 100, 58, 37, 48, 50, 100, 58, 37, 48, 50, 100], relocs: &[] },
+    Global { size: 5, init: &[37, 46, 51, 102], relocs: &[] },
     // .str.1082
-    Global { size: 6, init: &[45, 37, 48, 52, 100], relocs: &[] },
+    Global { size: 15, init: &[37, 48, 50, 100, 58, 37, 48, 50, 100, 58, 37, 48, 50, 100], relocs: &[] },
     // .str.1083
-    Global { size: 5, init: &[37, 48, 52, 100], relocs: &[] },
+    Global { size: 6, init: &[45, 37, 48, 52, 100], relocs: &[] },
     // .str.1084
-    Global { size: 34, init: &[37, 99, 37, 48, 52, 100, 45, 37, 48, 50, 100, 45, 37, 48, 50, 100, 32, 37, 48, 50, 100, 58, 37, 48, 50, 100, 58, 37, 48, 54, 46, 51, 102], relocs: &[] },
+    Global { size: 5, init: &[37, 48, 52, 100], relocs: &[] },
     // .str.1085
-    Global { size: 38, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 97, 108, 108, 111, 99, 97, 116, 101, 32, 37, 117, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 109, 101, 109, 111, 114, 121], relocs: &[] },
+    Global { size: 34, init: &[37, 99, 37, 48, 52, 100, 45, 37, 48, 50, 100, 45, 37, 48, 50, 100, 32, 37, 48, 50, 100, 58, 37, 48, 50, 100, 58, 37, 48, 54, 46, 51, 102], relocs: &[] },
     // .str.1086
+    Global { size: 38, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 97, 108, 108, 111, 99, 97, 116, 101, 32, 37, 117, 32, 98, 121, 116, 101, 115, 32, 111, 102, 32, 109, 101, 109, 111, 114, 121], relocs: &[] },
+    // .str.1087
     Global { size: 36, init: &[102, 97, 105, 108, 101, 100, 32, 109, 101, 109, 111, 114, 121, 32, 114, 101, 115, 105, 122, 101, 32, 37, 117, 32, 116, 111, 32, 37, 117, 32, 98, 121, 116, 101, 115], relocs: &[] },
     // mem5
     Global { size: 160, init: &[], relocs: &[] },
-    // .str.1087
-    Global { size: 28, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 97, 108, 108, 111, 99, 97, 116, 101, 32, 37, 117, 32, 98, 121, 116, 101, 115], relocs: &[] },
     // .str.1088
-    Global { size: 19, init: &[57, 50, 50, 51, 51, 55, 50, 48, 51, 54, 56, 53, 52, 55, 55, 53, 56, 48], relocs: &[] },
+    Global { size: 28, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 97, 108, 108, 111, 99, 97, 116, 101, 32, 37, 117, 32, 98, 121, 116, 101, 115], relocs: &[] },
     // .str.1089
+    Global { size: 19, init: &[57, 50, 50, 51, 51, 55, 50, 48, 51, 54, 56, 53, 52, 55, 55, 53, 56, 48], relocs: &[] },
+    // .str.1090
     Global { size: 45, init: &[65, 80, 73, 32, 99, 97, 108, 108, 32, 119, 105, 116, 104, 32, 37, 115, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110, 32, 112, 111, 105, 110, 116, 101, 114], relocs: &[] },
     // posixIoMethods
     Global { size: 152, init: &[3], relocs: &[Reloc { off: 8, to: Target::Func(f::unixClose), add: 0 }, Reloc { off: 16, to: Target::Func(f::unixRead), add: 0 }, Reloc { off: 24, to: Target::Func(f::unixWrite), add: 0 }, Reloc { off: 32, to: Target::Func(f::unixTruncate), add: 0 }, Reloc { off: 40, to: Target::Func(f::unixSync), add: 0 }, Reloc { off: 48, to: Target::Func(f::unixFileSize), add: 0 }, Reloc { off: 56, to: Target::Func(f::unixLock), add: 0 }, Reloc { off: 64, to: Target::Func(f::unixUnlock), add: 0 }, Reloc { off: 72, to: Target::Func(f::unixCheckReservedLock), add: 0 }, Reloc { off: 80, to: Target::Func(f::unixFileControl), add: 0 }, Reloc { off: 88, to: Target::Func(f::unixSectorSize), add: 0 }, Reloc { off: 96, to: Target::Func(f::unixDeviceCharacteristics), add: 0 }, Reloc { off: 104, to: Target::Func(f::unixShmMap), add: 0 }, Reloc { off: 112, to: Target::Func(f::unixShmLock), add: 0 }, Reloc { off: 120, to: Target::Func(f::unixShmBarrier), add: 0 }, Reloc { off: 128, to: Target::Func(f::unixShmUnmap), add: 0 }, Reloc { off: 136, to: Target::Func(f::unixFetch), add: 0 }, Reloc { off: 144, to: Target::Func(f::unixUnfetch), add: 0 }] },
     // aSyscall
     Global { size: 696, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_open), add: 0 }, Reloc { off: 8, to: Target::Func(f::posixOpen), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_close), add: 0 }, Reloc { off: 32, to: Target::Func(f::close), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_access), add: 0 }, Reloc { off: 56, to: Target::Func(f::access), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_getcwd), add: 0 }, Reloc { off: 80, to: Target::Func(f::getcwd), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_stat), add: 0 }, Reloc { off: 104, to: Target::Func(f::stat64), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_fstat), add: 0 }, Reloc { off: 128, to: Target::Func(f::fstat64), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_ftruncate), add: 0 }, Reloc { off: 152, to: Target::Func(f::ftruncate64), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_fcntl), add: 0 }, Reloc { off: 176, to: Target::Func(f::fcntl64), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_read), add: 0 }, Reloc { off: 200, to: Target::Func(f::read), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_pread), add: 0 }, Reloc { off: 224, to: Target::Func(f::pread64), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_pread64), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_write), add: 0 }, Reloc { off: 272, to: Target::Func(f::write), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_pwrite), add: 0 }, Reloc { off: 296, to: Target::Func(f::pwrite64), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_pwrite64), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_fchmod), add: 0 }, Reloc { off: 344, to: Target::Func(f::fchmod), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_fallocate), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_unlink), add: 0 }, Reloc { off: 392, to: Target::Func(f::unlink), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_openDirectory), add: 0 }, Reloc { off: 416, to: Target::Func(f::openDirectory), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_mkdir), add: 0 }, Reloc { off: 440, to: Target::Func(f::mkdir), add: 0 }, Reloc { off: 456, to: Target::Global(g::STR_rmdir), add: 0 }, Reloc { off: 464, to: Target::Func(f::rmdir), add: 0 }, Reloc { off: 480, to: Target::Global(g::STR_fchown), add: 0 }, Reloc { off: 488, to: Target::Func(f::fchown), add: 0 }, Reloc { off: 504, to: Target::Global(g::STR_geteuid), add: 0 }, Reloc { off: 512, to: Target::Func(f::geteuid), add: 0 }, Reloc { off: 528, to: Target::Global(g::STR_mmap), add: 0 }, Reloc { off: 536, to: Target::Func(f::mmap64), add: 0 }, Reloc { off: 552, to: Target::Global(g::STR_munmap), add: 0 }, Reloc { off: 560, to: Target::Func(f::munmap), add: 0 }, Reloc { off: 576, to: Target::Global(g::STR_mremap), add: 0 }, Reloc { off: 584, to: Target::Func(f::mremap), add: 0 }, Reloc { off: 600, to: Target::Global(g::STR_getpagesize), add: 0 }, Reloc { off: 608, to: Target::Func(f::unixGetpagesize), add: 0 }, Reloc { off: 624, to: Target::Global(g::STR_readlink), add: 0 }, Reloc { off: 632, to: Target::Func(f::readlink), add: 0 }, Reloc { off: 648, to: Target::Global(g::STR_lstat), add: 0 }, Reloc { off: 656, to: Target::Func(f::lstat64), add: 0 }, Reloc { off: 672, to: Target::Global(g::STR_ioctl), add: 0 }] },
-    // .str.1090
-    Global { size: 24, init: &[99, 97, 110, 110, 111, 116, 32, 102, 115, 116, 97, 116, 32, 100, 98, 32, 102, 105, 108, 101, 32, 37, 115], relocs: &[] },
     // .str.1091
-    Global { size: 29, init: &[102, 105, 108, 101, 32, 117, 110, 108, 105, 110, 107, 101, 100, 32, 119, 104, 105, 108, 101, 32, 111, 112, 101, 110, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 24, init: &[99, 97, 110, 110, 111, 116, 32, 102, 115, 116, 97, 116, 32, 100, 98, 32, 102, 105, 108, 101, 32, 37, 115], relocs: &[] },
     // .str.1092
-    Global { size: 27, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 108, 105, 110, 107, 115, 32, 116, 111, 32, 102, 105, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 29, init: &[102, 105, 108, 101, 32, 117, 110, 108, 105, 110, 107, 101, 100, 32, 119, 104, 105, 108, 101, 32, 111, 112, 101, 110, 58, 32, 37, 115], relocs: &[] },
     // .str.1093
-    Global { size: 28, init: &[102, 105, 108, 101, 32, 114, 101, 110, 97, 109, 101, 100, 32, 119, 104, 105, 108, 101, 32, 111, 112, 101, 110, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 27, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 108, 105, 110, 107, 115, 32, 116, 111, 32, 102, 105, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1094
-    Global { size: 5, init: &[111, 112, 101, 110], relocs: &[] },
+    Global { size: 28, init: &[102, 105, 108, 101, 32, 114, 101, 110, 97, 109, 101, 100, 32, 119, 104, 105, 108, 101, 32, 111, 112, 101, 110, 58, 32, 37, 115], relocs: &[] },
     // .str.1095
-    Global { size: 6, init: &[99, 108, 111, 115, 101], relocs: &[] },
+    Global { size: 5, init: &[111, 112, 101, 110], relocs: &[] },
     // .str.1096
-    Global { size: 7, init: &[103, 101, 116, 99, 119, 100], relocs: &[] },
+    Global { size: 6, init: &[99, 108, 111, 115, 101], relocs: &[] },
     // .str.1097
-    Global { size: 5, init: &[115, 116, 97, 116], relocs: &[] },
+    Global { size: 7, init: &[103, 101, 116, 99, 119, 100], relocs: &[] },
     // .str.1098
-    Global { size: 6, init: &[102, 115, 116, 97, 116], relocs: &[] },
+    Global { size: 5, init: &[115, 116, 97, 116], relocs: &[] },
     // .str.1099
-    Global { size: 10, init: &[102, 116, 114, 117, 110, 99, 97, 116, 101], relocs: &[] },
+    Global { size: 6, init: &[102, 115, 116, 97, 116], relocs: &[] },
     // .str.1100
-    Global { size: 6, init: &[102, 99, 110, 116, 108], relocs: &[] },
+    Global { size: 10, init: &[102, 116, 114, 117, 110, 99, 97, 116, 101], relocs: &[] },
     // .str.1101
-    Global { size: 5, init: &[114, 101, 97, 100], relocs: &[] },
+    Global { size: 6, init: &[102, 99, 110, 116, 108], relocs: &[] },
     // .str.1102
-    Global { size: 6, init: &[112, 114, 101, 97, 100], relocs: &[] },
+    Global { size: 5, init: &[114, 101, 97, 100], relocs: &[] },
     // .str.1103
-    Global { size: 8, init: &[112, 114, 101, 97, 100, 54, 52], relocs: &[] },
+    Global { size: 6, init: &[112, 114, 101, 97, 100], relocs: &[] },
     // .str.1104
-    Global { size: 6, init: &[119, 114, 105, 116, 101], relocs: &[] },
+    Global { size: 8, init: &[112, 114, 101, 97, 100, 54, 52], relocs: &[] },
     // .str.1105
-    Global { size: 7, init: &[112, 119, 114, 105, 116, 101], relocs: &[] },
+    Global { size: 6, init: &[119, 114, 105, 116, 101], relocs: &[] },
     // .str.1106
-    Global { size: 9, init: &[112, 119, 114, 105, 116, 101, 54, 52], relocs: &[] },
+    Global { size: 7, init: &[112, 119, 114, 105, 116, 101], relocs: &[] },
     // .str.1107
-    Global { size: 7, init: &[102, 99, 104, 109, 111, 100], relocs: &[] },
+    Global { size: 9, init: &[112, 119, 114, 105, 116, 101, 54, 52], relocs: &[] },
     // .str.1108
-    Global { size: 10, init: &[102, 97, 108, 108, 111, 99, 97, 116, 101], relocs: &[] },
+    Global { size: 7, init: &[102, 99, 104, 109, 111, 100], relocs: &[] },
     // .str.1109
-    Global { size: 7, init: &[117, 110, 108, 105, 110, 107], relocs: &[] },
+    Global { size: 10, init: &[102, 97, 108, 108, 111, 99, 97, 116, 101], relocs: &[] },
     // .str.1110
-    Global { size: 14, init: &[111, 112, 101, 110, 68, 105, 114, 101, 99, 116, 111, 114, 121], relocs: &[] },
+    Global { size: 7, init: &[117, 110, 108, 105, 110, 107], relocs: &[] },
     // .str.1111
-    Global { size: 6, init: &[109, 107, 100, 105, 114], relocs: &[] },
+    Global { size: 14, init: &[111, 112, 101, 110, 68, 105, 114, 101, 99, 116, 111, 114, 121], relocs: &[] },
     // .str.1112
-    Global { size: 6, init: &[114, 109, 100, 105, 114], relocs: &[] },
+    Global { size: 6, init: &[109, 107, 100, 105, 114], relocs: &[] },
     // .str.1113
-    Global { size: 7, init: &[102, 99, 104, 111, 119, 110], relocs: &[] },
+    Global { size: 6, init: &[114, 109, 100, 105, 114], relocs: &[] },
     // .str.1114
-    Global { size: 8, init: &[103, 101, 116, 101, 117, 105, 100], relocs: &[] },
+    Global { size: 7, init: &[102, 99, 104, 111, 119, 110], relocs: &[] },
     // .str.1115
-    Global { size: 5, init: &[109, 109, 97, 112], relocs: &[] },
+    Global { size: 8, init: &[103, 101, 116, 101, 117, 105, 100], relocs: &[] },
     // .str.1116
-    Global { size: 7, init: &[109, 117, 110, 109, 97, 112], relocs: &[] },
+    Global { size: 5, init: &[109, 109, 97, 112], relocs: &[] },
     // .str.1117
-    Global { size: 7, init: &[109, 114, 101, 109, 97, 112], relocs: &[] },
+    Global { size: 7, init: &[109, 117, 110, 109, 97, 112], relocs: &[] },
     // .str.1118
-    Global { size: 12, init: &[103, 101, 116, 112, 97, 103, 101, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 7, init: &[109, 114, 101, 109, 97, 112], relocs: &[] },
     // .str.1119
-    Global { size: 9, init: &[114, 101, 97, 100, 108, 105, 110, 107], relocs: &[] },
+    Global { size: 12, init: &[103, 101, 116, 112, 97, 103, 101, 115, 105, 122, 101], relocs: &[] },
     // .str.1120
-    Global { size: 6, init: &[108, 115, 116, 97, 116], relocs: &[] },
+    Global { size: 9, init: &[114, 101, 97, 100, 108, 105, 110, 107], relocs: &[] },
     // .str.1121
-    Global { size: 6, init: &[105, 111, 99, 116, 108], relocs: &[] },
+    Global { size: 6, init: &[108, 115, 116, 97, 116], relocs: &[] },
     // .str.1122
-    Global { size: 43, init: &[97, 116, 116, 101, 109, 112, 116, 32, 116, 111, 32, 111, 112, 101, 110, 32, 34, 37, 115, 34, 32, 97, 115, 32, 102, 105, 108, 101, 32, 100, 101, 115, 99, 114, 105, 112, 116, 111, 114, 32, 37, 100], relocs: &[] },
+    Global { size: 6, init: &[105, 111, 99, 116, 108], relocs: &[] },
     // .str.1123
-    Global { size: 10, init: &[47, 100, 101, 118, 47, 110, 117, 108, 108], relocs: &[] },
+    Global { size: 43, init: &[97, 116, 116, 101, 109, 112, 116, 32, 116, 111, 32, 111, 112, 101, 110, 32, 34, 37, 115, 34, 32, 97, 115, 32, 102, 105, 108, 101, 32, 100, 101, 115, 99, 114, 105, 112, 116, 111, 114, 32, 37, 100], relocs: &[] },
     // .str.1124
+    Global { size: 10, init: &[47, 100, 101, 118, 47, 110, 117, 108, 108], relocs: &[] },
+    // .str.1125
     Global { size: 31, init: &[111, 115, 95, 117, 110, 105, 120, 46, 99, 58, 37, 100, 58, 32, 40, 37, 100, 41, 32, 37, 115, 40, 37, 115, 41, 32, 45, 32, 37, 115], relocs: &[] },
     // inodeList
     Global { size: 8, init: &[], relocs: &[] },
-    // .str.1125
-    Global { size: 11, init: &[102, 117, 108, 108, 95, 102, 115, 121, 110, 99], relocs: &[] },
     // .str.1126
-    Global { size: 17, init: &[37, 115, 47, 101, 116, 105, 108, 113, 115, 95, 37, 108, 108, 120, 37, 99], relocs: &[] },
+    Global { size: 11, init: &[102, 117, 108, 108, 95, 102, 115, 121, 110, 99], relocs: &[] },
     // .str.1127
-    Global { size: 14, init: &[83, 81, 76, 73, 84, 69, 95, 84, 77, 80, 68, 73, 82], relocs: &[] },
+    Global { size: 17, init: &[37, 115, 47, 101, 116, 105, 108, 113, 115, 95, 37, 108, 108, 120, 37, 99], relocs: &[] },
     // .str.1128
-    Global { size: 7, init: &[84, 77, 80, 68, 73, 82], relocs: &[] },
+    Global { size: 14, init: &[83, 81, 76, 73, 84, 69, 95, 84, 77, 80, 68, 73, 82], relocs: &[] },
     // .str.1129
-    Global { size: 9, init: &[47, 118, 97, 114, 47, 116, 109, 112], relocs: &[] },
+    Global { size: 7, init: &[84, 77, 80, 68, 73, 82], relocs: &[] },
     // .str.1130
-    Global { size: 9, init: &[47, 117, 115, 114, 47, 116, 109, 112], relocs: &[] },
+    Global { size: 9, init: &[47, 118, 97, 114, 47, 116, 109, 112], relocs: &[] },
     // .str.1131
-    Global { size: 5, init: &[47, 116, 109, 112], relocs: &[] },
+    Global { size: 9, init: &[47, 117, 115, 114, 47, 116, 109, 112], relocs: &[] },
     // .str.1132
-    Global { size: 7, init: &[37, 115, 45, 115, 104, 109], relocs: &[] },
+    Global { size: 5, init: &[47, 116, 109, 112], relocs: &[] },
     // .str.1133
+    Global { size: 7, init: &[37, 115, 45, 115, 104, 109], relocs: &[] },
+    // .str.1134
     Global { size: 13, init: &[114, 101, 97, 100, 111, 110, 108, 121, 95, 115, 104, 109], relocs: &[] },
     // randomnessPid
     Global { size: 4, init: &[], relocs: &[] },
-    // .str.1134
+    // .str.1135
     Global { size: 5, init: &[112, 115, 111, 119], relocs: &[] },
     // nolockIoMethods
     Global { size: 152, init: &[3], relocs: &[Reloc { off: 8, to: Target::Func(f::nolockClose), add: 0 }, Reloc { off: 16, to: Target::Func(f::unixRead), add: 0 }, Reloc { off: 24, to: Target::Func(f::unixWrite), add: 0 }, Reloc { off: 32, to: Target::Func(f::unixTruncate), add: 0 }, Reloc { off: 40, to: Target::Func(f::unixSync), add: 0 }, Reloc { off: 48, to: Target::Func(f::unixFileSize), add: 0 }, Reloc { off: 56, to: Target::Func(f::nolockLock), add: 0 }, Reloc { off: 64, to: Target::Func(f::nolockUnlock), add: 0 }, Reloc { off: 72, to: Target::Func(f::nolockCheckReservedLock), add: 0 }, Reloc { off: 80, to: Target::Func(f::unixFileControl), add: 0 }, Reloc { off: 88, to: Target::Func(f::unixSectorSize), add: 0 }, Reloc { off: 96, to: Target::Func(f::unixDeviceCharacteristics), add: 0 }, Reloc { off: 112, to: Target::Func(f::unixShmLock), add: 0 }, Reloc { off: 120, to: Target::Func(f::unixShmBarrier), add: 0 }, Reloc { off: 128, to: Target::Func(f::unixShmUnmap), add: 0 }, Reloc { off: 136, to: Target::Func(f::unixFetch), add: 0 }, Reloc { off: 144, to: Target::Func(f::unixUnfetch), add: 0 }] },
     // dotlockIoMethods
     Global { size: 152, init: &[1], relocs: &[Reloc { off: 8, to: Target::Func(f::dotlockClose), add: 0 }, Reloc { off: 16, to: Target::Func(f::unixRead), add: 0 }, Reloc { off: 24, to: Target::Func(f::unixWrite), add: 0 }, Reloc { off: 32, to: Target::Func(f::unixTruncate), add: 0 }, Reloc { off: 40, to: Target::Func(f::unixSync), add: 0 }, Reloc { off: 48, to: Target::Func(f::unixFileSize), add: 0 }, Reloc { off: 56, to: Target::Func(f::dotlockLock), add: 0 }, Reloc { off: 64, to: Target::Func(f::dotlockUnlock), add: 0 }, Reloc { off: 72, to: Target::Func(f::dotlockCheckReservedLock), add: 0 }, Reloc { off: 80, to: Target::Func(f::unixFileControl), add: 0 }, Reloc { off: 88, to: Target::Func(f::unixSectorSize), add: 0 }, Reloc { off: 96, to: Target::Func(f::unixDeviceCharacteristics), add: 0 }, Reloc { off: 112, to: Target::Func(f::unixShmLock), add: 0 }, Reloc { off: 120, to: Target::Func(f::unixShmBarrier), add: 0 }, Reloc { off: 128, to: Target::Func(f::unixShmUnmap), add: 0 }, Reloc { off: 136, to: Target::Func(f::unixFetch), add: 0 }, Reloc { off: 144, to: Target::Func(f::unixUnfetch), add: 0 }] },
-    // .str.1135
-    Global { size: 8, init: &[37, 115, 46, 108, 111, 99, 107], relocs: &[] },
     // .str.1136
-    Global { size: 7, init: &[109, 111, 100, 101, 111, 102], relocs: &[] },
+    Global { size: 8, init: &[37, 115, 46, 108, 111, 99, 107], relocs: &[] },
     // .str.1137
-    Global { size: 6, init: &[102, 115, 121, 110, 99], relocs: &[] },
+    Global { size: 7, init: &[109, 111, 100, 101, 111, 102], relocs: &[] },
     // .str.1138
+    Global { size: 6, init: &[102, 115, 121, 110, 99], relocs: &[] },
+    // .str.1139
     Global { size: 13, init: &[47, 100, 101, 118, 47, 117, 114, 97, 110, 100, 111, 109], relocs: &[] },
     // memdb_io_methods
     Global { size: 152, init: &[3], relocs: &[Reloc { off: 8, to: Target::Func(f::memdbClose), add: 0 }, Reloc { off: 16, to: Target::Func(f::memdbRead), add: 0 }, Reloc { off: 24, to: Target::Func(f::memdbWrite), add: 0 }, Reloc { off: 32, to: Target::Func(f::memdbTruncate), add: 0 }, Reloc { off: 40, to: Target::Func(f::memdbSync), add: 0 }, Reloc { off: 48, to: Target::Func(f::memdbFileSize), add: 0 }, Reloc { off: 56, to: Target::Func(f::memdbLock), add: 0 }, Reloc { off: 64, to: Target::Func(f::memdbUnlock), add: 0 }, Reloc { off: 80, to: Target::Func(f::memdbFileControl), add: 0 }, Reloc { off: 96, to: Target::Func(f::memdbDeviceCharacteristics), add: 0 }, Reloc { off: 136, to: Target::Func(f::memdbFetch), add: 0 }, Reloc { off: 144, to: Target::Func(f::memdbUnfetch), add: 0 }] },
     // memdb_g
     Global { size: 16, init: &[], relocs: &[] },
-    // .str.1139
-    Global { size: 15, init: &[109, 101, 109, 100, 98, 40, 37, 112, 44, 37, 108, 108, 100, 41], relocs: &[] },
     // .str.1140
-    Global { size: 6, init: &[109, 101, 109, 100, 98], relocs: &[] },
+    Global { size: 15, init: &[109, 101, 109, 100, 98, 40, 37, 112, 44, 37, 108, 108, 100, 41], relocs: &[] },
     // .str.1141
+    Global { size: 6, init: &[109, 101, 109, 100, 98], relocs: &[] },
+    // .str.1142
     Global { size: 27, init: &[114, 101, 99, 111, 118, 101, 114, 101, 100, 32, 37, 100, 32, 112, 97, 103, 101, 115, 32, 102, 114, 111, 109, 32, 37, 115], relocs: &[] },
     // aJournalMagic
     Global { size: 8, init: &[217, 213, 5, 249, 32, 161, 99, 215], relocs: &[] },
-    // .str.1142
-    Global { size: 4, init: &[45, 109, 106], relocs: &[] },
     // .str.1143
-    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 108, 105, 109, 105, 116, 32, 87, 65, 76, 32, 115, 105, 122, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 4, init: &[45, 109, 106], relocs: &[] },
     // .str.1144
+    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 108, 105, 109, 105, 116, 32, 87, 65, 76, 32, 115, 105, 122, 101, 58, 32, 37, 115], relocs: &[] },
+    // .str.1145
     Global { size: 37, init: &[114, 101, 99, 111, 118, 101, 114, 101, 100, 32, 37, 100, 32, 102, 114, 97, 109, 101, 115, 32, 102, 114, 111, 109, 32, 87, 65, 76, 32, 102, 105, 108, 101, 32, 37, 115], relocs: &[] },
     // zMagicHeader
     Global { size: 16, init: &[83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51], relocs: &[] },
-    // .str.1145
-    Global { size: 4, init: &[64, 32, 32], relocs: &[] },
     // .str.1146
-    Global { size: 22, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 103, 101, 116, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 4, init: &[64, 32, 32], relocs: &[] },
     // .str.1147
-    Global { size: 39, init: &[102, 114, 101, 101, 108, 105, 115, 116, 32, 108, 101, 97, 102, 32, 99, 111, 117, 110, 116, 32, 116, 111, 111, 32, 98, 105, 103, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 22, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 103, 101, 116, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
     // .str.1148
-    Global { size: 26, init: &[37, 115, 32, 105, 115, 32, 37, 117, 32, 98, 117, 116, 32, 115, 104, 111, 117, 108, 100, 32, 98, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 39, init: &[102, 114, 101, 101, 108, 105, 115, 116, 32, 108, 101, 97, 102, 32, 99, 111, 117, 110, 116, 32, 116, 111, 111, 32, 98, 105, 103, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
     // .str.1149
-    Global { size: 5, init: &[115, 105, 122, 101], relocs: &[] },
+    Global { size: 26, init: &[37, 115, 32, 105, 115, 32, 37, 117, 32, 98, 117, 116, 32, 115, 104, 111, 117, 108, 100, 32, 98, 101, 32, 37, 117], relocs: &[] },
     // .str.1150
-    Global { size: 21, init: &[111, 118, 101, 114, 102, 108, 111, 119, 32, 108, 105, 115, 116, 32, 108, 101, 110, 103, 116, 104], relocs: &[] },
+    Global { size: 5, init: &[115, 105, 122, 101], relocs: &[] },
     // .str.1151
-    Global { size: 23, init: &[105, 110, 118, 97, 108, 105, 100, 32, 112, 97, 103, 101, 32, 110, 117, 109, 98, 101, 114, 32, 37, 117], relocs: &[] },
+    Global { size: 21, init: &[111, 118, 101, 114, 102, 108, 111, 119, 32, 108, 105, 115, 116, 32, 108, 101, 110, 103, 116, 104], relocs: &[] },
     // .str.1152
-    Global { size: 25, init: &[50, 110, 100, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 116, 111, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 23, init: &[105, 110, 118, 97, 108, 105, 100, 32, 112, 97, 103, 101, 32, 110, 117, 109, 98, 101, 114, 32, 37, 117], relocs: &[] },
     // .str.1153
-    Global { size: 2, init: &[10], relocs: &[] },
+    Global { size: 25, init: &[50, 110, 100, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 116, 111, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
     // .str.1154
-    Global { size: 29, init: &[70, 97, 105, 108, 101, 100, 32, 116, 111, 32, 114, 101, 97, 100, 32, 112, 116, 114, 109, 97, 112, 32, 107, 101, 121, 61, 37, 117], relocs: &[] },
+    Global { size: 2, init: &[10], relocs: &[] },
     // .str.1155
-    Global { size: 54, init: &[66, 97, 100, 32, 112, 116, 114, 32, 109, 97, 112, 32, 101, 110, 116, 114, 121, 32, 107, 101, 121, 61, 37, 117, 32, 101, 120, 112, 101, 99, 116, 101, 100, 61, 40, 37, 117, 44, 37, 117, 41, 32, 103, 111, 116, 61, 40, 37, 117, 44, 37, 117, 41], relocs: &[] },
+    Global { size: 29, init: &[70, 97, 105, 108, 101, 100, 32, 116, 111, 32, 114, 101, 97, 100, 32, 112, 116, 114, 109, 97, 112, 32, 107, 101, 121, 61, 37, 117], relocs: &[] },
     // .str.1156
-    Global { size: 18, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 58, 32], relocs: &[] },
+    Global { size: 54, init: &[66, 97, 100, 32, 112, 116, 114, 32, 109, 97, 112, 32, 101, 110, 116, 114, 121, 32, 107, 101, 121, 61, 37, 117, 32, 101, 120, 112, 101, 99, 116, 101, 100, 61, 40, 37, 117, 44, 37, 117, 41, 32, 103, 111, 116, 61, 40, 37, 117, 44, 37, 117, 41], relocs: &[] },
     // .str.1157
-    Global { size: 38, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 103, 101, 116, 32, 116, 104, 101, 32, 112, 97, 103, 101, 46, 32, 101, 114, 114, 111, 114, 32, 99, 111, 100, 101, 61, 37, 100], relocs: &[] },
+    Global { size: 18, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 58, 32], relocs: &[] },
     // .str.1158
-    Global { size: 23, init: &[98, 116, 114, 101, 101, 32, 100, 101, 112, 116, 104, 32, 101, 120, 99, 101, 101, 100, 115, 32, 37, 100], relocs: &[] },
+    Global { size: 38, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 103, 101, 116, 32, 116, 104, 101, 32, 112, 97, 103, 101, 46, 32, 101, 114, 114, 111, 114, 32, 99, 111, 100, 101, 61, 37, 100], relocs: &[] },
     // .str.1159
-    Global { size: 38, init: &[98, 116, 114, 101, 101, 73, 110, 105, 116, 80, 97, 103, 101, 40, 41, 32, 114, 101, 116, 117, 114, 110, 115, 32, 101, 114, 114, 111, 114, 32, 99, 111, 100, 101, 32, 37, 100], relocs: &[] },
+    Global { size: 23, init: &[98, 116, 114, 101, 101, 32, 100, 101, 112, 116, 104, 32, 101, 120, 99, 101, 101, 100, 115, 32, 37, 100], relocs: &[] },
     // .str.1160
-    Global { size: 22, init: &[102, 114, 101, 101, 32, 115, 112, 97, 99, 101, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 38, init: &[98, 116, 114, 101, 101, 73, 110, 105, 116, 80, 97, 103, 101, 40, 41, 32, 114, 101, 116, 117, 114, 110, 115, 32, 101, 114, 114, 111, 114, 32, 99, 111, 100, 101, 32, 37, 100], relocs: &[] },
     // .str.1161
-    Global { size: 26, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 32, 99, 101, 108, 108, 32, 37, 117, 58, 32], relocs: &[] },
+    Global { size: 22, init: &[102, 114, 101, 101, 32, 115, 112, 97, 99, 101, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110], relocs: &[] },
     // .str.1162
-    Global { size: 30, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 32, 114, 105, 103, 104, 116, 32, 99, 104, 105, 108, 100, 58, 32], relocs: &[] },
+    Global { size: 26, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 32, 99, 101, 108, 108, 32, 37, 117, 58, 32], relocs: &[] },
     // .str.1163
-    Global { size: 30, init: &[79, 102, 102, 115, 101, 116, 32, 37, 117, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 37, 117, 46, 46, 37, 117], relocs: &[] },
+    Global { size: 30, init: &[84, 114, 101, 101, 32, 37, 117, 32, 112, 97, 103, 101, 32, 37, 117, 32, 114, 105, 103, 104, 116, 32, 99, 104, 105, 108, 100, 58, 32], relocs: &[] },
     // .str.1164
-    Global { size: 24, init: &[69, 120, 116, 101, 110, 100, 115, 32, 111, 102, 102, 32, 101, 110, 100, 32, 111, 102, 32, 112, 97, 103, 101], relocs: &[] },
+    Global { size: 30, init: &[79, 102, 102, 115, 101, 116, 32, 37, 117, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 37, 117, 46, 46, 37, 117], relocs: &[] },
     // .str.1165
-    Global { size: 21, init: &[66, 97, 100, 32, 99, 101, 108, 108, 32, 104, 101, 97, 100, 101, 114, 32, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 24, init: &[69, 120, 116, 101, 110, 100, 115, 32, 111, 102, 102, 32, 101, 110, 100, 32, 111, 102, 32, 112, 97, 103, 101], relocs: &[] },
     // .str.1166
-    Global { size: 24, init: &[82, 111, 119, 105, 100, 32, 37, 108, 108, 100, 32, 111, 117, 116, 32, 111, 102, 32, 111, 114, 100, 101, 114], relocs: &[] },
+    Global { size: 21, init: &[66, 97, 100, 32, 99, 101, 108, 108, 32, 104, 101, 97, 100, 101, 114, 32, 115, 105, 122, 101], relocs: &[] },
     // .str.1167
-    Global { size: 25, init: &[67, 104, 105, 108, 100, 32, 112, 97, 103, 101, 32, 100, 101, 112, 116, 104, 32, 100, 105, 102, 102, 101, 114, 115], relocs: &[] },
+    Global { size: 24, init: &[82, 111, 119, 105, 100, 32, 37, 108, 108, 100, 32, 111, 117, 116, 32, 111, 102, 32, 111, 114, 100, 101, 114], relocs: &[] },
     // .str.1168
-    Global { size: 37, init: &[77, 117, 108, 116, 105, 112, 108, 101, 32, 117, 115, 101, 115, 32, 102, 111, 114, 32, 98, 121, 116, 101, 32, 37, 117, 32, 111, 102, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 25, init: &[67, 104, 105, 108, 100, 32, 112, 97, 103, 101, 32, 100, 101, 112, 116, 104, 32, 100, 105, 102, 102, 101, 114, 115], relocs: &[] },
     // .str.1169
-    Global { size: 52, init: &[70, 114, 97, 103, 109, 101, 110, 116, 97, 116, 105, 111, 110, 32, 111, 102, 32, 37, 117, 32, 98, 121, 116, 101, 115, 32, 114, 101, 112, 111, 114, 116, 101, 100, 32, 97, 115, 32, 37, 117, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
+    Global { size: 37, init: &[77, 117, 108, 116, 105, 112, 108, 101, 32, 117, 115, 101, 115, 32, 102, 111, 114, 32, 98, 121, 116, 101, 32, 37, 117, 32, 111, 102, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
     // .str.1170
-    Global { size: 20, init: &[117, 110, 107, 110, 111, 119, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 52, init: &[70, 114, 97, 103, 109, 101, 110, 116, 97, 116, 105, 111, 110, 32, 111, 102, 32, 37, 117, 32, 98, 121, 116, 101, 115, 32, 114, 101, 112, 111, 114, 116, 101, 100, 32, 97, 115, 32, 37, 117, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 117], relocs: &[] },
     // .str.1171
-    Global { size: 31, init: &[100, 101, 115, 116, 105, 110, 97, 116, 105, 111, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 105, 115, 32, 105, 110, 32, 117, 115, 101], relocs: &[] },
+    Global { size: 20, init: &[117, 110, 107, 110, 111, 119, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
     // .str.1172
-    Global { size: 3, init: &[46, 48], relocs: &[] },
+    Global { size: 31, init: &[100, 101, 115, 116, 105, 110, 97, 116, 105, 111, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 105, 115, 32, 105, 110, 32, 117, 115, 101], relocs: &[] },
     // .str.1173
-    Global { size: 6, init: &[37, 33, 46, 42, 103], relocs: &[] },
+    Global { size: 3, init: &[46, 48], relocs: &[] },
     // .str.1174
-    Global { size: 5, init: &[37, 115, 37, 115], relocs: &[] },
+    Global { size: 6, init: &[37, 33, 46, 42, 103], relocs: &[] },
     // .str.1175
-    Global { size: 30, init: &[70, 79, 82, 69, 73, 71, 78, 32, 75, 69, 89, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100], relocs: &[] },
+    Global { size: 5, init: &[37, 115, 37, 115], relocs: &[] },
     // .str.1176
-    Global { size: 12, init: &[37, 46, 52, 99, 37, 115, 37, 46, 49, 54, 99], relocs: &[] },
+    Global { size: 30, init: &[70, 79, 82, 69, 73, 71, 78, 32, 75, 69, 89, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100], relocs: &[] },
     // .str.1177
-    Global { size: 14, init: &[77, 74, 32, 100, 101, 108, 101, 116, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 12, init: &[37, 46, 52, 99, 37, 115, 37, 46, 49, 54, 99], relocs: &[] },
     // .str.1178
-    Global { size: 15, init: &[77, 74, 32, 99, 111, 108, 108, 105, 100, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 14, init: &[77, 74, 32, 100, 101, 108, 101, 116, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1179
-    Global { size: 13, init: &[45, 109, 106, 37, 48, 54, 88, 57, 37, 48, 50, 88], relocs: &[] },
+    Global { size: 15, init: &[77, 74, 32, 99, 111, 108, 108, 105, 100, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1180
-    Global { size: 45, init: &[65, 80, 73, 32, 99, 97, 108, 108, 101, 100, 32, 119, 105, 116, 104, 32, 102, 105, 110, 97, 108, 105, 122, 101, 100, 32, 112, 114, 101, 112, 97, 114, 101, 100, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[45, 109, 106, 37, 48, 54, 88, 57, 37, 48, 50, 88], relocs: &[] },
     // .str.1181
+    Global { size: 45, init: &[65, 80, 73, 32, 99, 97, 108, 108, 101, 100, 32, 119, 105, 116, 104, 32, 102, 105, 110, 97, 108, 105, 122, 101, 100, 32, 112, 114, 101, 112, 97, 114, 101, 100, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116], relocs: &[] },
+    // .str.1182
     Global { size: 40, init: &[65, 80, 73, 32, 99, 97, 108, 108, 101, 100, 32, 119, 105, 116, 104, 32, 78, 85, 76, 76, 32, 112, 114, 101, 112, 97, 114, 101, 100, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116], relocs: &[] },
     // iExplainColNames16
     Global { size: 12, init: &[0, 5, 12, 15, 18, 21, 24, 27, 35, 38, 45, 53], relocs: &[] },
     // azExplainColNames16data
     Global { size: 120, init: &[97, 0, 100, 0, 100, 0, 114, 0, 0, 0, 111, 0, 112, 0, 99, 0, 111, 0, 100, 0, 101, 0, 0, 0, 112, 0, 49, 0, 0, 0, 112, 0, 50, 0, 0, 0, 112, 0, 51, 0, 0, 0, 112, 0, 52, 0, 0, 0, 112, 0, 53, 0, 0, 0, 99, 0, 111, 0, 109, 0, 109, 0, 101, 0, 110, 0, 116, 0, 0, 0, 105, 0, 100, 0, 0, 0, 112, 0, 97, 0, 114, 0, 101, 0, 110, 0, 116, 0, 0, 0, 110, 0, 111, 0, 116, 0, 117, 0, 115, 0, 101, 0, 100, 0, 0, 0, 100, 0, 101, 0, 116, 0, 97, 0, 105, 0, 108], relocs: &[] },
     // azExplainColNames8
-    Global { size: 96, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_addr), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_opcode), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_p1), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_p2), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_p3), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_p4), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_p5), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_comment), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_id), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_parent_b4a4e5), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_notused), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_detail), add: 0 }] },
-    // .str.1182
-    Global { size: 5, init: &[97, 100, 100, 114], relocs: &[] },
+    Global { size: 96, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_addr), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_opcode), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_p1), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_p2), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_p3), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_p4), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_p5), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_comment), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_id), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_parent_b5f24e), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_notused), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_detail), add: 0 }] },
     // .str.1183
-    Global { size: 7, init: &[111, 112, 99, 111, 100, 101], relocs: &[] },
+    Global { size: 5, init: &[97, 100, 100, 114], relocs: &[] },
     // .str.1184
-    Global { size: 3, init: &[112, 49], relocs: &[] },
+    Global { size: 7, init: &[111, 112, 99, 111, 100, 101], relocs: &[] },
     // .str.1185
-    Global { size: 3, init: &[112, 50], relocs: &[] },
+    Global { size: 3, init: &[112, 49], relocs: &[] },
     // .str.1186
-    Global { size: 3, init: &[112, 51], relocs: &[] },
+    Global { size: 3, init: &[112, 50], relocs: &[] },
     // .str.1187
-    Global { size: 3, init: &[112, 52], relocs: &[] },
+    Global { size: 3, init: &[112, 51], relocs: &[] },
     // .str.1188
-    Global { size: 3, init: &[112, 53], relocs: &[] },
+    Global { size: 3, init: &[112, 52], relocs: &[] },
     // .str.1189
-    Global { size: 8, init: &[99, 111, 109, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 3, init: &[112, 53], relocs: &[] },
     // .str.1190
-    Global { size: 3, init: &[105, 100], relocs: &[] },
+    Global { size: 8, init: &[99, 111, 109, 109, 101, 110, 116], relocs: &[] },
     // .str.1191
-    Global { size: 7, init: &[112, 97, 114, 101, 110, 116], relocs: &[] },
+    Global { size: 3, init: &[105, 100], relocs: &[] },
     // .str.1192
-    Global { size: 8, init: &[110, 111, 116, 117, 115, 101, 100], relocs: &[] },
+    Global { size: 7, init: &[112, 97, 114, 101, 110, 116], relocs: &[] },
     // .str.1193
-    Global { size: 7, init: &[100, 101, 116, 97, 105, 108], relocs: &[] },
+    Global { size: 8, init: &[110, 111, 116, 117, 115, 101, 100], relocs: &[] },
     // .str.1194
-    Global { size: 10, init: &[47, 42, 32, 37, 115, 32, 42, 47, 32], relocs: &[] },
+    Global { size: 7, init: &[100, 101, 116, 97, 105, 108], relocs: &[] },
     // .str.1195
-    Global { size: 23, init: &[47, 42, 32, 117, 110, 107, 110, 111, 119, 110, 32, 116, 114, 105, 103, 103, 101, 114, 32, 42, 47, 32], relocs: &[] },
+    Global { size: 10, init: &[47, 42, 32, 37, 115, 32, 42, 47, 32], relocs: &[] },
     // .str.1196
-    Global { size: 35, init: &[115, 116, 97, 116, 101, 109, 101, 110, 116, 32, 97, 98, 111, 114, 116, 115, 32, 97, 116, 32, 37, 100, 58, 32, 37, 115, 59, 32, 91, 37, 115, 37, 115, 93], relocs: &[] },
+    Global { size: 23, init: &[47, 42, 32, 117, 110, 107, 110, 111, 119, 110, 32, 116, 114, 105, 103, 103, 101, 114, 32, 42, 47, 32], relocs: &[] },
     // .str.1197
-    Global { size: 29, init: &[99, 97, 110, 110, 111, 116, 32, 111, 112, 101, 110, 32, 118, 97, 108, 117, 101, 32, 111, 102, 32, 116, 121, 112, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 35, init: &[115, 116, 97, 116, 101, 109, 101, 110, 116, 32, 97, 98, 111, 114, 116, 115, 32, 97, 116, 32, 37, 100, 58, 32, 37, 115, 59, 32, 91, 37, 115, 37, 115, 93], relocs: &[] },
     // .str.1198
-    Global { size: 20, init: &[110, 111, 32, 115, 117, 99, 104, 32, 114, 111, 119, 105, 100, 58, 32, 37, 108, 108, 100], relocs: &[] },
+    Global { size: 29, init: &[99, 97, 110, 110, 111, 116, 32, 111, 112, 101, 110, 32, 118, 97, 108, 117, 101, 32, 111, 102, 32, 116, 121, 112, 101, 32, 37, 115], relocs: &[] },
     // .str.1199
-    Global { size: 133, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 97, 100, 100, 114, 32, 73, 78, 84, 44, 111, 112, 99, 111, 100, 101, 32, 84, 69, 88, 84, 44, 112, 49, 32, 73, 78, 84, 44, 112, 50, 32, 73, 78, 84, 44, 112, 51, 32, 73, 78, 84, 44, 112, 52, 32, 84, 69, 88, 84, 44, 112, 53, 32, 73, 78, 84, 44, 99, 111, 109, 109, 101, 110, 116, 32, 84, 69, 88, 84, 44, 115, 117, 98, 112, 114, 111, 103, 32, 84, 69, 88, 84, 44, 110, 101, 120, 101, 99, 32, 73, 78, 84, 44, 110, 99, 121, 99, 108, 101, 32, 73, 78, 84, 44, 115, 116, 109, 116, 32, 72, 73, 68, 68, 69, 78, 41, 59], relocs: &[] },
+    Global { size: 20, init: &[110, 111, 32, 115, 117, 99, 104, 32, 114, 111, 119, 105, 100, 58, 32, 37, 108, 108, 100], relocs: &[] },
     // .str.1200
-    Global { size: 81, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 116, 121, 112, 101, 32, 84, 69, 88, 84, 44, 115, 99, 104, 101, 109, 97, 32, 84, 69, 88, 84, 44, 110, 97, 109, 101, 32, 84, 69, 88, 84, 44, 119, 114, 32, 73, 78, 84, 44, 115, 117, 98, 112, 114, 111, 103, 32, 84, 69, 88, 84, 44, 115, 116, 109, 116, 32, 72, 73, 68, 68, 69, 78, 41, 59], relocs: &[] },
+    Global { size: 133, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 97, 100, 100, 114, 32, 73, 78, 84, 44, 111, 112, 99, 111, 100, 101, 32, 84, 69, 88, 84, 44, 112, 49, 32, 73, 78, 84, 44, 112, 50, 32, 73, 78, 84, 44, 112, 51, 32, 73, 78, 84, 44, 112, 52, 32, 84, 69, 88, 84, 44, 112, 53, 32, 73, 78, 84, 44, 99, 111, 109, 109, 101, 110, 116, 32, 84, 69, 88, 84, 44, 115, 117, 98, 112, 114, 111, 103, 32, 84, 69, 88, 84, 44, 110, 101, 120, 101, 99, 32, 73, 78, 84, 44, 110, 99, 121, 99, 108, 101, 32, 73, 78, 84, 44, 115, 116, 109, 116, 32, 72, 73, 68, 68, 69, 78, 41, 59], relocs: &[] },
     // .str.1201
-    Global { size: 13, init: &[115, 116, 109, 116, 45, 112, 111, 105, 110, 116, 101, 114], relocs: &[] },
+    Global { size: 81, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 116, 121, 112, 101, 32, 84, 69, 88, 84, 44, 115, 99, 104, 101, 109, 97, 32, 84, 69, 88, 84, 44, 110, 97, 109, 101, 32, 84, 69, 88, 84, 44, 119, 114, 32, 73, 78, 84, 44, 115, 117, 98, 112, 114, 111, 103, 32, 84, 69, 88, 84, 44, 115, 116, 109, 116, 32, 72, 73, 68, 68, 69, 78, 41, 59], relocs: &[] },
     // .str.1202
-    Global { size: 46, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 97, 32, 118, 97, 108, 105, 100, 32, 83, 81, 76, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[115, 116, 109, 116, 45, 112, 111, 105, 110, 116, 101, 114], relocs: &[] },
     // .str.1203
-    Global { size: 14, init: &[115, 99, 104, 101, 109, 97, 32, 99, 104, 97, 110, 103, 101], relocs: &[] },
+    Global { size: 46, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 97, 32, 118, 97, 108, 105, 100, 32, 83, 81, 76, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116], relocs: &[] },
     // .str.1204
-    Global { size: 5, init: &[40, 70, 75, 41], relocs: &[] },
+    Global { size: 14, init: &[115, 99, 104, 101, 109, 97, 32, 99, 104, 97, 110, 103, 101], relocs: &[] },
     // .str.1205
-    Global { size: 56, init: &[37, 114, 32, 37, 115, 32, 66, 89, 32, 116, 101, 114, 109, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 45, 32, 115, 104, 111, 117, 108, 100, 32, 98, 101, 32, 98, 101, 116, 119, 101, 101, 110, 32, 49, 32, 97, 110, 100, 32, 37, 100], relocs: &[] },
+    Global { size: 5, init: &[40, 70, 75, 41], relocs: &[] },
     // .str.1206
-    Global { size: 17, init: &[116, 104, 101, 32, 34, 46, 34, 32, 111, 112, 101, 114, 97, 116, 111, 114], relocs: &[] },
+    Global { size: 56, init: &[37, 114, 32, 37, 115, 32, 66, 89, 32, 116, 101, 114, 109, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 45, 32, 115, 104, 111, 117, 108, 100, 32, 98, 101, 32, 98, 101, 116, 119, 101, 101, 110, 32, 49, 32, 97, 110, 100, 32, 37, 100], relocs: &[] },
     // .str.1207
-    Global { size: 64, init: &[115, 101, 99, 111, 110, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 35, 84, 40, 41, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 99, 111, 110, 115, 116, 97, 110, 116, 32, 98, 101, 116, 119, 101, 101, 110, 32, 48, 46, 48, 32, 97, 110, 100, 32, 49, 46, 48], relocs: &[] },
+    Global { size: 17, init: &[116, 104, 101, 32, 34, 46, 34, 32, 111, 112, 101, 114, 97, 116, 111, 114], relocs: &[] },
     // .str.1208
-    Global { size: 36, init: &[110, 111, 116, 32, 97, 117, 116, 104, 111, 114, 105, 122, 101, 100, 32, 116, 111, 32, 117, 115, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 35, 84], relocs: &[] },
+    Global { size: 64, init: &[115, 101, 99, 111, 110, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 35, 84, 40, 41, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 99, 111, 110, 115, 116, 97, 110, 116, 32, 98, 101, 116, 119, 101, 101, 110, 32, 48, 46, 48, 32, 97, 110, 100, 32, 49, 46, 48], relocs: &[] },
     // .str.1209
-    Global { size: 28, init: &[110, 111, 110, 45, 100, 101, 116, 101, 114, 109, 105, 110, 105, 115, 116, 105, 99, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115], relocs: &[] },
+    Global { size: 36, init: &[110, 111, 116, 32, 97, 117, 116, 104, 111, 114, 105, 122, 101, 100, 32, 116, 111, 32, 117, 115, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 35, 84], relocs: &[] },
     // .str.1210
-    Global { size: 43, init: &[37, 35, 84, 40, 41, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 97, 115, 32, 97, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 28, init: &[110, 111, 110, 45, 100, 101, 116, 101, 114, 109, 105, 110, 105, 115, 116, 105, 99, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115], relocs: &[] },
     // .str.1211
-    Global { size: 7, init: &[119, 105, 110, 100, 111, 119], relocs: &[] },
+    Global { size: 43, init: &[37, 35, 84, 40, 41, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 97, 115, 32, 97, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
     // .str.1212
-    Global { size: 10, init: &[97, 103, 103, 114, 101, 103, 97, 116, 101], relocs: &[] },
+    Global { size: 7, init: &[119, 105, 110, 100, 111, 119], relocs: &[] },
     // .str.1213
-    Global { size: 28, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 37, 115, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 35, 84, 40, 41], relocs: &[] },
+    Global { size: 10, init: &[97, 103, 103, 114, 101, 103, 97, 116, 101], relocs: &[] },
     // .str.1214
-    Global { size: 22, init: &[110, 111, 32, 115, 117, 99, 104, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 35, 84], relocs: &[] },
+    Global { size: 28, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 37, 115, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 35, 84, 40, 41], relocs: &[] },
     // .str.1215
-    Global { size: 44, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 35, 84, 40, 41], relocs: &[] },
+    Global { size: 22, init: &[110, 111, 32, 115, 117, 99, 104, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 35, 84], relocs: &[] },
     // .str.1216
-    Global { size: 48, init: &[70, 73, 76, 84, 69, 82, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 110, 111, 110, 45, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 37, 35, 84, 40, 41], relocs: &[] },
+    Global { size: 44, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 35, 84, 40, 41], relocs: &[] },
     // .str.1217
-    Global { size: 11, init: &[115, 117, 98, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
+    Global { size: 48, init: &[70, 73, 76, 84, 69, 82, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 110, 111, 110, 45, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 37, 35, 84, 40, 41], relocs: &[] },
     // .str.1218
-    Global { size: 11, init: &[112, 97, 114, 97, 109, 101, 116, 101, 114, 115], relocs: &[] },
+    Global { size: 11, init: &[115, 117, 98, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
     // .str.1219
-    Global { size: 28, init: &[112, 97, 114, 116, 105, 97, 108, 32, 105, 110, 100, 101, 120, 32, 87, 72, 69, 82, 69, 32, 99, 108, 97, 117, 115, 101, 115], relocs: &[] },
+    Global { size: 11, init: &[112, 97, 114, 97, 109, 101, 116, 101, 114, 115], relocs: &[] },
     // .str.1220
-    Global { size: 18, init: &[105, 110, 100, 101, 120, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 115], relocs: &[] },
+    Global { size: 28, init: &[112, 97, 114, 116, 105, 97, 108, 32, 105, 110, 100, 101, 120, 32, 87, 72, 69, 82, 69, 32, 99, 108, 97, 117, 115, 101, 115], relocs: &[] },
     // .str.1221
-    Global { size: 18, init: &[67, 72, 69, 67, 75, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115], relocs: &[] },
+    Global { size: 18, init: &[105, 110, 100, 101, 120, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 115], relocs: &[] },
     // .str.1222
-    Global { size: 18, init: &[103, 101, 110, 101, 114, 97, 116, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115], relocs: &[] },
+    Global { size: 18, init: &[67, 72, 69, 67, 75, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115], relocs: &[] },
     // .str.1223
-    Global { size: 20, init: &[37, 115, 32, 112, 114, 111, 104, 105, 98, 105, 116, 101, 100, 32, 105, 110, 32, 37, 115], relocs: &[] },
+    Global { size: 18, init: &[103, 101, 110, 101, 114, 97, 116, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115], relocs: &[] },
     // .str.1224
-    Global { size: 2, init: &[42], relocs: &[] },
+    Global { size: 20, init: &[37, 115, 32, 112, 114, 111, 104, 105, 98, 105, 116, 101, 100, 32, 105, 110, 32, 37, 115], relocs: &[] },
     // .str.1225
-    Global { size: 9, init: &[101, 120, 99, 108, 117, 100, 101, 100], relocs: &[] },
+    Global { size: 2, init: &[42], relocs: &[] },
     // .str.1226
-    Global { size: 31, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 108, 105, 97, 115, 101, 100, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 9, init: &[101, 120, 99, 108, 117, 100, 101, 100], relocs: &[] },
     // .str.1227
-    Global { size: 37, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 108, 105, 97, 115, 101, 100, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 115], relocs: &[] },
+    Global { size: 31, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 108, 105, 97, 115, 101, 100, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 37, 115], relocs: &[] },
     // .str.1228
-    Global { size: 35, init: &[100, 111, 117, 98, 108, 101, 45, 113, 117, 111, 116, 101, 100, 32, 115, 116, 114, 105, 110, 103, 32, 108, 105, 116, 101, 114, 97, 108, 58, 32, 34, 37, 119, 34], relocs: &[] },
+    Global { size: 37, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 108, 105, 97, 115, 101, 100, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 115], relocs: &[] },
     // .str.1229
-    Global { size: 15, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
+    Global { size: 35, init: &[100, 111, 117, 98, 108, 101, 45, 113, 117, 111, 116, 101, 100, 32, 115, 116, 114, 105, 110, 103, 32, 108, 105, 116, 101, 114, 97, 108, 58, 32, 34, 37, 119, 34], relocs: &[] },
     // .str.1230
-    Global { size: 22, init: &[97, 109, 98, 105, 103, 117, 111, 117, 115, 32, 99, 111, 108, 117, 109, 110, 32, 110, 97, 109, 101], relocs: &[] },
+    Global { size: 15, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
     // .str.1231
-    Global { size: 13, init: &[37, 115, 58, 32, 37, 115, 46, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 22, init: &[97, 109, 98, 105, 103, 117, 111, 117, 115, 32, 99, 111, 108, 117, 109, 110, 32, 110, 97, 109, 101], relocs: &[] },
     // .str.1232
-    Global { size: 61, init: &[37, 115, 58, 32, 34, 37, 115, 34, 32, 45, 32, 115, 104, 111, 117, 108, 100, 32, 116, 104, 105, 115, 32, 98, 101, 32, 97, 32, 115, 116, 114, 105, 110, 103, 32, 108, 105, 116, 101, 114, 97, 108, 32, 105, 110, 32, 115, 105, 110, 103, 108, 101, 45, 113, 117, 111, 116, 101, 115, 63], relocs: &[] },
+    Global { size: 13, init: &[37, 115, 58, 32, 37, 115, 46, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.1233
-    Global { size: 39, init: &[72, 65, 86, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101, 32, 111, 110, 32, 97, 32, 110, 111, 110, 45, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 113, 117, 101, 114, 121], relocs: &[] },
+    Global { size: 61, init: &[37, 115, 58, 32, 34, 37, 115, 34, 32, 45, 32, 115, 104, 111, 117, 108, 100, 32, 116, 104, 105, 115, 32, 98, 101, 32, 97, 32, 115, 116, 114, 105, 110, 103, 32, 108, 105, 116, 101, 114, 97, 108, 32, 105, 110, 32, 115, 105, 110, 103, 108, 101, 45, 113, 117, 111, 116, 101, 115, 63], relocs: &[] },
     // .str.1234
-    Global { size: 6, init: &[79, 82, 68, 69, 82], relocs: &[] },
+    Global { size: 39, init: &[72, 65, 86, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101, 32, 111, 110, 32, 97, 32, 110, 111, 110, 45, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 113, 117, 101, 114, 121], relocs: &[] },
     // .str.1235
-    Global { size: 6, init: &[71, 82, 79, 85, 80], relocs: &[] },
+    Global { size: 6, init: &[79, 82, 68, 69, 82], relocs: &[] },
     // .str.1236
-    Global { size: 59, init: &[97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 105, 110, 32, 116, 104, 101, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
+    Global { size: 6, init: &[71, 82, 79, 85, 80], relocs: &[] },
     // .str.1237
-    Global { size: 61, init: &[37, 114, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 109, 97, 116, 99, 104, 32, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 32, 105, 110, 32, 116, 104, 101, 32, 114, 101, 115, 117, 108, 116, 32, 115, 101, 116], relocs: &[] },
+    Global { size: 59, init: &[97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 105, 110, 32, 116, 104, 101, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
     // .str.1238
-    Global { size: 18, init: &[108, 97, 115, 116, 95, 101, 110, 116, 114, 121, 95, 105, 110, 40, 37, 100, 41], relocs: &[] },
+    Global { size: 61, init: &[37, 114, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 109, 97, 116, 99, 104, 32, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 32, 105, 110, 32, 116, 104, 101, 32, 114, 101, 115, 117, 108, 116, 32, 115, 101, 116], relocs: &[] },
     // .str.1239
-    Global { size: 19, init: &[102, 105, 114, 115, 116, 95, 101, 110, 116, 114, 121, 95, 105, 110, 40, 37, 100, 41], relocs: &[] },
+    Global { size: 18, init: &[108, 97, 115, 116, 95, 101, 110, 116, 114, 121, 95, 105, 110, 40, 37, 100, 41], relocs: &[] },
     // .str.1240
-    Global { size: 18, init: &[37, 115, 32, 101, 120, 112, 114, 45, 99, 111, 108, 117, 109, 110, 32, 37, 100], relocs: &[] },
+    Global { size: 19, init: &[102, 105, 114, 115, 116, 95, 101, 110, 116, 114, 121, 95, 105, 110, 40, 37, 100, 41], relocs: &[] },
     // .str.1241
-    Global { size: 3, init: &[48, 120], relocs: &[] },
+    Global { size: 18, init: &[37, 115, 32, 101, 120, 112, 114, 45, 99, 111, 108, 117, 109, 110, 32, 37, 100], relocs: &[] },
     // .str.1242
-    Global { size: 27, init: &[104, 101, 120, 32, 108, 105, 116, 101, 114, 97, 108, 32, 116, 111, 111, 32, 98, 105, 103, 58, 32, 37, 115, 37, 35, 84], relocs: &[] },
+    Global { size: 3, init: &[48, 120], relocs: &[] },
     // .str.1243
-    Global { size: 18, init: &[115, 107, 105, 112, 32, 108, 101, 102, 116, 32, 111, 112, 101, 114, 97, 110, 100], relocs: &[] },
+    Global { size: 27, init: &[104, 101, 120, 32, 108, 105, 116, 101, 114, 97, 108, 32, 116, 111, 111, 32, 98, 105, 103, 58, 32, 37, 115, 37, 35, 84], relocs: &[] },
     // .str.1244
-    Global { size: 19, init: &[115, 107, 105, 112, 32, 114, 105, 103, 104, 116, 32, 111, 112, 101, 114, 97, 110, 100], relocs: &[] },
+    Global { size: 18, init: &[115, 107, 105, 112, 32, 108, 101, 102, 116, 32, 111, 112, 101, 114, 97, 110, 100], relocs: &[] },
     // .str.1245
-    Global { size: 8, init: &[110, 117, 109, 101, 114, 105, 99], relocs: &[] },
+    Global { size: 19, init: &[115, 107, 105, 112, 32, 114, 105, 103, 104, 116, 32, 111, 112, 101, 114, 97, 110, 100], relocs: &[] },
     // .str.1246
-    Global { size: 8, init: &[102, 108, 101, 120, 110, 117, 109], relocs: &[] },
+    Global { size: 8, init: &[110, 117, 109, 101, 114, 105, 99], relocs: &[] },
     // .str.1247
-    Global { size: 5, init: &[110, 111, 110, 101], relocs: &[] },
+    Global { size: 8, init: &[102, 108, 101, 120, 110, 117, 109], relocs: &[] },
     // .str.1248
-    Global { size: 14, init: &[98, 101, 103, 105, 110, 32, 73, 78, 32, 101, 120, 112, 114], relocs: &[] },
+    Global { size: 5, init: &[110, 111, 110, 101], relocs: &[] },
     // .str.1249
-    Global { size: 12, init: &[101, 110, 100, 32, 73, 78, 32, 101, 120, 112, 114], relocs: &[] },
+    Global { size: 14, init: &[98, 101, 103, 105, 110, 32, 73, 78, 32, 101, 120, 112, 114], relocs: &[] },
     // .str.1250
-    Global { size: 29, init: &[109, 111, 114, 101, 32, 116, 104, 97, 110, 32, 37, 100, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 116, 101, 114, 109, 115], relocs: &[] },
+    Global { size: 12, init: &[101, 110, 100, 32, 73, 78, 32, 101, 120, 112, 114], relocs: &[] },
     // .str.1251
-    Global { size: 28, init: &[116, 97, 98, 108, 101, 32, 37, 115, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 97, 108, 116, 101, 114, 101, 100], relocs: &[] },
+    Global { size: 29, init: &[109, 111, 114, 101, 32, 116, 104, 97, 110, 32, 37, 100, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 116, 101, 114, 109, 115], relocs: &[] },
     // .str.1252
-    Global { size: 175, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39, 32, 65, 78, 68, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 116, 101, 115, 116, 40, 37, 81, 44, 32, 115, 113, 108, 44, 32, 116, 121, 112, 101, 44, 32, 110, 97, 109, 101, 44, 32, 37, 100, 44, 32, 37, 81, 44, 32, 37, 100, 41, 61, 78, 85, 76, 76, 32], relocs: &[] },
+    Global { size: 28, init: &[116, 97, 98, 108, 101, 32, 37, 115, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 97, 108, 116, 101, 114, 101, 100], relocs: &[] },
     // .str.1253
-    Global { size: 174, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 116, 101, 109, 112, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39, 32, 65, 78, 68, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 116, 101, 115, 116, 40, 37, 81, 44, 32, 115, 113, 108, 44, 32, 116, 121, 112, 101, 44, 32, 110, 97, 109, 101, 44, 32, 49, 44, 32, 37, 81, 44, 32, 37, 100, 41, 61, 78, 85, 76, 76, 32], relocs: &[] },
+    Global { size: 175, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39, 32, 65, 78, 68, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 116, 101, 115, 116, 40, 37, 81, 44, 32, 115, 113, 108, 44, 32, 116, 121, 112, 101, 44, 32, 110, 97, 109, 101, 44, 32, 37, 100, 44, 32, 37, 81, 44, 32, 37, 100, 41, 61, 78, 85, 76, 76, 32], relocs: &[] },
     // .str.1254
-    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 37, 115, 32, 114, 111, 119, 105, 100, 32, 97, 108, 105, 97, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 174, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 116, 101, 109, 112, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39, 32, 65, 78, 68, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 116, 101, 115, 116, 40, 37, 81, 44, 32, 115, 113, 108, 44, 32, 116, 121, 112, 101, 44, 32, 110, 97, 109, 101, 44, 32, 49, 44, 32, 37, 81, 44, 32, 37, 100, 41, 61, 78, 85, 76, 76, 32], relocs: &[] },
     // .str.1255
-    Global { size: 41, init: &[83, 69, 76, 69, 67, 84, 32, 115, 113, 108, 105, 116, 101, 95, 102, 97, 105, 108, 40, 37, 81, 44, 32, 49, 41, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
+    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 37, 115, 32, 114, 111, 119, 105, 100, 32, 97, 108, 105, 97, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.1256
-    Global { size: 5, init: &[37, 46, 42, 115], relocs: &[] },
+    Global { size: 41, init: &[83, 69, 76, 69, 67, 84, 32, 115, 113, 108, 105, 116, 101, 95, 102, 97, 105, 108, 40, 37, 81, 44, 32, 49, 41, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
     // .str.1257
-    Global { size: 14, init: &[118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 5, init: &[37, 46, 42, 115], relocs: &[] },
     // .str.1258
-    Global { size: 18, init: &[114, 101, 110, 97, 109, 101, 32, 99, 111, 108, 117, 109, 110, 115, 32, 111, 102], relocs: &[] },
+    Global { size: 14, init: &[118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1259
-    Global { size: 17, init: &[100, 114, 111, 112, 32, 99, 111, 108, 117, 109, 110, 32, 102, 114, 111, 109], relocs: &[] },
+    Global { size: 18, init: &[114, 101, 110, 97, 109, 101, 32, 99, 111, 108, 117, 109, 110, 115, 32, 111, 102], relocs: &[] },
     // .str.1260
-    Global { size: 20, init: &[101, 100, 105, 116, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115, 32, 111, 102], relocs: &[] },
+    Global { size: 17, init: &[100, 114, 111, 112, 32, 99, 111, 108, 117, 109, 110, 32, 102, 114, 111, 109], relocs: &[] },
     // .str.1261
-    Global { size: 18, init: &[99, 97, 110, 110, 111, 116, 32, 37, 115, 32, 37, 115, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 20, init: &[101, 100, 105, 116, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115, 32, 111, 102], relocs: &[] },
     // .str.1262
-    Global { size: 147, init: &[85, 80, 68, 65, 84, 69, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 115, 113, 108, 32, 61, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 113, 117, 111, 116, 101, 102, 105, 120, 40, 37, 81, 44, 32, 115, 113, 108, 41, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39], relocs: &[] },
+    Global { size: 18, init: &[99, 97, 110, 110, 111, 116, 32, 37, 115, 32, 37, 115, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.1263
-    Global { size: 151, init: &[85, 80, 68, 65, 84, 69, 32, 116, 101, 109, 112, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 115, 113, 108, 32, 61, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 113, 117, 111, 116, 101, 102, 105, 120, 40, 39, 116, 101, 109, 112, 39, 44, 32, 115, 113, 108, 41, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39], relocs: &[] },
+    Global { size: 147, init: &[85, 80, 68, 65, 84, 69, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 115, 113, 108, 32, 61, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 113, 117, 111, 116, 101, 102, 105, 120, 40, 37, 81, 44, 32, 115, 113, 108, 41, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39], relocs: &[] },
     // .str.1264
-    Global { size: 43, init: &[83, 69, 76, 69, 67, 84, 32, 116, 121, 112, 101, 111, 102, 40, 34, 37, 119, 34, 41, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
+    Global { size: 151, init: &[85, 80, 68, 65, 84, 69, 32, 116, 101, 109, 112, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 115, 113, 108, 32, 61, 32, 115, 113, 108, 105, 116, 101, 95, 114, 101, 110, 97, 109, 101, 95, 113, 117, 111, 116, 101, 102, 105, 120, 40, 39, 116, 101, 109, 112, 39, 44, 32, 115, 113, 108, 41, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 88, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 88, 39, 32, 65, 78, 68, 32, 115, 113, 108, 32, 78, 79, 84, 32, 76, 73, 75, 69, 32, 39, 99, 114, 101, 97, 116, 101, 32, 118, 105, 114, 116, 117, 97, 108, 37, 37, 39], relocs: &[] },
     // .str.1265
-    Global { size: 8, init: &[67, 82, 69, 65, 84, 69, 32], relocs: &[] },
+    Global { size: 43, init: &[83, 69, 76, 69, 67, 84, 32, 116, 121, 112, 101, 111, 102, 40, 34, 37, 119, 34, 41, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
     // .str.1266
-    Global { size: 8, init: &[105, 110, 32, 86, 73, 69, 87], relocs: &[] },
+    Global { size: 8, init: &[67, 82, 69, 65, 84, 69, 32], relocs: &[] },
     // .str.1267
-    Global { size: 8, init: &[111, 102, 32, 86, 73, 69, 87], relocs: &[] },
+    Global { size: 8, init: &[105, 110, 32, 86, 73, 69, 87], relocs: &[] },
     // .str.1268
-    Global { size: 15, init: &[119, 105, 116, 104, 105, 110, 32, 84, 82, 73, 71, 71, 69, 82], relocs: &[] },
+    Global { size: 8, init: &[111, 102, 32, 86, 73, 69, 87], relocs: &[] },
     // .str.1269
-    Global { size: 37, init: &[99, 97, 110, 110, 111, 116, 32, 114, 101, 110, 97, 109, 101, 32, 37, 115, 32, 98, 101, 99, 97, 117, 115, 101, 32, 105, 116, 32, 37, 115, 32, 37, 115, 32, 37, 115], relocs: &[] },
+    Global { size: 15, init: &[119, 105, 116, 104, 105, 110, 32, 84, 82, 73, 71, 71, 69, 82], relocs: &[] },
     // .str.1270
-    Global { size: 31, init: &[112, 97, 114, 116, 105, 99, 105, 112, 97, 116, 101, 115, 32, 105, 110, 32, 97, 32, 78, 65, 84, 85, 82, 65, 76, 32, 74, 79, 73, 78], relocs: &[] },
+    Global { size: 37, init: &[99, 97, 110, 110, 111, 116, 32, 114, 101, 110, 97, 109, 101, 32, 37, 115, 32, 98, 101, 99, 97, 117, 115, 101, 32, 105, 116, 32, 37, 115, 32, 37, 115, 32, 37, 115], relocs: &[] },
     // .str.1271
-    Global { size: 26, init: &[97, 112, 112, 101, 97, 114, 115, 32, 105, 110, 32, 97, 32, 85, 83, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
+    Global { size: 31, init: &[112, 97, 114, 116, 105, 99, 105, 112, 97, 116, 101, 115, 32, 105, 110, 32, 97, 32, 78, 65, 84, 85, 82, 65, 76, 32, 74, 79, 73, 78], relocs: &[] },
     // .str.1272
-    Global { size: 6, init: &[34, 37, 119, 34, 32], relocs: &[] },
+    Global { size: 26, init: &[97, 112, 112, 101, 97, 114, 115, 32, 105, 110, 32, 97, 32, 85, 83, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
     // .str.1273
-    Global { size: 5, init: &[37, 81, 37, 115], relocs: &[] },
+    Global { size: 6, init: &[34, 37, 119, 34, 32], relocs: &[] },
     // .str.1274
-    Global { size: 23, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 37, 115, 32, 37, 115, 37, 115, 37, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 5, init: &[37, 81, 37, 115], relocs: &[] },
     // .str.1275
-    Global { size: 7, init: &[37, 46, 42, 115, 37, 115], relocs: &[] },
+    Global { size: 23, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 37, 115, 32, 37, 115, 37, 115, 37, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.1276
-    Global { size: 34, init: &[99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 100, 114, 111, 112, 112, 101, 100, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 7, init: &[37, 46, 42, 115, 37, 115], relocs: &[] },
     // .str.1277
-    Global { size: 72, init: &[99, 97, 110, 110, 111, 116, 32, 100, 114, 111, 112, 32, 102, 111, 114, 101, 105, 103, 110, 32, 107, 101, 121, 32, 37, 115, 58, 32, 100, 101, 102, 101, 114, 114, 101, 100, 32, 102, 111, 114, 101, 105, 103, 110, 32, 107, 101, 121, 32, 118, 105, 111, 108, 97, 116, 105, 111, 110, 115, 32, 97, 114, 101, 32, 112, 101, 110, 100, 105, 110, 103], relocs: &[] },
+    Global { size: 34, init: &[99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 100, 114, 111, 112, 112, 101, 100, 58, 32, 37, 115], relocs: &[] },
     // .str.1278
-    Global { size: 23, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 72, init: &[99, 97, 110, 110, 111, 116, 32, 100, 114, 111, 112, 32, 102, 111, 114, 101, 105, 103, 110, 32, 107, 101, 121, 32, 37, 115, 58, 32, 100, 101, 102, 101, 114, 114, 101, 100, 32, 102, 111, 114, 101, 105, 103, 110, 32, 107, 101, 121, 32, 118, 105, 111, 108, 97, 116, 105, 111, 110, 115, 32, 97, 114, 101, 32, 112, 101, 110, 100, 105, 110, 103], relocs: &[] },
     // .str.1279
-    Global { size: 9, init: &[37, 46, 42, 115, 37, 115, 37, 115], relocs: &[] },
+    Global { size: 23, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 58, 32, 37, 115], relocs: &[] },
     // .str.1280
-    Global { size: 2, init: &[44], relocs: &[] },
+    Global { size: 9, init: &[37, 46, 42, 115, 37, 115, 37, 115], relocs: &[] },
     // .str.1281
-    Global { size: 6, init: &[32, 37, 115, 37, 115], relocs: &[] },
+    Global { size: 2, init: &[44], relocs: &[] },
     // .str.1282
-    Global { size: 13, init: &[116, 98, 108, 44, 105, 100, 120, 44, 115, 116, 97, 116], relocs: &[] },
+    Global { size: 6, init: &[32, 37, 115, 37, 115], relocs: &[] },
     // .str.1283
-    Global { size: 13, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52], relocs: &[] },
+    Global { size: 13, init: &[116, 98, 108, 44, 105, 100, 120, 44, 115, 116, 97, 116], relocs: &[] },
     // .str.1284
-    Global { size: 28, init: &[116, 98, 108, 44, 105, 100, 120, 44, 110, 101, 113, 44, 110, 108, 116, 44, 110, 100, 108, 116, 44, 115, 97, 109, 112, 108, 101], relocs: &[] },
+    Global { size: 13, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52], relocs: &[] },
     // .str.1285
-    Global { size: 13, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 51], relocs: &[] },
+    Global { size: 28, init: &[116, 98, 108, 44, 105, 100, 120, 44, 110, 101, 113, 44, 110, 108, 116, 44, 110, 100, 108, 116, 44, 115, 97, 109, 112, 108, 101], relocs: &[] },
     // .str.1286
-    Global { size: 23, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 37, 115, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 13, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 51], relocs: &[] },
     // .str.1287
-    Global { size: 30, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 115, 32, 87, 72, 69, 82, 69, 32, 37, 115, 61, 37, 81], relocs: &[] },
+    Global { size: 23, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 37, 115, 40, 37, 115, 41], relocs: &[] },
     // .str.1288
-    Global { size: 18, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 115], relocs: &[] },
+    Global { size: 30, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 115, 32, 87, 72, 69, 82, 69, 32, 37, 115, 61, 37, 81], relocs: &[] },
     // .str.1289
-    Global { size: 10, init: &[115, 113, 108, 105, 116, 101, 92, 95, 37], relocs: &[] },
+    Global { size: 18, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 115], relocs: &[] },
     // .str.1290
+    Global { size: 10, init: &[115, 113, 108, 105, 116, 101, 92, 95, 37], relocs: &[] },
+    // .str.1291
     Global { size: 19, init: &[65, 110, 97, 108, 121, 115, 105, 115, 32, 102, 111, 114, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // statInitFuncdef
     Global { size: 72, init: &[4, 0, 0, 0, 1], relocs: &[Reloc { off: 24, to: Target::Func(f::statInit), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_stat_init), add: 0 }] },
     // statPushFuncdef
     Global { size: 72, init: &[3, 0, 0, 0, 1], relocs: &[Reloc { off: 24, to: Target::Func(f::statPush), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_stat_push), add: 0 }] },
-    // .str.1291
-    Global { size: 4, init: &[66, 66, 66], relocs: &[] },
     // .str.1292
-    Global { size: 10, init: &[115, 116, 97, 116, 95, 105, 110, 105, 116], relocs: &[] },
+    Global { size: 4, init: &[66, 66, 66], relocs: &[] },
     // .str.1293
-    Global { size: 12, init: &[37, 115, 46, 101, 120, 112, 114, 40, 37, 100, 41], relocs: &[] },
+    Global { size: 10, init: &[115, 116, 97, 116, 95, 105, 110, 105, 116], relocs: &[] },
     // .str.1294
+    Global { size: 12, init: &[37, 115, 46, 101, 120, 112, 114, 40, 37, 100, 41], relocs: &[] },
+    // .str.1295
     Global { size: 10, init: &[115, 116, 97, 116, 95, 112, 117, 115, 104], relocs: &[] },
     // statGetFuncdef
     Global { size: 72, init: &[2, 0, 0, 0, 1], relocs: &[Reloc { off: 24, to: Target::Func(f::statGet), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_stat_get), add: 0 }] },
-    // .str.1295
-    Global { size: 9, init: &[115, 116, 97, 116, 95, 103, 101, 116], relocs: &[] },
     // .str.1296
-    Global { size: 5, init: &[37, 108, 108, 117], relocs: &[] },
+    Global { size: 9, init: &[115, 116, 97, 116, 95, 103, 101, 116], relocs: &[] },
     // .str.1297
-    Global { size: 6, init: &[32, 37, 108, 108, 117], relocs: &[] },
+    Global { size: 5, init: &[37, 108, 108, 117], relocs: &[] },
     // .str.1298
-    Global { size: 6, init: &[37, 108, 108, 117, 32], relocs: &[] },
+    Global { size: 6, init: &[32, 37, 108, 108, 117], relocs: &[] },
     // .str.1299
-    Global { size: 11, init: &[117, 110, 111, 114, 100, 101, 114, 101, 100, 42], relocs: &[] },
+    Global { size: 6, init: &[37, 108, 108, 117, 32], relocs: &[] },
     // .str.1300
-    Global { size: 10, init: &[115, 122, 61, 91, 48, 45, 57, 93, 42], relocs: &[] },
+    Global { size: 11, init: &[117, 110, 111, 114, 100, 101, 114, 101, 100, 42], relocs: &[] },
     // .str.1301
-    Global { size: 12, init: &[110, 111, 115, 107, 105, 112, 115, 99, 97, 110, 42], relocs: &[] },
+    Global { size: 10, init: &[115, 122, 61, 91, 48, 45, 57, 93, 42], relocs: &[] },
     // .str.1302
-    Global { size: 69, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 105, 100, 120, 32, 67, 79, 76, 76, 65, 84, 69, 32, 110, 111, 99, 97, 115, 101], relocs: &[] },
+    Global { size: 12, init: &[110, 111, 115, 107, 105, 112, 115, 99, 97, 110, 42], relocs: &[] },
     // .str.1303
-    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 110, 101, 113, 44, 110, 108, 116, 44, 110, 100, 108, 116, 44, 115, 97, 109, 112, 108, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52], relocs: &[] },
+    Global { size: 69, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 105, 100, 120, 32, 67, 79, 76, 76, 65, 84, 69, 32, 110, 111, 99, 97, 115, 101], relocs: &[] },
     // .str.1304
-    Global { size: 21, init: &[110, 111, 32, 115, 117, 99, 104, 32, 100, 97, 116, 97, 98, 97, 115, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 110, 101, 113, 44, 110, 108, 116, 44, 110, 100, 108, 116, 44, 115, 97, 109, 112, 108, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 52], relocs: &[] },
     // .str.1305
-    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 100, 101, 116, 97, 99, 104, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 21, init: &[110, 111, 32, 115, 117, 99, 104, 32, 100, 97, 116, 97, 98, 97, 115, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1306
-    Global { size: 22, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115, 32, 105, 115, 32, 108, 111, 99, 107, 101, 100], relocs: &[] },
+    Global { size: 26, init: &[99, 97, 110, 110, 111, 116, 32, 100, 101, 116, 97, 99, 104, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
     // .str.1307
-    Global { size: 3, init: &[120], relocs: &[] },
+    Global { size: 22, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115, 32, 105, 115, 32, 108, 111, 99, 107, 101, 100], relocs: &[] },
     // .str.1308
-    Global { size: 37, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 97, 116, 116, 97, 99, 104, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 115, 32, 45, 32, 109, 97, 120, 32, 37, 100], relocs: &[] },
+    Global { size: 3, init: &[120], relocs: &[] },
     // .str.1309
-    Global { size: 30, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115, 32, 105, 115, 32, 97, 108, 114, 101, 97, 100, 121, 32, 105, 110, 32, 117, 115, 101], relocs: &[] },
+    Global { size: 37, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 97, 116, 116, 97, 99, 104, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 115, 32, 45, 32, 109, 97, 120, 32, 37, 100], relocs: &[] },
     // .str.1310
-    Global { size: 29, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 105, 115, 32, 97, 108, 114, 101, 97, 100, 121, 32, 97, 116, 116, 97, 99, 104, 101, 100], relocs: &[] },
+    Global { size: 30, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115, 32, 105, 115, 32, 97, 108, 114, 101, 97, 100, 121, 32, 105, 110, 32, 117, 115, 101], relocs: &[] },
     // .str.1311
-    Global { size: 28, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 111, 112, 101, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 29, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 105, 115, 32, 97, 108, 114, 101, 97, 100, 121, 32, 97, 116, 116, 97, 99, 104, 101, 100], relocs: &[] },
     // .str.1312
-    Global { size: 24, init: &[37, 115, 32, 99, 97, 110, 110, 111, 116, 32, 117, 115, 101, 32, 118, 97, 114, 105, 97, 98, 108, 101, 115], relocs: &[] },
+    Global { size: 28, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 111, 112, 101, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1313
-    Global { size: 46, init: &[37, 115, 32, 37, 84, 32, 99, 97, 110, 110, 111, 116, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 111, 98, 106, 101, 99, 116, 115, 32, 105, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 24, init: &[37, 115, 32, 99, 97, 110, 110, 111, 116, 32, 117, 115, 101, 32, 118, 97, 114, 105, 97, 98, 108, 101, 115], relocs: &[] },
     // .str.1314
-    Global { size: 23, init: &[97, 117, 116, 104, 111, 114, 105, 122, 101, 114, 32, 109, 97, 108, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 46, init: &[37, 115, 32, 37, 84, 32, 99, 97, 110, 110, 111, 116, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 111, 98, 106, 101, 99, 116, 115, 32, 105, 110, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 37, 115], relocs: &[] },
     // .str.1315
-    Global { size: 15, init: &[110, 111, 116, 32, 97, 117, 116, 104, 111, 114, 105, 122, 101, 100], relocs: &[] },
+    Global { size: 23, init: &[97, 117, 116, 104, 111, 114, 105, 122, 101, 114, 32, 109, 97, 108, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
     // .str.1316
-    Global { size: 52, init: &[103, 101, 110, 101, 114, 97, 116, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 112, 97, 114, 116, 32, 111, 102, 32, 116, 104, 101, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
+    Global { size: 15, init: &[110, 111, 116, 32, 97, 117, 116, 104, 111, 114, 105, 122, 101, 100], relocs: &[] },
     // .str.1317
-    Global { size: 4, init: &[10, 32, 32], relocs: &[] },
+    Global { size: 52, init: &[103, 101, 110, 101, 114, 97, 116, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 112, 97, 114, 116, 32, 111, 102, 32, 116, 104, 101, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
     // .str.1318
-    Global { size: 5, init: &[44, 10, 32, 32], relocs: &[] },
+    Global { size: 4, init: &[10, 32, 32], relocs: &[] },
     // .str.1319
-    Global { size: 3, init: &[10, 41], relocs: &[] },
+    Global { size: 5, init: &[44, 10, 32, 32], relocs: &[] },
     // .str.1320
-    Global { size: 14, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32], relocs: &[] },
+    Global { size: 3, init: &[10, 41], relocs: &[] },
     // .str.1321
-    Global { size: 6, init: &[32, 84, 69, 88, 84], relocs: &[] },
+    Global { size: 14, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32], relocs: &[] },
     // .str.1322
-    Global { size: 5, init: &[32, 78, 85, 77], relocs: &[] },
+    Global { size: 6, init: &[32, 84, 69, 88, 84], relocs: &[] },
     // .str.1323
-    Global { size: 5, init: &[32, 73, 78, 84], relocs: &[] },
+    Global { size: 5, init: &[32, 78, 85, 77], relocs: &[] },
     // .str.1324
-    Global { size: 6, init: &[32, 82, 69, 65, 76], relocs: &[] },
+    Global { size: 5, init: &[32, 73, 78, 84], relocs: &[] },
     // .str.1325
-    Global { size: 30, init: &[118, 105, 101, 119, 32, 37, 115, 32, 105, 115, 32, 99, 105, 114, 99, 117, 108, 97, 114, 108, 121, 32, 100, 101, 102, 105, 110, 101, 100], relocs: &[] },
+    Global { size: 6, init: &[32, 82, 69, 65, 76], relocs: &[] },
     // .str.1326
-    Global { size: 14, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 37, 100], relocs: &[] },
+    Global { size: 30, init: &[118, 105, 101, 119, 32, 37, 115, 32, 105, 115, 32, 99, 105, 114, 99, 117, 108, 97, 114, 108, 121, 32, 100, 101, 102, 105, 110, 101, 100], relocs: &[] },
     // .str.1327
-    Global { size: 15, init: &[99, 111, 114, 114, 117, 112, 116, 32, 115, 99, 104, 101, 109, 97], relocs: &[] },
+    Global { size: 14, init: &[115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 37, 100], relocs: &[] },
     // .str.1328
-    Global { size: 67, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 114, 111, 111, 116, 112, 97, 103, 101, 61, 37, 100, 32, 87, 72, 69, 82, 69, 32, 35, 37, 100, 32, 65, 78, 68, 32, 114, 111, 111, 116, 112, 97, 103, 101, 61, 35, 37, 100], relocs: &[] },
+    Global { size: 15, init: &[99, 111, 114, 114, 117, 112, 116, 32, 115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1329
-    Global { size: 33, init: &[117, 110, 115, 97, 102, 101, 32, 117, 115, 101, 32, 111, 102, 32, 118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 67, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114, 32, 83, 69, 84, 32, 114, 111, 111, 116, 112, 97, 103, 101, 61, 37, 100, 32, 87, 72, 69, 82, 69, 32, 35, 37, 100, 32, 65, 78, 68, 32, 114, 111, 111, 116, 112, 97, 103, 101, 61, 35, 37, 100], relocs: &[] },
     // .str.1330
-    Global { size: 33, init: &[76, 73, 75, 69, 32, 111, 114, 32, 71, 76, 79, 66, 32, 112, 97, 116, 116, 101, 114, 110, 32, 116, 111, 111, 32, 99, 111, 109, 112, 108, 101, 120], relocs: &[] },
+    Global { size: 33, init: &[117, 110, 115, 97, 102, 101, 32, 117, 115, 101, 32, 111, 102, 32, 118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.1331
-    Global { size: 45, init: &[69, 83, 67, 65, 80, 69, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 115, 105, 110, 103, 108, 101, 32, 99, 104, 97, 114, 97, 99, 116, 101, 114], relocs: &[] },
+    Global { size: 33, init: &[76, 73, 75, 69, 32, 111, 114, 32, 71, 76, 79, 66, 32, 112, 97, 116, 116, 101, 114, 110, 32, 116, 111, 111, 32, 99, 111, 109, 112, 108, 101, 120], relocs: &[] },
     // .str.1332
-    Global { size: 17, init: &[105, 110, 116, 101, 103, 101, 114, 32, 111, 118, 101, 114, 102, 108, 111, 119], relocs: &[] },
+    Global { size: 45, init: &[69, 83, 67, 65, 80, 69, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 115, 105, 110, 103, 108, 101, 32, 99, 104, 97, 114, 97, 99, 116, 101, 114], relocs: &[] },
     // .str.1333
-    Global { size: 7, init: &[37, 35, 33, 46, 42, 102], relocs: &[] },
+    Global { size: 17, init: &[105, 110, 116, 101, 103, 101, 114, 32, 111, 118, 101, 114, 102, 108, 111, 119], relocs: &[] },
     // .str.1334
-    Global { size: 23, init: &[105, 110, 118, 97, 108, 105, 100, 32, 85, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101], relocs: &[] },
+    Global { size: 7, init: &[37, 35, 33, 46, 42, 102], relocs: &[] },
     // .str.1335
-    Global { size: 59, init: &[116, 104, 101, 32, 102, 114, 97, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 98, 101, 116, 119, 101, 101, 110, 32, 48, 46, 48, 32, 97, 110, 100, 32, 37, 46, 49, 102], relocs: &[] },
+    Global { size: 23, init: &[105, 110, 118, 97, 108, 105, 100, 32, 85, 110, 105, 99, 111, 100, 101, 32, 101, 115, 99, 97, 112, 101], relocs: &[] },
     // .str.1336
-    Global { size: 66, init: &[116, 104, 101, 32, 102, 114, 97, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 116, 104, 101, 32, 115, 97, 109, 101, 32, 102, 111, 114, 32, 97, 108, 108, 32, 105, 110, 112, 117, 116, 32, 114, 111, 119, 115], relocs: &[] },
+    Global { size: 59, init: &[116, 104, 101, 32, 102, 114, 97, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 98, 101, 116, 119, 101, 101, 110, 32, 48, 46, 48, 32, 97, 110, 100, 32, 37, 46, 49, 102], relocs: &[] },
     // .str.1337
-    Global { size: 30, init: &[105, 110, 112, 117, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 110, 117, 109, 101, 114, 105, 99], relocs: &[] },
+    Global { size: 66, init: &[116, 104, 101, 32, 102, 114, 97, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 116, 104, 101, 32, 115, 97, 109, 101, 32, 102, 111, 114, 32, 97, 108, 108, 32, 105, 110, 112, 117, 116, 32, 114, 111, 119, 115], relocs: &[] },
     // .str.1338
-    Global { size: 19, init: &[73, 110, 102, 32, 105, 110, 112, 117, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41], relocs: &[] },
+    Global { size: 30, init: &[105, 110, 112, 117, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41, 32, 105, 115, 32, 110, 111, 116, 32, 110, 117, 109, 101, 114, 105, 99], relocs: &[] },
     // .str.1339
+    Global { size: 19, init: &[73, 110, 102, 32, 105, 110, 112, 117, 116, 32, 116, 111, 32, 37, 37, 115, 40, 41], relocs: &[] },
+    // .str.1340
     Global { size: 8, init: &[78, 85, 77, 69, 82, 73, 67], relocs: &[] },
     // pragCName
-    Global { size: 456, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_id), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_table), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_from), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_to), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_on_update), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_on_delete), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_match), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_cid), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_notnull), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_dflt_value), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_pk), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_hidden), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_builtin), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_enc), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_narg), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_flags), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_schema), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_ncol), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_wr), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_strict), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_seqno), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_cid), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_desc), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_coll), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_key), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_unique), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_origin_7a40cb), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_partial), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_tbl), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_idx), add: 0 }, Reloc { off: 320, to: Target::Global(g::STR_wdth), add: 0 }, Reloc { off: 328, to: Target::Global(g::STR_hght), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_flgs), add: 0 }, Reloc { off: 344, to: Target::Global(g::STR_table), add: 0 }, Reloc { off: 352, to: Target::Global(g::STR_rowid_994dfa), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_parent_b4a4e5), add: 0 }, Reloc { off: 368, to: Target::Global(g::STR_fkid), add: 0 }, Reloc { off: 376, to: Target::Global(g::STR_busy), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_log), add: 0 }, Reloc { off: 392, to: Target::Global(g::STR_checkpointed), add: 0 }, Reloc { off: 400, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 416, to: Target::Global(g::STR_file_99cbaf), add: 0 }, Reloc { off: 424, to: Target::Global(g::STR_database), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_status), add: 0 }, Reloc { off: 440, to: Target::Global(g::STR_cache_size), add: 0 }, Reloc { off: 448, to: Target::Global(g::STR_timeout), add: 0 }] },
-    // .str.1340
-    Global { size: 4, init: &[115, 101, 113], relocs: &[] },
+    Global { size: 456, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_id), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_table), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_from), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_to), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_on_update), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_on_delete), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_match), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_cid), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_notnull), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_dflt_value), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_pk), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_hidden), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_builtin), add: 0 }, Reloc { off: 136, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 144, to: Target::Global(g::STR_enc), add: 0 }, Reloc { off: 152, to: Target::Global(g::STR_narg), add: 0 }, Reloc { off: 160, to: Target::Global(g::STR_flags), add: 0 }, Reloc { off: 168, to: Target::Global(g::STR_schema), add: 0 }, Reloc { off: 176, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 184, to: Target::Global(g::STR_type), add: 0 }, Reloc { off: 192, to: Target::Global(g::STR_ncol), add: 0 }, Reloc { off: 200, to: Target::Global(g::STR_wr), add: 0 }, Reloc { off: 208, to: Target::Global(g::STR_strict), add: 0 }, Reloc { off: 216, to: Target::Global(g::STR_seqno), add: 0 }, Reloc { off: 224, to: Target::Global(g::STR_cid), add: 0 }, Reloc { off: 232, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 240, to: Target::Global(g::STR_desc), add: 0 }, Reloc { off: 248, to: Target::Global(g::STR_coll), add: 0 }, Reloc { off: 256, to: Target::Global(g::STR_key), add: 0 }, Reloc { off: 264, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 272, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 280, to: Target::Global(g::STR_unique), add: 0 }, Reloc { off: 288, to: Target::Global(g::STR_origin_ab9f4b), add: 0 }, Reloc { off: 296, to: Target::Global(g::STR_partial), add: 0 }, Reloc { off: 304, to: Target::Global(g::STR_tbl), add: 0 }, Reloc { off: 312, to: Target::Global(g::STR_idx), add: 0 }, Reloc { off: 320, to: Target::Global(g::STR_wdth), add: 0 }, Reloc { off: 328, to: Target::Global(g::STR_hght), add: 0 }, Reloc { off: 336, to: Target::Global(g::STR_flgs), add: 0 }, Reloc { off: 344, to: Target::Global(g::STR_table), add: 0 }, Reloc { off: 352, to: Target::Global(g::STR_rowid_994dfa), add: 0 }, Reloc { off: 360, to: Target::Global(g::STR_parent_b5f24e), add: 0 }, Reloc { off: 368, to: Target::Global(g::STR_fkid), add: 0 }, Reloc { off: 376, to: Target::Global(g::STR_busy), add: 0 }, Reloc { off: 384, to: Target::Global(g::STR_log), add: 0 }, Reloc { off: 392, to: Target::Global(g::STR_checkpointed), add: 0 }, Reloc { off: 400, to: Target::Global(g::STR_seq), add: 0 }, Reloc { off: 408, to: Target::Global(g::STR_name), add: 0 }, Reloc { off: 416, to: Target::Global(g::STR_file_73d15a), add: 0 }, Reloc { off: 424, to: Target::Global(g::STR_database), add: 0 }, Reloc { off: 432, to: Target::Global(g::STR_status), add: 0 }, Reloc { off: 440, to: Target::Global(g::STR_cache_size), add: 0 }, Reloc { off: 448, to: Target::Global(g::STR_timeout), add: 0 }] },
     // .str.1341
-    Global { size: 5, init: &[102, 114, 111, 109], relocs: &[] },
+    Global { size: 4, init: &[115, 101, 113], relocs: &[] },
     // .str.1342
-    Global { size: 3, init: &[116, 111], relocs: &[] },
+    Global { size: 5, init: &[102, 114, 111, 109], relocs: &[] },
     // .str.1343
-    Global { size: 10, init: &[111, 110, 95, 117, 112, 100, 97, 116, 101], relocs: &[] },
+    Global { size: 3, init: &[116, 111], relocs: &[] },
     // .str.1344
-    Global { size: 10, init: &[111, 110, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
+    Global { size: 10, init: &[111, 110, 95, 117, 112, 100, 97, 116, 101], relocs: &[] },
     // .str.1345
-    Global { size: 4, init: &[99, 105, 100], relocs: &[] },
+    Global { size: 10, init: &[111, 110, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
     // .str.1346
-    Global { size: 5, init: &[110, 97, 109, 101], relocs: &[] },
+    Global { size: 4, init: &[99, 105, 100], relocs: &[] },
     // .str.1347
-    Global { size: 5, init: &[116, 121, 112, 101], relocs: &[] },
+    Global { size: 5, init: &[110, 97, 109, 101], relocs: &[] },
     // .str.1348
-    Global { size: 8, init: &[110, 111, 116, 110, 117, 108, 108], relocs: &[] },
+    Global { size: 5, init: &[116, 121, 112, 101], relocs: &[] },
     // .str.1349
-    Global { size: 11, init: &[100, 102, 108, 116, 95, 118, 97, 108, 117, 101], relocs: &[] },
+    Global { size: 8, init: &[110, 111, 116, 110, 117, 108, 108], relocs: &[] },
     // .str.1350
-    Global { size: 7, init: &[104, 105, 100, 100, 101, 110], relocs: &[] },
+    Global { size: 11, init: &[100, 102, 108, 116, 95, 118, 97, 108, 117, 101], relocs: &[] },
     // .str.1351
-    Global { size: 8, init: &[98, 117, 105, 108, 116, 105, 110], relocs: &[] },
+    Global { size: 7, init: &[104, 105, 100, 100, 101, 110], relocs: &[] },
     // .str.1352
-    Global { size: 4, init: &[101, 110, 99], relocs: &[] },
+    Global { size: 8, init: &[98, 117, 105, 108, 116, 105, 110], relocs: &[] },
     // .str.1353
-    Global { size: 5, init: &[110, 97, 114, 103], relocs: &[] },
+    Global { size: 4, init: &[101, 110, 99], relocs: &[] },
     // .str.1354
-    Global { size: 6, init: &[102, 108, 97, 103, 115], relocs: &[] },
+    Global { size: 5, init: &[110, 97, 114, 103], relocs: &[] },
     // .str.1355
-    Global { size: 7, init: &[115, 99, 104, 101, 109, 97], relocs: &[] },
+    Global { size: 6, init: &[102, 108, 97, 103, 115], relocs: &[] },
     // .str.1356
-    Global { size: 5, init: &[110, 99, 111, 108], relocs: &[] },
+    Global { size: 7, init: &[115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1357
-    Global { size: 3, init: &[119, 114], relocs: &[] },
+    Global { size: 5, init: &[110, 99, 111, 108], relocs: &[] },
     // .str.1358
-    Global { size: 7, init: &[115, 116, 114, 105, 99, 116], relocs: &[] },
+    Global { size: 3, init: &[119, 114], relocs: &[] },
     // .str.1359
-    Global { size: 6, init: &[115, 101, 113, 110, 111], relocs: &[] },
+    Global { size: 7, init: &[115, 116, 114, 105, 99, 116], relocs: &[] },
     // .str.1360
-    Global { size: 5, init: &[100, 101, 115, 99], relocs: &[] },
+    Global { size: 6, init: &[115, 101, 113, 110, 111], relocs: &[] },
     // .str.1361
-    Global { size: 5, init: &[99, 111, 108, 108], relocs: &[] },
+    Global { size: 5, init: &[100, 101, 115, 99], relocs: &[] },
     // .str.1362
-    Global { size: 4, init: &[107, 101, 121], relocs: &[] },
+    Global { size: 5, init: &[99, 111, 108, 108], relocs: &[] },
     // .str.1363
-    Global { size: 7, init: &[117, 110, 105, 113, 117, 101], relocs: &[] },
+    Global { size: 4, init: &[107, 101, 121], relocs: &[] },
     // .str.1364
-    Global { size: 7, init: &[111, 114, 105, 103, 105, 110], relocs: &[] },
+    Global { size: 7, init: &[117, 110, 105, 113, 117, 101], relocs: &[] },
     // .str.1365
-    Global { size: 8, init: &[112, 97, 114, 116, 105, 97, 108], relocs: &[] },
+    Global { size: 7, init: &[111, 114, 105, 103, 105, 110], relocs: &[] },
     // .str.1366
-    Global { size: 5, init: &[119, 100, 116, 104], relocs: &[] },
+    Global { size: 8, init: &[112, 97, 114, 116, 105, 97, 108], relocs: &[] },
     // .str.1367
-    Global { size: 5, init: &[104, 103, 104, 116], relocs: &[] },
+    Global { size: 5, init: &[119, 100, 116, 104], relocs: &[] },
     // .str.1368
-    Global { size: 5, init: &[102, 108, 103, 115], relocs: &[] },
+    Global { size: 5, init: &[104, 103, 104, 116], relocs: &[] },
     // .str.1369
-    Global { size: 5, init: &[102, 107, 105, 100], relocs: &[] },
+    Global { size: 5, init: &[102, 108, 103, 115], relocs: &[] },
     // .str.1370
-    Global { size: 5, init: &[98, 117, 115, 121], relocs: &[] },
+    Global { size: 5, init: &[102, 107, 105, 100], relocs: &[] },
     // .str.1371
-    Global { size: 13, init: &[99, 104, 101, 99, 107, 112, 111, 105, 110, 116, 101, 100], relocs: &[] },
+    Global { size: 5, init: &[98, 117, 115, 121], relocs: &[] },
     // .str.1372
-    Global { size: 5, init: &[102, 105, 108, 101], relocs: &[] },
+    Global { size: 13, init: &[99, 104, 101, 99, 107, 112, 111, 105, 110, 116, 101, 100], relocs: &[] },
     // .str.1373
-    Global { size: 9, init: &[100, 97, 116, 97, 98, 97, 115, 101], relocs: &[] },
+    Global { size: 5, init: &[102, 105, 108, 101], relocs: &[] },
     // .str.1374
-    Global { size: 7, init: &[115, 116, 97, 116, 117, 115], relocs: &[] },
+    Global { size: 9, init: &[100, 97, 116, 97, 98, 97, 115, 101], relocs: &[] },
     // .str.1375
-    Global { size: 11, init: &[99, 97, 99, 104, 101, 95, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 7, init: &[115, 116, 97, 116, 117, 115], relocs: &[] },
     // .str.1376
-    Global { size: 8, init: &[116, 105, 109, 101, 111, 117, 116], relocs: &[] },
+    Global { size: 11, init: &[99, 97, 99, 104, 101, 95, 115, 105, 122, 101], relocs: &[] },
     // .str.1377
-    Global { size: 12, init: &[105, 110, 99, 114, 101, 109, 101, 110, 116, 97, 108], relocs: &[] },
+    Global { size: 8, init: &[116, 105, 109, 101, 111, 117, 116], relocs: &[] },
     // .str.1378
-    Global { size: 62, init: &[116, 101, 109, 112, 111, 114, 97, 114, 121, 32, 115, 116, 111, 114, 97, 103, 101, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 99, 104, 97, 110, 103, 101, 100, 32, 102, 114, 111, 109, 32, 119, 105, 116, 104, 105, 110, 32, 97, 32, 116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 12, init: &[105, 110, 99, 114, 101, 109, 101, 110, 116, 97, 108], relocs: &[] },
     // .str.1379
-    Global { size: 62, init: &[116, 101, 109, 112, 111, 114, 97, 114, 121, 32, 115, 116, 111, 114, 97, 103, 101, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 99, 104, 97, 110, 103, 101, 100, 32, 119, 104, 105, 108, 101, 32, 97, 32, 98, 97, 99, 107, 117, 112, 32, 105, 115, 32, 114, 117, 110, 110, 105, 110, 103], relocs: &[] },
+    Global { size: 62, init: &[116, 101, 109, 112, 111, 114, 97, 114, 121, 32, 115, 116, 111, 114, 97, 103, 101, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 99, 104, 97, 110, 103, 101, 100, 32, 102, 114, 111, 109, 32, 119, 105, 116, 104, 105, 110, 32, 97, 32, 116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110], relocs: &[] },
     // .str.1380
-    Global { size: 5, init: &[117, 116, 102, 56], relocs: &[] },
+    Global { size: 62, init: &[116, 101, 109, 112, 111, 114, 97, 114, 121, 32, 115, 116, 111, 114, 97, 103, 101, 32, 99, 97, 110, 110, 111, 116, 32, 98, 101, 32, 99, 104, 97, 110, 103, 101, 100, 32, 119, 104, 105, 108, 101, 32, 97, 32, 98, 97, 99, 107, 117, 112, 32, 105, 115, 32, 114, 117, 110, 110, 105, 110, 103], relocs: &[] },
     // .str.1381
-    Global { size: 8, init: &[117, 116, 102, 49, 54, 108, 101], relocs: &[] },
+    Global { size: 5, init: &[117, 116, 102, 56], relocs: &[] },
     // .str.1382
-    Global { size: 8, init: &[117, 116, 102, 49, 54, 98, 101], relocs: &[] },
+    Global { size: 8, init: &[117, 116, 102, 49, 54, 108, 101], relocs: &[] },
     // .str.1383
-    Global { size: 2, init: &[119], relocs: &[] },
+    Global { size: 8, init: &[117, 116, 102, 49, 54, 98, 101], relocs: &[] },
     // .str.1384
-    Global { size: 2, init: &[97], relocs: &[] },
+    Global { size: 2, init: &[119], relocs: &[] },
     // .str.1385
-    Global { size: 7, init: &[115, 105, 115, 115, 105, 105], relocs: &[] },
+    Global { size: 2, init: &[97], relocs: &[] },
     // .str.1386
-    Global { size: 15, init: &[97, 110, 97, 108, 121, 115, 105, 115, 95, 108, 105, 109, 105, 116], relocs: &[] },
+    Global { size: 7, init: &[115, 105, 115, 115, 105, 105], relocs: &[] },
     // .str.1387
-    Global { size: 15, init: &[97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 95, 105, 100], relocs: &[] },
+    Global { size: 15, init: &[97, 110, 97, 108, 121, 115, 105, 115, 95, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1388
-    Global { size: 12, init: &[97, 117, 116, 111, 95, 118, 97, 99, 117, 117, 109], relocs: &[] },
+    Global { size: 15, init: &[97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 95, 105, 100], relocs: &[] },
     // .str.1389
-    Global { size: 16, init: &[97, 117, 116, 111, 109, 97, 116, 105, 99, 95, 105, 110, 100, 101, 120], relocs: &[] },
+    Global { size: 12, init: &[97, 117, 116, 111, 95, 118, 97, 99, 117, 117, 109], relocs: &[] },
     // .str.1390
-    Global { size: 13, init: &[98, 117, 115, 121, 95, 116, 105, 109, 101, 111, 117, 116], relocs: &[] },
+    Global { size: 16, init: &[97, 117, 116, 111, 109, 97, 116, 105, 99, 95, 105, 110, 100, 101, 120], relocs: &[] },
     // .str.1391
-    Global { size: 12, init: &[99, 97, 99, 104, 101, 95, 115, 112, 105, 108, 108], relocs: &[] },
+    Global { size: 13, init: &[98, 117, 115, 121, 95, 116, 105, 109, 101, 111, 117, 116], relocs: &[] },
     // .str.1392
-    Global { size: 20, init: &[99, 97, 115, 101, 95, 115, 101, 110, 115, 105, 116, 105, 118, 101, 95, 108, 105, 107, 101], relocs: &[] },
+    Global { size: 12, init: &[99, 97, 99, 104, 101, 95, 115, 112, 105, 108, 108], relocs: &[] },
     // .str.1393
-    Global { size: 16, init: &[99, 101, 108, 108, 95, 115, 105, 122, 101, 95, 99, 104, 101, 99, 107], relocs: &[] },
+    Global { size: 20, init: &[99, 97, 115, 101, 95, 115, 101, 110, 115, 105, 116, 105, 118, 101, 95, 108, 105, 107, 101], relocs: &[] },
     // .str.1394
-    Global { size: 21, init: &[99, 104, 101, 99, 107, 112, 111, 105, 110, 116, 95, 102, 117, 108, 108, 102, 115, 121, 110, 99], relocs: &[] },
+    Global { size: 16, init: &[99, 101, 108, 108, 95, 115, 105, 122, 101, 95, 99, 104, 101, 99, 107], relocs: &[] },
     // .str.1395
-    Global { size: 15, init: &[99, 111, 108, 108, 97, 116, 105, 111, 110, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 21, init: &[99, 104, 101, 99, 107, 112, 111, 105, 110, 116, 95, 102, 117, 108, 108, 102, 115, 121, 110, 99], relocs: &[] },
     // .str.1396
-    Global { size: 16, init: &[99, 111, 109, 112, 105, 108, 101, 95, 111, 112, 116, 105, 111, 110, 115], relocs: &[] },
+    Global { size: 15, init: &[99, 111, 108, 108, 97, 116, 105, 111, 110, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1397
-    Global { size: 14, init: &[99, 111, 117, 110, 116, 95, 99, 104, 97, 110, 103, 101, 115], relocs: &[] },
+    Global { size: 16, init: &[99, 111, 109, 112, 105, 108, 101, 95, 111, 112, 116, 105, 111, 110, 115], relocs: &[] },
     // .str.1398
-    Global { size: 13, init: &[100, 97, 116, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
+    Global { size: 14, init: &[99, 111, 117, 110, 116, 95, 99, 104, 97, 110, 103, 101, 115], relocs: &[] },
     // .str.1399
-    Global { size: 14, init: &[100, 97, 116, 97, 98, 97, 115, 101, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 13, init: &[100, 97, 116, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
     // .str.1400
-    Global { size: 19, init: &[100, 101, 102, 97, 117, 108, 116, 95, 99, 97, 99, 104, 101, 95, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 14, init: &[100, 97, 116, 97, 98, 97, 115, 101, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1401
-    Global { size: 19, init: &[100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115], relocs: &[] },
+    Global { size: 19, init: &[100, 101, 102, 97, 117, 108, 116, 95, 99, 97, 99, 104, 101, 95, 115, 105, 122, 101], relocs: &[] },
     // .str.1402
-    Global { size: 23, init: &[101, 109, 112, 116, 121, 95, 114, 101, 115, 117, 108, 116, 95, 99, 97, 108, 108, 98, 97, 99, 107, 115], relocs: &[] },
+    Global { size: 19, init: &[100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115], relocs: &[] },
     // .str.1403
-    Global { size: 9, init: &[101, 110, 99, 111, 100, 105, 110, 103], relocs: &[] },
+    Global { size: 23, init: &[101, 109, 112, 116, 121, 95, 114, 101, 115, 117, 108, 116, 95, 99, 97, 108, 108, 98, 97, 99, 107, 115], relocs: &[] },
     // .str.1404
-    Global { size: 18, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 95, 99, 104, 101, 99, 107], relocs: &[] },
+    Global { size: 9, init: &[101, 110, 99, 111, 100, 105, 110, 103], relocs: &[] },
     // .str.1405
-    Global { size: 17, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 18, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 95, 99, 104, 101, 99, 107], relocs: &[] },
     // .str.1406
-    Global { size: 13, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115], relocs: &[] },
+    Global { size: 17, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1407
-    Global { size: 15, init: &[102, 114, 101, 101, 108, 105, 115, 116, 95, 99, 111, 117, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115], relocs: &[] },
     // .str.1408
-    Global { size: 18, init: &[102, 117, 108, 108, 95, 99, 111, 108, 117, 109, 110, 95, 110, 97, 109, 101, 115], relocs: &[] },
+    Global { size: 15, init: &[102, 114, 101, 101, 108, 105, 115, 116, 95, 99, 111, 117, 110, 116], relocs: &[] },
     // .str.1409
-    Global { size: 10, init: &[102, 117, 108, 108, 102, 115, 121, 110, 99], relocs: &[] },
+    Global { size: 18, init: &[102, 117, 108, 108, 95, 99, 111, 108, 117, 109, 110, 95, 110, 97, 109, 101, 115], relocs: &[] },
     // .str.1410
-    Global { size: 14, init: &[102, 117, 110, 99, 116, 105, 111, 110, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 10, init: &[102, 117, 108, 108, 102, 115, 121, 110, 99], relocs: &[] },
     // .str.1411
-    Global { size: 16, init: &[104, 97, 114, 100, 95, 104, 101, 97, 112, 95, 108, 105, 109, 105, 116], relocs: &[] },
+    Global { size: 14, init: &[102, 117, 110, 99, 116, 105, 111, 110, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1412
-    Global { size: 25, init: &[105, 103, 110, 111, 114, 101, 95, 99, 104, 101, 99, 107, 95, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115], relocs: &[] },
+    Global { size: 16, init: &[104, 97, 114, 100, 95, 104, 101, 97, 112, 95, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1413
-    Global { size: 19, init: &[105, 110, 99, 114, 101, 109, 101, 110, 116, 97, 108, 95, 118, 97, 99, 117, 117, 109], relocs: &[] },
+    Global { size: 25, init: &[105, 103, 110, 111, 114, 101, 95, 99, 104, 101, 99, 107, 95, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 115], relocs: &[] },
     // .str.1414
-    Global { size: 11, init: &[105, 110, 100, 101, 120, 95, 105, 110, 102, 111], relocs: &[] },
+    Global { size: 19, init: &[105, 110, 99, 114, 101, 109, 101, 110, 116, 97, 108, 95, 118, 97, 99, 117, 117, 109], relocs: &[] },
     // .str.1415
-    Global { size: 11, init: &[105, 110, 100, 101, 120, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 11, init: &[105, 110, 100, 101, 120, 95, 105, 110, 102, 111], relocs: &[] },
     // .str.1416
-    Global { size: 12, init: &[105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111], relocs: &[] },
+    Global { size: 11, init: &[105, 110, 100, 101, 120, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1417
-    Global { size: 16, init: &[105, 110, 116, 101, 103, 114, 105, 116, 121, 95, 99, 104, 101, 99, 107], relocs: &[] },
+    Global { size: 12, init: &[105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111], relocs: &[] },
     // .str.1418
-    Global { size: 13, init: &[106, 111, 117, 114, 110, 97, 108, 95, 109, 111, 100, 101], relocs: &[] },
+    Global { size: 16, init: &[105, 110, 116, 101, 103, 114, 105, 116, 121, 95, 99, 104, 101, 99, 107], relocs: &[] },
     // .str.1419
-    Global { size: 19, init: &[106, 111, 117, 114, 110, 97, 108, 95, 115, 105, 122, 101, 95, 108, 105, 109, 105, 116], relocs: &[] },
+    Global { size: 13, init: &[106, 111, 117, 114, 110, 97, 108, 95, 109, 111, 100, 101], relocs: &[] },
     // .str.1420
-    Global { size: 19, init: &[108, 101, 103, 97, 99, 121, 95, 97, 108, 116, 101, 114, 95, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 19, init: &[106, 111, 117, 114, 110, 97, 108, 95, 115, 105, 122, 101, 95, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1421
-    Global { size: 13, init: &[108, 111, 99, 107, 105, 110, 103, 95, 109, 111, 100, 101], relocs: &[] },
+    Global { size: 19, init: &[108, 101, 103, 97, 99, 121, 95, 97, 108, 116, 101, 114, 95, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1422
-    Global { size: 15, init: &[109, 97, 120, 95, 112, 97, 103, 101, 95, 99, 111, 117, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[108, 111, 99, 107, 105, 110, 103, 95, 109, 111, 100, 101], relocs: &[] },
     // .str.1423
-    Global { size: 10, init: &[109, 109, 97, 112, 95, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 15, init: &[109, 97, 120, 95, 112, 97, 103, 101, 95, 99, 111, 117, 110, 116], relocs: &[] },
     // .str.1424
-    Global { size: 12, init: &[109, 111, 100, 117, 108, 101, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 10, init: &[109, 109, 97, 112, 95, 115, 105, 122, 101], relocs: &[] },
     // .str.1425
-    Global { size: 11, init: &[112, 97, 103, 101, 95, 99, 111, 117, 110, 116], relocs: &[] },
+    Global { size: 12, init: &[109, 111, 100, 117, 108, 101, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1426
-    Global { size: 10, init: &[112, 97, 103, 101, 95, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 11, init: &[112, 97, 103, 101, 95, 99, 111, 117, 110, 116], relocs: &[] },
     // .str.1427
-    Global { size: 12, init: &[112, 114, 97, 103, 109, 97, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 10, init: &[112, 97, 103, 101, 95, 115, 105, 122, 101], relocs: &[] },
     // .str.1428
-    Global { size: 11, init: &[113, 117, 101, 114, 121, 95, 111, 110, 108, 121], relocs: &[] },
+    Global { size: 12, init: &[112, 114, 97, 103, 109, 97, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1429
-    Global { size: 12, init: &[113, 117, 105, 99, 107, 95, 99, 104, 101, 99, 107], relocs: &[] },
+    Global { size: 11, init: &[113, 117, 101, 114, 121, 95, 111, 110, 108, 121], relocs: &[] },
     // .str.1430
-    Global { size: 17, init: &[114, 101, 97, 100, 95, 117, 110, 99, 111, 109, 109, 105, 116, 116, 101, 100], relocs: &[] },
+    Global { size: 12, init: &[113, 117, 105, 99, 107, 95, 99, 104, 101, 99, 107], relocs: &[] },
     // .str.1431
-    Global { size: 19, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 95, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
+    Global { size: 17, init: &[114, 101, 97, 100, 95, 117, 110, 99, 111, 109, 109, 105, 116, 116, 101, 100], relocs: &[] },
     // .str.1432
-    Global { size: 26, init: &[114, 101, 118, 101, 114, 115, 101, 95, 117, 110, 111, 114, 100, 101, 114, 101, 100, 95, 115, 101, 108, 101, 99, 116, 115], relocs: &[] },
+    Global { size: 19, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 95, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
     // .str.1433
-    Global { size: 15, init: &[115, 99, 104, 101, 109, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
+    Global { size: 26, init: &[114, 101, 118, 101, 114, 115, 101, 95, 117, 110, 111, 114, 100, 101, 114, 101, 100, 95, 115, 101, 108, 101, 99, 116, 115], relocs: &[] },
     // .str.1434
-    Global { size: 14, init: &[115, 101, 99, 117, 114, 101, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
+    Global { size: 15, init: &[115, 99, 104, 101, 109, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
     // .str.1435
-    Global { size: 19, init: &[115, 104, 111, 114, 116, 95, 99, 111, 108, 117, 109, 110, 95, 110, 97, 109, 101, 115], relocs: &[] },
+    Global { size: 14, init: &[115, 101, 99, 117, 114, 101, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
     // .str.1436
-    Global { size: 14, init: &[115, 104, 114, 105, 110, 107, 95, 109, 101, 109, 111, 114, 121], relocs: &[] },
+    Global { size: 19, init: &[115, 104, 111, 114, 116, 95, 99, 111, 108, 117, 109, 110, 95, 110, 97, 109, 101, 115], relocs: &[] },
     // .str.1437
-    Global { size: 16, init: &[115, 111, 102, 116, 95, 104, 101, 97, 112, 95, 108, 105, 109, 105, 116], relocs: &[] },
+    Global { size: 14, init: &[115, 104, 114, 105, 110, 107, 95, 109, 101, 109, 111, 114, 121], relocs: &[] },
     // .str.1438
-    Global { size: 12, init: &[115, 121, 110, 99, 104, 114, 111, 110, 111, 117, 115], relocs: &[] },
+    Global { size: 16, init: &[115, 111, 102, 116, 95, 104, 101, 97, 112, 95, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1439
-    Global { size: 11, init: &[116, 97, 98, 108, 101, 95, 105, 110, 102, 111], relocs: &[] },
+    Global { size: 12, init: &[115, 121, 110, 99, 104, 114, 111, 110, 111, 117, 115], relocs: &[] },
     // .str.1440
-    Global { size: 11, init: &[116, 97, 98, 108, 101, 95, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 11, init: &[116, 97, 98, 108, 101, 95, 105, 110, 102, 111], relocs: &[] },
     // .str.1441
-    Global { size: 12, init: &[116, 97, 98, 108, 101, 95, 120, 105, 110, 102, 111], relocs: &[] },
+    Global { size: 11, init: &[116, 97, 98, 108, 101, 95, 108, 105, 115, 116], relocs: &[] },
     // .str.1442
-    Global { size: 11, init: &[116, 101, 109, 112, 95, 115, 116, 111, 114, 101], relocs: &[] },
+    Global { size: 12, init: &[116, 97, 98, 108, 101, 95, 120, 105, 110, 102, 111], relocs: &[] },
     // .str.1443
-    Global { size: 21, init: &[116, 101, 109, 112, 95, 115, 116, 111, 114, 101, 95, 100, 105, 114, 101, 99, 116, 111, 114, 121], relocs: &[] },
+    Global { size: 11, init: &[116, 101, 109, 112, 95, 115, 116, 111, 114, 101], relocs: &[] },
     // .str.1444
-    Global { size: 8, init: &[116, 104, 114, 101, 97, 100, 115], relocs: &[] },
+    Global { size: 21, init: &[116, 101, 109, 112, 95, 115, 116, 111, 114, 101, 95, 100, 105, 114, 101, 99, 116, 111, 114, 121], relocs: &[] },
     // .str.1445
-    Global { size: 15, init: &[116, 114, 117, 115, 116, 101, 100, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
+    Global { size: 8, init: &[116, 104, 114, 101, 97, 100, 115], relocs: &[] },
     // .str.1446
-    Global { size: 13, init: &[117, 115, 101, 114, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
+    Global { size: 15, init: &[116, 114, 117, 115, 116, 101, 100, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1447
-    Global { size: 19, init: &[119, 97, 108, 95, 97, 117, 116, 111, 99, 104, 101, 99, 107, 112, 111, 105, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[117, 115, 101, 114, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
     // .str.1448
-    Global { size: 15, init: &[119, 97, 108, 95, 99, 104, 101, 99, 107, 112, 111, 105, 110, 116], relocs: &[] },
+    Global { size: 19, init: &[119, 97, 108, 95, 97, 117, 116, 111, 99, 104, 101, 99, 107, 112, 111, 105, 110, 116], relocs: &[] },
     // .str.1449
-    Global { size: 16, init: &[119, 114, 105, 116, 97, 98, 108, 101, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
+    Global { size: 15, init: &[119, 97, 108, 95, 99, 104, 101, 99, 107, 112, 111, 105, 110, 116], relocs: &[] },
     // .str.1450
-    Global { size: 9, init: &[83, 69, 84, 32, 78, 85, 76, 76], relocs: &[] },
+    Global { size: 16, init: &[119, 114, 105, 116, 97, 98, 108, 101, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1451
-    Global { size: 12, init: &[83, 69, 84, 32, 68, 69, 70, 65, 85, 76, 84], relocs: &[] },
+    Global { size: 9, init: &[83, 69, 84, 32, 78, 85, 76, 76], relocs: &[] },
     // .str.1452
-    Global { size: 8, init: &[67, 65, 83, 67, 65, 68, 69], relocs: &[] },
+    Global { size: 12, init: &[83, 69, 84, 32, 68, 69, 70, 65, 85, 76, 84], relocs: &[] },
     // .str.1453
-    Global { size: 9, init: &[82, 69, 83, 84, 82, 73, 67, 84], relocs: &[] },
+    Global { size: 8, init: &[67, 65, 83, 67, 65, 68, 69], relocs: &[] },
     // .str.1454
-    Global { size: 10, init: &[78, 79, 32, 65, 67, 84, 73, 79, 78], relocs: &[] },
+    Global { size: 9, init: &[82, 69, 83, 84, 82, 73, 67, 84], relocs: &[] },
     // .str.1455
-    Global { size: 15, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120], relocs: &[] },
+    Global { size: 10, init: &[78, 79, 32, 65, 67, 84, 73, 79, 78], relocs: &[] },
     // .str.1456
-    Global { size: 7, init: &[37, 99, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 15, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120], relocs: &[] },
     // .str.1457
-    Global { size: 6, init: &[40, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 7, init: &[37, 99, 34, 37, 115, 34], relocs: &[] },
     // .str.1458
-    Global { size: 12, init: &[44, 97, 114, 103, 32, 72, 73, 68, 68, 69, 78], relocs: &[] },
+    Global { size: 6, init: &[40, 34, 37, 115, 34], relocs: &[] },
     // .str.1459
-    Global { size: 15, init: &[44, 115, 99, 104, 101, 109, 97, 32, 72, 73, 68, 68, 69, 78], relocs: &[] },
+    Global { size: 12, init: &[44, 97, 114, 103, 32, 72, 73, 68, 68, 69, 78], relocs: &[] },
     // .str.1460
-    Global { size: 8, init: &[80, 82, 65, 71, 77, 65, 32], relocs: &[] },
+    Global { size: 15, init: &[44, 115, 99, 104, 101, 109, 97, 32, 72, 73, 68, 68, 69, 78], relocs: &[] },
     // .str.1461
-    Global { size: 4, init: &[37, 81, 46], relocs: &[] },
+    Global { size: 8, init: &[80, 82, 65, 71, 77, 65, 32], relocs: &[] },
     // .str.1462
-    Global { size: 4, init: &[61, 37, 115], relocs: &[] },
+    Global { size: 4, init: &[37, 81, 46], relocs: &[] },
     // .str.1463
-    Global { size: 4, init: &[61, 37, 81], relocs: &[] },
+    Global { size: 4, init: &[61, 37, 115], relocs: &[] },
     // .str.1464
-    Global { size: 7, init: &[114, 101, 110, 97, 109, 101], relocs: &[] },
+    Global { size: 4, init: &[61, 37, 81], relocs: &[] },
     // .str.1465
-    Global { size: 12, init: &[100, 114, 111, 112, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
+    Global { size: 7, init: &[114, 101, 110, 97, 109, 101], relocs: &[] },
     // .str.1466
-    Global { size: 11, init: &[97, 100, 100, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
+    Global { size: 12, init: &[100, 114, 111, 112, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
     // .str.1467
-    Global { size: 16, init: &[100, 114, 111, 112, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116], relocs: &[] },
+    Global { size: 11, init: &[97, 100, 100, 32, 99, 111, 108, 117, 109, 110], relocs: &[] },
     // .str.1468
-    Global { size: 28, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 37, 115, 32, 37, 115, 32, 97, 102, 116, 101, 114, 32, 37, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 16, init: &[100, 114, 111, 112, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116], relocs: &[] },
     // .str.1469
-    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 115, 99, 104, 101, 109, 97, 32, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 28, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 37, 115, 32, 37, 115, 32, 97, 102, 116, 101, 114, 32, 37, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.1470
-    Global { size: 8, init: &[37, 122, 32, 45, 32, 37, 115], relocs: &[] },
+    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 115, 99, 104, 101, 109, 97, 32, 40, 37, 115, 41], relocs: &[] },
     // .str.1471
-    Global { size: 30, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 115, 99, 104, 101, 109, 97, 32, 105, 115, 32, 108, 111, 99, 107, 101, 100, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 8, init: &[37, 122, 32, 45, 32, 37, 115], relocs: &[] },
     // .str.1472
-    Global { size: 19, init: &[115, 116, 97, 116, 101, 109, 101, 110, 116, 32, 116, 111, 111, 32, 108, 111, 110, 103], relocs: &[] },
+    Global { size: 30, init: &[100, 97, 116, 97, 98, 97, 115, 101, 32, 115, 99, 104, 101, 109, 97, 32, 105, 115, 32, 108, 111, 99, 107, 101, 100, 58, 32, 37, 115], relocs: &[] },
     // .str.1473
-    Global { size: 40, init: &[86, 73, 69, 87, 115, 32, 97, 110, 100, 47, 111, 114, 32, 115, 117, 98, 113, 117, 101, 114, 105, 101, 115, 32, 110, 101, 115, 116, 101, 100, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
+    Global { size: 19, init: &[115, 116, 97, 116, 101, 109, 101, 110, 116, 32, 116, 111, 111, 32, 108, 111, 110, 103], relocs: &[] },
     // .str.1474
-    Global { size: 39, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 111, 32, 34, 37, 115, 34, 58, 32, 109, 97, 120, 32, 54, 53, 53, 51, 53], relocs: &[] },
+    Global { size: 40, init: &[86, 73, 69, 87, 115, 32, 97, 110, 100, 47, 111, 114, 32, 115, 117, 98, 113, 117, 101, 114, 105, 101, 115, 32, 110, 101, 115, 116, 101, 100, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
     // .str.1475
-    Global { size: 31, init: &[97, 99, 99, 101, 115, 115, 32, 116, 111, 32, 118, 105, 101, 119, 32, 34, 37, 115, 34, 32, 112, 114, 111, 104, 105, 98, 105, 116, 101, 100], relocs: &[] },
+    Global { size: 39, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 111, 32, 34, 37, 115, 34, 58, 32, 109, 97, 120, 32, 54, 53, 53, 51, 53], relocs: &[] },
     // .str.1476
-    Global { size: 5, init: &[46, 46, 37, 115], relocs: &[] },
+    Global { size: 31, init: &[97, 99, 99, 101, 115, 115, 32, 116, 111, 32, 118, 105, 101, 119, 32, 34, 37, 115, 34, 32, 112, 114, 111, 104, 105, 98, 105, 116, 101, 100], relocs: &[] },
     // .str.1477
-    Global { size: 9, init: &[37, 115, 46, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 5, init: &[46, 46, 37, 115], relocs: &[] },
     // .str.1478
-    Global { size: 20, init: &[110, 111, 32, 116, 97, 98, 108, 101, 115, 32, 115, 112, 101, 99, 105, 102, 105, 101, 100], relocs: &[] },
+    Global { size: 9, init: &[37, 115, 46, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.1479
-    Global { size: 31, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 105, 110, 32, 114, 101, 115, 117, 108, 116, 32, 115, 101, 116], relocs: &[] },
+    Global { size: 20, init: &[110, 111, 32, 116, 97, 98, 108, 101, 115, 32, 115, 112, 101, 99, 105, 102, 105, 101, 100], relocs: &[] },
     // .str.1480
-    Global { size: 20, init: &[110, 111, 32, 115, 117, 99, 104, 32, 105, 110, 100, 101, 120, 58, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 31, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 105, 110, 32, 114, 101, 115, 117, 108, 116, 32, 115, 101, 116], relocs: &[] },
     // .str.1481
-    Global { size: 43, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 111, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 20, init: &[110, 111, 32, 115, 117, 99, 104, 32, 105, 110, 100, 101, 120, 58, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.1482
-    Global { size: 14, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 67, 84, 69, 115], relocs: &[] },
+    Global { size: 43, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 111, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1483
-    Global { size: 23, init: &[99, 105, 114, 99, 117, 108, 97, 114, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 14, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 67, 84, 69, 115], relocs: &[] },
     // .str.1484
-    Global { size: 38, init: &[116, 97, 98, 108, 101, 32, 37, 115, 32, 104, 97, 115, 32, 37, 100, 32, 118, 97, 108, 117, 101, 115, 32, 102, 111, 114, 32, 37, 100, 32, 99, 111, 108, 117, 109, 110, 115], relocs: &[] },
+    Global { size: 23, init: &[99, 105, 114, 99, 117, 108, 97, 114, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1485
-    Global { size: 34, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 38, init: &[116, 97, 98, 108, 101, 32, 37, 115, 32, 104, 97, 115, 32, 37, 100, 32, 118, 97, 108, 117, 101, 115, 32, 102, 111, 114, 32, 37, 100, 32, 99, 111, 108, 117, 109, 110, 115], relocs: &[] },
     // .str.1486
-    Global { size: 38, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 105, 110, 32, 97, 32, 115, 117, 98, 113, 117, 101, 114, 121, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 34, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.1487
-    Global { size: 50, init: &[97, 32, 78, 65, 84, 85, 82, 65, 76, 32, 106, 111, 105, 110, 32, 109, 97, 121, 32, 110, 111, 116, 32, 104, 97, 118, 101, 32, 97, 110, 32, 79, 78, 32, 111, 114, 32, 85, 83, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
+    Global { size: 38, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 105, 110, 32, 97, 32, 115, 117, 98, 113, 117, 101, 114, 121, 58, 32, 37, 115], relocs: &[] },
     // .str.1488
-    Global { size: 64, init: &[99, 97, 110, 110, 111, 116, 32, 106, 111, 105, 110, 32, 117, 115, 105, 110, 103, 32, 99, 111, 108, 117, 109, 110, 32, 37, 115, 32, 45, 32, 99, 111, 108, 117, 109, 110, 32, 110, 111, 116, 32, 112, 114, 101, 115, 101, 110, 116, 32, 105, 110, 32, 98, 111, 116, 104, 32, 116, 97, 98, 108, 101, 115], relocs: &[] },
+    Global { size: 50, init: &[97, 32, 78, 65, 84, 85, 82, 65, 76, 32, 106, 111, 105, 110, 32, 109, 97, 121, 32, 110, 111, 116, 32, 104, 97, 118, 101, 32, 97, 110, 32, 79, 78, 32, 111, 114, 32, 85, 83, 73, 78, 71, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
     // .str.1489
-    Global { size: 37, init: &[97, 109, 98, 105, 103, 117, 111, 117, 115, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 116, 111, 32, 37, 115, 32, 105, 110, 32, 85, 83, 73, 78, 71, 40, 41], relocs: &[] },
+    Global { size: 64, init: &[99, 97, 110, 110, 111, 116, 32, 106, 111, 105, 110, 32, 117, 115, 105, 110, 103, 32, 99, 111, 108, 117, 109, 110, 32, 37, 115, 32, 45, 32, 99, 111, 108, 117, 109, 110, 32, 110, 111, 116, 32, 112, 114, 101, 115, 101, 110, 116, 32, 105, 110, 32, 98, 111, 116, 104, 32, 116, 97, 98, 108, 101, 115], relocs: &[] },
     // .str.1490
-    Global { size: 34, init: &[37, 115, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 97, 98, 108, 101, 115, 32, 116, 111, 32, 105, 116, 115, 32, 114, 105, 103, 104, 116], relocs: &[] },
+    Global { size: 37, init: &[97, 109, 98, 105, 103, 117, 111, 117, 115, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 32, 116, 111, 32, 37, 115, 32, 105, 110, 32, 85, 83, 73, 78, 71, 40, 41], relocs: &[] },
     // .str.1491
-    Global { size: 24, init: &[116, 97, 98, 108, 101, 45, 102, 117, 110, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 34, init: &[37, 115, 32, 114, 101, 102, 101, 114, 101, 110, 99, 101, 115, 32, 116, 97, 98, 108, 101, 115, 32, 116, 111, 32, 105, 116, 115, 32, 114, 105, 103, 104, 116], relocs: &[] },
     // .str.1492
-    Global { size: 10, init: &[79, 78, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
+    Global { size: 24, init: &[116, 97, 98, 108, 101, 45, 102, 117, 110, 99, 116, 105, 111, 110, 32, 97, 114, 103, 117, 109, 101, 110, 116], relocs: &[] },
     // .str.1493
-    Global { size: 15, init: &[67, 79, 77, 80, 79, 85, 78, 68, 32, 81, 85, 69, 82, 89], relocs: &[] },
+    Global { size: 10, init: &[79, 78, 32, 99, 108, 97, 117, 115, 101], relocs: &[] },
     // .str.1494
-    Global { size: 19, init: &[76, 69, 70, 84, 45, 77, 79, 83, 84, 32, 83, 85, 66, 81, 85, 69, 82, 89], relocs: &[] },
+    Global { size: 15, init: &[67, 79, 77, 80, 79, 85, 78, 68, 32, 81, 85, 69, 82, 89], relocs: &[] },
     // .str.1495
-    Global { size: 28, init: &[74, 117, 109, 112, 32, 97, 104, 101, 97, 100, 32, 105, 102, 32, 76, 73, 77, 73, 84, 32, 114, 101, 97, 99, 104, 101, 100], relocs: &[] },
+    Global { size: 19, init: &[76, 69, 70, 84, 45, 77, 79, 83, 84, 32, 83, 85, 66, 81, 85, 69, 82, 89], relocs: &[] },
     // .str.1496
-    Global { size: 23, init: &[83, 67, 65, 78, 32, 37, 100, 32, 67, 79, 78, 83, 84, 65, 78, 84, 32, 82, 79, 87, 37, 115], relocs: &[] },
+    Global { size: 28, init: &[74, 117, 109, 112, 32, 97, 104, 101, 97, 100, 32, 105, 102, 32, 76, 73, 77, 73, 84, 32, 114, 101, 97, 99, 104, 101, 100], relocs: &[] },
     // .str.1497
-    Global { size: 2, init: &[83], relocs: &[] },
+    Global { size: 23, init: &[83, 67, 65, 78, 32, 37, 100, 32, 67, 79, 78, 83, 84, 65, 78, 84, 32, 82, 79, 87, 37, 115], relocs: &[] },
     // .str.1498
-    Global { size: 49, init: &[99, 97, 110, 110, 111, 116, 32, 117, 115, 101, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 32, 105, 110, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
+    Global { size: 2, init: &[83], relocs: &[] },
     // .str.1499
-    Global { size: 12, init: &[81, 117, 101, 117, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 49, init: &[99, 97, 110, 110, 111, 116, 32, 117, 115, 101, 32, 119, 105, 110, 100, 111, 119, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 32, 105, 110, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
     // .str.1500
-    Global { size: 42, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 113, 117, 101, 114, 105, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100], relocs: &[] },
+    Global { size: 12, init: &[81, 117, 101, 117, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1501
-    Global { size: 6, init: &[83, 69, 84, 85, 80], relocs: &[] },
+    Global { size: 42, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 113, 117, 101, 114, 105, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100], relocs: &[] },
     // .str.1502
-    Global { size: 15, init: &[82, 69, 67, 85, 82, 83, 73, 86, 69, 32, 83, 84, 69, 80], relocs: &[] },
+    Global { size: 6, init: &[83, 69, 84, 85, 80], relocs: &[] },
     // .str.1503
-    Global { size: 7, init: &[79, 70, 70, 83, 69, 84], relocs: &[] },
+    Global { size: 15, init: &[82, 69, 67, 85, 82, 83, 73, 86, 69, 32, 83, 84, 69, 80], relocs: &[] },
     // .str.1504
-    Global { size: 11, init: &[77, 69, 82, 71, 69, 32, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 7, init: &[79, 70, 70, 83, 69, 84], relocs: &[] },
     // .str.1505
-    Global { size: 13, init: &[83, 85, 66, 82, 58, 32, 110, 101, 120, 116, 45, 65], relocs: &[] },
+    Global { size: 11, init: &[77, 69, 82, 71, 69, 32, 40, 37, 115, 41], relocs: &[] },
     // .str.1506
-    Global { size: 5, init: &[76, 69, 70, 84], relocs: &[] },
+    Global { size: 13, init: &[83, 85, 66, 82, 58, 32, 110, 101, 120, 116, 45, 65], relocs: &[] },
     // .str.1507
-    Global { size: 13, init: &[83, 85, 66, 82, 58, 32, 110, 101, 120, 116, 45, 66], relocs: &[] },
+    Global { size: 5, init: &[76, 69, 70, 84], relocs: &[] },
     // .str.1508
-    Global { size: 6, init: &[82, 73, 71, 72, 84], relocs: &[] },
+    Global { size: 13, init: &[83, 85, 66, 82, 58, 32, 110, 101, 120, 116, 45, 66], relocs: &[] },
     // .str.1509
-    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 111, 117, 116, 45, 65], relocs: &[] },
+    Global { size: 6, init: &[82, 73, 71, 72, 84], relocs: &[] },
     // .str.1510
-    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 111, 117, 116, 45, 66], relocs: &[] },
+    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 111, 117, 116, 45, 65], relocs: &[] },
     // .str.1511
-    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 101, 111, 102, 45, 65], relocs: &[] },
+    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 111, 117, 116, 45, 66], relocs: &[] },
     // .str.1512
-    Global { size: 6, init: &[111, 117, 116, 45, 66], relocs: &[] },
+    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 101, 111, 102, 45, 65], relocs: &[] },
     // .str.1513
-    Global { size: 7, init: &[110, 101, 120, 116, 45, 66], relocs: &[] },
+    Global { size: 6, init: &[111, 117, 116, 45, 66], relocs: &[] },
     // .str.1514
-    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 101, 111, 102, 45, 66], relocs: &[] },
+    Global { size: 7, init: &[110, 101, 120, 116, 45, 66], relocs: &[] },
     // .str.1515
-    Global { size: 6, init: &[111, 117, 116, 45, 65], relocs: &[] },
+    Global { size: 12, init: &[83, 85, 66, 82, 58, 32, 101, 111, 102, 45, 66], relocs: &[] },
     // .str.1516
-    Global { size: 7, init: &[110, 101, 120, 116, 45, 65], relocs: &[] },
+    Global { size: 6, init: &[111, 117, 116, 45, 65], relocs: &[] },
     // .str.1517
-    Global { size: 20, init: &[67, 82, 69, 65, 84, 69, 32, 66, 76, 79, 79, 77, 32, 70, 73, 76, 84, 69, 82], relocs: &[] },
+    Global { size: 7, init: &[110, 101, 120, 116, 45, 65], relocs: &[] },
     // .str.1518
-    Global { size: 14, init: &[76, 73, 77, 73, 84, 32, 99, 111, 117, 110, 116, 101, 114], relocs: &[] },
+    Global { size: 20, init: &[67, 82, 69, 65, 84, 69, 32, 66, 76, 79, 79, 77, 32, 70, 73, 76, 84, 69, 82], relocs: &[] },
     // .str.1519
-    Global { size: 15, init: &[79, 70, 70, 83, 69, 84, 32, 99, 111, 117, 110, 116, 101, 114], relocs: &[] },
+    Global { size: 14, init: &[76, 73, 77, 73, 84, 32, 99, 111, 117, 110, 116, 101, 114], relocs: &[] },
     // .str.1520
-    Global { size: 13, init: &[76, 73, 77, 73, 84, 43, 79, 70, 70, 83, 69, 84], relocs: &[] },
+    Global { size: 15, init: &[79, 70, 70, 83, 69, 84, 32, 99, 111, 117, 110, 116, 101, 114], relocs: &[] },
     // .str.1521
-    Global { size: 51, init: &[68, 73, 83, 84, 73, 78, 67, 84, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 115, 32, 109, 117, 115, 116, 32, 104, 97, 118, 101, 32, 101, 120, 97, 99, 116, 108, 121, 32, 111, 110, 101, 32, 97, 114, 103, 117, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 13, init: &[76, 73, 77, 73, 84, 43, 79, 70, 70, 83, 69, 84], relocs: &[] },
     // .str.1522
-    Global { size: 33, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 40, 68, 73, 83, 84, 73, 78, 67, 84, 41], relocs: &[] },
+    Global { size: 51, init: &[68, 73, 83, 84, 73, 78, 67, 84, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 115, 32, 109, 117, 115, 116, 32, 104, 97, 118, 101, 32, 101, 120, 97, 99, 116, 108, 121, 32, 111, 110, 101, 32, 97, 114, 103, 117, 109, 101, 110, 116], relocs: &[] },
     // .str.1523
-    Global { size: 33, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 40, 79, 82, 68, 69, 82, 32, 66, 89, 41], relocs: &[] },
+    Global { size: 33, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 40, 68, 73, 83, 84, 73, 78, 67, 84, 41], relocs: &[] },
     // .str.1524
-    Global { size: 12, init: &[83, 67, 65, 78, 32, 37, 115, 37, 115, 37, 115], relocs: &[] },
+    Global { size: 33, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 40, 79, 82, 68, 69, 82, 32, 66, 89, 41], relocs: &[] },
     // .str.1525
-    Global { size: 23, init: &[32, 85, 83, 73, 78, 71, 32, 67, 79, 86, 69, 82, 73, 78, 71, 32, 73, 78, 68, 69, 88, 32], relocs: &[] },
+    Global { size: 12, init: &[83, 67, 65, 78, 32, 37, 115, 37, 115, 37, 115], relocs: &[] },
     // .str.1526
-    Global { size: 31, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
+    Global { size: 23, init: &[32, 85, 83, 73, 78, 71, 32, 67, 79, 86, 69, 82, 73, 78, 71, 32, 73, 78, 68, 69, 88, 32], relocs: &[] },
     // .str.1527
-    Global { size: 14, init: &[76, 65, 83, 84, 32, 84, 69, 82, 77, 32, 79, 70, 32], relocs: &[] },
+    Global { size: 31, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 37, 115, 79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
     // .str.1528
-    Global { size: 46, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 76, 65, 83, 84, 32, 37, 100, 32, 84, 69, 82, 77, 83, 32, 79, 70, 32, 79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
+    Global { size: 14, init: &[76, 65, 83, 84, 32, 84, 69, 82, 77, 32, 79, 70, 32], relocs: &[] },
     // .str.1529
-    Global { size: 65, init: &[115, 113, 108, 105, 116, 101, 51, 95, 103, 101, 116, 95, 116, 97, 98, 108, 101, 40, 41, 32, 99, 97, 108, 108, 101, 100, 32, 119, 105, 116, 104, 32, 116, 119, 111, 32, 111, 114, 32, 109, 111, 114, 101, 32, 105, 110, 99, 111, 109, 112, 97, 116, 105, 98, 108, 101, 32, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
+    Global { size: 46, init: &[85, 83, 69, 32, 84, 69, 77, 80, 32, 66, 45, 84, 82, 69, 69, 32, 70, 79, 82, 32, 76, 65, 83, 84, 32, 37, 100, 32, 84, 69, 82, 77, 83, 32, 79, 70, 32, 79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
     // .str.1530
-    Global { size: 95, init: &[113, 117, 97, 108, 105, 102, 105, 101, 100, 32, 116, 97, 98, 108, 101, 32, 110, 97, 109, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 111, 110, 32, 73, 78, 83, 69, 82, 84, 44, 32, 85, 80, 68, 65, 84, 69, 44, 32, 97, 110, 100, 32, 68, 69, 76, 69, 84, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 119, 105, 116, 104, 105, 110, 32, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
+    Global { size: 65, init: &[115, 113, 108, 105, 116, 101, 51, 95, 103, 101, 116, 95, 116, 97, 98, 108, 101, 40, 41, 32, 99, 97, 108, 108, 101, 100, 32, 119, 105, 116, 104, 32, 116, 119, 111, 32, 111, 114, 32, 109, 111, 114, 101, 32, 105, 110, 99, 111, 109, 112, 97, 116, 105, 98, 108, 101, 32, 113, 117, 101, 114, 105, 101, 115], relocs: &[] },
     // .str.1531
-    Global { size: 48, init: &[37, 115, 32, 82, 69, 84, 85, 82, 78, 73, 78, 71, 32, 105, 115, 32, 110, 111, 116, 32, 97, 118, 97, 105, 108, 97, 98, 108, 101, 32, 111, 110, 32, 118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101, 115], relocs: &[] },
+    Global { size: 95, init: &[113, 117, 97, 108, 105, 102, 105, 101, 100, 32, 116, 97, 98, 108, 101, 32, 110, 97, 109, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 111, 110, 32, 73, 78, 83, 69, 82, 84, 44, 32, 85, 80, 68, 65, 84, 69, 44, 32, 97, 110, 100, 32, 68, 69, 76, 69, 84, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 119, 105, 116, 104, 105, 110, 32, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
     // .str.1532
-    Global { size: 7, init: &[68, 69, 76, 69, 84, 69], relocs: &[] },
+    Global { size: 48, init: &[37, 115, 32, 82, 69, 84, 85, 82, 78, 73, 78, 71, 32, 105, 115, 32, 110, 111, 116, 32, 97, 118, 97, 105, 108, 97, 98, 108, 101, 32, 111, 110, 32, 118, 105, 114, 116, 117, 97, 108, 32, 116, 97, 98, 108, 101, 115], relocs: &[] },
     // .str.1533
-    Global { size: 7, init: &[85, 80, 68, 65, 84, 69], relocs: &[] },
+    Global { size: 7, init: &[68, 69, 76, 69, 84, 69], relocs: &[] },
     // .str.1534
-    Global { size: 31, init: &[83, 116, 97, 114, 116, 58, 32, 37, 115, 46, 37, 115, 32, 40, 37, 115, 32, 37, 115, 37, 115, 37, 115, 32, 79, 78, 32, 37, 115, 41], relocs: &[] },
+    Global { size: 7, init: &[85, 80, 68, 65, 84, 69], relocs: &[] },
     // .str.1535
-    Global { size: 7, init: &[73, 78, 83, 69, 82, 84], relocs: &[] },
+    Global { size: 31, init: &[83, 116, 97, 114, 116, 58, 32, 37, 115, 46, 37, 115, 32, 40, 37, 115, 32, 37, 115, 37, 115, 37, 115, 32, 79, 78, 32, 37, 115, 41], relocs: &[] },
     // .str.1536
-    Global { size: 14, init: &[45, 45, 32, 84, 82, 73, 71, 71, 69, 82, 32, 37, 115], relocs: &[] },
+    Global { size: 7, init: &[73, 78, 83, 69, 82, 84], relocs: &[] },
     // .str.1537
-    Global { size: 11, init: &[69, 110, 100, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 14, init: &[45, 45, 32, 84, 82, 73, 71, 71, 69, 82, 32, 37, 115], relocs: &[] },
     // .str.1538
-    Global { size: 6, init: &[97, 98, 111, 114, 116], relocs: &[] },
+    Global { size: 11, init: &[69, 110, 100, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.1539
-    Global { size: 9, init: &[114, 111, 108, 108, 98, 97, 99, 107], relocs: &[] },
+    Global { size: 6, init: &[97, 98, 111, 114, 116], relocs: &[] },
     // .str.1540
-    Global { size: 5, init: &[102, 97, 105, 108], relocs: &[] },
+    Global { size: 9, init: &[114, 111, 108, 108, 98, 97, 99, 107], relocs: &[] },
     // .str.1541
-    Global { size: 7, init: &[105, 103, 110, 111, 114, 101], relocs: &[] },
+    Global { size: 5, init: &[102, 97, 105, 108], relocs: &[] },
     // .str.1542
-    Global { size: 8, init: &[100, 101, 102, 97, 117, 108, 116], relocs: &[] },
+    Global { size: 7, init: &[105, 103, 110, 111, 114, 101], relocs: &[] },
     // .str.1543
-    Global { size: 4, init: &[110, 47, 97], relocs: &[] },
+    Global { size: 8, init: &[100, 101, 102, 97, 117, 108, 116], relocs: &[] },
     // .str.1544
-    Global { size: 42, init: &[82, 69, 84, 85, 82, 78, 73, 78, 71, 32, 109, 97, 121, 32, 110, 111, 116, 32, 117, 115, 101, 32, 34, 84, 65, 66, 76, 69, 46, 42, 34, 32, 119, 105, 108, 100, 99, 97, 114, 100, 115], relocs: &[] },
+    Global { size: 4, init: &[110, 47, 97], relocs: &[] },
     // .str.1545
-    Global { size: 7, init: &[83, 69, 76, 69, 67, 84], relocs: &[] },
+    Global { size: 42, init: &[82, 69, 84, 85, 82, 78, 73, 78, 71, 32, 109, 97, 121, 32, 110, 111, 116, 32, 117, 115, 101, 32, 34, 84, 65, 66, 76, 69, 46, 42, 34, 32, 119, 105, 108, 100, 99, 97, 114, 100, 115], relocs: &[] },
     // .str.1546
-    Global { size: 4, init: &[67, 82, 69], relocs: &[] },
+    Global { size: 7, init: &[83, 69, 76, 69, 67, 84], relocs: &[] },
     // .str.1547
-    Global { size: 4, init: &[73, 78, 83], relocs: &[] },
+    Global { size: 4, init: &[67, 82, 69], relocs: &[] },
     // .str.1548
-    Global { size: 42, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 99, 97, 108, 108, 101, 100, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 108, 121, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 4, init: &[73, 78, 83], relocs: &[] },
     // .str.1549
-    Global { size: 30, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 42, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 99, 97, 108, 108, 101, 100, 32, 114, 101, 99, 117, 114, 115, 105, 118, 101, 108, 121, 58, 32, 37, 115], relocs: &[] },
     // .str.1550
-    Global { size: 46, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 100, 105, 100, 32, 110, 111, 116, 32, 100, 101, 99, 108, 97, 114, 101, 32, 115, 99, 104, 101, 109, 97, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 30, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115], relocs: &[] },
     // .str.1551
-    Global { size: 3, init: &[32, 40], relocs: &[] },
+    Global { size: 46, init: &[118, 116, 97, 98, 108, 101, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114, 32, 100, 105, 100, 32, 110, 111, 116, 32, 100, 101, 99, 108, 97, 114, 101, 32, 115, 99, 104, 101, 109, 97, 58, 32, 37, 115], relocs: &[] },
     // .str.1552
-    Global { size: 8, init: &[65, 78, 89, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 3, init: &[32, 40], relocs: &[] },
     // .str.1553
-    Global { size: 2, init: &[62], relocs: &[] },
+    Global { size: 8, init: &[65, 78, 89, 40, 37, 115, 41], relocs: &[] },
     // .str.1554
-    Global { size: 2, init: &[60], relocs: &[] },
+    Global { size: 2, init: &[62], relocs: &[] },
     // .str.1555
-    Global { size: 7, init: &[60, 101, 120, 112, 114, 62], relocs: &[] },
+    Global { size: 2, init: &[60], relocs: &[] },
     // .str.1556
-    Global { size: 22, init: &[98, 101, 103, 105, 110, 32, 115, 107, 105, 112, 45, 115, 99, 97, 110, 32, 111, 110, 32, 37, 115], relocs: &[] },
+    Global { size: 7, init: &[60, 101, 120, 112, 114, 62], relocs: &[] },
     // .str.1557
-    Global { size: 7, init: &[78, 79, 67, 65, 83, 69], relocs: &[] },
+    Global { size: 22, init: &[98, 101, 103, 105, 110, 32, 115, 107, 105, 112, 45, 115, 99, 97, 110, 32, 111, 110, 32, 37, 115], relocs: &[] },
     // .str.1558
-    Global { size: 4, init: &[105, 110, 102], relocs: &[] },
+    Global { size: 7, init: &[78, 79, 67, 65, 83, 69], relocs: &[] },
     // .str.1559
-    Global { size: 35, init: &[97, 98, 98, 114, 101, 118, 105, 97, 116, 101, 100, 32, 113, 117, 101, 114, 121, 32, 97, 108, 103, 111, 114, 105, 116, 104, 109, 32, 115, 101, 97, 114, 99, 104], relocs: &[] },
+    Global { size: 4, init: &[105, 110, 102], relocs: &[] },
     // .str.1560
-    Global { size: 26, init: &[37, 115, 46, 120, 66, 101, 115, 116, 73, 110, 100, 101, 120, 32, 109, 97, 108, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 35, init: &[97, 98, 98, 114, 101, 118, 105, 97, 116, 101, 100, 32, 113, 117, 101, 114, 121, 32, 97, 108, 103, 111, 114, 105, 116, 104, 109, 32, 115, 101, 97, 114, 99, 104], relocs: &[] },
     // .str.1561
-    Global { size: 18, init: &[110, 111, 32, 113, 117, 101, 114, 121, 32, 115, 111, 108, 117, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 26, init: &[37, 115, 46, 120, 66, 101, 115, 116, 73, 110, 100, 101, 120, 32, 109, 97, 108, 102, 117, 110, 99, 116, 105, 111, 110], relocs: &[] },
     // .str.1562
-    Global { size: 26, init: &[97, 117, 116, 111, 109, 97, 116, 105, 99, 32, 105, 110, 100, 101, 120, 32, 111, 110, 32, 37, 115, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 18, init: &[110, 111, 32, 113, 117, 101, 114, 121, 32, 115, 111, 108, 117, 116, 105, 111, 110], relocs: &[] },
     // .str.1563
-    Global { size: 11, init: &[97, 117, 116, 111, 45, 105, 110, 100, 101, 120], relocs: &[] },
+    Global { size: 26, init: &[97, 117, 116, 111, 109, 97, 116, 105, 99, 32, 105, 110, 100, 101, 120, 32, 111, 110, 32, 37, 115, 40, 37, 115, 41], relocs: &[] },
     // .str.1564
-    Global { size: 30, init: &[67, 82, 69, 65, 84, 69, 32, 65, 85, 84, 79, 77, 65, 84, 73, 67, 32, 73, 78, 68, 69, 88, 32, 79, 78, 32, 37, 115, 40], relocs: &[] },
+    Global { size: 11, init: &[97, 117, 116, 111, 45, 105, 110, 100, 101, 120], relocs: &[] },
     // .str.1565
-    Global { size: 6, init: &[37, 115, 41, 37, 115], relocs: &[] },
+    Global { size: 30, init: &[67, 82, 69, 65, 84, 69, 32, 65, 85, 84, 79, 77, 65, 84, 73, 67, 32, 73, 78, 68, 69, 88, 32, 79, 78, 32, 37, 115, 40], relocs: &[] },
     // .str.1566
-    Global { size: 14, init: &[32, 87, 72, 69, 82, 69, 32, 60, 101, 120, 112, 114, 62], relocs: &[] },
+    Global { size: 6, init: &[37, 115, 41, 37, 115], relocs: &[] },
     // .str.1567
-    Global { size: 45, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 111, 102, 32, 110, 116, 105, 108, 101, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 112, 111, 115, 105, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
+    Global { size: 14, init: &[32, 87, 72, 69, 82, 69, 32, 60, 101, 120, 112, 114, 62], relocs: &[] },
     // .str.1568
-    Global { size: 56, init: &[115, 101, 99, 111, 110, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 110, 116, 104, 95, 118, 97, 108, 117, 101, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 112, 111, 115, 105, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
+    Global { size: 45, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 111, 102, 32, 110, 116, 105, 108, 101, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 112, 111, 115, 105, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
     // .str.1569
-    Global { size: 19, init: &[110, 111, 32, 115, 117, 99, 104, 32, 119, 105, 110, 100, 111, 119, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 56, init: &[115, 101, 99, 111, 110, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 110, 116, 104, 95, 118, 97, 108, 117, 101, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 112, 111, 115, 105, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
     // .str.1570
-    Global { size: 26, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 58, 32, 37, 115, 40, 41], relocs: &[] },
+    Global { size: 19, init: &[110, 111, 32, 115, 117, 99, 104, 32, 119, 105, 110, 100, 111, 119, 58, 32, 37, 115], relocs: &[] },
     // .str.1571
-    Global { size: 53, init: &[102, 114, 97, 109, 101, 32, 115, 116, 97, 114, 116, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
+    Global { size: 26, init: &[109, 105, 115, 117, 115, 101, 32, 111, 102, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 58, 32, 37, 115, 40, 41], relocs: &[] },
     // .str.1572
-    Global { size: 51, init: &[102, 114, 97, 109, 101, 32, 101, 110, 100, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
+    Global { size: 53, init: &[102, 114, 97, 109, 101, 32, 115, 116, 97, 114, 116, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
     // .str.1573
-    Global { size: 52, init: &[102, 114, 97, 109, 101, 32, 115, 116, 97, 114, 116, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 110, 117, 109, 98, 101, 114], relocs: &[] },
+    Global { size: 51, init: &[102, 114, 97, 109, 101, 32, 101, 110, 100, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 105, 110, 116, 101, 103, 101, 114], relocs: &[] },
     // .str.1574
+    Global { size: 52, init: &[102, 114, 97, 109, 101, 32, 115, 116, 97, 114, 116, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 110, 117, 109, 98, 101, 114], relocs: &[] },
+    // .str.1575
     Global { size: 50, init: &[102, 114, 97, 109, 101, 32, 101, 110, 100, 105, 110, 103, 32, 111, 102, 102, 115, 101, 116, 32, 109, 117, 115, 116, 32, 98, 101, 32, 97, 32, 110, 111, 110, 45, 110, 101, 103, 97, 116, 105, 118, 101, 32, 110, 117, 109, 98, 101, 114], relocs: &[] },
     // yy_shift_ofst
     Global { size: 1200, init: &[153, 8, 181, 7, 167, 8, 16, 6, 16, 6, 33, 0, 112, 1, 132, 6, 205, 6, 22, 7, 214, 2, 214, 2, 214, 2, 9, 1, 33, 0, 33, 0, 33, 0, 33, 0, 33, 0, 0, 0, 0, 0, 216, 0, 69, 5, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 16, 1, 16, 1, 111, 0, 111, 0, 60, 1, 109, 1, 4, 2, 99, 3, 99, 3, 148, 3, 148, 3, 148, 3, 148, 3, 40, 0, 112, 0, 4, 1, 108, 1, 152, 1, 0, 2, 105, 2, 149, 2, 253, 2, 41, 3, 145, 3, 189, 3, 37, 4, 57, 4, 171, 4, 191, 4, 49, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 69, 5, 89, 5, 69, 5, 193, 5, 213, 5, 213, 5, 217, 1, 182, 7, 34, 8, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 214, 2, 138, 0, 232, 0, 232, 0, 232, 0, 232, 0, 232, 0, 232, 0, 232, 0, 188, 0, 99, 0, 242, 0, 206, 2, 160, 1, 135, 4, 99, 3, 99, 3, 172, 3, 172, 3, 99, 3, 79, 4, 161, 1, 62, 2, 62, 2, 62, 2, 99, 2, 139, 0, 139, 0, 75, 9, 75, 9, 2, 4, 2, 4, 2, 4, 24, 2, 210, 1, 210, 1, 210, 1, 210, 1, 249, 3, 249, 3, 81, 3, 206, 2, 203, 3, 36, 4, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 5, 1, 200, 2, 200, 2, 99, 3, 108, 0, 118, 4, 118, 4, 209, 3, 84, 4, 84, 4, 209, 3, 209, 3, 219, 4, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 129, 2, 21, 3, 21, 3, 123, 2, 110, 1, 209, 2, 161, 2, 14, 3, 238, 1, 19, 3, 61, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 191, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 52, 3, 52, 3, 52, 3, 99, 3, 99, 3, 99, 3, 112, 4, 99, 3, 99, 3, 99, 3, 95, 4, 239, 3, 99, 3, 145, 4, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 99, 3, 201, 4, 129, 4, 101, 3, 196, 0, 106, 2, 106, 2, 106, 2, 106, 2, 211, 5, 196, 0, 196, 0, 91, 0, 83, 1, 46, 5, 106, 5, 127, 1, 139, 4, 84, 5, 146, 5, 84, 5, 2, 6, 135, 3, 139, 4, 139, 4, 135, 3, 139, 4, 146, 5, 2, 6, 250, 3, 255, 5, 217, 4, 248, 5, 248, 5, 248, 5, 114, 5, 114, 5, 114, 5, 114, 5, 250, 2, 250, 2, 123, 5, 186, 5, 195, 5, 15, 6, 210, 6, 13, 7, 210, 6, 210, 6, 193, 6, 193, 6, 48, 7, 48, 7, 193, 6, 194, 6, 196, 6, 67, 7, 50, 7, 78, 7, 78, 7, 78, 7, 78, 7, 193, 6, 84, 7, 215, 6, 196, 6, 196, 6, 215, 6, 67, 7, 50, 7, 215, 6, 50, 7, 215, 6, 193, 6, 84, 7, 224, 6, 65, 7, 193, 6, 84, 7, 114, 7, 193, 6, 84, 7, 193, 6, 84, 7, 114, 7, 210, 6, 210, 6, 210, 6, 81, 7, 130, 7, 130, 7, 114, 7, 210, 6, 30, 7, 210, 6, 81, 7, 210, 6, 210, 6, 250, 6, 137, 7, 51, 7, 51, 7, 114, 7, 193, 6, 80, 7, 80, 7, 102, 7, 102, 7, 39, 7, 44, 7, 174, 7, 193, 6, 41, 7, 39, 7, 59, 7, 68, 7, 215, 6, 191, 7, 204, 7, 204, 7, 217, 7, 217, 7, 217, 7, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 75, 9, 136, 0, 39, 4, 172, 4, 18, 2, 124, 2, 250, 4, 20, 5, 163, 5, 62, 6, 215, 5, 199, 5, 199, 3, 59, 4, 66, 6, 207, 1, 89, 6, 102, 6, 134, 6, 5, 6, 135, 6, 153, 6, 160, 6, 253, 4, 152, 5, 157, 6, 40, 3, 164, 6, 71, 6, 121, 6, 51, 6, 168, 6, 171, 6, 95, 6, 172, 6, 197, 6, 72, 6, 75, 6, 207, 6, 211, 6, 84, 6, 56, 6, 234, 7, 238, 7, 221, 7, 122, 7, 226, 7, 124, 7, 228, 7, 227, 7, 229, 7, 123, 7, 235, 7, 237, 7, 232, 7, 233, 7, 117, 7, 107, 7, 131, 7, 236, 7, 236, 7, 121, 7, 245, 7, 125, 7, 250, 7, 11, 8, 126, 7, 140, 7, 236, 7, 141, 7, 211, 7, 239, 7, 236, 7, 127, 7, 220, 7, 223, 7, 224, 7, 230, 7, 144, 7, 164, 7, 248, 7, 5, 8, 29, 8, 26, 8, 10, 8, 175, 7, 132, 7, 242, 7, 12, 8, 244, 7, 216, 7, 254, 7, 154, 7, 186, 7, 18, 8, 27, 8, 30, 8, 176, 7, 180, 7, 36, 8, 249, 7, 38, 8, 40, 8, 28, 8, 41, 8, 0, 8, 6, 8, 45, 8, 231, 7, 43, 8, 51, 8, 7, 8, 37, 8, 53, 8, 44, 8, 183, 7, 57, 8, 62, 8, 63, 8, 64, 8, 67, 8, 65, 8, 251, 7, 205, 7, 69, 8, 72, 8, 240, 7, 66, 8, 74, 8, 209, 7, 73, 8, 68, 8, 70, 8, 71, 8, 76, 8, 14, 8, 23, 8, 20, 8, 75, 8, 32, 8, 17, 8, 78, 8, 90, 8, 92, 8, 91, 8, 93, 8, 95, 8, 82, 8, 241, 7, 243, 7, 94, 8, 73, 8, 98, 8, 99, 8, 100, 8, 102, 8, 101, 8, 104, 8, 108, 8, 103, 8, 116, 8, 110, 8, 111, 8, 113, 8, 114, 8, 112, 8, 117, 8, 115, 8, 2, 8, 1, 8, 3, 8, 4, 8, 119, 8, 124, 8, 133, 8, 149, 8, 156, 8], relocs: &[] },
@@ -318926,33 +318698,33 @@ pub static GLOBALS: [Global; 3519] = [
     Global { size: 4758, init: &[134, 0, 131, 0, 238, 0, 34, 1, 34, 1, 73, 5, 81, 2, 52, 5, 222, 1, 70, 6, 81, 2, 35, 5, 81, 2, 7, 0, 81, 2, 73, 5, 78, 2, 81, 2, 67, 2, 168, 1, 30, 6, 134, 0, 131, 0, 238, 0, 38, 5, 29, 2, 222, 1, 221, 1, 63, 2, 84, 0, 84, 0, 237, 3, 47, 1, 84, 0, 84, 0, 51, 0, 51, 0, 63, 0, 63, 0, 238, 3, 84, 0, 84, 0, 242, 1, 141, 0, 142, 0, 93, 0, 186, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 168, 1, 40, 1, 40, 1, 242, 1, 40, 1, 40, 1, 55, 2, 41, 2, 40, 1, 40, 1, 26, 5, 62, 2, 78, 5, 78, 5, 78, 2, 30, 2, 67, 2, 78, 2, 62, 2, 67, 2, 36, 2, 78, 2, 24, 5, 67, 2, 141, 0, 142, 0, 93, 0, 64, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 143, 1, 222, 1, 139, 1, 6, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 44, 0, 86, 1, 81, 2, 49, 1, 103, 4, 0, 5, 1, 0, 1, 0, 87, 2, 2, 0, 4, 5, 86, 2, 176, 4, 4, 5, 176, 4, 74, 1, 168, 1, 158, 0, 74, 1, 77, 6, 158, 0, 134, 1, 116, 0, 52, 1, 86, 5, 51, 0, 51, 0, 86, 5, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 141, 0, 142, 0, 93, 0, 3, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 206, 4, 73, 1, 72, 2, 40, 1, 40, 1, 212, 0, 40, 1, 40, 1, 56, 2, 56, 2, 232, 1, 143, 0, 48, 4, 48, 4, 62, 4, 65, 4, 78, 2, 171, 4, 67, 2, 78, 2, 84, 1, 67, 2, 140, 0, 140, 0, 140, 0, 140, 0, 133, 0, 136, 1, 52, 2, 24, 2, 171, 4, 250, 0, 169, 1, 171, 4, 250, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 35, 1, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 198, 3, 206, 4, 207, 4, 206, 4, 156, 1, 197, 3, 211, 1, 156, 1, 168, 1, 211, 1, 233, 1, 101, 1, 75, 6, 135, 1, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 207, 1, 134, 0, 131, 0, 238, 0, 43, 2, 52, 4, 141, 0, 142, 0, 93, 0, 81, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 37, 5, 134, 0, 131, 0, 238, 0, 168, 1, 37, 2, 61, 6, 251, 5, 77, 1, 97, 0, 83, 0, 83, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 141, 0, 142, 0, 93, 0, 121, 6, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 79, 2, 206, 4, 190, 3, 190, 3, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 44, 0, 142, 1, 35, 2, 26, 5, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 130, 1, 81, 2, 186, 1, 83, 2, 145, 0, 83, 2, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 244, 1, 206, 4, 112, 0, 38, 2, 204, 1, 203, 1, 51, 0, 51, 0, 168, 1, 40, 1, 40, 1, 223, 1, 78, 1, 235, 4, 206, 4, 207, 4, 206, 4, 63, 6, 237, 4, 132, 1, 56, 1, 188, 1, 78, 2, 246, 0, 67, 2, 34, 2, 236, 4, 15, 1, 235, 0, 73, 1, 72, 2, 39, 2, 141, 0, 142, 0, 93, 0, 173, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 22, 0, 22, 0, 206, 4, 238, 4, 168, 1, 238, 4, 216, 0, 40, 1, 40, 1, 98, 0, 206, 4, 207, 4, 206, 4, 8, 1, 116, 3, 45, 0, 16, 2, 13, 2, 12, 2, 17, 4, 78, 2, 245, 4, 67, 2, 165, 1, 164, 1, 137, 1, 11, 2, 44, 0, 141, 0, 142, 0, 93, 0, 242, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 81, 2, 75, 6, 49, 2, 206, 4, 207, 4, 206, 4, 23, 0, 8, 1, 3, 2, 200, 0, 16, 2, 13, 2, 12, 2, 127, 0, 73, 2, 253, 1, 4, 0, 99, 1, 231, 1, 250, 1, 11, 2, 81, 2, 242, 1, 84, 0, 84, 0, 134, 0, 131, 0, 238, 0, 73, 1, 72, 2, 76, 2, 91, 6, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 19, 0, 19, 0, 179, 1, 206, 4, 180, 5, 41, 1, 41, 1, 55, 1, 168, 1, 29, 6, 208, 1, 95, 6, 87, 2, 2, 0, 4, 5, 181, 1, 62, 2, 83, 4, 78, 2, 74, 1, 67, 2, 158, 0, 70, 2, 233, 1, 101, 1, 61, 2, 81, 2, 80, 2, 86, 5, 153, 1, 250, 4, 206, 4, 141, 0, 142, 0, 93, 0, 84, 5, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 133, 1, 84, 0, 84, 0, 38, 4, 55, 2, 206, 4, 57, 1, 243, 5, 81, 2, 125, 0, 125, 0, 202, 3, 206, 4, 207, 4, 206, 4, 40, 1, 40, 1, 126, 0, 46, 0, 208, 1, 82, 2, 208, 1, 40, 1, 40, 1, 26, 4, 206, 4, 218, 0, 183, 1, 78, 2, 68, 6, 67, 2, 84, 0, 84, 0, 7, 0, 147, 1, 78, 2, 3, 2, 67, 2, 69, 1, 161, 1, 206, 4, 207, 4, 206, 4, 250, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 251, 4, 206, 4, 207, 4, 206, 4, 168, 1, 90, 5, 225, 3, 62, 2, 115, 1, 158, 1, 18, 1, 156, 1, 61, 6, 211, 1, 22, 5, 40, 2, 195, 1, 78, 2, 31, 2, 67, 2, 250, 5, 206, 4, 207, 4, 206, 4, 190, 4, 201, 0, 153, 1, 150, 4, 141, 0, 142, 0, 93, 0, 223, 0, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 40, 1, 40, 1, 226, 4, 81, 2, 168, 1, 40, 1, 40, 1, 236, 0, 17, 2, 40, 1, 40, 1, 3, 2, 100, 0, 78, 2, 64, 6, 67, 2, 48, 0, 69, 6, 78, 2, 206, 4, 67, 2, 7, 0, 78, 2, 65, 2, 67, 2, 136, 3, 84, 0, 84, 0, 141, 0, 142, 0, 93, 0, 240, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 85, 5, 206, 4, 40, 1, 40, 1, 226, 4, 115, 0, 251, 4, 70, 1, 233, 0, 27, 2, 38, 4, 40, 0, 26, 1, 127, 0, 73, 2, 78, 2, 4, 0, 67, 2, 73, 1, 72, 2, 206, 4, 207, 4, 206, 4, 62, 6, 81, 2, 132, 1, 136, 3, 27, 4, 76, 5, 76, 5, 76, 2, 26, 4, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 185, 0, 81, 2, 206, 4, 19, 0, 19, 0, 206, 4, 203, 3, 61, 6, 168, 1, 115, 6, 208, 1, 129, 0, 140, 3, 171, 4, 206, 4, 207, 4, 206, 4, 45, 5, 187, 1, 26, 4, 26, 4, 28, 4, 70, 2, 67, 6, 149, 0, 149, 0, 171, 4, 7, 0, 5, 0, 171, 4, 151, 6, 154, 1, 141, 0, 142, 0, 93, 0, 0, 6, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 190, 4, 141, 1, 81, 2, 38, 4, 168, 1, 0, 6, 2, 6, 50, 0, 133, 3, 125, 0, 125, 0, 206, 4, 207, 4, 206, 4, 206, 4, 207, 4, 206, 4, 126, 0, 206, 4, 208, 1, 82, 2, 208, 1, 3, 2, 206, 4, 26, 4, 84, 0, 84, 0, 3, 0, 141, 0, 142, 0, 93, 0, 156, 3, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 186, 1, 201, 1, 20, 2, 177, 1, 206, 4, 38, 4, 81, 5, 28, 2, 28, 2, 62, 6, 157, 3, 132, 1, 7, 0, 105, 4, 206, 4, 207, 4, 206, 4, 105, 4, 0, 6, 206, 4, 207, 4, 206, 4, 27, 4, 58, 2, 190, 4, 81, 2, 26, 4, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 6, 0, 185, 0, 171, 4, 206, 4, 231, 0, 81, 2, 126, 1, 224, 3, 168, 1, 151, 0, 151, 0, 254, 1, 189, 4, 45, 2, 226, 1, 171, 4, 125, 1, 160, 0, 171, 4, 26, 4, 26, 4, 28, 4, 206, 4, 207, 4, 206, 4, 166, 1, 81, 2, 191, 1, 84, 0, 84, 0, 81, 2, 217, 0, 141, 0, 142, 0, 93, 0, 81, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 190, 4, 19, 0, 19, 0, 81, 2, 168, 1, 19, 0, 19, 0, 186, 1, 39, 4, 186, 1, 19, 0, 19, 0, 206, 4, 207, 4, 206, 4, 3, 2, 189, 1, 202, 1, 61, 6, 130, 1, 59, 1, 151, 4, 149, 6, 44, 2, 149, 6, 194, 1, 84, 0, 84, 0, 141, 0, 142, 0, 93, 0, 249, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 186, 1, 123, 4, 198, 1, 61, 6, 106, 1, 17, 4, 81, 2, 206, 1, 180, 5, 209, 4, 47, 0, 113, 5, 68, 1, 53, 2, 53, 2, 115, 0, 124, 4, 193, 1, 7, 0, 204, 1, 203, 1, 51, 1, 119, 1, 98, 1, 81, 2, 113, 0, 81, 2, 73, 1, 72, 2, 19, 0, 19, 0, 125, 4, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 209, 0, 149, 4, 51, 2, 19, 0, 19, 0, 19, 0, 19, 0, 49, 0, 168, 1, 176, 3, 151, 4, 150, 6, 22, 4, 150, 6, 218, 0, 99, 1, 228, 1, 87, 1, 210, 0, 177, 3, 57, 2, 50, 2, 238, 4, 209, 4, 238, 4, 234, 1, 58, 1, 167, 1, 168, 1, 62, 6, 182, 4, 132, 1, 141, 0, 142, 0, 93, 0, 184, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 96, 1, 60, 1, 19, 2, 60, 1, 141, 0, 142, 0, 93, 0, 37, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 190, 1, 10, 0, 62, 6, 18, 1, 132, 1, 147, 3, 25, 1, 43, 1, 127, 1, 22, 2, 122, 1, 21, 2, 13, 1, 81, 2, 182, 4, 75, 2, 75, 2, 75, 2, 118, 1, 37, 1, 43, 6, 223, 3, 149, 4, 46, 1, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 53, 0, 53, 0, 8, 2, 226, 4, 81, 2, 123, 4, 40, 6, 175, 1, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 124, 4, 45, 1, 81, 2, 41, 6, 81, 2, 27, 5, 175, 1, 54, 0, 54, 0, 81, 2, 12, 1, 81, 2, 205, 1, 205, 1, 205, 1, 125, 4, 91, 1, 236, 1, 168, 1, 135, 0, 132, 0, 207, 1, 122, 4, 171, 4, 218, 1, 68, 0, 68, 0, 69, 0, 69, 0, 38, 2, 76, 1, 31, 1, 21, 0, 21, 0, 55, 0, 55, 0, 171, 4, 69, 2, 168, 1, 171, 4, 53, 1, 226, 4, 141, 0, 142, 0, 93, 0, 119, 0, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 81, 2, 237, 0, 224, 1, 196, 5, 141, 0, 142, 0, 93, 0, 81, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 88, 1, 174, 1, 90, 1, 70, 0, 70, 0, 238, 1, 223, 3, 108, 4, 108, 4, 0, 2, 56, 0, 56, 0, 245, 4, 81, 2, 12, 1, 81, 2, 113, 1, 118, 1, 81, 2, 225, 1, 215, 0, 128, 1, 88, 6, 225, 1, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 71, 0, 71, 0, 72, 0, 72, 0, 225, 0, 73, 0, 73, 0, 81, 2, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 74, 2, 175, 1, 81, 2, 104, 3, 105, 3, 106, 3, 81, 2, 143, 3, 81, 2, 66, 6, 74, 0, 74, 0, 81, 2, 7, 0, 180, 5, 242, 0, 81, 2, 50, 1, 168, 1, 42, 6, 216, 1, 50, 1, 108, 1, 219, 0, 111, 1, 75, 0, 75, 0, 174, 1, 89, 1, 57, 0, 57, 0, 58, 0, 58, 0, 176, 1, 187, 0, 59, 0, 59, 0, 81, 2, 168, 1, 61, 0, 61, 0, 195, 5, 141, 0, 142, 0, 93, 0, 123, 0, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 168, 1, 58, 2, 62, 0, 62, 0, 141, 0, 142, 0, 93, 0, 143, 3, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 161, 0, 128, 1, 88, 6, 194, 5, 141, 0, 130, 0, 93, 0, 185, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 11, 1, 10, 1, 9, 1, 180, 5, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 81, 2, 56, 5, 81, 2, 245, 4, 180, 5, 128, 1, 88, 6, 231, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 81, 2, 163, 0, 81, 2, 76, 0, 76, 0, 77, 0, 77, 0, 81, 2, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 219, 1, 81, 2, 227, 1, 78, 0, 78, 0, 20, 0, 20, 0, 225, 4, 168, 1, 235, 1, 79, 0, 79, 0, 239, 1, 166, 1, 39, 1, 235, 0, 38, 6, 38, 0, 255, 1, 128, 3, 166, 1, 79, 1, 240, 0, 166, 1, 147, 0, 147, 0, 112, 0, 81, 2, 168, 1, 81, 2, 101, 0, 222, 0, 223, 3, 142, 0, 93, 0, 199, 1, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 81, 2, 39, 0, 148, 0, 148, 0, 80, 0, 80, 0, 93, 0, 39, 2, 230, 4, 230, 4, 61, 4, 64, 4, 51, 4, 51, 4, 139, 0, 139, 0, 140, 0, 140, 0, 140, 0, 140, 0, 72, 1, 155, 3, 154, 3, 64, 0, 64, 0, 246, 1, 120, 6, 237, 3, 165, 3, 128, 3, 124, 0, 166, 1, 121, 0, 254, 0, 81, 2, 238, 3, 81, 2, 226, 0, 81, 2, 127, 0, 73, 2, 164, 0, 4, 0, 16, 0, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 76, 2, 81, 0, 81, 0, 65, 0, 65, 0, 82, 0, 82, 0, 81, 2, 138, 0, 138, 0, 138, 0, 138, 0, 137, 0, 137, 0, 136, 0, 136, 0, 136, 0, 135, 0, 132, 0, 207, 1, 81, 2, 226, 0, 237, 0, 198, 3, 208, 1, 81, 2, 42, 1, 81, 2, 197, 3, 81, 2, 66, 0, 66, 0, 81, 2, 146, 4, 81, 2, 155, 1, 70, 2, 97, 1, 213, 1, 115, 0, 81, 2, 215, 1, 169, 0, 173, 0, 173, 0, 81, 2, 44, 0, 223, 3, 174, 0, 174, 0, 89, 0, 89, 0, 67, 0, 67, 0, 81, 2, 85, 0, 85, 0, 150, 0, 150, 0, 90, 4, 19, 4, 81, 2, 17, 1, 86, 0, 86, 0, 38, 4, 81, 2, 247, 1, 171, 0, 171, 0, 81, 2, 125, 0, 125, 0, 241, 1, 81, 2, 17, 1, 80, 1, 152, 0, 152, 0, 126, 0, 55, 5, 208, 1, 82, 2, 208, 1, 146, 0, 146, 0, 26, 4, 81, 2, 33, 2, 172, 0, 172, 0, 81, 2, 30, 4, 165, 0, 165, 0, 0, 1, 83, 1, 156, 0, 156, 0, 127, 0, 73, 2, 50, 6, 4, 0, 73, 1, 72, 2, 243, 1, 102, 1, 17, 1, 115, 0, 92, 1, 155, 0, 155, 0, 162, 3, 163, 3, 153, 0, 153, 0, 76, 2, 90, 4, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 18, 6, 9, 2, 81, 2, 14, 1, 240, 3, 241, 3, 9, 0, 81, 2, 116, 1, 81, 2, 115, 0, 81, 2, 168, 0, 81, 2, 115, 0, 81, 2, 86, 4, 208, 1, 14, 1, 228, 3, 196, 3, 17, 1, 129, 0, 109, 6, 190, 4, 154, 0, 154, 0, 30, 4, 124, 5, 70, 2, 88, 0, 88, 0, 90, 0, 90, 0, 87, 0, 87, 0, 52, 0, 52, 0, 60, 0, 60, 0, 125, 5, 248, 1, 25, 2, 47, 2, 155, 4, 193, 3, 251, 1, 129, 0, 46, 2, 127, 0, 73, 2, 102, 4, 4, 0, 102, 4, 101, 4, 126, 3, 101, 4, 162, 0, 38, 4, 195, 3, 103, 1, 129, 0, 121, 5, 107, 1, 125, 0, 125, 0, 76, 2, 110, 1, 112, 1, 114, 1, 69, 5, 54, 5, 126, 0, 53, 5, 208, 1, 82, 2, 208, 1, 121, 1, 131, 1, 26, 4, 111, 5, 134, 5, 82, 6, 179, 5, 107, 5, 119, 5, 208, 0, 68, 2, 184, 5, 34, 5, 208, 1, 243, 0, 4, 2, 25, 5, 13, 5, 104, 5, 12, 5, 14, 5, 102, 6, 32, 1, 170, 0, 228, 0, 70, 2, 12, 0, 152, 1, 65, 1, 66, 1, 241, 0, 67, 1, 245, 0, 166, 5, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 47, 2, 48, 1, 94, 1, 95, 1, 245, 1, 48, 2, 127, 0, 73, 2, 161, 5, 4, 0, 171, 5, 154, 5, 54, 1, 170, 5, 14, 2, 38, 4, 52, 5, 159, 1, 124, 1, 232, 0, 247, 5, 125, 0, 125, 0, 76, 2, 190, 4, 116, 5, 100, 1, 246, 5, 71, 2, 126, 0, 117, 5, 208, 1, 82, 2, 208, 1, 105, 6, 23, 2, 26, 4, 45, 6, 115, 5, 245, 4, 47, 6, 46, 6, 213, 0, 146, 1, 21, 1, 214, 0, 227, 0, 208, 1, 37, 6, 239, 0, 35, 6, 242, 4, 114, 5, 178, 1, 198, 0, 100, 0, 224, 0, 96, 0, 183, 0, 70, 2, 191, 0, 229, 1, 193, 0, 230, 1, 194, 0, 195, 0, 196, 0, 7, 2, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 47, 2, 113, 0, 252, 0, 157, 1, 167, 5, 46, 2, 237, 1, 13, 0, 175, 5, 160, 1, 173, 5, 172, 5, 14, 0, 202, 0, 241, 5, 38, 4, 252, 5, 252, 1, 2, 1, 106, 0, 2, 2, 125, 0, 125, 0, 99, 0, 190, 4, 7, 6, 33, 1, 4, 1, 206, 0, 126, 0, 109, 1, 208, 1, 82, 2, 208, 1, 105, 1, 5, 2, 26, 4, 5, 1, 192, 1, 15, 5, 6, 1, 162, 1, 72, 5, 71, 5, 108, 0, 70, 5, 119, 6, 118, 6, 63, 5, 147, 3, 163, 1, 42, 5, 233, 0, 196, 1, 63, 1, 123, 1, 41, 5, 197, 1, 87, 6, 64, 1, 40, 5, 19, 1, 117, 6, 32, 2, 20, 1, 73, 6, 72, 6, 62, 5, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 94, 6, 194, 4, 210, 1, 129, 1, 200, 1, 44, 1, 139, 5, 144, 0, 138, 5, 58, 2, 151, 1, 151, 1, 150, 1, 28, 1, 148, 1, 11, 0, 228, 5, 113, 3, 140, 1, 120, 0, 127, 0, 73, 2, 138, 1, 4, 0, 190, 4, 71, 1, 114, 0, 95, 5, 94, 5, 220, 0, 247, 0, 144, 1, 82, 1, 145, 1, 42, 2, 42, 0, 200, 4, 76, 2, 84, 2, 27, 1, 81, 1, 29, 1, 30, 1, 188, 0, 85, 2, 10, 5, 5, 5, 175, 0, 22, 6, 176, 0, 23, 6, 21, 6, 20, 6, 159, 0, 61, 1, 229, 0, 177, 0, 100, 3, 230, 0, 91, 0, 209, 1, 208, 1, 221, 0, 75, 1, 212, 1, 141, 4, 214, 1, 217, 1, 94, 0, 244, 0, 95, 0, 249, 0, 189, 0, 70, 2, 100, 4, 98, 4, 85, 1, 171, 1, 190, 0, 178, 0, 225, 4, 179, 0, 43, 0, 192, 0, 179, 3, 93, 1, 172, 1, 114, 4, 197, 0, 251, 0, 180, 0, 181, 0, 180, 1, 102, 0, 182, 0, 182, 1, 103, 0, 104, 0, 199, 0, 248, 0, 116, 4, 253, 0, 38, 4, 105, 0, 255, 0, 113, 4, 166, 0, 24, 0, 125, 0, 125, 0, 1, 1, 240, 4, 17, 1, 104, 1, 1, 2, 3, 1, 126, 0, 15, 0, 208, 1, 82, 2, 208, 1, 204, 0, 115, 3, 26, 4, 6, 2, 7, 1, 117, 1, 125, 1, 92, 0, 73, 2, 106, 4, 4, 0, 203, 0, 205, 0, 170, 1, 107, 0, 10, 2, 25, 0, 26, 0, 73, 1, 72, 2, 145, 3, 60, 2, 15, 2, 120, 1, 76, 2, 158, 3, 18, 2, 109, 0, 184, 0, 62, 1, 167, 0, 110, 0, 27, 0, 26, 2, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 187, 4, 67, 4, 17, 0, 220, 1, 111, 0, 157, 4, 234, 0, 36, 1, 156, 4, 208, 1, 38, 1, 207, 0, 226, 3, 129, 0, 177, 4, 16, 1, 232, 3, 28, 0, 173, 4, 29, 0, 30, 0, 70, 2, 175, 4, 181, 4, 190, 4, 31, 0, 180, 4, 32, 0, 162, 4, 41, 0, 54, 2, 33, 0, 81, 4, 211, 0, 8, 0, 115, 0, 68, 4, 66, 4, 70, 4, 34, 0, 22, 1, 66, 2, 71, 4, 117, 0, 122, 0, 118, 0, 121, 4, 36, 0, 18, 0, 128, 0, 38, 4, 31, 4, 127, 3, 189, 3, 37, 0, 77, 2, 125, 0, 125, 0, 23, 1, 186, 0, 24, 1, 110, 6, 157, 0, 149, 1, 126, 0, 196, 4, 208, 1, 82, 2, 208, 1, 194, 4, 210, 1, 26, 4, 195, 4, 44, 1, 1, 5, 1, 5, 1, 5, 1, 5, 151, 1, 151, 1, 150, 1, 28, 1, 148, 1, 1, 5, 1, 5, 113, 3, 1, 5, 44, 1, 1, 5, 1, 5, 59, 2, 1, 5, 151, 1, 151, 1, 150, 1, 28, 1, 148, 1, 1, 5, 247, 0, 113, 3, 82, 1, 1, 5, 1, 5, 26, 4, 26, 4, 28, 4, 29, 4, 35, 0, 81, 1, 1, 5, 1, 5, 1, 5, 247, 0, 1, 5, 82, 1, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 81, 1, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 190, 4, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 249, 0, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 178, 0, 1, 5, 1, 5, 43, 0, 1, 5, 1, 5, 249, 0, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 178, 0, 1, 5, 1, 5, 43, 0, 1, 5, 1, 5, 248, 0, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 248, 0, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 170, 1, 1, 5, 1, 5, 1, 5, 1, 5, 73, 1, 72, 2, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 170, 1, 1, 5, 1, 5, 1, 5, 1, 5, 73, 1, 72, 2, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 220, 1, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 1, 5, 220, 1], relocs: &[] },
     // yy_default
     Global { size: 1200, init: &[155, 6, 155, 6, 155, 6, 236, 5, 255, 4, 112, 5, 255, 4, 255, 4, 255, 4, 255, 4, 236, 5, 236, 5, 236, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 142, 5, 142, 5, 32, 6, 32, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 235, 5, 255, 4, 255, 4, 255, 4, 255, 4, 71, 6, 71, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 56, 6, 55, 6, 255, 4, 255, 4, 255, 4, 151, 5, 255, 4, 255, 4, 255, 4, 158, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 237, 5, 238, 5, 255, 4, 255, 4, 255, 4, 255, 4, 31, 6, 33, 6, 253, 5, 165, 5, 164, 5, 163, 5, 162, 5, 15, 6, 130, 5, 156, 5, 149, 5, 153, 5, 232, 5, 233, 5, 231, 5, 134, 6, 238, 5, 237, 5, 255, 4, 152, 5, 200, 5, 216, 5, 199, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 208, 5, 215, 5, 214, 5, 213, 5, 222, 5, 212, 5, 209, 5, 202, 5, 201, 5, 203, 5, 204, 5, 23, 5, 20, 5, 74, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 205, 5, 32, 5, 193, 5, 192, 5, 191, 5, 255, 4, 219, 5, 206, 5, 218, 5, 217, 5, 39, 6, 108, 6, 107, 6, 254, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 71, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 132, 5, 71, 6, 71, 6, 255, 4, 32, 5, 71, 6, 71, 6, 28, 5, 133, 5, 133, 5, 28, 5, 28, 5, 136, 5, 51, 6, 103, 5, 103, 5, 103, 5, 103, 5, 112, 5, 103, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 36, 6, 34, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 108, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 101, 6, 147, 6, 255, 4, 10, 6, 88, 5, 108, 5, 108, 5, 108, 5, 108, 5, 110, 5, 89, 5, 87, 5, 102, 5, 33, 5, 6, 5, 147, 6, 147, 6, 168, 5, 157, 5, 109, 5, 157, 5, 144, 6, 155, 5, 168, 5, 168, 5, 155, 5, 168, 5, 109, 5, 144, 6, 49, 5, 123, 6, 44, 5, 142, 5, 142, 5, 142, 5, 132, 5, 132, 5, 132, 5, 132, 5, 136, 5, 136, 5, 234, 5, 109, 5, 102, 5, 255, 4, 75, 5, 147, 6, 75, 5, 75, 5, 118, 5, 118, 5, 146, 6, 146, 6, 118, 5, 254, 5, 131, 6, 177, 5, 77, 5, 83, 5, 83, 5, 83, 5, 83, 5, 118, 5, 17, 5, 155, 5, 131, 6, 131, 6, 155, 5, 177, 5, 77, 5, 155, 5, 77, 5, 155, 5, 118, 5, 17, 5, 14, 6, 142, 6, 118, 5, 17, 5, 244, 5, 118, 5, 17, 5, 118, 5, 17, 5, 244, 5, 75, 5, 75, 5, 75, 5, 64, 5, 255, 4, 255, 4, 244, 5, 75, 5, 49, 5, 75, 5, 64, 5, 75, 5, 75, 5, 89, 6, 255, 4, 248, 5, 248, 5, 244, 5, 118, 5, 81, 6, 81, 6, 145, 5, 145, 5, 150, 5, 136, 5, 239, 5, 118, 5, 255, 4, 150, 5, 148, 5, 146, 5, 155, 5, 67, 5, 104, 6, 104, 6, 100, 6, 100, 6, 100, 6, 152, 6, 152, 6, 51, 6, 116, 6, 32, 5, 32, 5, 32, 5, 32, 5, 116, 6, 51, 5, 51, 5, 33, 5, 33, 5, 32, 5, 116, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 111, 6, 255, 4, 255, 4, 255, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 122, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 57, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 182, 5, 255, 4, 2, 5, 48, 6, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 159, 5, 160, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 174, 5, 255, 4, 255, 4, 255, 4, 169, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 123, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 13, 6, 12, 6, 255, 4, 255, 4, 120, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 47, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 147, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 86, 6, 137, 5, 255, 4, 255, 4, 255, 4, 255, 4, 135, 6, 255, 4, 255, 4, 255, 4, 255, 4, 97, 5, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 255, 4, 127, 6, 91, 5, 183, 5, 255, 4, 186, 5, 21, 5, 255, 4, 11, 5, 255, 4, 255, 4], relocs: &[] },
-    // .str.1575
-    Global { size: 16, init: &[82, 101, 99, 117, 114, 115, 105, 111, 110, 32, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1576
-    Global { size: 27, init: &[117, 110, 107, 110, 111, 119, 110, 32, 116, 97, 98, 108, 101, 32, 111, 112, 116, 105, 111, 110, 58, 32, 37, 46, 42, 115], relocs: &[] },
+    Global { size: 16, init: &[82, 101, 99, 117, 114, 115, 105, 111, 110, 32, 108, 105, 109, 105, 116], relocs: &[] },
     // .str.1577
-    Global { size: 9, init: &[115, 101, 116, 32, 108, 105, 115, 116], relocs: &[] },
+    Global { size: 27, init: &[117, 110, 107, 110, 111, 119, 110, 32, 116, 97, 98, 108, 101, 32, 111, 112, 116, 105, 111, 110, 58, 32, 37, 46, 42, 115], relocs: &[] },
     // .str.1578
-    Global { size: 84, init: &[116, 104, 101, 32, 73, 78, 68, 69, 88, 69, 68, 32, 66, 89, 32, 99, 108, 97, 117, 115, 101, 32, 105, 115, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 111, 110, 32, 85, 80, 68, 65, 84, 69, 32, 111, 114, 32, 68, 69, 76, 69, 84, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 119, 105, 116, 104, 105, 110, 32, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
+    Global { size: 9, init: &[115, 101, 116, 32, 108, 105, 115, 116], relocs: &[] },
     // .str.1579
+    Global { size: 84, init: &[116, 104, 101, 32, 73, 78, 68, 69, 88, 69, 68, 32, 66, 89, 32, 99, 108, 97, 117, 115, 101, 32, 105, 115, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 111, 110, 32, 85, 80, 68, 65, 84, 69, 32, 111, 114, 32, 68, 69, 76, 69, 84, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 119, 105, 116, 104, 105, 110, 32, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
+    // .str.1580
     Global { size: 85, init: &[116, 104, 101, 32, 78, 79, 84, 32, 73, 78, 68, 69, 88, 69, 68, 32, 99, 108, 97, 117, 115, 101, 32, 105, 115, 32, 110, 111, 116, 32, 97, 108, 108, 111, 119, 101, 100, 32, 111, 110, 32, 85, 80, 68, 65, 84, 69, 32, 111, 114, 32, 68, 69, 76, 69, 84, 69, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 119, 105, 116, 104, 105, 110, 32, 116, 114, 105, 103, 103, 101, 114, 115], relocs: &[] },
     // yyRuleInfoLhs
     Global { size: 824, init: &[191, 0, 191, 0, 190, 0, 192, 0, 193, 0, 193, 0, 193, 0, 193, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 197, 0, 199, 0, 201, 0, 201, 0, 200, 0, 200, 0, 198, 0, 198, 0, 205, 0, 205, 0, 207, 0, 207, 0, 208, 0, 210, 0, 210, 0, 210, 0, 211, 0, 215, 0, 216, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 217, 0, 226, 0, 226, 0, 222, 0, 222, 0, 224, 0, 224, 0, 227, 0, 227, 0, 227, 0, 227, 0, 228, 0, 228, 0, 228, 0, 228, 0, 228, 0, 225, 0, 225, 0, 229, 0, 229, 0, 229, 0, 204, 0, 231, 0, 232, 0, 232, 0, 232, 0, 232, 0, 232, 0, 235, 0, 220, 0, 220, 0, 236, 0, 236, 0, 237, 0, 237, 0, 192, 0, 239, 0, 239, 0, 192, 0, 192, 0, 192, 0, 206, 0, 206, 0, 206, 0, 241, 0, 244, 0, 244, 0, 244, 0, 242, 0, 242, 0, 254, 0, 242, 0, 0, 1, 0, 1, 245, 0, 245, 0, 245, 0, 1, 1, 246, 0, 246, 0, 246, 0, 2, 1, 2, 1, 247, 0, 247, 0, 4, 1, 4, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 202, 0, 202, 0, 240, 0, 240, 0, 9, 1, 9, 1, 9, 1, 9, 1, 5, 1, 5, 1, 5, 1, 5, 1, 6, 1, 6, 1, 6, 1, 11, 1, 7, 1, 7, 1, 251, 0, 251, 0, 233, 0, 233, 0, 221, 0, 221, 0, 221, 0, 12, 1, 12, 1, 12, 1, 249, 0, 249, 0, 250, 0, 250, 0, 252, 0, 252, 0, 252, 0, 252, 0, 192, 0, 248, 0, 248, 0, 14, 1, 14, 1, 14, 1, 14, 1, 192, 0, 15, 1, 15, 1, 15, 1, 15, 1, 192, 0, 192, 0, 18, 1, 18, 1, 18, 1, 18, 1, 18, 1, 18, 1, 19, 1, 16, 1, 16, 1, 17, 1, 17, 1, 10, 1, 10, 1, 219, 0, 219, 0, 219, 0, 219, 0, 218, 0, 218, 0, 218, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 218, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 21, 1, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 22, 1, 22, 1, 219, 0, 23, 1, 23, 1, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 219, 0, 26, 1, 26, 1, 27, 1, 27, 1, 25, 1, 8, 1, 255, 0, 255, 0, 24, 1, 24, 1, 192, 0, 28, 1, 28, 1, 223, 0, 223, 0, 234, 0, 234, 0, 29, 1, 29, 1, 192, 0, 192, 0, 192, 0, 30, 1, 30, 1, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 213, 0, 214, 0, 192, 0, 32, 1, 34, 1, 34, 1, 34, 1, 35, 1, 35, 1, 35, 1, 37, 1, 37, 1, 33, 1, 33, 1, 39, 1, 39, 1, 38, 1, 38, 1, 38, 1, 38, 1, 219, 0, 219, 0, 238, 0, 238, 0, 238, 0, 192, 0, 192, 0, 192, 0, 41, 1, 41, 1, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 42, 1, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 192, 0, 44, 1, 46, 1, 47, 1, 47, 1, 48, 1, 13, 1, 13, 1, 51, 1, 51, 1, 51, 1, 50, 1, 52, 1, 243, 0, 243, 0, 53, 1, 54, 1, 55, 1, 55, 1, 55, 1, 55, 1, 55, 1, 56, 1, 56, 1, 56, 1, 60, 1, 62, 1, 62, 1, 63, 1, 63, 1, 61, 1, 61, 1, 64, 1, 64, 1, 65, 1, 65, 1, 65, 1, 253, 0, 20, 1, 20, 1, 20, 1, 59, 1, 59, 1, 58, 1, 218, 0, 187, 0, 188, 0, 188, 0, 189, 0, 189, 0, 189, 0, 194, 0, 194, 0, 194, 0, 196, 0, 196, 0, 192, 0, 205, 0, 203, 0, 203, 0, 195, 0, 195, 0, 210, 0, 211, 0, 212, 0, 212, 0, 209, 0, 209, 0, 217, 0, 217, 0, 217, 0, 204, 0, 230, 0, 230, 0, 231, 0, 235, 0, 237, 0, 241, 0, 242, 0, 1, 1, 2, 1, 11, 1, 19, 1, 219, 0, 21, 1, 25, 1, 8, 1, 31, 1, 31, 1, 31, 1, 31, 1, 31, 1, 213, 0, 36, 1, 36, 1, 39, 1, 40, 1, 40, 1, 43, 1, 43, 1, 45, 1, 45, 1, 46, 1, 49, 1, 49, 1, 49, 1, 13, 1, 53, 1, 55, 1], relocs: &[] },
-    // .str.1580
-    Global { size: 42, init: &[37, 115, 32, 99, 108, 97, 117, 115, 101, 32, 115, 104, 111, 117, 108, 100, 32, 99, 111, 109, 101, 32, 97, 102, 116, 101, 114, 32, 37, 115, 32, 110, 111, 116, 32, 98, 101, 102, 111, 114, 101], relocs: &[] },
     // .str.1581
-    Global { size: 9, init: &[79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
+    Global { size: 42, init: &[37, 115, 32, 99, 108, 97, 117, 115, 101, 32, 115, 104, 111, 117, 108, 100, 32, 99, 111, 109, 101, 32, 97, 102, 116, 101, 114, 32, 37, 115, 32, 110, 111, 116, 32, 98, 101, 102, 111, 114, 101], relocs: &[] },
     // .str.1582
-    Global { size: 6, init: &[76, 73, 77, 73, 84], relocs: &[] },
+    Global { size: 9, init: &[79, 82, 68, 69, 82, 32, 66, 89], relocs: &[] },
     // .str.1583
-    Global { size: 34, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 116, 101, 114, 109, 115, 32, 105, 110, 32, 99, 111, 109, 112, 111, 117, 110, 100, 32, 83, 69, 76, 69, 67, 84], relocs: &[] },
+    Global { size: 6, init: &[76, 73, 77, 73, 84], relocs: &[] },
     // .str.1584
-    Global { size: 24, init: &[110, 101, 97, 114, 32, 34, 37, 84, 34, 58, 32, 115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114], relocs: &[] },
+    Global { size: 34, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 116, 101, 114, 109, 115, 32, 105, 110, 32, 99, 111, 109, 112, 111, 117, 110, 100, 32, 83, 69, 76, 69, 67, 84], relocs: &[] },
     // .str.1585
+    Global { size: 24, init: &[110, 101, 97, 114, 32, 34, 37, 84, 34, 58, 32, 115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114], relocs: &[] },
+    // .str.1586
     Global { size: 38, init: &[115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114, 32, 97, 102, 116, 101, 114, 32, 99, 111, 108, 117, 109, 110, 32, 110, 97, 109, 101, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
     // yy_reduce_ofst
     Global { size: 848, init: &[189, 255, 89, 1, 192, 255, 78, 255, 75, 255, 143, 0, 179, 1, 178, 255, 73, 255, 163, 0, 71, 255, 28, 1, 128, 1, 82, 255, 189, 0, 96, 1, 184, 1, 188, 1, 237, 1, 233, 255, 227, 0, 235, 254, 255, 255, 49, 1, 49, 2, 243, 2, 247, 2, 252, 2, 67, 255, 71, 3, 89, 3, 98, 1, 228, 1, 91, 3, 119, 2, 67, 0, 222, 2, 12, 3, 69, 255, 104, 2, 69, 2, 218, 2, 123, 3, 193, 1, 76, 2, 27, 3, 68, 3, 18, 255, 31, 1, 18, 255, 31, 1, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 205, 0, 70, 2, 203, 2, 190, 3, 217, 3, 235, 3, 237, 3, 242, 3, 244, 3, 35, 4, 42, 4, 68, 4, 70, 4, 73, 4, 98, 4, 113, 4, 117, 4, 119, 4, 123, 4, 127, 4, 148, 4, 225, 4, 227, 4, 245, 4, 247, 4, 252, 4, 10, 5, 36, 5, 38, 5, 57, 5, 91, 5, 93, 5, 95, 5, 120, 5, 133, 5, 138, 5, 140, 5, 142, 5, 145, 5, 147, 5, 153, 5, 158, 5, 167, 5, 174, 5, 179, 5, 183, 5, 187, 5, 200, 5, 204, 5, 238, 5, 243, 5, 245, 5, 247, 5, 249, 5, 251, 5, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 0, 255, 155, 0, 210, 0, 36, 255, 86, 0, 126, 255, 175, 3, 228, 3, 146, 1, 0, 255, 143, 255, 213, 3, 71, 4, 111, 4, 139, 1, 0, 255, 0, 255, 0, 255, 0, 255, 56, 2, 56, 2, 56, 2, 252, 255, 103, 255, 123, 255, 3, 1, 50, 1, 90, 255, 11, 2, 209, 254, 130, 255, 247, 1, 247, 1, 219, 255, 107, 255, 164, 0, 178, 2, 36, 1, 156, 1, 236, 1, 139, 2, 16, 3, 76, 1, 18, 3, 73, 3, 125, 4, 65, 3, 212, 4, 24, 3, 162, 0, 28, 3, 229, 4, 9, 3, 32, 1, 125, 1, 124, 1, 197, 2, 231, 1, 3, 4, 204, 3, 6, 4, 60, 4, 223, 3, 96, 4, 104, 255, 38, 4, 180, 2, 216, 4, 223, 4, 226, 4, 215, 4, 26, 5, 49, 255, 62, 255, 57, 0, 180, 0, 74, 0, 59, 1, 99, 1, 120, 1, 196, 1, 232, 1, 118, 2, 181, 2, 197, 3, 236, 3, 1, 4, 75, 4, 130, 4, 9, 5, 25, 5, 30, 5, 189, 5, 209, 5, 216, 3, 214, 5, 222, 5, 236, 5, 8, 6, 20, 6, 21, 6, 26, 6, 40, 6, 42, 6, 43, 6, 47, 6, 48, 6, 49, 6, 50, 6, 193, 4, 160, 5, 18, 6, 53, 6, 57, 6, 58, 6, 250, 5, 61, 6, 63, 6, 64, 6, 3, 6, 192, 5, 65, 6, 24, 6, 68, 6, 99, 1, 69, 6, 73, 6, 74, 6, 76, 6, 77, 6, 78, 6, 223, 5, 232, 5, 240, 5, 31, 6, 12, 6, 22, 6, 23, 6, 25, 6, 250, 5, 31, 6, 31, 6, 33, 6, 60, 6, 86, 6, 239, 5, 241, 5, 11, 6, 29, 6, 45, 6, 32, 6, 254, 5, 46, 6, 27, 6, 30, 6, 55, 6, 34, 6, 70, 6, 0, 6, 83, 6, 79, 6, 80, 6, 88, 6, 90, 6, 97, 6, 54, 6, 59, 6, 67, 6, 81, 6, 82, 6, 85, 6, 36, 6, 87, 6, 92, 6, 127, 6, 108, 6, 41, 6, 111, 6, 112, 6, 137, 6, 139, 6, 52, 6, 91, 6, 142, 6, 94, 6, 93, 6, 98, 6, 115, 6, 114, 6, 116, 6, 117, 6, 118, 6, 152, 6, 165, 6, 119, 6, 99, 6, 100, 6, 122, 6, 103, 6, 136, 6, 125, 6, 141, 6, 130, 6, 179, 6, 181, 6, 96, 6, 106, 6, 188, 6, 190, 6, 176, 6, 192, 6, 200, 6, 201, 6, 203, 6, 182, 6, 186, 6, 187, 6, 189, 6, 183, 6, 184, 6, 185, 6, 191, 6, 195, 6, 198, 6, 199, 6, 202, 6, 204, 6, 206, 6, 107, 6, 120, 6, 133, 6, 138, 6, 217, 6, 223, 6, 109, 6, 110, 6, 175, 6, 177, 6, 212, 6, 208, 6, 173, 6, 253, 6, 180, 6, 213, 6, 216, 6, 219, 6, 222, 6, 15, 7, 24, 7, 26, 7, 31, 7, 32, 7, 33, 7, 209, 6, 218, 6, 178, 6, 19, 7, 14, 7, 16, 7, 17, 7, 18, 7, 21, 7, 10, 7, 11, 7, 20, 7, 23, 7, 25, 7, 28, 7], relocs: &[] },
-    // .str.1586
+    // .str.1587
     Global { size: 17, init: &[105, 110, 99, 111, 109, 112, 108, 101, 116, 101, 32, 105, 110, 112, 117, 116], relocs: &[] },
     // aKWHash
     Global { size: 127, init: &[84, 92, 134, 82, 105, 29, 0, 0, 94, 0, 85, 72, 0, 53, 35, 86, 15, 0, 42, 97, 54, 89, 135, 19, 0, 0, 140, 0, 40, 129, 0, 22, 107, 0, 9, 0, 0, 123, 80, 0, 78, 6, 0, 65, 103, 147, 0, 136, 115, 0, 0, 48, 0, 90, 24, 0, 17, 0, 27, 70, 23, 26, 5, 60, 142, 110, 122, 0, 73, 91, 71, 145, 61, 120, 74, 0, 49, 0, 11, 41, 0, 113, 0, 0, 0, 109, 10, 111, 116, 125, 14, 50, 124, 0, 100, 0, 18, 121, 144, 56, 130, 139, 88, 83, 37, 30, 126, 0, 0, 108, 51, 131, 128, 0, 34, 0, 0, 132, 0, 98, 38, 39, 0, 20, 45, 117, 93], relocs: &[] },
@@ -318960,1033 +318732,1033 @@ pub static GLOBALS: [Global; 3519] = [
     Global { size: 148, init: &[0, 99, 117, 162, 39, 59, 41, 125, 68, 33, 133, 63, 64, 48, 2, 66, 164, 38, 24, 139, 16, 119, 160, 11, 132, 161, 92, 129, 21, 21, 43, 51, 83, 13, 138, 95, 52, 19, 67, 122, 48, 137, 6, 28, 116, 119, 163, 72, 9, 20, 120, 152, 70, 69, 131, 78, 90, 96, 40, 148, 48, 5, 119, 126, 124, 3, 26, 82, 119, 14, 32, 49, 153, 93, 147, 35, 31, 121, 158, 114, 17, 101, 8, 144, 128, 47, 4, 30, 71, 98, 7, 141, 45, 130, 140, 81, 97, 159, 150, 73, 27, 29, 100, 44, 134, 88, 127, 15, 50, 36, 61, 10, 37, 119, 101, 101, 86, 89, 42, 85, 167, 74, 84, 87, 143, 119, 149, 18, 146, 75, 94, 166, 151, 119, 12, 77, 76, 91, 135, 145, 79, 80, 165, 62, 34, 65, 136, 123], relocs: &[] },
     // aKWNext
     Global { size: 148, init: &[0, 0, 0, 0, 0, 4, 0, 43, 0, 0, 106, 114, 0, 0, 0, 2, 0, 0, 143, 0, 0, 0, 13, 0, 0, 0, 0, 141, 0, 0, 119, 52, 0, 0, 137, 12, 0, 0, 62, 0, 138, 0, 133, 0, 0, 36, 0, 0, 28, 77, 0, 0, 0, 0, 59, 0, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 146, 3, 0, 58, 0, 1, 75, 0, 0, 0, 31, 0, 0, 0, 0, 0, 127, 0, 104, 0, 64, 66, 63, 0, 0, 0, 0, 0, 46, 0, 16, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 81, 101, 0, 112, 21, 7, 67, 0, 79, 96, 118, 0, 0, 68, 0, 0, 99, 44, 0, 55, 0, 76, 0, 95, 32, 33, 57, 25, 0, 102, 0, 0, 87], relocs: &[] },
-    // .str.1587
-    Global { size: 68, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 99, 108, 111, 115, 101, 32, 100, 117, 101, 32, 116, 111, 32, 117, 110, 102, 105, 110, 97, 108, 105, 122, 101, 100, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 111, 114, 32, 117, 110, 102, 105, 110, 105, 115, 104, 101, 100, 32, 98, 97, 99, 107, 117, 112, 115], relocs: &[] },
     // .str.1588
-    Global { size: 51, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 117, 115, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 115, 32, 105, 110, 32, 116, 104, 101, 32, 114, 101, 113, 117, 101, 115, 116, 101, 100, 32, 99, 111, 110, 116, 101, 120, 116], relocs: &[] },
+    Global { size: 68, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 99, 108, 111, 115, 101, 32, 100, 117, 101, 32, 116, 111, 32, 117, 110, 102, 105, 110, 97, 108, 105, 122, 101, 100, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115, 32, 111, 114, 32, 117, 110, 102, 105, 110, 105, 115, 104, 101, 100, 32, 98, 97, 99, 107, 117, 112, 115], relocs: &[] },
     // .str.1589
+    Global { size: 51, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 117, 115, 101, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 37, 115, 32, 105, 110, 32, 116, 104, 101, 32, 114, 101, 113, 117, 101, 115, 116, 101, 100, 32, 99, 111, 110, 116, 101, 120, 116], relocs: &[] },
+    // .str.1590
     Global { size: 6, init: &[82, 84, 82, 73, 77], relocs: &[] },
     // sqlite3BuiltinExtensions
     Global { size: 64, init: &[], relocs: &[Reloc { off: 0, to: Target::Func(f::sqlite3Fts3Init), add: 0 }, Reloc { off: 8, to: Target::Func(f::sqlite3Fts5Init), add: 0 }, Reloc { off: 16, to: Target::Func(f::sqlite3RtreeInit), add: 0 }, Reloc { off: 24, to: Target::Func(f::sqlite3DbpageRegister), add: 0 }, Reloc { off: 32, to: Target::Func(f::sqlite3DbstatRegister), add: 0 }, Reloc { off: 40, to: Target::Func(f::sqlite3TestExtInit), add: 0 }, Reloc { off: 48, to: Target::Func(f::sqlite3StmtVtabInit), add: 0 }, Reloc { off: 56, to: Target::Func(f::sqlite3VdbeBytecodeVtabInit), add: 0 }] },
-    // .str.1590
-    Global { size: 68, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 100, 101, 108, 101, 116, 101, 47, 109, 111, 100, 105, 102, 121, 32, 99, 111, 108, 108, 97, 116, 105, 111, 110, 32, 115, 101, 113, 117, 101, 110, 99, 101, 32, 100, 117, 101, 32, 116, 111, 32, 97, 99, 116, 105, 118, 101, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.1591
-    Global { size: 9, init: &[116, 111, 107, 101, 110, 105, 122, 101], relocs: &[] },
+    Global { size: 68, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 100, 101, 108, 101, 116, 101, 47, 109, 111, 100, 105, 102, 121, 32, 99, 111, 108, 108, 97, 116, 105, 111, 110, 32, 115, 101, 113, 117, 101, 110, 99, 101, 32, 100, 117, 101, 32, 116, 111, 32, 97, 99, 116, 105, 118, 101, 32, 115, 116, 97, 116, 101, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.1592
-    Global { size: 7, init: &[112, 114, 101, 102, 105, 120], relocs: &[] },
+    Global { size: 9, init: &[116, 111, 107, 101, 110, 105, 122, 101], relocs: &[] },
     // .str.1593
-    Global { size: 9, init: &[99, 111, 109, 112, 114, 101, 115, 115], relocs: &[] },
+    Global { size: 7, init: &[112, 114, 101, 102, 105, 120], relocs: &[] },
     // .str.1594
-    Global { size: 11, init: &[117, 110, 99, 111, 109, 112, 114, 101, 115, 115], relocs: &[] },
+    Global { size: 9, init: &[99, 111, 109, 112, 114, 101, 115, 115], relocs: &[] },
     // .str.1595
-    Global { size: 6, init: &[111, 114, 100, 101, 114], relocs: &[] },
+    Global { size: 11, init: &[117, 110, 99, 111, 109, 112, 114, 101, 115, 115], relocs: &[] },
     // .str.1596
-    Global { size: 8, init: &[99, 111, 110, 116, 101, 110, 116], relocs: &[] },
+    Global { size: 6, init: &[111, 114, 100, 101, 114], relocs: &[] },
     // .str.1597
-    Global { size: 11, init: &[108, 97, 110, 103, 117, 97, 103, 101, 105, 100], relocs: &[] },
+    Global { size: 8, init: &[99, 111, 110, 116, 101, 110, 116], relocs: &[] },
     // .str.1598
-    Global { size: 11, init: &[110, 111, 116, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
+    Global { size: 11, init: &[108, 97, 110, 103, 117, 97, 103, 101, 105, 100], relocs: &[] },
     // .str.1599
-    Global { size: 27, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 109, 97, 116, 99, 104, 105, 110, 102, 111, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 11, init: &[110, 111, 116, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
     // .str.1600
-    Global { size: 4, init: &[97, 115, 99], relocs: &[] },
+    Global { size: 27, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 109, 97, 116, 99, 104, 105, 110, 102, 111, 58, 32, 37, 115], relocs: &[] },
     // .str.1601
-    Global { size: 23, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 111, 114, 100, 101, 114, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 4, init: &[97, 115, 99], relocs: &[] },
     // .str.1602
-    Global { size: 27, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 23, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 111, 114, 100, 101, 114, 58, 32, 37, 115], relocs: &[] },
     // .str.1603
-    Global { size: 35, init: &[101, 114, 114, 111, 114, 32, 112, 97, 114, 115, 105, 110, 103, 32, 112, 114, 101, 102, 105, 120, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 27, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 58, 32, 37, 115], relocs: &[] },
     // .str.1604
-    Global { size: 41, init: &[109, 105, 115, 115, 105, 110, 103, 32, 37, 115, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 32, 105, 110, 32, 102, 116, 115, 52, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
+    Global { size: 35, init: &[101, 114, 114, 111, 114, 32, 112, 97, 114, 115, 105, 110, 103, 32, 112, 114, 101, 102, 105, 120, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 58, 32, 37, 115], relocs: &[] },
     // .str.1605
-    Global { size: 20, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81], relocs: &[] },
+    Global { size: 41, init: &[109, 105, 115, 115, 105, 110, 103, 32, 37, 115, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 32, 105, 110, 32, 102, 116, 115, 52, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
     // .str.1606
-    Global { size: 6, init: &[100, 111, 99, 105, 100], relocs: &[] },
+    Global { size: 20, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81], relocs: &[] },
     // .str.1607
-    Global { size: 15, init: &[44, 37, 115, 40, 120, 46, 39, 99, 37, 100, 37, 113, 39, 41], relocs: &[] },
+    Global { size: 6, init: &[100, 111, 99, 105, 100], relocs: &[] },
     // .str.1608
-    Global { size: 7, init: &[44, 32, 120, 46, 37, 81], relocs: &[] },
+    Global { size: 15, init: &[44, 37, 115, 40, 120, 46, 39, 99, 37, 100, 37, 113, 39, 41], relocs: &[] },
     // .str.1609
-    Global { size: 7, init: &[108, 97, 110, 103, 105, 100], relocs: &[] },
+    Global { size: 7, init: &[44, 32, 120, 46, 37, 81], relocs: &[] },
     // .str.1610
-    Global { size: 9, init: &[44, 32, 120, 46, 39, 37, 113, 39], relocs: &[] },
+    Global { size: 7, init: &[108, 97, 110, 103, 105, 100], relocs: &[] },
     // .str.1611
-    Global { size: 23, init: &[32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 37, 115, 39, 32, 65, 83, 32, 120], relocs: &[] },
+    Global { size: 9, init: &[44, 32, 120, 46, 39, 37, 113, 39], relocs: &[] },
     // .str.1612
-    Global { size: 9, init: &[95, 99, 111, 110, 116, 101, 110, 116], relocs: &[] },
+    Global { size: 23, init: &[32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 37, 115, 39, 32, 65, 83, 32, 120], relocs: &[] },
     // .str.1613
-    Global { size: 7, init: &[44, 37, 115, 40, 63, 41], relocs: &[] },
+    Global { size: 9, init: &[95, 99, 111, 110, 116, 101, 110, 116], relocs: &[] },
     // .str.1614
-    Global { size: 4, init: &[44, 32, 63], relocs: &[] },
+    Global { size: 7, init: &[44, 37, 115, 40, 63, 41], relocs: &[] },
     // .str.1615
-    Global { size: 26, init: &[100, 111, 99, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
+    Global { size: 4, init: &[44, 32, 63], relocs: &[] },
     // .str.1616
-    Global { size: 12, init: &[37, 122, 44, 32, 39, 99, 37, 100, 37, 113, 39], relocs: &[] },
+    Global { size: 26, init: &[100, 111, 99, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
     // .str.1617
-    Global { size: 11, init: &[37, 122, 44, 32, 108, 97, 110, 103, 105, 100], relocs: &[] },
+    Global { size: 12, init: &[37, 122, 44, 32, 39, 99, 37, 100, 37, 113, 39], relocs: &[] },
     // .str.1618
-    Global { size: 33, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 11, init: &[37, 122, 44, 32, 108, 97, 110, 103, 105, 100], relocs: &[] },
     // .str.1619
-    Global { size: 72, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 40, 98, 108, 111, 99, 107, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 98, 108, 111, 99, 107, 32, 66, 76, 79, 66, 41, 59], relocs: &[] },
+    Global { size: 33, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 40, 37, 115, 41], relocs: &[] },
     // .str.1620
-    Global { size: 153, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 40, 108, 101, 118, 101, 108, 32, 73, 78, 84, 69, 71, 69, 82, 44, 105, 100, 120, 32, 73, 78, 84, 69, 71, 69, 82, 44, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 114, 111, 111, 116, 32, 66, 76, 79, 66, 44, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 108, 101, 118, 101, 108, 44, 32, 105, 100, 120, 41, 41, 59], relocs: &[] },
+    Global { size: 72, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 40, 98, 108, 111, 99, 107, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 98, 108, 111, 99, 107, 32, 66, 76, 79, 66, 41, 59], relocs: &[] },
     // .str.1621
-    Global { size: 68, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 40, 100, 111, 99, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 105, 122, 101, 32, 66, 76, 79, 66, 41, 59], relocs: &[] },
+    Global { size: 153, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 40, 108, 101, 118, 101, 108, 32, 73, 78, 84, 69, 71, 69, 82, 44, 105, 100, 120, 32, 73, 78, 84, 69, 71, 69, 82, 44, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 73, 78, 84, 69, 71, 69, 82, 44, 114, 111, 111, 116, 32, 66, 76, 79, 66, 44, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 108, 101, 118, 101, 108, 44, 32, 105, 100, 120, 41, 41, 59], relocs: &[] },
     // .str.1622
-    Global { size: 20, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 112, 97, 103, 101, 95, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 68, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 40, 100, 111, 99, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 105, 122, 101, 32, 66, 76, 79, 66, 41, 59], relocs: &[] },
     // .str.1623
-    Global { size: 9, init: &[95, 95, 108, 97, 110, 103, 105, 100], relocs: &[] },
+    Global { size: 20, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 112, 97, 103, 101, 95, 115, 105, 122, 101], relocs: &[] },
     // .str.1624
-    Global { size: 5, init: &[37, 81, 44, 32], relocs: &[] },
+    Global { size: 9, init: &[95, 95, 108, 97, 110, 103, 105, 100], relocs: &[] },
     // .str.1625
-    Global { size: 7, init: &[37, 122, 37, 81, 44, 32], relocs: &[] },
+    Global { size: 5, init: &[37, 81, 44, 32], relocs: &[] },
     // .str.1626
-    Global { size: 54, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 37, 115, 32, 37, 81, 32, 72, 73, 68, 68, 69, 78, 44, 32, 100, 111, 99, 105, 100, 32, 72, 73, 68, 68, 69, 78, 44, 32, 37, 81, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
+    Global { size: 7, init: &[37, 122, 37, 81, 44, 32], relocs: &[] },
     // .str.1627
-    Global { size: 5, init: &[68, 69, 83, 67], relocs: &[] },
+    Global { size: 54, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 37, 115, 32, 37, 81, 32, 72, 73, 68, 68, 69, 78, 44, 32, 100, 111, 99, 105, 100, 32, 72, 73, 68, 68, 69, 78, 44, 32, 37, 81, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
     // .str.1628
-    Global { size: 4, init: &[65, 83, 67], relocs: &[] },
+    Global { size: 5, init: &[68, 69, 83, 67], relocs: &[] },
     // .str.1629
-    Global { size: 186, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 59, 37, 115, 32, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
+    Global { size: 4, init: &[65, 83, 67], relocs: &[] },
     // .str.1630
-    Global { size: 3, init: &[45, 45], relocs: &[] },
+    Global { size: 186, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 59, 37, 115, 32, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
     // .str.1631
-    Global { size: 62, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 66, 69, 84, 87, 69, 69, 78, 32, 37, 108, 108, 100, 32, 65, 78, 68, 32, 37, 108, 108, 100, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 114, 111, 119, 105, 100, 32, 37, 115], relocs: &[] },
+    Global { size: 3, init: &[45, 45], relocs: &[] },
     // .str.1632
-    Global { size: 28, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 114, 111, 119, 105, 100, 32, 37, 115], relocs: &[] },
+    Global { size: 62, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 66, 69, 84, 87, 69, 69, 78, 32, 37, 108, 108, 100, 32, 65, 78, 68, 32, 37, 108, 108, 100, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 114, 111, 119, 105, 100, 32, 37, 115], relocs: &[] },
     // .str.1633
-    Global { size: 26, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 28, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 114, 111, 119, 105, 100, 32, 37, 115], relocs: &[] },
     // .str.1634
-    Global { size: 11, init: &[102, 116, 115, 51, 99, 117, 114, 115, 111, 114], relocs: &[] },
+    Global { size: 26, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63], relocs: &[] },
     // .str.1635
-    Global { size: 8, init: &[37, 115, 95, 115, 116, 97, 116], relocs: &[] },
+    Global { size: 11, init: &[102, 116, 115, 51, 99, 117, 114, 115, 111, 114], relocs: &[] },
     // .str.1636
-    Global { size: 4, init: &[60, 98, 62], relocs: &[] },
+    Global { size: 8, init: &[37, 115, 95, 115, 116, 97, 116], relocs: &[] },
     // .str.1637
-    Global { size: 5, init: &[60, 47, 98, 62], relocs: &[] },
+    Global { size: 4, init: &[60, 98, 62], relocs: &[] },
     // .str.1638
-    Global { size: 11, init: &[60, 98, 62, 46, 46, 46, 60, 47, 98, 62], relocs: &[] },
+    Global { size: 5, init: &[60, 47, 98, 62], relocs: &[] },
     // .str.1639
-    Global { size: 48, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 115, 110, 105, 112, 112, 101, 116, 40, 41], relocs: &[] },
+    Global { size: 11, init: &[60, 98, 62, 46, 46, 46, 60, 47, 98, 62], relocs: &[] },
     // .str.1640
-    Global { size: 29, init: &[105, 108, 108, 101, 103, 97, 108, 32, 102, 105, 114, 115, 116, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 115], relocs: &[] },
+    Global { size: 48, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 115, 110, 105, 112, 112, 101, 116, 40, 41], relocs: &[] },
     // .str.1641
-    Global { size: 16, init: &[73, 110, 100, 101, 120, 32, 111, 112, 116, 105, 109, 105, 122, 101, 100], relocs: &[] },
+    Global { size: 29, init: &[105, 108, 108, 101, 103, 97, 108, 32, 102, 105, 114, 115, 116, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 37, 115], relocs: &[] },
     // .str.1642
-    Global { size: 22, init: &[73, 110, 100, 101, 120, 32, 97, 108, 114, 101, 97, 100, 121, 32, 111, 112, 116, 105, 109, 97, 108], relocs: &[] },
+    Global { size: 16, init: &[73, 110, 100, 101, 120, 32, 111, 112, 116, 105, 109, 105, 122, 101, 100], relocs: &[] },
     // .str.1643
-    Global { size: 53, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
+    Global { size: 22, init: &[73, 110, 100, 101, 120, 32, 97, 108, 114, 101, 97, 100, 121, 32, 111, 112, 116, 105, 109, 97, 108], relocs: &[] },
     // .str.1644
-    Global { size: 53, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
+    Global { size: 53, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
     // .str.1645
-    Global { size: 47, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 116, 97, 116, 39, 59], relocs: &[] },
+    Global { size: 53, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
     // .str.1646
-    Global { size: 54, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 59], relocs: &[] },
+    Global { size: 47, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 116, 97, 116, 39, 59], relocs: &[] },
     // .str.1647
-    Global { size: 52, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 59], relocs: &[] },
+    Global { size: 54, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 59], relocs: &[] },
     // .str.1648
-    Global { size: 38, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 81, 46, 37, 81, 40, 37, 81, 41, 32, 86, 65, 76, 85, 69, 83, 40, 39, 102, 108, 117, 115, 104, 39, 41], relocs: &[] },
+    Global { size: 52, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 59], relocs: &[] },
     // .str.1649
-    Global { size: 8, init: &[100, 111, 99, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 38, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 81, 46, 37, 81, 40, 37, 81, 41, 32, 86, 65, 76, 85, 69, 83, 40, 39, 102, 108, 117, 115, 104, 39, 41], relocs: &[] },
     // .str.1650
-    Global { size: 7, init: &[115, 101, 103, 100, 105, 114], relocs: &[] },
+    Global { size: 8, init: &[100, 111, 99, 115, 105, 122, 101], relocs: &[] },
     // .str.1651
-    Global { size: 9, init: &[115, 101, 103, 109, 101, 110, 116, 115], relocs: &[] },
+    Global { size: 7, init: &[115, 101, 103, 100, 105, 114], relocs: &[] },
     // .str.1652
-    Global { size: 64, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 118, 97, 108, 105, 100, 97, 116, 101, 32, 116, 104, 101, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 37, 100, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 9, init: &[115, 101, 103, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.1653
-    Global { size: 47, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 37, 100, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 64, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 118, 97, 108, 105, 100, 97, 116, 101, 32, 116, 104, 101, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 37, 100, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.1654
-    Global { size: 119, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 100, 111, 99, 117, 109, 101, 110, 116, 115, 44, 32, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101, 115, 44, 32, 108, 97, 110, 103, 117, 97, 103, 101, 105, 100, 32, 72, 73, 68, 68, 69, 78, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 108, 97, 110, 103, 117, 97, 103, 101, 105, 100, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
+    Global { size: 47, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 37, 100, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.1655
-    Global { size: 41, init: &[105, 110, 118, 97, 108, 105, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 116, 115, 52, 97, 117, 120, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
+    Global { size: 119, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 100, 111, 99, 117, 109, 101, 110, 116, 115, 44, 32, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101, 115, 44, 32, 108, 97, 110, 103, 117, 97, 103, 101, 105, 100, 32, 72, 73, 68, 68, 69, 78, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 108, 97, 110, 103, 117, 97, 103, 101, 105, 100, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
     // .str.1656
-    Global { size: 7, init: &[98, 105, 110, 97, 114, 121], relocs: &[] },
+    Global { size: 41, init: &[105, 110, 118, 97, 108, 105, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 116, 115, 52, 97, 117, 120, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
     // .str.1657
-    Global { size: 25, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 116, 97, 98, 108, 101, 95, 105, 110, 102, 111, 40, 37, 81, 41], relocs: &[] },
+    Global { size: 7, init: &[98, 105, 110, 97, 114, 121], relocs: &[] },
     // .str.1658
-    Global { size: 3, init: &[79, 82], relocs: &[] },
+    Global { size: 25, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 116, 97, 98, 108, 101, 95, 105, 110, 102, 111, 40, 37, 81, 41], relocs: &[] },
     // .str.1659
-    Global { size: 4, init: &[65, 78, 68], relocs: &[] },
+    Global { size: 3, init: &[79, 82], relocs: &[] },
     // .str.1660
-    Global { size: 4, init: &[78, 79, 84], relocs: &[] },
+    Global { size: 4, init: &[65, 78, 68], relocs: &[] },
     // .str.1661
+    Global { size: 4, init: &[78, 79, 84], relocs: &[] },
+    // .str.1662
     Global { size: 5, init: &[78, 69, 65, 82], relocs: &[] },
     // porterIdChar
     Global { size: 80, init: &[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], relocs: &[] },
-    // .str.1662
-    Global { size: 5, init: &[115, 101, 115, 115], relocs: &[] },
     // .str.1663
-    Global { size: 3, init: &[115, 115], relocs: &[] },
+    Global { size: 5, init: &[115, 101, 115, 115], relocs: &[] },
     // .str.1664
-    Global { size: 4, init: &[115, 101, 105], relocs: &[] },
+    Global { size: 3, init: &[115, 115], relocs: &[] },
     // .str.1665
-    Global { size: 2, init: &[105], relocs: &[] },
+    Global { size: 4, init: &[115, 101, 105], relocs: &[] },
     // .str.1666
-    Global { size: 4, init: &[100, 101, 101], relocs: &[] },
+    Global { size: 2, init: &[105], relocs: &[] },
     // .str.1667
-    Global { size: 3, init: &[101, 101], relocs: &[] },
+    Global { size: 4, init: &[100, 101, 101], relocs: &[] },
     // .str.1668
-    Global { size: 4, init: &[103, 110, 105], relocs: &[] },
+    Global { size: 3, init: &[101, 101], relocs: &[] },
     // .str.1669
-    Global { size: 3, init: &[100, 101], relocs: &[] },
+    Global { size: 4, init: &[103, 110, 105], relocs: &[] },
     // .str.1670
-    Global { size: 3, init: &[116, 97], relocs: &[] },
+    Global { size: 3, init: &[100, 101], relocs: &[] },
     // .str.1671
-    Global { size: 4, init: &[97, 116, 101], relocs: &[] },
+    Global { size: 3, init: &[116, 97], relocs: &[] },
     // .str.1672
-    Global { size: 3, init: &[108, 98], relocs: &[] },
+    Global { size: 4, init: &[97, 116, 101], relocs: &[] },
     // .str.1673
-    Global { size: 4, init: &[98, 108, 101], relocs: &[] },
+    Global { size: 3, init: &[108, 98], relocs: &[] },
     // .str.1674
-    Global { size: 3, init: &[122, 105], relocs: &[] },
+    Global { size: 4, init: &[98, 108, 101], relocs: &[] },
     // .str.1675
-    Global { size: 4, init: &[105, 122, 101], relocs: &[] },
+    Global { size: 3, init: &[122, 105], relocs: &[] },
     // .str.1676
-    Global { size: 8, init: &[108, 97, 110, 111, 105, 116, 97], relocs: &[] },
+    Global { size: 4, init: &[105, 122, 101], relocs: &[] },
     // .str.1677
-    Global { size: 7, init: &[108, 97, 110, 111, 105, 116], relocs: &[] },
+    Global { size: 8, init: &[108, 97, 110, 111, 105, 116, 97], relocs: &[] },
     // .str.1678
-    Global { size: 5, init: &[116, 105, 111, 110], relocs: &[] },
+    Global { size: 7, init: &[108, 97, 110, 111, 105, 116], relocs: &[] },
     // .str.1679
-    Global { size: 5, init: &[105, 99, 110, 101], relocs: &[] },
+    Global { size: 5, init: &[116, 105, 111, 110], relocs: &[] },
     // .str.1680
-    Global { size: 5, init: &[101, 110, 99, 101], relocs: &[] },
+    Global { size: 5, init: &[105, 99, 110, 101], relocs: &[] },
     // .str.1681
-    Global { size: 5, init: &[105, 99, 110, 97], relocs: &[] },
+    Global { size: 5, init: &[101, 110, 99, 101], relocs: &[] },
     // .str.1682
-    Global { size: 5, init: &[97, 110, 99, 101], relocs: &[] },
+    Global { size: 5, init: &[105, 99, 110, 97], relocs: &[] },
     // .str.1683
-    Global { size: 5, init: &[114, 101, 122, 105], relocs: &[] },
+    Global { size: 5, init: &[97, 110, 99, 101], relocs: &[] },
     // .str.1684
-    Global { size: 5, init: &[105, 103, 111, 108], relocs: &[] },
+    Global { size: 5, init: &[114, 101, 122, 105], relocs: &[] },
     // .str.1685
-    Global { size: 4, init: &[105, 108, 98], relocs: &[] },
+    Global { size: 5, init: &[105, 103, 111, 108], relocs: &[] },
     // .str.1686
-    Global { size: 5, init: &[105, 108, 108, 97], relocs: &[] },
+    Global { size: 4, init: &[105, 108, 98], relocs: &[] },
     // .str.1687
-    Global { size: 3, init: &[97, 108], relocs: &[] },
+    Global { size: 5, init: &[105, 108, 108, 97], relocs: &[] },
     // .str.1688
-    Global { size: 6, init: &[105, 108, 116, 110, 101], relocs: &[] },
+    Global { size: 3, init: &[97, 108], relocs: &[] },
     // .str.1689
-    Global { size: 4, init: &[101, 110, 116], relocs: &[] },
+    Global { size: 6, init: &[105, 108, 116, 110, 101], relocs: &[] },
     // .str.1690
-    Global { size: 4, init: &[105, 108, 101], relocs: &[] },
+    Global { size: 4, init: &[101, 110, 116], relocs: &[] },
     // .str.1691
-    Global { size: 2, init: &[101], relocs: &[] },
+    Global { size: 4, init: &[105, 108, 101], relocs: &[] },
     // .str.1692
-    Global { size: 6, init: &[105, 108, 115, 117, 111], relocs: &[] },
+    Global { size: 2, init: &[101], relocs: &[] },
     // .str.1693
-    Global { size: 4, init: &[111, 117, 115], relocs: &[] },
+    Global { size: 6, init: &[105, 108, 115, 117, 111], relocs: &[] },
     // .str.1694
-    Global { size: 8, init: &[110, 111, 105, 116, 97, 122, 105], relocs: &[] },
+    Global { size: 4, init: &[111, 117, 115], relocs: &[] },
     // .str.1695
-    Global { size: 6, init: &[110, 111, 105, 116, 97], relocs: &[] },
+    Global { size: 8, init: &[110, 111, 105, 116, 97, 122, 105], relocs: &[] },
     // .str.1696
-    Global { size: 5, init: &[114, 111, 116, 97], relocs: &[] },
+    Global { size: 6, init: &[110, 111, 105, 116, 97], relocs: &[] },
     // .str.1697
-    Global { size: 6, init: &[109, 115, 105, 108, 97], relocs: &[] },
+    Global { size: 5, init: &[114, 111, 116, 97], relocs: &[] },
     // .str.1698
-    Global { size: 8, init: &[115, 115, 101, 110, 101, 118, 105], relocs: &[] },
+    Global { size: 6, init: &[109, 115, 105, 108, 97], relocs: &[] },
     // .str.1699
-    Global { size: 4, init: &[105, 118, 101], relocs: &[] },
+    Global { size: 8, init: &[115, 115, 101, 110, 101, 118, 105], relocs: &[] },
     // .str.1700
-    Global { size: 8, init: &[115, 115, 101, 110, 108, 117, 102], relocs: &[] },
+    Global { size: 4, init: &[105, 118, 101], relocs: &[] },
     // .str.1701
-    Global { size: 4, init: &[102, 117, 108], relocs: &[] },
+    Global { size: 8, init: &[115, 115, 101, 110, 108, 117, 102], relocs: &[] },
     // .str.1702
-    Global { size: 8, init: &[115, 115, 101, 110, 115, 117, 111], relocs: &[] },
+    Global { size: 4, init: &[102, 117, 108], relocs: &[] },
     // .str.1703
-    Global { size: 6, init: &[105, 116, 105, 108, 97], relocs: &[] },
+    Global { size: 8, init: &[115, 115, 101, 110, 115, 117, 111], relocs: &[] },
     // .str.1704
-    Global { size: 6, init: &[105, 116, 105, 118, 105], relocs: &[] },
+    Global { size: 6, init: &[105, 116, 105, 108, 97], relocs: &[] },
     // .str.1705
-    Global { size: 7, init: &[105, 116, 105, 108, 105, 98], relocs: &[] },
+    Global { size: 6, init: &[105, 116, 105, 118, 105], relocs: &[] },
     // .str.1706
-    Global { size: 6, init: &[101, 116, 97, 99, 105], relocs: &[] },
+    Global { size: 7, init: &[105, 116, 105, 108, 105, 98], relocs: &[] },
     // .str.1707
-    Global { size: 3, init: &[105, 99], relocs: &[] },
+    Global { size: 6, init: &[101, 116, 97, 99, 105], relocs: &[] },
     // .str.1708
-    Global { size: 6, init: &[101, 118, 105, 116, 97], relocs: &[] },
+    Global { size: 3, init: &[105, 99], relocs: &[] },
     // .str.1709
-    Global { size: 6, init: &[101, 122, 105, 108, 97], relocs: &[] },
+    Global { size: 6, init: &[101, 118, 105, 116, 97], relocs: &[] },
     // .str.1710
-    Global { size: 6, init: &[105, 116, 105, 99, 105], relocs: &[] },
+    Global { size: 6, init: &[101, 122, 105, 108, 97], relocs: &[] },
     // .str.1711
-    Global { size: 5, init: &[108, 97, 99, 105], relocs: &[] },
+    Global { size: 6, init: &[105, 116, 105, 99, 105], relocs: &[] },
     // .str.1712
-    Global { size: 4, init: &[108, 117, 102], relocs: &[] },
+    Global { size: 5, init: &[108, 97, 99, 105], relocs: &[] },
     // .str.1713
-    Global { size: 5, init: &[115, 115, 101, 110], relocs: &[] },
+    Global { size: 4, init: &[108, 117, 102], relocs: &[] },
     // .str.1714
-    Global { size: 6, init: &[116, 110, 101, 109, 101], relocs: &[] },
+    Global { size: 5, init: &[115, 115, 101, 110], relocs: &[] },
     // .str.1715
-    Global { size: 5, init: &[116, 110, 101, 109], relocs: &[] },
+    Global { size: 6, init: &[116, 110, 101, 109, 101], relocs: &[] },
     // .str.1716
-    Global { size: 4, init: &[116, 110, 101], relocs: &[] },
+    Global { size: 5, init: &[116, 110, 101, 109], relocs: &[] },
     // .str.1717
-    Global { size: 4, init: &[110, 111, 105], relocs: &[] },
+    Global { size: 4, init: &[116, 110, 101], relocs: &[] },
     // .str.1718
-    Global { size: 4, init: &[101, 116, 97], relocs: &[] },
+    Global { size: 4, init: &[110, 111, 105], relocs: &[] },
     // .str.1719
+    Global { size: 4, init: &[101, 116, 97], relocs: &[] },
+    // .str.1720
     Global { size: 4, init: &[105, 116, 105], relocs: &[] },
     // cType
     Global { size: 26, init: &[0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 2, 1], relocs: &[] },
-    // .str.1720
-    Global { size: 23, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 121, 112, 101, 32, 109, 105, 115, 109, 97, 116, 99, 104], relocs: &[] },
     // .str.1721
-    Global { size: 22, init: &[102, 116, 115, 51, 116, 111, 107, 101, 110, 105, 122, 101, 32, 100, 105, 115, 97, 98, 108, 101, 100], relocs: &[] },
+    Global { size: 23, init: &[97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 121, 112, 101, 32, 109, 105, 115, 109, 97, 116, 99, 104], relocs: &[] },
     // .str.1722
-    Global { size: 51, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 105, 110, 112, 117, 116, 44, 32, 116, 111, 107, 101, 110, 44, 32, 115, 116, 97, 114, 116, 44, 32, 101, 110, 100, 44, 32, 112, 111, 115, 105, 116, 105, 111, 110, 41], relocs: &[] },
+    Global { size: 22, init: &[102, 116, 115, 51, 116, 111, 107, 101, 110, 105, 122, 101, 32, 100, 105, 115, 97, 98, 108, 101, 100], relocs: &[] },
     // .str.1723
-    Global { size: 44, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 51, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 105, 110, 112, 117, 116, 44, 32, 116, 111, 107, 101, 110, 44, 32, 115, 116, 97, 114, 116, 44, 32, 101, 110, 100, 44, 32, 112, 111, 115, 105, 116, 105, 111, 110, 41], relocs: &[] },
     // .str.1724
-    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 100, 111, 99, 105, 100, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 33, 61, 63, 41], relocs: &[] },
+    Global { size: 44, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63], relocs: &[] },
     // .str.1725
-    Global { size: 28, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39], relocs: &[] },
+    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 100, 111, 99, 105, 100, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 33, 61, 63, 41], relocs: &[] },
     // .str.1726
-    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39], relocs: &[] },
+    Global { size: 28, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39], relocs: &[] },
     // .str.1727
-    Global { size: 27, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
+    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39], relocs: &[] },
     // .str.1728
-    Global { size: 28, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39], relocs: &[] },
+    Global { size: 27, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
     // .str.1729
-    Global { size: 25, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39], relocs: &[] },
+    Global { size: 28, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39], relocs: &[] },
     // .str.1730
-    Global { size: 24, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 25, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39], relocs: &[] },
     // .str.1731
-    Global { size: 65, init: &[83, 69, 76, 69, 67, 84, 32, 40, 83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 105, 100, 120, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 41, 32, 43, 32, 49], relocs: &[] },
+    Global { size: 24, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63], relocs: &[] },
     // .str.1732
-    Global { size: 59, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 40, 98, 108, 111, 99, 107, 105, 100, 44, 32, 98, 108, 111, 99, 107, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 32, 63, 41], relocs: &[] },
+    Global { size: 65, init: &[83, 69, 76, 69, 67, 84, 32, 40, 83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 105, 100, 120, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 41, 32, 43, 32, 49], relocs: &[] },
     // .str.1733
-    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 97, 108, 101, 115, 99, 101, 40, 40, 83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 98, 108, 111, 99, 107, 105, 100, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 41, 32, 43, 32, 49, 44, 32, 49, 41], relocs: &[] },
+    Global { size: 59, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 40, 98, 108, 111, 99, 107, 105, 100, 44, 32, 98, 108, 111, 99, 107, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 32, 63, 41], relocs: &[] },
     // .str.1734
-    Global { size: 48, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 44, 63, 44, 63, 44, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 97, 108, 101, 115, 99, 101, 40, 40, 83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 98, 108, 111, 99, 107, 105, 100, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 41, 32, 43, 32, 49, 44, 32, 49, 41], relocs: &[] },
     // .str.1735
-    Global { size: 112, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
+    Global { size: 48, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 44, 63, 44, 63, 44, 63, 44, 63, 41], relocs: &[] },
     // .str.1736
-    Global { size: 135, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63, 79, 82, 68, 69, 82, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 68, 69, 83, 67, 44, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
+    Global { size: 112, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
     // .str.1737
-    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 135, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63, 79, 82, 68, 69, 82, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 68, 69, 83, 67, 44, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
     // .str.1738
-    Global { size: 66, init: &[83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 108, 101, 118, 101, 108, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
+    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63], relocs: &[] },
     // .str.1739
-    Global { size: 43, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 66, init: &[83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 108, 101, 118, 101, 108, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
     // .str.1740
-    Global { size: 59, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 87, 72, 69, 82, 69, 32, 98, 108, 111, 99, 107, 105, 100, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
+    Global { size: 43, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63], relocs: &[] },
     // .str.1741
-    Global { size: 39, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 59, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 87, 72, 69, 82, 69, 32, 98, 108, 111, 99, 107, 105, 100, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
     // .str.1742
-    Global { size: 44, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 100, 111, 99, 105, 100, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 39, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 37, 115, 41], relocs: &[] },
     // .str.1743
-    Global { size: 41, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 44, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 100, 111, 99, 105, 100, 32, 61, 32, 63], relocs: &[] },
     // .str.1744
-    Global { size: 47, init: &[83, 69, 76, 69, 67, 84, 32, 115, 105, 122, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 100, 111, 99, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 41, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
     // .str.1745
-    Global { size: 42, init: &[83, 69, 76, 69, 67, 84, 32, 118, 97, 108, 117, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 47, init: &[83, 69, 76, 69, 67, 84, 32, 115, 105, 122, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 100, 111, 99, 105, 100, 61, 63], relocs: &[] },
     // .str.1746
-    Global { size: 38, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 42, init: &[83, 69, 76, 69, 67, 84, 32, 118, 97, 108, 117, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
     // .str.1747
-    Global { size: 55, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
+    Global { size: 38, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 115, 116, 97, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
     // .str.1748
-    Global { size: 61, init: &[83, 69, 76, 69, 67, 84, 32, 63, 32, 85, 78, 73, 79, 78, 32, 83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 32, 47, 32, 40, 49, 48, 50, 52, 32, 42, 32, 63, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
+    Global { size: 55, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63], relocs: &[] },
     // .str.1749
-    Global { size: 127, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 44, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 65, 83, 32, 99, 110, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 72, 65, 86, 73, 78, 71, 32, 99, 110, 116, 62, 61, 63, 32, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 40, 108, 101, 118, 101, 108, 32, 37, 37, 32, 49, 48, 50, 52, 41, 32, 65, 83, 67, 44, 32, 50, 32, 68, 69, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
+    Global { size: 61, init: &[83, 69, 76, 69, 67, 84, 32, 63, 32, 85, 78, 73, 79, 78, 32, 83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 32, 47, 32, 40, 49, 48, 50, 52, 32, 42, 32, 63, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
     // .str.1750
-    Global { size: 142, init: &[83, 69, 76, 69, 67, 84, 32, 50, 32, 42, 32, 116, 111, 116, 97, 108, 40, 49, 32, 43, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 45, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 41, 32, 32, 32, 70, 82, 79, 77, 32, 40, 83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 32, 32, 32, 32, 32, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 105, 100, 120, 32, 65, 83, 67, 32, 76, 73, 77, 73, 84, 32, 63, 32, 32, 41], relocs: &[] },
+    Global { size: 127, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 44, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 65, 83, 32, 99, 110, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 72, 65, 86, 73, 78, 71, 32, 99, 110, 116, 62, 61, 63, 32, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 40, 108, 101, 118, 101, 108, 32, 37, 37, 32, 49, 48, 50, 52, 41, 32, 65, 83, 67, 44, 32, 50, 32, 68, 69, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
     // .str.1751
-    Global { size: 55, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 142, init: &[83, 69, 76, 69, 67, 84, 32, 50, 32, 42, 32, 116, 111, 116, 97, 108, 40, 49, 32, 43, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 45, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 41, 32, 32, 32, 70, 82, 79, 77, 32, 40, 83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 32, 32, 32, 32, 32, 32, 32, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 105, 100, 120, 32, 65, 83, 67, 32, 76, 73, 77, 73, 84, 32, 63, 32, 32, 41], relocs: &[] },
     // .str.1752
-    Global { size: 58, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 105, 100, 120, 32, 61, 32, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 65, 78, 68, 32, 105, 100, 120, 61, 63], relocs: &[] },
+    Global { size: 55, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
     // .str.1753
-    Global { size: 107, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 58, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 105, 100, 120, 32, 61, 32, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 65, 78, 68, 32, 105, 100, 120, 61, 63], relocs: &[] },
     // .str.1754
-    Global { size: 79, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 32, 61, 32, 63, 44, 32, 114, 111, 111, 116, 32, 61, 32, 63, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
+    Global { size: 107, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 44, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 44, 32, 108, 101, 97, 118, 101, 115, 95, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 44, 32, 114, 111, 111, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
     // .str.1755
-    Global { size: 65, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 87, 72, 69, 82, 69, 32, 98, 108, 111, 99, 107, 105, 100, 61, 63, 32, 65, 78, 68, 32, 98, 108, 111, 99, 107, 32, 73, 83, 32, 78, 85, 76, 76], relocs: &[] },
+    Global { size: 79, init: &[85, 80, 68, 65, 84, 69, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 115, 116, 97, 114, 116, 95, 98, 108, 111, 99, 107, 32, 61, 32, 63, 44, 32, 114, 111, 111, 116, 32, 61, 32, 63, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 61, 32, 63, 32, 65, 78, 68, 32, 105, 100, 120, 32, 61, 32, 63], relocs: &[] },
     // .str.1756
-    Global { size: 60, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 49, 32, 65, 83, 67], relocs: &[] },
+    Global { size: 65, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 109, 101, 110, 116, 115, 39, 32, 87, 72, 69, 82, 69, 32, 98, 108, 111, 99, 107, 105, 100, 61, 63, 32, 65, 78, 68, 32, 98, 108, 111, 99, 107, 32, 73, 83, 32, 78, 85, 76, 76], relocs: &[] },
     // .str.1757
-    Global { size: 48, init: &[83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 32, 108, 101, 118, 101, 108, 32, 37, 37, 32, 49, 48, 50, 52, 32, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
+    Global { size: 60, init: &[83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 49, 32, 65, 83, 67], relocs: &[] },
     // .str.1758
-    Global { size: 106, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 44, 32, 105, 100, 120, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 68, 69, 83, 67, 44, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
+    Global { size: 48, init: &[83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 32, 108, 101, 118, 101, 108, 32, 37, 37, 32, 49, 48, 50, 52, 32, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39], relocs: &[] },
     // .str.1759
-    Global { size: 73, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 108, 101, 118, 101, 108, 61, 45, 49, 44, 105, 100, 120, 61, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 65, 78, 68, 32, 105, 100, 120, 61, 63], relocs: &[] },
+    Global { size: 106, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 118, 101, 108, 44, 32, 105, 100, 120, 44, 32, 101, 110, 100, 95, 98, 108, 111, 99, 107, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 32, 66, 69, 84, 87, 69, 69, 78, 32, 63, 32, 65, 78, 68, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 108, 101, 118, 101, 108, 32, 68, 69, 83, 67, 44, 32, 105, 100, 120, 32, 65, 83, 67], relocs: &[] },
     // .str.1760
-    Global { size: 57, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 108, 101, 118, 101, 108, 61, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 45, 49], relocs: &[] },
+    Global { size: 73, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 108, 101, 118, 101, 108, 61, 45, 49, 44, 105, 100, 120, 61, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 63, 32, 65, 78, 68, 32, 105, 100, 120, 61, 63], relocs: &[] },
     // .str.1761
-    Global { size: 10, init: &[37, 108, 108, 100, 32, 37, 108, 108, 100], relocs: &[] },
+    Global { size: 57, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 37, 81, 46, 39, 37, 113, 95, 115, 101, 103, 100, 105, 114, 39, 32, 83, 69, 84, 32, 108, 101, 118, 101, 108, 61, 63, 32, 87, 72, 69, 82, 69, 32, 108, 101, 118, 101, 108, 61, 45, 49], relocs: &[] },
     // .str.1762
-    Global { size: 8, init: &[114, 101, 98, 117, 105, 108, 100], relocs: &[] },
+    Global { size: 10, init: &[37, 108, 108, 100, 32, 37, 108, 108, 100], relocs: &[] },
     // .str.1763
-    Global { size: 16, init: &[105, 110, 116, 101, 103, 114, 105, 116, 121, 45, 99, 104, 101, 99, 107], relocs: &[] },
+    Global { size: 8, init: &[114, 101, 98, 117, 105, 108, 100], relocs: &[] },
     // .str.1764
-    Global { size: 7, init: &[109, 101, 114, 103, 101, 61], relocs: &[] },
+    Global { size: 16, init: &[105, 110, 116, 101, 103, 114, 105, 116, 121, 45, 99, 104, 101, 99, 107], relocs: &[] },
     // .str.1765
-    Global { size: 11, init: &[97, 117, 116, 111, 109, 101, 114, 103, 101, 61], relocs: &[] },
+    Global { size: 7, init: &[109, 101, 114, 103, 101, 61], relocs: &[] },
     // .str.1766
-    Global { size: 6, init: &[102, 108, 117, 115, 104], relocs: &[] },
+    Global { size: 11, init: &[97, 117, 116, 111, 109, 101, 114, 103, 101, 61], relocs: &[] },
     // .str.1767
-    Global { size: 35, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 109, 97, 116, 99, 104, 105, 110, 102, 111, 32, 114, 101, 113, 117, 101, 115, 116, 58, 32, 37, 99], relocs: &[] },
+    Global { size: 6, init: &[102, 108, 117, 115, 104], relocs: &[] },
     // .str.1768
-    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 49], relocs: &[] },
+    Global { size: 35, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 109, 97, 116, 99, 104, 105, 110, 102, 111, 32, 114, 101, 113, 117, 101, 115, 116, 58, 32, 37, 99], relocs: &[] },
     // .str.1769
-    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 48], relocs: &[] },
+    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 49], relocs: &[] },
     // .str.1770
-    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 50], relocs: &[] },
+    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 48], relocs: &[] },
     // .str.1771
-    Global { size: 12, init: &[116, 111, 107, 101, 110, 99, 104, 97, 114, 115, 61], relocs: &[] },
+    Global { size: 20, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115, 61, 50], relocs: &[] },
     // .str.1772
+    Global { size: 12, init: &[116, 111, 107, 101, 110, 99, 104, 97, 114, 115, 61], relocs: &[] },
+    // .str.1773
     Global { size: 12, init: &[115, 101, 112, 97, 114, 97, 116, 111, 114, 115, 61], relocs: &[] },
     // fts3Utf8Trans1
     Global { size: 64, init: &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 0, 1], relocs: &[] },
-    // .str.1773
+    // .str.1774
     Global { size: 15, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 74, 83, 79, 78], relocs: &[] },
     // jsonIsOk
     Global { size: 256, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], relocs: &[] },
-    // .str.1774
+    // .str.1775
     Global { size: 9, init: &[34, 92, 47, 98, 102, 110, 114, 116], relocs: &[] },
     // jsonIsSpace
     Global { size: 256, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], relocs: &[] },
     // jsonSpaces
     Global { size: 5, init: &[9, 10, 13, 32], relocs: &[] },
-    // .str.1775
-    Global { size: 7, init: &[45, 57, 101, 57, 57, 57], relocs: &[] },
     // .str.1776
-    Global { size: 6, init: &[57, 101, 57, 57, 57], relocs: &[] },
+    Global { size: 7, init: &[45, 57, 101, 57, 57, 57], relocs: &[] },
     // .str.1777
+    Global { size: 6, init: &[57, 101, 57, 57, 57], relocs: &[] },
+    // .str.1778
     Global { size: 6, init: &[105, 110, 105, 116, 121], relocs: &[] },
     // aNanInfName
     Global { size: 120, init: &[105, 73, 3, 5, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 105, 73, 8, 5, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 110, 78, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 113, 81, 4, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 115, 83, 4, 0, 4], relocs: &[Reloc { off: 8, to: Target::Global(g::STR_inf), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_9_0e999), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_infinity), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_9_0e999), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_NaN), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_null), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_QNaN), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_null), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_SNaN), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_null), add: 0 }] },
-    // .str.1778
-    Global { size: 8, init: &[57, 46, 48, 101, 57, 57, 57], relocs: &[] },
     // .str.1779
-    Global { size: 9, init: &[105, 110, 102, 105, 110, 105, 116, 121], relocs: &[] },
+    Global { size: 8, init: &[57, 46, 48, 101, 57, 57, 57], relocs: &[] },
     // .str.1780
-    Global { size: 5, init: &[81, 78, 97, 78], relocs: &[] },
+    Global { size: 9, init: &[105, 110, 102, 105, 110, 105, 116, 121], relocs: &[] },
     // .str.1781
-    Global { size: 5, init: &[83, 78, 97, 78], relocs: &[] },
+    Global { size: 5, init: &[81, 78, 97, 78], relocs: &[] },
     // .str.1782
-    Global { size: 3, init: &[42, 93], relocs: &[] },
+    Global { size: 5, init: &[83, 78, 97, 78], relocs: &[] },
     // .str.1783
-    Global { size: 25, init: &[110, 111, 116, 32, 97, 110, 32, 97, 114, 114, 97, 121, 32, 101, 108, 101, 109, 101, 110, 116, 58, 32, 37, 81], relocs: &[] },
+    Global { size: 3, init: &[42, 93], relocs: &[] },
     // .str.1784
-    Global { size: 19, init: &[74, 83, 79, 78, 32, 112, 97, 116, 104, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
+    Global { size: 25, init: &[110, 111, 116, 32, 97, 110, 32, 97, 114, 114, 97, 121, 32, 101, 108, 101, 109, 101, 110, 116, 58, 32, 37, 81], relocs: &[] },
     // .str.1785
-    Global { size: 18, init: &[98, 97, 100, 32, 74, 83, 79, 78, 32, 112, 97, 116, 104, 58, 32, 37, 81], relocs: &[] },
+    Global { size: 19, init: &[74, 83, 79, 78, 32, 112, 97, 116, 104, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
     // .str.1786
-    Global { size: 3, init: &[92, 34], relocs: &[] },
+    Global { size: 18, init: &[98, 97, 100, 32, 74, 83, 79, 78, 32, 112, 97, 116, 104, 58, 32, 37, 81], relocs: &[] },
     // .str.1787
-    Global { size: 7, init: &[92, 117, 48, 48, 48, 98], relocs: &[] },
+    Global { size: 3, init: &[92, 34], relocs: &[] },
     // .str.1788
-    Global { size: 5, init: &[92, 117, 48, 48], relocs: &[] },
+    Global { size: 7, init: &[92, 117, 48, 48, 48, 98], relocs: &[] },
     // .str.1789
-    Global { size: 7, init: &[92, 117, 48, 48, 48, 48], relocs: &[] },
+    Global { size: 5, init: &[92, 117, 48, 48], relocs: &[] },
     // .str.1790
-    Global { size: 17, init: &[48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102], relocs: &[] },
+    Global { size: 7, init: &[92, 117, 48, 48, 48, 48], relocs: &[] },
     // .str.1791
-    Global { size: 21, init: &[74, 83, 79, 78, 32, 110, 101, 115, 116, 101, 100, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
+    Global { size: 17, init: &[48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102], relocs: &[] },
     // .str.1792
-    Global { size: 29, init: &[74, 83, 79, 78, 32, 99, 97, 110, 110, 111, 116, 32, 104, 111, 108, 100, 32, 66, 76, 79, 66, 32, 118, 97, 108, 117, 101, 115], relocs: &[] },
+    Global { size: 21, init: &[74, 83, 79, 78, 32, 110, 101, 115, 116, 101, 100, 32, 116, 111, 111, 32, 100, 101, 101, 112], relocs: &[] },
     // .str.1793
-    Global { size: 7, init: &[105, 110, 115, 101, 114, 116], relocs: &[] },
+    Global { size: 29, init: &[74, 83, 79, 78, 32, 99, 97, 110, 110, 111, 116, 32, 104, 111, 108, 100, 32, 66, 76, 79, 66, 32, 118, 97, 108, 117, 101, 115], relocs: &[] },
     // .str.1794
-    Global { size: 4, init: &[115, 101, 116], relocs: &[] },
+    Global { size: 7, init: &[105, 110, 115, 101, 114, 116], relocs: &[] },
     // .str.1795
-    Global { size: 13, init: &[97, 114, 114, 97, 121, 95, 105, 110, 115, 101, 114, 116], relocs: &[] },
+    Global { size: 4, init: &[115, 101, 116], relocs: &[] },
     // .str.1796
-    Global { size: 43, init: &[106, 115, 111, 110, 95, 37, 115, 40, 41, 32, 110, 101, 101, 100, 115, 32, 97, 110, 32, 111, 100, 100, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
+    Global { size: 13, init: &[97, 114, 114, 97, 121, 95, 105, 110, 115, 101, 114, 116], relocs: &[] },
     // .str.1797
-    Global { size: 2, init: &[64], relocs: &[] },
+    Global { size: 43, init: &[106, 115, 111, 110, 95, 37, 115, 40, 41, 32, 110, 101, 101, 100, 115, 32, 97, 110, 32, 111, 100, 100, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.1798
-    Global { size: 2, init: &[91], relocs: &[] },
+    Global { size: 2, init: &[64], relocs: &[] },
     // .str.1799
-    Global { size: 2, init: &[35], relocs: &[] },
+    Global { size: 2, init: &[91], relocs: &[] },
     // .str.1800
-    Global { size: 3, init: &[46, 34], relocs: &[] },
+    Global { size: 2, init: &[35], relocs: &[] },
     // .str.1801
-    Global { size: 51, init: &[106, 115, 111, 110, 95, 111, 98, 106, 101, 99, 116, 40, 41, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 110, 32, 101, 118, 101, 110, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
+    Global { size: 3, init: &[46, 34], relocs: &[] },
     // .str.1802
-    Global { size: 34, init: &[106, 115, 111, 110, 95, 111, 98, 106, 101, 99, 116, 40, 41, 32, 108, 97, 98, 101, 108, 115, 32, 109, 117, 115, 116, 32, 98, 101, 32, 84, 69, 88, 84], relocs: &[] },
+    Global { size: 51, init: &[106, 115, 111, 110, 95, 111, 98, 106, 101, 99, 116, 40, 41, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 110, 32, 101, 118, 101, 110, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.1803
-    Global { size: 5, init: &[32, 32, 32, 32], relocs: &[] },
+    Global { size: 34, init: &[106, 115, 111, 110, 95, 111, 98, 106, 101, 99, 116, 40, 41, 32, 108, 97, 98, 101, 108, 115, 32, 109, 117, 115, 116, 32, 98, 101, 32, 84, 69, 88, 84], relocs: &[] },
     // .str.1804
-    Global { size: 3, init: &[44, 10], relocs: &[] },
+    Global { size: 5, init: &[32, 32, 32, 32], relocs: &[] },
     // .str.1805
+    Global { size: 3, init: &[44, 10], relocs: &[] },
+    // .str.1806
     Global { size: 3, init: &[58, 32], relocs: &[] },
     // jsonbType
     Global { size: 136, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_null), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_true), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_false), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_integer), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_integer), add: 0 }, Reloc { off: 40, to: Target::Global(g::STR_real), add: 0 }, Reloc { off: 48, to: Target::Global(g::STR_real), add: 0 }, Reloc { off: 56, to: Target::Global(g::STR_text), add: 0 }, Reloc { off: 64, to: Target::Global(g::STR_text), add: 0 }, Reloc { off: 72, to: Target::Global(g::STR_text), add: 0 }, Reloc { off: 80, to: Target::Global(g::STR_text), add: 0 }, Reloc { off: 88, to: Target::Global(g::STR_array), add: 0 }, Reloc { off: 96, to: Target::Global(g::STR_object), add: 0 }, Reloc { off: 104, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 112, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 120, to: Target::Global(g::STR_21), add: 0 }, Reloc { off: 128, to: Target::Global(g::STR_21), add: 0 }] },
-    // .str.1806
-    Global { size: 6, init: &[97, 114, 114, 97, 121], relocs: &[] },
     // .str.1807
-    Global { size: 7, init: &[111, 98, 106, 101, 99, 116], relocs: &[] },
+    Global { size: 6, init: &[97, 114, 114, 97, 121], relocs: &[] },
     // .str.1808
-    Global { size: 57, init: &[70, 76, 65, 71, 83, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 32, 116, 111, 32, 106, 115, 111, 110, 95, 118, 97, 108, 105, 100, 40, 41, 32, 109, 117, 115, 116, 32, 98, 101, 32, 98, 101, 116, 119, 101, 101, 110, 32, 49, 32, 97, 110, 100, 32, 49, 53], relocs: &[] },
+    Global { size: 7, init: &[111, 98, 106, 101, 99, 116], relocs: &[] },
     // .str.1809
-    Global { size: 3, init: &[91, 93], relocs: &[] },
+    Global { size: 57, init: &[70, 76, 65, 71, 83, 32, 112, 97, 114, 97, 109, 101, 116, 101, 114, 32, 116, 111, 32, 106, 115, 111, 110, 95, 118, 97, 108, 105, 100, 40, 41, 32, 109, 117, 115, 116, 32, 98, 101, 32, 98, 101, 116, 119, 101, 101, 110, 32, 49, 32, 97, 110, 100, 32, 49, 53], relocs: &[] },
     // .str.1810
-    Global { size: 2, init: &[125], relocs: &[] },
+    Global { size: 3, init: &[91, 93], relocs: &[] },
     // .str.1811
-    Global { size: 3, init: &[123, 125], relocs: &[] },
+    Global { size: 2, init: &[125], relocs: &[] },
     // .str.1812
-    Global { size: 83, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 107, 101, 121, 44, 118, 97, 108, 117, 101, 44, 116, 121, 112, 101, 44, 97, 116, 111, 109, 44, 105, 100, 44, 112, 97, 114, 101, 110, 116, 44, 102, 117, 108, 108, 107, 101, 121, 44, 112, 97, 116, 104, 44, 106, 115, 111, 110, 32, 72, 73, 68, 68, 69, 78, 44, 114, 111, 111, 116, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
+    Global { size: 3, init: &[123, 125], relocs: &[] },
     // .str.1813
-    Global { size: 2, init: &[36], relocs: &[] },
+    Global { size: 83, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 107, 101, 121, 44, 118, 97, 108, 117, 101, 44, 116, 121, 112, 101, 44, 97, 116, 111, 109, 44, 105, 100, 44, 112, 97, 114, 101, 110, 116, 44, 102, 117, 108, 108, 107, 101, 121, 44, 112, 97, 116, 104, 44, 106, 115, 111, 110, 32, 72, 73, 68, 68, 69, 78, 44, 114, 111, 111, 116, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
     // .str.1814
-    Global { size: 7, init: &[91, 37, 108, 108, 100, 93], relocs: &[] },
+    Global { size: 2, init: &[36], relocs: &[] },
     // .str.1815
-    Global { size: 6, init: &[46, 37, 46, 42, 115], relocs: &[] },
+    Global { size: 7, init: &[91, 37, 108, 108, 100, 93], relocs: &[] },
     // .str.1816
-    Global { size: 6, init: &[123, 37, 108, 108, 100], relocs: &[] },
+    Global { size: 6, init: &[46, 37, 46, 42, 115], relocs: &[] },
     // .str.1817
-    Global { size: 4, init: &[32, 37, 103], relocs: &[] },
+    Global { size: 6, init: &[123, 37, 108, 108, 100], relocs: &[] },
     // .str.1818
-    Global { size: 33, init: &[73, 110, 118, 97, 108, 105, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 114, 116, 114, 101, 101, 100, 101, 112, 116, 104, 40, 41], relocs: &[] },
+    Global { size: 4, init: &[32, 37, 103], relocs: &[] },
     // .str.1819
-    Global { size: 51, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 114, 116, 114, 101, 101, 99, 104, 101, 99, 107, 40, 41], relocs: &[] },
+    Global { size: 33, init: &[73, 110, 118, 97, 108, 105, 100, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 116, 111, 32, 114, 116, 114, 101, 101, 100, 101, 112, 116, 104, 40, 41], relocs: &[] },
     // .str.1820
-    Global { size: 28, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39], relocs: &[] },
+    Global { size: 51, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 114, 116, 114, 101, 101, 99, 104, 101, 99, 107, 40, 41], relocs: &[] },
     // .str.1821
-    Global { size: 31, init: &[83, 99, 104, 101, 109, 97, 32, 99, 111, 114, 114, 117, 112, 116, 32, 111, 114, 32, 110, 111, 116, 32, 97, 110, 32, 114, 116, 114, 101, 101], relocs: &[] },
+    Global { size: 28, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39], relocs: &[] },
     // .str.1822
-    Global { size: 7, init: &[95, 114, 111, 119, 105, 100], relocs: &[] },
+    Global { size: 31, init: &[83, 99, 104, 101, 109, 97, 32, 99, 111, 114, 114, 117, 112, 116, 32, 111, 114, 32, 110, 111, 116, 32, 97, 110, 32, 114, 116, 114, 101, 101], relocs: &[] },
     // .str.1823
-    Global { size: 8, init: &[95, 112, 97, 114, 101, 110, 116], relocs: &[] },
+    Global { size: 7, init: &[95, 114, 111, 119, 105, 100], relocs: &[] },
     // .str.1824
-    Global { size: 7, init: &[37, 122, 37, 115, 37, 122], relocs: &[] },
+    Global { size: 8, init: &[95, 112, 97, 114, 101, 110, 116], relocs: &[] },
     // .str.1825
-    Global { size: 34, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 116, 111, 111, 32, 115, 109, 97, 108, 108, 32, 40, 37, 100, 32, 98, 121, 116, 101, 115, 41], relocs: &[] },
+    Global { size: 7, init: &[37, 122, 37, 115, 37, 122], relocs: &[] },
     // .str.1826
-    Global { size: 30, init: &[82, 116, 114, 101, 101, 32, 100, 101, 112, 116, 104, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 40, 37, 100, 41], relocs: &[] },
+    Global { size: 34, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 116, 111, 111, 32, 115, 109, 97, 108, 108, 32, 40, 37, 100, 32, 98, 121, 116, 101, 115, 41], relocs: &[] },
     // .str.1827
-    Global { size: 55, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 116, 111, 111, 32, 115, 109, 97, 108, 108, 32, 102, 111, 114, 32, 99, 101, 108, 108, 32, 99, 111, 117, 110, 116, 32, 111, 102, 32, 37, 100, 32, 40, 37, 100, 32, 98, 121, 116, 101, 115, 41], relocs: &[] },
+    Global { size: 30, init: &[82, 116, 114, 101, 101, 32, 100, 101, 112, 116, 104, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 40, 37, 100, 41], relocs: &[] },
     // .str.1828
-    Global { size: 45, init: &[83, 69, 76, 69, 67, 84, 32, 100, 97, 116, 97, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 61, 63], relocs: &[] },
+    Global { size: 55, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 116, 111, 111, 32, 115, 109, 97, 108, 108, 32, 102, 111, 114, 32, 99, 101, 108, 108, 32, 99, 111, 117, 110, 116, 32, 111, 102, 32, 37, 100, 32, 40, 37, 100, 32, 98, 121, 116, 101, 115, 41], relocs: &[] },
     // .str.1829
-    Global { size: 32, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 109, 105, 115, 115, 105, 110, 103, 32, 102, 114, 111, 109, 32, 100, 97, 116, 97, 98, 97, 115, 101], relocs: &[] },
+    Global { size: 45, init: &[83, 69, 76, 69, 67, 84, 32, 100, 97, 116, 97, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 61, 63], relocs: &[] },
     // .str.1830
-    Global { size: 48, init: &[68, 105, 109, 101, 110, 115, 105, 111, 110, 32, 37, 100, 32, 111, 102, 32, 99, 101, 108, 108, 32, 37, 100, 32, 111, 110, 32, 110, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 99, 111, 114, 114, 117, 112, 116], relocs: &[] },
+    Global { size: 32, init: &[78, 111, 100, 101, 32, 37, 108, 108, 100, 32, 109, 105, 115, 115, 105, 110, 103, 32, 102, 114, 111, 109, 32, 100, 97, 116, 97, 98, 97, 115, 101], relocs: &[] },
     // .str.1831
-    Global { size: 67, init: &[68, 105, 109, 101, 110, 115, 105, 111, 110, 32, 37, 100, 32, 111, 102, 32, 99, 101, 108, 108, 32, 37, 100, 32, 111, 110, 32, 110, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 99, 111, 114, 114, 117, 112, 116, 32, 114, 101, 108, 97, 116, 105, 118, 101, 32, 116, 111, 32, 112, 97, 114, 101, 110, 116], relocs: &[] },
+    Global { size: 48, init: &[68, 105, 109, 101, 110, 115, 105, 111, 110, 32, 37, 100, 32, 111, 102, 32, 99, 101, 108, 108, 32, 37, 100, 32, 111, 110, 32, 110, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 99, 111, 114, 114, 117, 112, 116], relocs: &[] },
     // .str.1832
-    Global { size: 54, init: &[83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 61, 63, 49], relocs: &[] },
+    Global { size: 67, init: &[68, 105, 109, 101, 110, 115, 105, 111, 110, 32, 37, 100, 32, 111, 102, 32, 99, 101, 108, 108, 32, 37, 100, 32, 111, 110, 32, 110, 111, 100, 101, 32, 37, 108, 108, 100, 32, 105, 115, 32, 99, 111, 114, 114, 117, 112, 116, 32, 114, 101, 108, 97, 116, 105, 118, 101, 32, 116, 111, 32, 112, 97, 114, 101, 110, 116], relocs: &[] },
     // .str.1833
-    Global { size: 48, init: &[83, 69, 76, 69, 67, 84, 32, 110, 111, 100, 101, 110, 111, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
+    Global { size: 54, init: &[83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 61, 63, 49], relocs: &[] },
     // .str.1834
-    Global { size: 45, init: &[77, 97, 112, 112, 105, 110, 103, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41, 32, 109, 105, 115, 115, 105, 110, 103, 32, 102, 114, 111, 109, 32, 37, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 48, init: &[83, 69, 76, 69, 67, 84, 32, 110, 111, 100, 101, 110, 111, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
     // .str.1835
-    Global { size: 8, init: &[37, 95, 114, 111, 119, 105, 100], relocs: &[] },
+    Global { size: 45, init: &[77, 97, 112, 112, 105, 110, 103, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41, 32, 109, 105, 115, 115, 105, 110, 103, 32, 102, 114, 111, 109, 32, 37, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1836
-    Global { size: 9, init: &[37, 95, 112, 97, 114, 101, 110, 116], relocs: &[] },
+    Global { size: 8, init: &[37, 95, 114, 111, 119, 105, 100], relocs: &[] },
     // .str.1837
-    Global { size: 58, init: &[70, 111, 117, 110, 100, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41, 32, 105, 110, 32, 37, 115, 32, 116, 97, 98, 108, 101, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41], relocs: &[] },
+    Global { size: 9, init: &[37, 95, 112, 97, 114, 101, 110, 116], relocs: &[] },
     // .str.1838
-    Global { size: 31, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 37, 115, 39], relocs: &[] },
+    Global { size: 58, init: &[70, 111, 117, 110, 100, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41, 32, 105, 110, 32, 37, 115, 32, 116, 97, 98, 108, 101, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 40, 37, 108, 108, 100, 32, 45, 62, 32, 37, 108, 108, 100, 41], relocs: &[] },
     // .str.1839
-    Global { size: 67, init: &[87, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 101, 110, 116, 114, 105, 101, 115, 32, 105, 110, 32, 37, 37, 37, 115, 32, 116, 97, 98, 108, 101, 32, 45, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 108, 108, 100, 44, 32, 97, 99, 116, 117, 97, 108, 32, 37, 108, 108, 100], relocs: &[] },
+    Global { size: 31, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 37, 115, 39], relocs: &[] },
     // .str.1840
-    Global { size: 43, init: &[87, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 67, init: &[87, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 101, 110, 116, 114, 105, 101, 115, 32, 105, 110, 32, 37, 37, 37, 115, 32, 116, 97, 98, 108, 101, 32, 45, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 108, 108, 100, 44, 32, 97, 99, 116, 117, 97, 108, 32, 37, 108, 108, 100], relocs: &[] },
     // .str.1841
-    Global { size: 35, init: &[84, 111, 111, 32, 102, 101, 119, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 43, init: &[87, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1842
-    Global { size: 36, init: &[84, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 35, init: &[84, 111, 111, 32, 102, 101, 119, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1843
-    Global { size: 37, init: &[65, 117, 120, 105, 108, 105, 97, 114, 121, 32, 114, 116, 114, 101, 101, 32, 99, 111, 108, 117, 109, 110, 115, 32, 109, 117, 115, 116, 32, 98, 101, 32, 108, 97, 115, 116], relocs: &[] },
+    Global { size: 36, init: &[84, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 110, 32, 114, 116, 114, 101, 101, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1844
-    Global { size: 6, init: &[95, 110, 111, 100, 101], relocs: &[] },
+    Global { size: 37, init: &[65, 117, 120, 105, 108, 105, 97, 114, 121, 32, 114, 116, 114, 101, 101, 32, 99, 111, 108, 117, 109, 110, 115, 32, 109, 117, 115, 116, 32, 98, 101, 32, 108, 97, 115, 116], relocs: &[] },
     // .str.1845
-    Global { size: 24, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 37, 46, 42, 115, 32, 73, 78, 84], relocs: &[] },
+    Global { size: 6, init: &[95, 110, 111, 100, 101], relocs: &[] },
     // .str.1846
-    Global { size: 6, init: &[44, 37, 46, 42, 115], relocs: &[] },
+    Global { size: 24, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 37, 46, 42, 115, 32, 73, 78, 84], relocs: &[] },
     // .str.1847
-    Global { size: 11, init: &[44, 37, 46, 42, 115, 32, 82, 69, 65, 76], relocs: &[] },
+    Global { size: 6, init: &[44, 37, 46, 42, 115], relocs: &[] },
     // .str.1848
-    Global { size: 10, init: &[44, 37, 46, 42, 115, 32, 73, 78, 84], relocs: &[] },
+    Global { size: 11, init: &[44, 37, 46, 42, 115, 32, 82, 69, 65, 76], relocs: &[] },
     // .str.1849
-    Global { size: 3, init: &[41, 59], relocs: &[] },
+    Global { size: 10, init: &[44, 37, 46, 42, 115, 32, 73, 78, 84], relocs: &[] },
     // .str.1850
-    Global { size: 57, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 110, 103, 116, 104, 40, 100, 97, 116, 97, 41, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 49], relocs: &[] },
+    Global { size: 3, init: &[41, 59], relocs: &[] },
     // .str.1851
-    Global { size: 35, init: &[117, 110, 100, 101, 114, 115, 105, 122, 101, 32, 82, 84, 114, 101, 101, 32, 98, 108, 111, 98, 115, 32, 105, 110, 32, 34, 37, 113, 95, 110, 111, 100, 101, 34], relocs: &[] },
+    Global { size: 57, init: &[83, 69, 76, 69, 67, 84, 32, 108, 101, 110, 103, 116, 104, 40, 100, 97, 116, 97, 41, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 49], relocs: &[] },
     // .str.1852
-    Global { size: 53, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
+    Global { size: 35, init: &[117, 110, 100, 101, 114, 115, 105, 122, 101, 32, 82, 84, 114, 101, 101, 32, 98, 108, 111, 98, 115, 32, 105, 110, 32, 34, 37, 113, 95, 110, 111, 100, 101, 34], relocs: &[] },
     // .str.1853
-    Global { size: 45, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
+    Global { size: 53, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
     // .str.1854
-    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 110, 111, 100, 101, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63, 49], relocs: &[] },
+    Global { size: 45, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
     // .str.1855
-    Global { size: 54, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
+    Global { size: 52, init: &[83, 69, 76, 69, 67, 84, 32, 110, 111, 100, 101, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63, 49], relocs: &[] },
     // .str.1856
-    Global { size: 45, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63, 49], relocs: &[] },
+    Global { size: 54, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
     // .str.1857
-    Global { size: 58, init: &[83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
+    Global { size: 45, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 32, 61, 32, 63, 49], relocs: &[] },
     // .str.1858
-    Global { size: 55, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
+    Global { size: 58, init: &[83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
     // .str.1859
-    Global { size: 47, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
+    Global { size: 55, init: &[73, 78, 83, 69, 82, 84, 32, 79, 82, 32, 82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
     // .str.1860
-    Global { size: 62, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 40, 114, 111, 119, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 110, 111, 100, 101, 110, 111], relocs: &[] },
+    Global { size: 47, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 110, 111, 100, 101, 110, 111, 32, 61, 32, 63, 49], relocs: &[] },
     // .str.1861
-    Global { size: 5, init: &[44, 97, 37, 100], relocs: &[] },
+    Global { size: 62, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 40, 114, 111, 119, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 110, 111, 100, 101, 110, 111], relocs: &[] },
     // .str.1862
-    Global { size: 64, init: &[41, 59, 67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 110, 111, 100, 101, 34, 40, 110, 111, 100, 101, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 100, 97, 116, 97, 41, 59], relocs: &[] },
+    Global { size: 5, init: &[44, 97, 37, 100], relocs: &[] },
     // .str.1863
-    Global { size: 70, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 112, 97, 114, 101, 110, 116, 34, 40, 110, 111, 100, 101, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 41, 59], relocs: &[] },
+    Global { size: 64, init: &[41, 59, 67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 110, 111, 100, 101, 34, 40, 110, 111, 100, 101, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 100, 97, 116, 97, 41, 59], relocs: &[] },
     // .str.1864
-    Global { size: 49, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 110, 111, 100, 101, 34, 86, 65, 76, 85, 69, 83, 40, 49, 44, 122, 101, 114, 111, 98, 108, 111, 98, 40, 37, 100, 41, 41], relocs: &[] },
+    Global { size: 70, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 112, 97, 114, 101, 110, 116, 34, 40, 110, 111, 100, 101, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 112, 97, 114, 101, 110, 116, 110, 111, 100, 101, 41, 59], relocs: &[] },
     // .str.1865
-    Global { size: 108, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 40, 114, 111, 119, 105, 100, 44, 110, 111, 100, 101, 110, 111, 41, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 63, 50, 41, 79, 78, 32, 67, 79, 78, 70, 76, 73, 67, 84, 40, 114, 111, 119, 105, 100, 41, 68, 79, 32, 85, 80, 68, 65, 84, 69, 32, 83, 69, 84, 32, 110, 111, 100, 101, 110, 111, 61, 101, 120, 99, 108, 117, 100, 101, 100, 46, 110, 111, 100, 101, 110, 111], relocs: &[] },
+    Global { size: 49, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 110, 111, 100, 101, 34, 86, 65, 76, 85, 69, 83, 40, 49, 44, 122, 101, 114, 111, 98, 108, 111, 98, 40, 37, 100, 41, 41], relocs: &[] },
     // .str.1866
-    Global { size: 45, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
+    Global { size: 108, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 40, 114, 111, 119, 105, 100, 44, 110, 111, 100, 101, 110, 111, 41, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 63, 50, 41, 79, 78, 32, 67, 79, 78, 70, 76, 73, 67, 84, 40, 114, 111, 119, 105, 100, 41, 68, 79, 32, 85, 80, 68, 65, 84, 69, 32, 83, 69, 84, 32, 110, 111, 100, 101, 110, 111, 61, 101, 120, 99, 108, 117, 100, 101, 100, 46, 110, 111, 100, 101, 110, 111], relocs: &[] },
     // .str.1867
-    Global { size: 27, init: &[85, 80, 68, 65, 84, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 83, 69, 84, 32], relocs: &[] },
+    Global { size: 45, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
     // .str.1868
-    Global { size: 22, init: &[97, 37, 100, 61, 99, 111, 97, 108, 101, 115, 99, 101, 40, 63, 37, 100, 44, 97, 37, 100, 41], relocs: &[] },
+    Global { size: 27, init: &[85, 80, 68, 65, 84, 69, 32, 34, 37, 119, 34, 46, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 83, 69, 84, 32], relocs: &[] },
     // .str.1869
-    Global { size: 8, init: &[97, 37, 100, 61, 63, 37, 100], relocs: &[] },
+    Global { size: 22, init: &[97, 37, 100, 61, 99, 111, 97, 108, 101, 115, 99, 101, 40, 63, 37, 100, 44, 97, 37, 100, 41], relocs: &[] },
     // .str.1870
-    Global { size: 16, init: &[32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
+    Global { size: 8, init: &[97, 37, 100, 61, 63, 37, 100], relocs: &[] },
     // .str.1871
-    Global { size: 56, init: &[83, 69, 76, 69, 67, 84, 32, 115, 116, 97, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 87, 72, 69, 82, 69, 32, 116, 98, 108, 32, 61, 32, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39], relocs: &[] },
+    Global { size: 16, init: &[32, 87, 72, 69, 82, 69, 32, 114, 111, 119, 105, 100, 61, 63, 49], relocs: &[] },
     // .str.1872
-    Global { size: 82, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 59], relocs: &[] },
+    Global { size: 56, init: &[83, 69, 76, 69, 67, 84, 32, 115, 116, 97, 116, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 87, 72, 69, 82, 69, 32, 116, 98, 108, 32, 61, 32, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39], relocs: &[] },
     // .str.1873
-    Global { size: 5, init: &[100, 97, 116, 97], relocs: &[] },
+    Global { size: 82, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 59], relocs: &[] },
     // .str.1874
-    Global { size: 14, init: &[82, 116, 114, 101, 101, 77, 97, 116, 99, 104, 65, 114, 103], relocs: &[] },
+    Global { size: 5, init: &[100, 97, 116, 97], relocs: &[] },
     // .str.1875
-    Global { size: 32, init: &[85, 78, 73, 81, 85, 69, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 14, init: &[82, 116, 114, 101, 101, 77, 97, 116, 99, 104, 65, 114, 103], relocs: &[] },
     // .str.1876
-    Global { size: 37, init: &[114, 116, 114, 101, 101, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115, 46, 40, 37, 115, 60, 61, 37, 115, 41], relocs: &[] },
+    Global { size: 32, init: &[85, 78, 73, 81, 85, 69, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.1877
-    Global { size: 145, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 110, 111, 100, 101, 34, 59, 65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 112, 97, 114, 101, 110, 116, 34, 59, 65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 59], relocs: &[] },
+    Global { size: 37, init: &[114, 116, 114, 101, 101, 32, 99, 111, 110, 115, 116, 114, 97, 105, 110, 116, 32, 102, 97, 105, 108, 101, 100, 58, 32, 37, 115, 46, 40, 37, 115, 60, 61, 37, 115, 41], relocs: &[] },
     // .str.1878
-    Global { size: 5, init: &[110, 111, 100, 101], relocs: &[] },
+    Global { size: 145, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 110, 111, 100, 101, 39, 32, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 110, 111, 100, 101, 34, 59, 65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 112, 97, 114, 101, 110, 116, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 112, 97, 114, 101, 110, 116, 34, 59, 65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 114, 111, 119, 105, 100, 39, 32, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 34, 37, 119, 95, 114, 111, 119, 105, 100, 34, 59], relocs: &[] },
     // .str.1879
-    Global { size: 19, init: &[73, 110, 32, 82, 84, 114, 101, 101, 32, 37, 115, 46, 37, 115, 58, 10, 37, 122], relocs: &[] },
+    Global { size: 5, init: &[110, 111, 100, 101], relocs: &[] },
     // .str.1880
-    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 97, 114, 101, 97], relocs: &[] },
+    Global { size: 19, init: &[73, 110, 32, 82, 84, 114, 101, 101, 32, 37, 115, 46, 37, 115, 58, 10, 37, 122], relocs: &[] },
     // .str.1881
-    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 98, 108, 111, 98], relocs: &[] },
+    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 97, 114, 101, 97], relocs: &[] },
     // .str.1882
-    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 106, 115, 111, 110], relocs: &[] },
+    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 98, 108, 111, 98], relocs: &[] },
     // .str.1883
-    Global { size: 12, init: &[103, 101, 111, 112, 111, 108, 121, 95, 115, 118, 103], relocs: &[] },
+    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 106, 115, 111, 110], relocs: &[] },
     // .str.1884
-    Global { size: 15, init: &[103, 101, 111, 112, 111, 108, 121, 95, 119, 105, 116, 104, 105, 110], relocs: &[] },
+    Global { size: 12, init: &[103, 101, 111, 112, 111, 108, 121, 95, 115, 118, 103], relocs: &[] },
     // .str.1885
-    Global { size: 23, init: &[103, 101, 111, 112, 111, 108, 121, 95, 99, 111, 110, 116, 97, 105, 110, 115, 95, 112, 111, 105, 110, 116], relocs: &[] },
+    Global { size: 15, init: &[103, 101, 111, 112, 111, 108, 121, 95, 119, 105, 116, 104, 105, 110], relocs: &[] },
     // .str.1886
-    Global { size: 16, init: &[103, 101, 111, 112, 111, 108, 121, 95, 111, 118, 101, 114, 108, 97, 112], relocs: &[] },
+    Global { size: 23, init: &[103, 101, 111, 112, 111, 108, 121, 95, 99, 111, 110, 116, 97, 105, 110, 115, 95, 112, 111, 105, 110, 116], relocs: &[] },
     // .str.1887
-    Global { size: 14, init: &[103, 101, 111, 112, 111, 108, 121, 95, 100, 101, 98, 117, 103], relocs: &[] },
+    Global { size: 16, init: &[103, 101, 111, 112, 111, 108, 121, 95, 111, 118, 101, 114, 108, 97, 112], relocs: &[] },
     // .str.1888
-    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 98, 98, 111, 120], relocs: &[] },
+    Global { size: 14, init: &[103, 101, 111, 112, 111, 108, 121, 95, 100, 101, 98, 117, 103], relocs: &[] },
     // .str.1889
-    Global { size: 14, init: &[103, 101, 111, 112, 111, 108, 121, 95, 120, 102, 111, 114, 109], relocs: &[] },
+    Global { size: 13, init: &[103, 101, 111, 112, 111, 108, 121, 95, 98, 98, 111, 120], relocs: &[] },
     // .str.1890
-    Global { size: 16, init: &[103, 101, 111, 112, 111, 108, 121, 95, 114, 101, 103, 117, 108, 97, 114], relocs: &[] },
+    Global { size: 14, init: &[103, 101, 111, 112, 111, 108, 121, 95, 120, 102, 111, 114, 109], relocs: &[] },
     // .str.1891
-    Global { size: 12, init: &[103, 101, 111, 112, 111, 108, 121, 95, 99, 99, 119], relocs: &[] },
+    Global { size: 16, init: &[103, 101, 111, 112, 111, 108, 121, 95, 114, 101, 103, 117, 108, 97, 114], relocs: &[] },
     // .str.1892
-    Global { size: 19, init: &[103, 101, 111, 112, 111, 108, 121, 95, 103, 114, 111, 117, 112, 95, 98, 98, 111, 120], relocs: &[] },
+    Global { size: 12, init: &[103, 101, 111, 112, 111, 108, 121, 95, 99, 99, 119], relocs: &[] },
     // .str.1893
+    Global { size: 19, init: &[103, 101, 111, 112, 111, 108, 121, 95, 103, 114, 111, 117, 112, 95, 98, 98, 111, 120], relocs: &[] },
+    // .str.1894
     Global { size: 8, init: &[103, 101, 111, 112, 111, 108, 121], relocs: &[] },
     // geopolyModule
     Global { size: 200, init: &[3], relocs: &[Reloc { off: 8, to: Target::Func(f::geopolyCreate), add: 0 }, Reloc { off: 16, to: Target::Func(f::geopolyConnect), add: 0 }, Reloc { off: 24, to: Target::Func(f::geopolyBestIndex), add: 0 }, Reloc { off: 32, to: Target::Func(f::rtreeDisconnect), add: 0 }, Reloc { off: 40, to: Target::Func(f::rtreeDestroy), add: 0 }, Reloc { off: 48, to: Target::Func(f::rtreeOpen), add: 0 }, Reloc { off: 56, to: Target::Func(f::rtreeClose), add: 0 }, Reloc { off: 64, to: Target::Func(f::geopolyFilter), add: 0 }, Reloc { off: 72, to: Target::Func(f::rtreeNext), add: 0 }, Reloc { off: 80, to: Target::Func(f::rtreeEof), add: 0 }, Reloc { off: 88, to: Target::Func(f::geopolyColumn), add: 0 }, Reloc { off: 96, to: Target::Func(f::rtreeRowid), add: 0 }, Reloc { off: 104, to: Target::Func(f::geopolyUpdate), add: 0 }, Reloc { off: 112, to: Target::Func(f::rtreeBeginTransaction), add: 0 }, Reloc { off: 120, to: Target::Func(f::rtreeEndTransaction), add: 0 }, Reloc { off: 128, to: Target::Func(f::rtreeEndTransaction), add: 0 }, Reloc { off: 136, to: Target::Func(f::rtreeEndTransaction), add: 0 }, Reloc { off: 144, to: Target::Func(f::geopolyFindFunction), add: 0 }, Reloc { off: 152, to: Target::Func(f::rtreeRename), add: 0 }, Reloc { off: 160, to: Target::Func(f::rtreeSavepoint), add: 0 }, Reloc { off: 184, to: Target::Func(f::rtreeShadowName), add: 0 }, Reloc { off: 192, to: Target::Func(f::rtreeIntegrity), add: 0 }] },
     // geopolyIsSpace
     Global { size: 256, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], relocs: &[] },
-    // .str.1894
-    Global { size: 19, init: &[91, 37, 33, 48, 46, 49, 55, 103, 44, 37, 33, 48, 46, 49, 55, 103, 93, 44], relocs: &[] },
     // .str.1895
-    Global { size: 19, init: &[91, 37, 33, 48, 46, 49, 55, 103, 44, 37, 33, 48, 46, 49, 55, 103, 93, 93], relocs: &[] },
+    Global { size: 19, init: &[91, 37, 33, 48, 46, 49, 55, 103, 44, 37, 33, 48, 46, 49, 55, 103, 93, 44], relocs: &[] },
     // .str.1896
-    Global { size: 18, init: &[60, 112, 111, 108, 121, 108, 105, 110, 101, 32, 112, 111, 105, 110, 116, 115, 61], relocs: &[] },
+    Global { size: 19, init: &[91, 37, 33, 48, 46, 49, 55, 103, 44, 37, 33, 48, 46, 49, 55, 103, 93, 93], relocs: &[] },
     // .str.1897
-    Global { size: 8, init: &[37, 99, 37, 103, 44, 37, 103], relocs: &[] },
+    Global { size: 18, init: &[60, 112, 111, 108, 121, 108, 105, 110, 101, 32, 112, 111, 105, 110, 116, 115, 61], relocs: &[] },
     // .str.1898
-    Global { size: 8, init: &[32, 37, 103, 44, 37, 103, 39], relocs: &[] },
+    Global { size: 8, init: &[37, 99, 37, 103, 44, 37, 103], relocs: &[] },
     // .str.1899
-    Global { size: 4, init: &[32, 37, 115], relocs: &[] },
+    Global { size: 8, init: &[32, 37, 103, 44, 37, 103, 39], relocs: &[] },
     // .str.1900
-    Global { size: 13, init: &[62, 60, 47, 112, 111, 108, 121, 108, 105, 110, 101, 62], relocs: &[] },
+    Global { size: 4, init: &[32, 37, 115], relocs: &[] },
     // .str.1901
-    Global { size: 37, init: &[84, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 32, 103, 101, 111, 112, 111, 108, 121, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 13, init: &[62, 60, 47, 112, 111, 108, 121, 108, 105, 110, 101, 62], relocs: &[] },
     // .str.1902
-    Global { size: 22, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 95, 115, 104, 97, 112, 101], relocs: &[] },
+    Global { size: 37, init: &[84, 111, 111, 32, 109, 97, 110, 121, 32, 99, 111, 108, 117, 109, 110, 115, 32, 102, 111, 114, 32, 97, 32, 103, 101, 111, 112, 111, 108, 121, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1903
-    Global { size: 4, init: &[44, 37, 115], relocs: &[] },
+    Global { size: 22, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 95, 115, 104, 97, 112, 101], relocs: &[] },
     // .str.1904
-    Global { size: 9, init: &[102, 117, 108, 108, 115, 99, 97, 110], relocs: &[] },
+    Global { size: 4, init: &[44, 37, 115], relocs: &[] },
     // .str.1905
+    Global { size: 9, init: &[102, 117, 108, 108, 115, 99, 97, 110], relocs: &[] },
+    // .str.1906
     Global { size: 40, init: &[95, 115, 104, 97, 112, 101, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 99, 111, 110, 116, 97, 105, 110, 32, 97, 32, 118, 97, 108, 105, 100, 32, 112, 111, 108, 121, 103, 111, 110], relocs: &[] },
     // zDbstatSchema
     Global { size: 258, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 32, 110, 97, 109, 101, 32, 32, 32, 32, 32, 32, 32, 84, 69, 88, 84, 44, 32, 112, 97, 116, 104, 32, 32, 32, 32, 32, 32, 32, 84, 69, 88, 84, 44, 32, 112, 97, 103, 101, 110, 111, 32, 32, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 112, 97, 103, 101, 116, 121, 112, 101, 32, 32, 32, 84, 69, 88, 84, 44, 32, 110, 99, 101, 108, 108, 32, 32, 32, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 112, 97, 121, 108, 111, 97, 100, 32, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 117, 110, 117, 115, 101, 100, 32, 32, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 109, 120, 95, 112, 97, 121, 108, 111, 97, 100, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 112, 103, 111, 102, 102, 115, 101, 116, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 112, 103, 115, 105, 122, 101, 32, 32, 32, 32, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 115, 99, 104, 101, 109, 97, 32, 32, 32, 32, 32, 84, 69, 88, 84, 32, 72, 73, 68, 68, 69, 78, 44, 32, 97, 103, 103, 114, 101, 103, 97, 116, 101, 32, 32, 66, 79, 79, 76, 69, 65, 78, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
-    // .str.1906
-    Global { size: 155, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 40, 83, 69, 76, 69, 67, 84, 32, 39, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 39, 32, 65, 83, 32, 110, 97, 109, 101, 44, 49, 32, 65, 83, 32, 114, 111, 111, 116, 112, 97, 103, 101, 44, 39, 116, 97, 98, 108, 101, 39, 32, 65, 83, 32, 116, 121, 112, 101, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 110, 97, 109, 101, 44, 114, 111, 111, 116, 112, 97, 103, 101, 44, 116, 121, 112, 101, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 114, 111, 111, 116, 112, 97, 103, 101, 33, 61, 48, 41], relocs: &[] },
     // .str.1907
-    Global { size: 14, init: &[87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 37, 81], relocs: &[] },
+    Global { size: 155, init: &[83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 40, 83, 69, 76, 69, 67, 84, 32, 39, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 39, 32, 65, 83, 32, 110, 97, 109, 101, 44, 49, 32, 65, 83, 32, 114, 111, 111, 116, 112, 97, 103, 101, 44, 39, 116, 97, 98, 108, 101, 39, 32, 65, 83, 32, 116, 121, 112, 101, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 110, 97, 109, 101, 44, 114, 111, 111, 116, 112, 97, 103, 101, 44, 116, 121, 112, 101, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 114, 111, 111, 116, 112, 97, 103, 101, 33, 61, 48, 41], relocs: &[] },
     // .str.1908
-    Global { size: 15, init: &[32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 110, 97, 109, 101], relocs: &[] },
+    Global { size: 14, init: &[87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 37, 81], relocs: &[] },
     // .str.1909
-    Global { size: 2, init: &[47], relocs: &[] },
+    Global { size: 15, init: &[32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 110, 97, 109, 101], relocs: &[] },
     // .str.1910
-    Global { size: 9, init: &[111, 118, 101, 114, 102, 108, 111, 119], relocs: &[] },
+    Global { size: 2, init: &[47], relocs: &[] },
     // .str.1911
-    Global { size: 12, init: &[37, 115, 37, 46, 51, 120, 43, 37, 46, 54, 120], relocs: &[] },
+    Global { size: 9, init: &[111, 118, 101, 114, 102, 108, 111, 119], relocs: &[] },
     // .str.1912
-    Global { size: 8, init: &[37, 115, 37, 46, 51, 120, 47], relocs: &[] },
+    Global { size: 12, init: &[37, 115, 37, 46, 51, 120, 43, 37, 46, 54, 120], relocs: &[] },
     // .str.1913
-    Global { size: 9, init: &[105, 110, 116, 101, 114, 110, 97, 108], relocs: &[] },
+    Global { size: 8, init: &[37, 115, 37, 46, 51, 120, 47], relocs: &[] },
     // .str.1914
-    Global { size: 5, init: &[108, 101, 97, 102], relocs: &[] },
+    Global { size: 9, init: &[105, 110, 116, 101, 114, 110, 97, 108], relocs: &[] },
     // .str.1915
-    Global { size: 10, init: &[99, 111, 114, 114, 117, 112, 116, 101, 100], relocs: &[] },
+    Global { size: 5, init: &[108, 101, 97, 102], relocs: &[] },
     // .str.1916
-    Global { size: 67, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 112, 103, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 100, 97, 116, 97, 32, 66, 76, 79, 66, 44, 32, 115, 99, 104, 101, 109, 97, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
+    Global { size: 10, init: &[99, 111, 114, 114, 117, 112, 116, 101, 100], relocs: &[] },
     // .str.1917
-    Global { size: 10, init: &[114, 101, 97, 100, 45, 111, 110, 108, 121], relocs: &[] },
+    Global { size: 67, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 112, 103, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 100, 97, 116, 97, 32, 66, 76, 79, 66, 44, 32, 115, 99, 104, 101, 109, 97, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
     // .str.1918
-    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 100, 101, 108, 101, 116, 101], relocs: &[] },
+    Global { size: 10, init: &[114, 101, 97, 100, 45, 111, 110, 108, 121], relocs: &[] },
     // .str.1919
-    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 105, 110, 115, 101, 114, 116], relocs: &[] },
+    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 100, 101, 108, 101, 116, 101], relocs: &[] },
     // .str.1920
-    Global { size: 15, init: &[110, 111, 32, 115, 117, 99, 104, 32, 115, 99, 104, 101, 109, 97], relocs: &[] },
+    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 105, 110, 115, 101, 114, 116], relocs: &[] },
     // .str.1921
-    Global { size: 16, init: &[98, 97, 100, 32, 112, 97, 103, 101, 32, 110, 117, 109, 98, 101, 114], relocs: &[] },
+    Global { size: 15, init: &[110, 111, 32, 115, 117, 99, 104, 32, 115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1922
-    Global { size: 15, init: &[98, 97, 100, 32, 112, 97, 103, 101, 32, 118, 97, 108, 117, 101], relocs: &[] },
+    Global { size: 16, init: &[98, 97, 100, 32, 112, 97, 103, 101, 32, 110, 117, 109, 98, 101, 114], relocs: &[] },
     // .str.1923
-    Global { size: 27, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 111, 112, 101, 110, 32, 116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 15, init: &[98, 97, 100, 32, 112, 97, 103, 101, 32, 118, 97, 108, 117, 101], relocs: &[] },
     // .str.1924
+    Global { size: 27, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 111, 112, 101, 110, 32, 116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110], relocs: &[] },
+    // .str.1925
     Global { size: 63, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 118, 97, 108, 117, 101, 44, 112, 111, 105, 110, 116, 101, 114, 32, 104, 105, 100, 100, 101, 110, 44, 99, 111, 117, 110, 116, 32, 104, 105, 100, 100, 101, 110, 44, 99, 116, 121, 112, 101, 32, 104, 105, 100, 100, 101, 110, 41], relocs: &[] },
     // azCarrayType
-    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_int32), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_int64), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_double), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_char_39afa6), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_struct_iovec), add: 0 }] },
-    // .str.1925
-    Global { size: 21, init: &[117, 110, 107, 110, 111, 119, 110, 32, 100, 97, 116, 97, 116, 121, 112, 101, 58, 32, 37, 81], relocs: &[] },
+    Global { size: 40, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::STR_int32), add: 0 }, Reloc { off: 8, to: Target::Global(g::STR_int64), add: 0 }, Reloc { off: 16, to: Target::Global(g::STR_double), add: 0 }, Reloc { off: 24, to: Target::Global(g::STR_char_356691), add: 0 }, Reloc { off: 32, to: Target::Global(g::STR_struct_iovec), add: 0 }] },
     // .str.1926
-    Global { size: 6, init: &[105, 110, 116, 51, 50], relocs: &[] },
+    Global { size: 21, init: &[117, 110, 107, 110, 111, 119, 110, 32, 100, 97, 116, 97, 116, 121, 112, 101, 58, 32, 37, 81], relocs: &[] },
     // .str.1927
-    Global { size: 6, init: &[105, 110, 116, 54, 52], relocs: &[] },
+    Global { size: 6, init: &[105, 110, 116, 51, 50], relocs: &[] },
     // .str.1928
-    Global { size: 7, init: &[100, 111, 117, 98, 108, 101], relocs: &[] },
+    Global { size: 6, init: &[105, 110, 116, 54, 52], relocs: &[] },
     // .str.1929
-    Global { size: 6, init: &[99, 104, 97, 114, 42], relocs: &[] },
+    Global { size: 7, init: &[100, 111, 117, 98, 108, 101], relocs: &[] },
     // .str.1930
-    Global { size: 13, init: &[115, 116, 114, 117, 99, 116, 32, 105, 111, 118, 101, 99], relocs: &[] },
+    Global { size: 6, init: &[99, 104, 97, 114, 42], relocs: &[] },
     // .str.1931
-    Global { size: 130, init: &[83, 69, 76, 69, 67, 84, 32, 48, 44, 32, 39, 116, 98, 108, 39, 44, 32, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 49, 44, 32, 48, 32, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 49, 44, 32, 39, 105, 100, 120, 39, 44, 32, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 50, 44, 32, 48, 32, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 50, 44, 32, 39, 115, 116, 97, 116, 39, 44, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 48, 44, 32, 48], relocs: &[] },
+    Global { size: 13, init: &[115, 116, 114, 117, 99, 116, 32, 105, 111, 118, 101, 99], relocs: &[] },
     // .str.1932
-    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 39, 37, 113, 39, 46, 116, 97, 98, 108, 101, 95, 120, 105, 110, 102, 111, 40, 39, 37, 113, 39, 41], relocs: &[] },
+    Global { size: 130, init: &[83, 69, 76, 69, 67, 84, 32, 48, 44, 32, 39, 116, 98, 108, 39, 44, 32, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 49, 44, 32, 48, 32, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 49, 44, 32, 39, 105, 100, 120, 39, 44, 32, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 50, 44, 32, 48, 32, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 50, 44, 32, 39, 115, 116, 97, 116, 39, 44, 32, 39, 39, 44, 32, 48, 44, 32, 39, 39, 44, 32, 48, 44, 32, 48], relocs: &[] },
     // .str.1933
-    Global { size: 8, init: &[95, 114, 111, 119, 105, 100, 95], relocs: &[] },
+    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 39, 37, 113, 39, 46, 116, 97, 98, 108, 101, 95, 120, 105, 110, 102, 111, 40, 39, 37, 113, 39, 41], relocs: &[] },
     // .str.1934
-    Global { size: 34, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34, 61, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
+    Global { size: 8, init: &[95, 114, 111, 119, 105, 100, 95], relocs: &[] },
     // .str.1935
-    Global { size: 11, init: &[95, 114, 111, 119, 105, 100, 95, 44, 32, 42], relocs: &[] },
+    Global { size: 34, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34, 61, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
     // .str.1936
-    Global { size: 79, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 37, 115, 41], relocs: &[] },
+    Global { size: 11, init: &[95, 114, 111, 119, 105, 100, 95, 44, 32, 42], relocs: &[] },
     // .str.1937
-    Global { size: 57, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 44, 37, 115, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 44, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 37, 115, 32, 65, 78, 68, 32, 40, 37, 122, 41], relocs: &[] },
+    Global { size: 79, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 37, 115, 41], relocs: &[] },
     // .str.1938
-    Global { size: 41, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 73, 83, 32, 78, 79, 84, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
+    Global { size: 57, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 44, 37, 115, 32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 44, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 87, 72, 69, 82, 69, 32, 37, 115, 32, 65, 78, 68, 32, 40, 37, 122, 41], relocs: &[] },
     // .str.1939
-    Global { size: 5, init: &[32, 79, 82, 32], relocs: &[] },
+    Global { size: 41, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34, 32, 73, 83, 32, 78, 79, 84, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
     // .str.1940
-    Global { size: 19, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
+    Global { size: 5, init: &[32, 79, 82, 32], relocs: &[] },
     // .str.1941
-    Global { size: 20, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116], relocs: &[] },
+    Global { size: 19, init: &[37, 122, 37, 115, 34, 37, 119, 34, 46, 34, 37, 119, 34, 46, 34, 37, 119, 34], relocs: &[] },
     // .str.1942
-    Global { size: 18, init: &[82, 69, 76, 69, 65, 83, 69, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116], relocs: &[] },
+    Global { size: 20, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116], relocs: &[] },
     // .str.1943
-    Global { size: 4, init: &[44, 32, 49], relocs: &[] },
+    Global { size: 18, init: &[82, 69, 76, 69, 65, 83, 69, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116], relocs: &[] },
     // .str.1944
-    Global { size: 24, init: &[32, 65, 78, 68, 32, 40, 63, 54, 32, 79, 82, 32, 63, 51, 32, 73, 83, 32, 115, 116, 97, 116, 41], relocs: &[] },
+    Global { size: 4, init: &[44, 32, 49], relocs: &[] },
     // .str.1945
-    Global { size: 9, init: &[116, 98, 108, 44, 32, 105, 100, 120], relocs: &[] },
+    Global { size: 24, init: &[32, 65, 78, 68, 32, 40, 63, 54, 32, 79, 82, 32, 63, 51, 32, 73, 83, 32, 115, 116, 97, 116, 41], relocs: &[] },
     // .str.1946
-    Global { size: 45, init: &[63, 49, 44, 32, 40, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 63, 50, 61, 88, 39, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 41], relocs: &[] },
+    Global { size: 9, init: &[116, 98, 108, 44, 32, 105, 100, 120], relocs: &[] },
     // .str.1947
-    Global { size: 14, init: &[116, 98, 108, 44, 32, 63, 50, 44, 32, 115, 116, 97, 116], relocs: &[] },
+    Global { size: 45, init: &[63, 49, 44, 32, 40, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 63, 50, 61, 88, 39, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 41], relocs: &[] },
     // .str.1948
-    Global { size: 4, init: &[63, 37, 100], relocs: &[] },
+    Global { size: 14, init: &[116, 98, 108, 44, 32, 63, 50, 44, 32, 115, 116, 97, 116], relocs: &[] },
     // .str.1949
-    Global { size: 58, init: &[32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 34, 37, 119, 34, 41, 61, 116, 121, 112, 101, 111, 102, 40, 63, 37, 100, 41, 32, 65, 78, 68, 32, 34, 37, 119, 34, 61, 63, 37, 100, 32, 67, 79, 76, 76, 65, 84, 69, 32, 66, 73, 78, 65, 82, 89], relocs: &[] },
+    Global { size: 4, init: &[63, 37, 100], relocs: &[] },
     // .str.1950
-    Global { size: 31, init: &[32, 65, 78, 68, 32, 40, 63, 37, 100, 32, 79, 82, 32, 63, 37, 100, 32, 73, 83, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 41], relocs: &[] },
+    Global { size: 58, init: &[32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 34, 37, 119, 34, 41, 61, 116, 121, 112, 101, 111, 102, 40, 63, 37, 100, 41, 32, 65, 78, 68, 32, 34, 37, 119, 34, 61, 63, 37, 100, 32, 67, 79, 76, 76, 65, 84, 69, 32, 66, 73, 78, 65, 82, 89], relocs: &[] },
     // .str.1951
-    Global { size: 44, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 37, 115, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 87, 72, 69, 82, 69, 32, 40, 37, 115, 41, 32, 73, 83, 32, 40, 37, 115, 41, 37, 115], relocs: &[] },
+    Global { size: 31, init: &[32, 65, 78, 68, 32, 40, 63, 37, 100, 32, 79, 82, 32, 63, 37, 100, 32, 73, 83, 32, 34, 37, 119, 34, 46, 34, 37, 119, 34, 41], relocs: &[] },
     // .str.1952
-    Global { size: 26, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
+    Global { size: 44, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 37, 115, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 87, 72, 69, 82, 69, 32, 40, 37, 115, 41, 32, 73, 83, 32, 40, 37, 115, 41, 37, 115], relocs: &[] },
     // .str.1953
-    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115, 32, 61, 32, 49], relocs: &[] },
+    Global { size: 26, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
     // .str.1954
-    Global { size: 44, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 110, 111, 32, 115, 117, 99, 104, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115, 32, 61, 32, 49], relocs: &[] },
     // .str.1955
-    Global { size: 71, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 116, 97, 98, 108, 101, 32, 37, 115, 32, 104, 97, 115, 32, 37, 100, 32, 99, 111, 108, 117, 109, 110, 115, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 100, 32, 111, 114, 32, 109, 111, 114, 101], relocs: &[] },
+    Global { size: 44, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 110, 111, 32, 115, 117, 99, 104, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1956
-    Global { size: 60, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 112, 114, 105, 109, 97, 114, 121, 32, 107, 101, 121, 32, 109, 105, 115, 109, 97, 116, 99, 104, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 37, 115], relocs: &[] },
+    Global { size: 71, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 116, 97, 98, 108, 101, 32, 37, 115, 32, 104, 97, 115, 32, 37, 100, 32, 99, 111, 108, 117, 109, 110, 115, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 100, 32, 111, 114, 32, 109, 111, 114, 101], relocs: &[] },
     // .str.1957
-    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115, 32, 61, 32, 48], relocs: &[] },
+    Global { size: 60, init: &[115, 113, 108, 105, 116, 101, 51, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121, 40, 41, 58, 32, 112, 114, 105, 109, 97, 114, 121, 32, 107, 101, 121, 32, 109, 105, 115, 109, 97, 116, 99, 104, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 37, 115], relocs: &[] },
     // .str.1958
-    Global { size: 24, init: &[82, 69, 76, 69, 65, 83, 69, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
+    Global { size: 30, init: &[80, 82, 65, 71, 77, 65, 32, 100, 101, 102, 101, 114, 95, 102, 111, 114, 101, 105, 103, 110, 95, 107, 101, 121, 115, 32, 61, 32, 48], relocs: &[] },
     // .str.1959
-    Global { size: 28, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
+    Global { size: 24, init: &[82, 69, 76, 69, 65, 83, 69, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
     // .str.1960
-    Global { size: 20, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 28, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 99, 104, 97, 110, 103, 101, 115, 101, 116, 95, 97, 112, 112, 108, 121], relocs: &[] },
     // .str.1961
-    Global { size: 22, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 20, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
     // .str.1962
-    Global { size: 18, init: &[82, 69, 76, 69, 65, 83, 69, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 22, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
     // .str.1963
-    Global { size: 8, init: &[32, 73, 83, 32, 63, 37, 100], relocs: &[] },
+    Global { size: 18, init: &[82, 69, 76, 69, 65, 83, 69, 32, 117, 112, 100, 97, 116, 101, 95, 111, 112], relocs: &[] },
     // .str.1964
-    Global { size: 23, init: &[67, 65, 83, 84, 40, 114, 97, 110, 100, 111, 109, 40, 41, 32, 65, 83, 32, 84, 69, 88, 84, 41], relocs: &[] },
+    Global { size: 8, init: &[32, 73, 83, 32, 63, 37, 100], relocs: &[] },
     // .str.1965
-    Global { size: 21, init: &[117, 110, 104, 101, 120, 40, 104, 101, 120, 40, 114, 97, 110, 100, 111, 109, 40, 41, 41, 41], relocs: &[] },
+    Global { size: 23, init: &[67, 65, 83, 84, 40, 114, 97, 110, 100, 111, 109, 40, 41, 32, 65, 83, 32, 84, 69, 88, 84, 41], relocs: &[] },
     // .str.1966
-    Global { size: 9, init: &[114, 97, 110, 100, 111, 109, 40, 41], relocs: &[] },
+    Global { size: 21, init: &[117, 110, 104, 101, 120, 40, 104, 101, 120, 40, 114, 97, 110, 100, 111, 109, 40, 41, 41, 41], relocs: &[] },
     // .str.1967
-    Global { size: 4, init: &[32, 61, 32], relocs: &[] },
+    Global { size: 9, init: &[114, 97, 110, 100, 111, 109, 40, 41], relocs: &[] },
     // .str.1968
-    Global { size: 7, init: &[32, 61, 32, 63, 37, 100], relocs: &[] },
+    Global { size: 4, init: &[32, 61, 32], relocs: &[] },
     // .str.1969
-    Global { size: 33, init: &[85, 80, 68, 65, 84, 69, 32, 109, 97, 105, 110, 46, 34, 37, 119, 34, 32, 83, 69, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 37, 115], relocs: &[] },
+    Global { size: 7, init: &[32, 61, 32, 63, 37, 100], relocs: &[] },
     // .str.1970
-    Global { size: 27, init: &[80, 82, 65, 71, 77, 65, 32, 109, 97, 105, 110, 46, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 37, 81, 41], relocs: &[] },
+    Global { size: 33, init: &[85, 80, 68, 65, 84, 69, 32, 109, 97, 105, 110, 46, 34, 37, 119, 34, 32, 83, 69, 84, 32, 37, 115, 32, 87, 72, 69, 82, 69, 32, 37, 115], relocs: &[] },
     // .str.1971
-    Global { size: 28, init: &[80, 82, 65, 71, 77, 65, 32, 109, 97, 105, 110, 46, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 37, 81, 41], relocs: &[] },
+    Global { size: 27, init: &[80, 82, 65, 71, 77, 65, 32, 109, 97, 105, 110, 46, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 37, 81, 41], relocs: &[] },
     // .str.1972
-    Global { size: 113, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 109, 97, 105, 110, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 50, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 50, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 44, 32, 63, 51, 41], relocs: &[] },
+    Global { size: 28, init: &[80, 82, 65, 71, 77, 65, 32, 109, 97, 105, 110, 46, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 37, 81, 41], relocs: &[] },
     // .str.1973
-    Global { size: 144, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 87, 72, 69, 82, 69, 32, 116, 98, 108, 61, 63, 49, 32, 65, 78, 68, 32, 105, 100, 120, 32, 73, 83, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 50, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 50, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 32, 65, 78, 68, 32, 40, 63, 52, 32, 79, 82, 32, 115, 116, 97, 116, 32, 73, 83, 32, 63, 51, 41], relocs: &[] },
+    Global { size: 113, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 109, 97, 105, 110, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 86, 65, 76, 85, 69, 83, 40, 63, 49, 44, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 50, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 50, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 44, 32, 63, 51, 41], relocs: &[] },
     // .str.1974
-    Global { size: 18, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 46], relocs: &[] },
+    Global { size: 144, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 46, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 87, 72, 69, 82, 69, 32, 116, 98, 108, 61, 63, 49, 32, 65, 78, 68, 32, 105, 100, 120, 32, 73, 83, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 50, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 50, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 50, 32, 69, 78, 68, 32, 65, 78, 68, 32, 40, 63, 52, 32, 79, 82, 32, 115, 116, 97, 116, 32, 73, 83, 32, 63, 51, 41], relocs: &[] },
     // .str.1975
-    Global { size: 8, init: &[32, 87, 72, 69, 82, 69, 32], relocs: &[] },
+    Global { size: 18, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 46], relocs: &[] },
     // .str.1976
-    Global { size: 5, init: &[32, 61, 32, 63], relocs: &[] },
+    Global { size: 8, init: &[32, 87, 72, 69, 82, 69, 32], relocs: &[] },
     // .str.1977
-    Global { size: 8, init: &[32, 65, 78, 68, 32, 40, 63], relocs: &[] },
+    Global { size: 5, init: &[32, 61, 32, 63], relocs: &[] },
     // .str.1978
-    Global { size: 6, init: &[32, 73, 83, 32, 63], relocs: &[] },
+    Global { size: 8, init: &[32, 65, 78, 68, 32, 40, 63], relocs: &[] },
     // .str.1979
-    Global { size: 5, init: &[65, 78, 68, 32], relocs: &[] },
+    Global { size: 6, init: &[32, 73, 83, 32, 63], relocs: &[] },
     // .str.1980
-    Global { size: 18, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 109, 97, 105, 110, 46], relocs: &[] },
+    Global { size: 5, init: &[65, 78, 68, 32], relocs: &[] },
     // .str.1981
-    Global { size: 11, init: &[41, 32, 86, 65, 76, 85, 69, 83, 40, 63], relocs: &[] },
+    Global { size: 18, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 109, 97, 105, 110, 46], relocs: &[] },
     // .str.1982
-    Global { size: 21, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 11, init: &[41, 32, 86, 65, 76, 85, 69, 83, 40, 63], relocs: &[] },
     // .str.1983
-    Global { size: 23, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 21, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
     // .str.1984
-    Global { size: 19, init: &[82, 69, 76, 69, 65, 83, 69, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
+    Global { size: 23, init: &[82, 79, 76, 76, 66, 65, 67, 75, 32, 84, 79, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
     // .str.1985
-    Global { size: 13, init: &[85, 80, 68, 65, 84, 69, 32, 109, 97, 105, 110, 46], relocs: &[] },
+    Global { size: 19, init: &[82, 69, 76, 69, 65, 83, 69, 32, 114, 101, 112, 108, 97, 99, 101, 95, 111, 112], relocs: &[] },
     // .str.1986
-    Global { size: 6, init: &[32, 83, 69, 84, 32], relocs: &[] },
+    Global { size: 13, init: &[85, 80, 68, 65, 84, 69, 32, 109, 97, 105, 110, 46], relocs: &[] },
     // .str.1987
-    Global { size: 75, init: &[105, 100, 120, 32, 73, 83, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 52, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 52, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 52, 32, 69, 78, 68, 32], relocs: &[] },
+    Global { size: 6, init: &[32, 83, 69, 84, 32], relocs: &[] },
     // .str.1988
-    Global { size: 5, init: &[102, 116, 115, 53], relocs: &[] },
+    Global { size: 75, init: &[105, 100, 120, 32, 73, 83, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 108, 101, 110, 103, 116, 104, 40, 63, 52, 41, 61, 48, 32, 65, 78, 68, 32, 116, 121, 112, 101, 111, 102, 40, 63, 52, 41, 61, 39, 98, 108, 111, 98, 39, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 63, 52, 32, 69, 78, 68, 32], relocs: &[] },
     // .str.1989
-    Global { size: 15, init: &[102, 116, 115, 53, 95, 115, 111, 117, 114, 99, 101, 95, 105, 100], relocs: &[] },
+    Global { size: 5, init: &[102, 116, 115, 53], relocs: &[] },
     // .str.1990
-    Global { size: 12, init: &[102, 116, 115, 53, 95, 108, 111, 99, 97, 108, 101], relocs: &[] },
+    Global { size: 15, init: &[102, 116, 115, 53, 95, 115, 111, 117, 114, 99, 101, 95, 105, 100], relocs: &[] },
     // .str.1991
-    Global { size: 15, init: &[102, 116, 115, 53, 95, 105, 110, 115, 116, 116, 111, 107, 101, 110], relocs: &[] },
+    Global { size: 12, init: &[102, 116, 115, 53, 95, 108, 111, 99, 97, 108, 101], relocs: &[] },
     // .str.1992
-    Global { size: 5, init: &[114, 97, 110, 107], relocs: &[] },
+    Global { size: 15, init: &[102, 116, 115, 53, 95, 105, 110, 115, 116, 116, 111, 107, 101, 110], relocs: &[] },
     // .str.1993
-    Global { size: 29, init: &[114, 101, 115, 101, 114, 118, 101, 100, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 32, 110, 97, 109, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 5, init: &[114, 97, 110, 107], relocs: &[] },
     // .str.1994
-    Global { size: 20, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 29, init: &[114, 101, 115, 101, 114, 118, 101, 100, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 32, 110, 97, 109, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.1995
-    Global { size: 50, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 20, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.1996
-    Global { size: 55, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 105, 115, 32, 105, 110, 99, 111, 109, 112, 97, 116, 105, 98, 108, 101, 32, 119, 105, 116, 104, 32, 99, 111, 108, 117, 109, 110, 115, 105, 122, 101, 61, 48], relocs: &[] },
+    Global { size: 50, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1997
-    Global { size: 53, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 117, 110, 105, 110, 100, 101, 120, 101, 100, 61, 49, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 55, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 105, 115, 32, 105, 110, 99, 111, 109, 112, 97, 116, 105, 98, 108, 101, 32, 119, 105, 116, 104, 32, 99, 111, 108, 117, 109, 110, 115, 105, 122, 101, 61, 48], relocs: &[] },
     // .str.1998
-    Global { size: 11, init: &[37, 81, 46, 39, 37, 113, 95, 37, 115, 39], relocs: &[] },
+    Global { size: 53, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 117, 110, 105, 110, 100, 101, 120, 101, 100, 61, 49, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.1999
-    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 112, 114, 101, 102, 105, 120, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 11, init: &[37, 81, 46, 39, 37, 113, 95, 37, 115, 39], relocs: &[] },
     // .str.2000
-    Global { size: 33, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 112, 114, 101, 102, 105, 120, 32, 105, 110, 100, 101, 120, 101, 115, 32, 40, 109, 97, 120, 32, 37, 100, 41], relocs: &[] },
+    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 112, 114, 101, 102, 105, 120, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2001
-    Global { size: 37, init: &[112, 114, 101, 102, 105, 120, 32, 108, 101, 110, 103, 116, 104, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 40, 109, 97, 120, 32, 57, 57, 57, 41], relocs: &[] },
+    Global { size: 33, init: &[116, 111, 111, 32, 109, 97, 110, 121, 32, 112, 114, 101, 102, 105, 120, 32, 105, 110, 100, 101, 120, 101, 115, 32, 40, 109, 97, 120, 32, 37, 100, 41], relocs: &[] },
     // .str.2002
-    Global { size: 33, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 116, 111, 107, 101, 110, 105, 122, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
+    Global { size: 37, init: &[112, 114, 101, 102, 105, 120, 32, 108, 101, 110, 103, 116, 104, 32, 111, 117, 116, 32, 111, 102, 32, 114, 97, 110, 103, 101, 32, 40, 109, 97, 120, 32, 57, 57, 57, 41], relocs: &[] },
     // .str.2003
-    Global { size: 34, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 116, 111, 107, 101, 110, 105, 122, 101, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 33, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 116, 111, 107, 101, 110, 105, 122, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
     // .str.2004
-    Global { size: 32, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 99, 111, 110, 116, 101, 110, 116, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
+    Global { size: 34, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 116, 111, 107, 101, 110, 105, 122, 101, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2005
-    Global { size: 6, init: &[37, 81, 46, 37, 81], relocs: &[] },
+    Global { size: 32, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 99, 111, 110, 116, 101, 110, 116, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
     // .str.2006
-    Global { size: 19, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
+    Global { size: 6, init: &[37, 81, 46, 37, 81], relocs: &[] },
     // .str.2007
-    Global { size: 43, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 19, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101], relocs: &[] },
     // .str.2008
-    Global { size: 22, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 117, 110, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
+    Global { size: 43, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2009
-    Global { size: 14, init: &[99, 111, 110, 116, 101, 110, 116, 95, 114, 111, 119, 105, 100], relocs: &[] },
+    Global { size: 22, init: &[99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 117, 110, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
     // .str.2010
-    Global { size: 38, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 99, 111, 110, 116, 101, 110, 116, 95, 114, 111, 119, 105, 100, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
+    Global { size: 14, init: &[99, 111, 110, 116, 101, 110, 116, 95, 114, 111, 119, 105, 100], relocs: &[] },
     // .str.2011
-    Global { size: 11, init: &[99, 111, 108, 117, 109, 110, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 38, init: &[109, 117, 108, 116, 105, 112, 108, 101, 32, 99, 111, 110, 116, 101, 110, 116, 95, 114, 111, 119, 105, 100, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101, 115], relocs: &[] },
     // .str.2012
-    Global { size: 35, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115, 105, 122, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 11, init: &[99, 111, 108, 117, 109, 110, 115, 105, 122, 101], relocs: &[] },
     // .str.2013
-    Global { size: 7, init: &[108, 111, 99, 97, 108, 101], relocs: &[] },
+    Global { size: 35, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 99, 111, 108, 117, 109, 110, 115, 105, 122, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2014
-    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 108, 111, 99, 97, 108, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 7, init: &[108, 111, 99, 97, 108, 101], relocs: &[] },
     // .str.2015
-    Global { size: 8, init: &[99, 111, 108, 117, 109, 110, 115], relocs: &[] },
+    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 108, 111, 99, 97, 108, 101, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2016
-    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 100, 101, 116, 97, 105, 108, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 8, init: &[99, 111, 108, 117, 109, 110, 115], relocs: &[] },
     // .str.2017
-    Global { size: 10, init: &[116, 111, 107, 101, 110, 100, 97, 116, 97], relocs: &[] },
+    Global { size: 31, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 100, 101, 116, 97, 105, 108, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2018
-    Global { size: 34, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 116, 111, 107, 101, 110, 100, 97, 116, 97, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 10, init: &[116, 111, 107, 101, 110, 100, 97, 116, 97], relocs: &[] },
     // .str.2019
-    Global { size: 28, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 111, 112, 116, 105, 111, 110, 58, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
+    Global { size: 34, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 116, 111, 107, 101, 110, 100, 97, 116, 97, 61, 46, 46, 46, 32, 100, 105, 114, 101, 99, 116, 105, 118, 101], relocs: &[] },
     // .str.2020
-    Global { size: 30, init: &[114, 101, 115, 101, 114, 118, 101, 100, 32, 102, 116, 115, 53, 32, 99, 111, 108, 117, 109, 110, 32, 110, 97, 109, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 28, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 111, 112, 116, 105, 111, 110, 58, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
     // .str.2021
-    Global { size: 10, init: &[117, 110, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
+    Global { size: 30, init: &[114, 101, 115, 101, 114, 118, 101, 100, 32, 102, 116, 115, 53, 32, 99, 111, 108, 117, 109, 110, 32, 110, 97, 109, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.2022
-    Global { size: 31, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 99, 111, 108, 117, 109, 110, 32, 111, 112, 116, 105, 111, 110, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 10, init: &[117, 110, 105, 110, 100, 101, 120, 101, 100], relocs: &[] },
     // .str.2023
-    Global { size: 5, init: &[84, 46, 37, 81], relocs: &[] },
+    Global { size: 31, init: &[117, 110, 114, 101, 99, 111, 103, 110, 105, 122, 101, 100, 32, 99, 111, 108, 117, 109, 110, 32, 111, 112, 116, 105, 111, 110, 58, 32, 37, 115], relocs: &[] },
     // .str.2024
-    Global { size: 7, init: &[44, 32, 84, 46, 37, 81], relocs: &[] },
+    Global { size: 5, init: &[84, 46, 37, 81], relocs: &[] },
     // .str.2025
-    Global { size: 8, init: &[44, 32, 84, 46, 99, 37, 100], relocs: &[] },
+    Global { size: 7, init: &[44, 32, 84, 46, 37, 81], relocs: &[] },
     // .str.2026
-    Global { size: 7, init: &[44, 32, 78, 85, 76, 76], relocs: &[] },
+    Global { size: 8, init: &[44, 32, 84, 46, 99, 37, 100], relocs: &[] },
     // .str.2027
-    Global { size: 8, init: &[44, 32, 84, 46, 108, 37, 100], relocs: &[] },
+    Global { size: 7, init: &[44, 32, 78, 85, 76, 76], relocs: &[] },
     // .str.2028
-    Global { size: 8, init: &[116, 114, 105, 103, 114, 97, 109], relocs: &[] },
+    Global { size: 8, init: &[44, 32, 84, 46, 108, 37, 100], relocs: &[] },
     // .str.2029
-    Global { size: 22, init: &[110, 111, 32, 115, 117, 99, 104, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 8, init: &[116, 114, 105, 103, 114, 97, 109], relocs: &[] },
     // .str.2030
-    Global { size: 31, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
+    Global { size: 22, init: &[110, 111, 32, 115, 117, 99, 104, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 58, 32, 37, 115], relocs: &[] },
     // .str.2031
-    Global { size: 15, init: &[99, 97, 115, 101, 95, 115, 101, 110, 115, 105, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 31, init: &[101, 114, 114, 111, 114, 32, 105, 110, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 32, 99, 111, 110, 115, 116, 114, 117, 99, 116, 111, 114], relocs: &[] },
     // .str.2032
-    Global { size: 18, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115], relocs: &[] },
+    Global { size: 15, init: &[99, 97, 115, 101, 95, 115, 101, 110, 115, 105, 116, 105, 118, 101], relocs: &[] },
     // .str.2033
-    Global { size: 8, init: &[37, 115, 95, 100, 97, 116, 97], relocs: &[] },
+    Global { size: 18, init: &[114, 101, 109, 111, 118, 101, 95, 100, 105, 97, 99, 114, 105, 116, 105, 99, 115], relocs: &[] },
     // .str.2034
-    Global { size: 35, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 98, 108, 111, 99, 107, 32, 66, 76, 79, 66], relocs: &[] },
+    Global { size: 8, init: &[37, 115, 95, 100, 97, 116, 97], relocs: &[] },
     // .str.2035
-    Global { size: 44, init: &[115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 44, 32, 112, 103, 110, 111, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 41], relocs: &[] },
+    Global { size: 35, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 98, 108, 111, 99, 107, 32, 66, 76, 79, 66], relocs: &[] },
     // .str.2036
-    Global { size: 30, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 37, 113, 39, 40, 37, 115, 41, 37, 115], relocs: &[] },
+    Global { size: 44, init: &[115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 44, 32, 112, 103, 110, 111, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 41], relocs: &[] },
     // .str.2037
-    Global { size: 15, init: &[32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
+    Global { size: 30, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 37, 113, 39, 40, 37, 115, 41, 37, 115], relocs: &[] },
     // .str.2038
-    Global { size: 44, init: &[102, 116, 115, 53, 58, 32, 101, 114, 114, 111, 114, 32, 99, 114, 101, 97, 116, 105, 110, 103, 32, 115, 104, 97, 100, 111, 119, 32, 116, 97, 98, 108, 101, 32, 37, 113, 95, 37, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 15, init: &[32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
     // .str.2039
-    Global { size: 51, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 40, 105, 100, 44, 32, 98, 108, 111, 99, 107, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 44, init: &[102, 116, 115, 53, 58, 32, 101, 114, 114, 111, 114, 32, 99, 114, 101, 97, 116, 105, 110, 103, 32, 115, 104, 97, 100, 111, 119, 32, 116, 97, 98, 108, 101, 32, 37, 113, 95, 37, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.2040
-    Global { size: 5, init: &[255, 0, 0, 1], relocs: &[] },
+    Global { size: 51, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 40, 105, 100, 44, 32, 98, 108, 111, 99, 107, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
     // .str.2041
-    Global { size: 23, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
+    Global { size: 5, init: &[255, 0, 0, 1], relocs: &[] },
     // .str.2042
-    Global { size: 6, init: &[44, 32, 99, 37, 100], relocs: &[] },
+    Global { size: 23, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89], relocs: &[] },
     // .str.2043
-    Global { size: 6, init: &[44, 32, 108, 37, 100], relocs: &[] },
+    Global { size: 6, init: &[44, 32, 99, 37, 100], relocs: &[] },
     // .str.2044
-    Global { size: 32, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 122, 32, 66, 76, 79, 66], relocs: &[] },
+    Global { size: 6, init: &[44, 32, 108, 37, 100], relocs: &[] },
     // .str.2045
-    Global { size: 48, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 122, 32, 66, 76, 79, 66, 44, 32, 111, 114, 105, 103, 105, 110, 32, 73, 78, 84, 69, 71, 69, 82], relocs: &[] },
+    Global { size: 32, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 122, 32, 66, 76, 79, 66], relocs: &[] },
     // .str.2046
-    Global { size: 7, init: &[99, 111, 110, 102, 105, 103], relocs: &[] },
+    Global { size: 48, init: &[105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 115, 122, 32, 66, 76, 79, 66, 44, 32, 111, 114, 105, 103, 105, 110, 32, 73, 78, 84, 69, 71, 69, 82], relocs: &[] },
     // .str.2047
-    Global { size: 17, init: &[107, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 118], relocs: &[] },
+    Global { size: 7, init: &[99, 111, 110, 102, 105, 103], relocs: &[] },
     // .str.2048
-    Global { size: 8, init: &[118, 101, 114, 115, 105, 111, 110], relocs: &[] },
+    Global { size: 17, init: &[107, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 44, 32, 118], relocs: &[] },
     // .str.2049
-    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 32, 62, 61, 32, 63, 32, 65, 78, 68, 32, 84, 46, 37, 81, 32, 60, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 84, 46, 37, 81, 32, 65, 83, 67], relocs: &[] },
+    Global { size: 8, init: &[118, 101, 114, 115, 105, 111, 110], relocs: &[] },
     // .str.2050
-    Global { size: 69, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 32, 60, 61, 32, 63, 32, 65, 78, 68, 32, 84, 46, 37, 81, 32, 62, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 84, 46, 37, 81, 32, 68, 69, 83, 67], relocs: &[] },
+    Global { size: 68, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 32, 62, 61, 32, 63, 32, 65, 78, 68, 32, 84, 46, 37, 81, 32, 60, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 84, 46, 37, 81, 32, 65, 83, 67], relocs: &[] },
     // .str.2051
-    Global { size: 33, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 61, 63], relocs: &[] },
+    Global { size: 69, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 32, 60, 61, 32, 63, 32, 65, 78, 68, 32, 84, 46, 37, 81, 32, 62, 61, 32, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 84, 46, 37, 81, 32, 68, 69, 83, 67], relocs: &[] },
     // .str.2052
-    Global { size: 40, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 37, 115, 41], relocs: &[] },
+    Global { size: 33, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 84, 32, 87, 72, 69, 82, 69, 32, 84, 46, 37, 81, 61, 63], relocs: &[] },
     // .str.2053
-    Global { size: 39, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 40, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 86, 65, 76, 85, 69, 83, 40, 37, 115, 41], relocs: &[] },
     // .str.2054
-    Global { size: 43, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 37, 115, 41], relocs: &[] },
+    Global { size: 39, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
     // .str.2055
-    Global { size: 39, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 43, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 37, 115, 41], relocs: &[] },
     // .str.2056
-    Global { size: 44, init: &[83, 69, 76, 69, 67, 84, 32, 115, 122, 37, 115, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 39, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
     // .str.2057
-    Global { size: 40, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 44, init: &[83, 69, 76, 69, 67, 84, 32, 115, 122, 37, 115, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 61, 63], relocs: &[] },
     // .str.2058
-    Global { size: 23, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 65, 83, 32, 84], relocs: &[] },
+    Global { size: 40, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 41], relocs: &[] },
     // .str.2059
-    Global { size: 8, init: &[37, 122, 37, 115, 63, 37, 100], relocs: &[] },
+    Global { size: 23, init: &[83, 69, 76, 69, 67, 84, 32, 37, 115, 32, 70, 82, 79, 77, 32, 37, 115, 32, 65, 83, 32, 84], relocs: &[] },
     // .str.2060
-    Global { size: 7, init: &[37, 122, 44, 63, 37, 100], relocs: &[] },
+    Global { size: 8, init: &[37, 122, 37, 115, 63, 37, 100], relocs: &[] },
     // .str.2061
-    Global { size: 3, init: &[44, 63], relocs: &[] },
+    Global { size: 7, init: &[37, 122, 44, 63, 37, 100], relocs: &[] },
     // .str.2062
-    Global { size: 8, init: &[44, 111, 114, 105, 103, 105, 110], relocs: &[] },
+    Global { size: 3, init: &[44, 63], relocs: &[] },
     // .str.2063
-    Global { size: 16, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40], relocs: &[] },
+    Global { size: 8, init: &[44, 111, 114, 105, 103, 105, 110], relocs: &[] },
     // .str.2064
-    Global { size: 7, init: &[37, 122, 37, 115, 37, 81], relocs: &[] },
+    Global { size: 16, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40], relocs: &[] },
     // .str.2065
-    Global { size: 31, init: &[37, 122, 44, 32, 37, 81, 32, 66, 76, 79, 66, 32, 72, 73, 68, 68, 69, 78, 44, 32, 37, 115, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
+    Global { size: 7, init: &[37, 122, 37, 115, 37, 81], relocs: &[] },
     // .str.2066
-    Global { size: 32, init: &[83, 69, 76, 69, 67, 84, 32, 107, 44, 32, 118, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39], relocs: &[] },
+    Global { size: 31, init: &[37, 122, 44, 32, 37, 81, 32, 66, 76, 79, 66, 32, 72, 73, 68, 68, 69, 78, 44, 32, 37, 115, 32, 72, 73, 68, 68, 69, 78, 41], relocs: &[] },
     // .str.2067
-    Global { size: 71, init: &[105, 110, 118, 97, 108, 105, 100, 32, 102, 116, 115, 53, 32, 102, 105, 108, 101, 32, 102, 111, 114, 109, 97, 116, 32, 40, 102, 111, 117, 110, 100, 32, 37, 100, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 100, 32, 111, 114, 32, 37, 100, 41, 32, 45, 32, 114, 117, 110, 32, 39, 114, 101, 98, 117, 105, 108, 100, 39], relocs: &[] },
+    Global { size: 32, init: &[83, 69, 76, 69, 67, 84, 32, 107, 44, 32, 118, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39], relocs: &[] },
     // .str.2068
-    Global { size: 5, init: &[112, 103, 115, 122], relocs: &[] },
+    Global { size: 71, init: &[105, 110, 118, 97, 108, 105, 100, 32, 102, 116, 115, 53, 32, 102, 105, 108, 101, 32, 102, 111, 114, 109, 97, 116, 32, 40, 102, 111, 117, 110, 100, 32, 37, 100, 44, 32, 101, 120, 112, 101, 99, 116, 101, 100, 32, 37, 100, 32, 111, 114, 32, 37, 100, 41, 32, 45, 32, 114, 117, 110, 32, 39, 114, 101, 98, 117, 105, 108, 100, 39], relocs: &[] },
     // .str.2069
-    Global { size: 9, init: &[104, 97, 115, 104, 115, 105, 122, 101], relocs: &[] },
+    Global { size: 5, init: &[112, 103, 115, 122], relocs: &[] },
     // .str.2070
-    Global { size: 10, init: &[97, 117, 116, 111, 109, 101, 114, 103, 101], relocs: &[] },
+    Global { size: 9, init: &[104, 97, 115, 104, 115, 105, 122, 101], relocs: &[] },
     // .str.2071
-    Global { size: 10, init: &[117, 115, 101, 114, 109, 101, 114, 103, 101], relocs: &[] },
+    Global { size: 10, init: &[97, 117, 116, 111, 109, 101, 114, 103, 101], relocs: &[] },
     // .str.2072
-    Global { size: 12, init: &[99, 114, 105, 115, 105, 115, 109, 101, 114, 103, 101], relocs: &[] },
+    Global { size: 10, init: &[117, 115, 101, 114, 109, 101, 114, 103, 101], relocs: &[] },
     // .str.2073
-    Global { size: 12, init: &[100, 101, 108, 101, 116, 101, 109, 101, 114, 103, 101], relocs: &[] },
+    Global { size: 12, init: &[99, 114, 105, 115, 105, 115, 109, 101, 114, 103, 101], relocs: &[] },
     // .str.2074
-    Global { size: 14, init: &[115, 101, 99, 117, 114, 101, 45, 100, 101, 108, 101, 116, 101], relocs: &[] },
+    Global { size: 12, init: &[100, 101, 108, 101, 116, 101, 109, 101, 114, 103, 101], relocs: &[] },
     // .str.2075
-    Global { size: 66, init: &[39, 115, 101, 99, 117, 114, 101, 45, 100, 101, 108, 101, 116, 101, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 14, init: &[115, 101, 99, 117, 114, 101, 45, 100, 101, 108, 101, 116, 101], relocs: &[] },
     // .str.2076
-    Global { size: 10, init: &[105, 110, 115, 116, 116, 111, 107, 101, 110], relocs: &[] },
+    Global { size: 66, init: &[39, 115, 101, 99, 117, 114, 101, 45, 100, 101, 108, 101, 116, 101, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.2077
-    Global { size: 39, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 108, 121, 32, 100, 101, 102, 105, 110, 101, 100, 32, 102, 116, 115, 53, 32, 99, 111, 110, 116, 101, 110, 116, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 10, init: &[105, 110, 115, 116, 116, 111, 107, 101, 110], relocs: &[] },
     // .str.2078
-    Global { size: 104, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 59], relocs: &[] },
+    Global { size: 39, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 108, 121, 32, 100, 101, 102, 105, 110, 101, 100, 32, 102, 116, 115, 53, 32, 99, 111, 110, 116, 101, 110, 116, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.2079
-    Global { size: 38, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
+    Global { size: 104, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 59, 68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 59], relocs: &[] },
     // .str.2080
-    Global { size: 38, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
+    Global { size: 38, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
     // .str.2081
-    Global { size: 23, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 100, 97, 116, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
+    Global { size: 38, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
     // .str.2082
-    Global { size: 36, init: &[37, 115, 58, 32, 116, 97, 98, 108, 101, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 32, 115, 99, 97, 110, 110, 105, 110, 103], relocs: &[] },
+    Global { size: 23, init: &[80, 82, 65, 71, 77, 65, 32, 37, 81, 46, 100, 97, 116, 97, 95, 118, 101, 114, 115, 105, 111, 110], relocs: &[] },
     // .str.2083
-    Global { size: 21, init: &[102, 116, 115, 53, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 32, 101, 114, 114, 111, 114], relocs: &[] },
+    Global { size: 36, init: &[37, 115, 58, 32, 116, 97, 98, 108, 101, 32, 100, 111, 101, 115, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 32, 115, 99, 97, 110, 110, 105, 110, 103], relocs: &[] },
     // .str.2084
-    Global { size: 6, init: &[114, 101, 97, 100, 115], relocs: &[] },
+    Global { size: 21, init: &[102, 116, 115, 53, 32, 116, 111, 107, 101, 110, 105, 122, 101, 114, 32, 101, 114, 114, 111, 114], relocs: &[] },
     // .str.2085
-    Global { size: 28, init: &[117, 110, 107, 110, 111, 119, 110, 32, 115, 112, 101, 99, 105, 97, 108, 32, 113, 117, 101, 114, 121, 58, 32, 37, 46, 42, 115], relocs: &[] },
+    Global { size: 6, init: &[114, 101, 97, 100, 115], relocs: &[] },
     // .str.2086
-    Global { size: 20, init: &[117, 110, 116, 101, 114, 109, 105, 110, 97, 116, 101, 100, 32, 115, 116, 114, 105, 110, 103], relocs: &[] },
+    Global { size: 28, init: &[117, 110, 107, 110, 111, 119, 110, 32, 115, 112, 101, 99, 105, 97, 108, 32, 113, 117, 101, 114, 121, 58, 32, 37, 46, 42, 115], relocs: &[] },
     // .str.2087
+    Global { size: 20, init: &[117, 110, 116, 101, 114, 109, 105, 110, 97, 116, 101, 100, 32, 115, 116, 114, 105, 110, 103], relocs: &[] },
+    // .str.2088
     Global { size: 31, init: &[102, 116, 115, 53, 58, 32, 115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114, 32, 110, 101, 97, 114, 32, 34, 37, 46, 49, 115, 34], relocs: &[] },
     // fts5yyRuleInfoNRhs
     Global { size: 28, init: &[255, 252, 253, 255, 254, 254, 255, 253, 253, 253, 251, 253, 255, 255, 254, 255, 253, 255, 254, 251, 255, 254, 0, 254, 252, 254, 255], relocs: &[] },
@@ -319998,127 +319770,127 @@ pub static GLOBALS: [Global; 3519] = [
     Global { size: 35, init: &[80, 80, 80, 80, 80, 80, 95, 80, 80, 105, 80, 110, 110, 80, 110, 110, 80, 80, 80, 80, 80, 91, 80, 80, 80, 101, 100, 80, 80, 90, 103, 80, 80, 104, 80], relocs: &[] },
     // fts5yy_action
     Global { size: 105, init: &[81, 20, 96, 6, 28, 99, 98, 26, 26, 18, 96, 6, 28, 17, 98, 56, 26, 19, 96, 6, 28, 14, 98, 14, 26, 31, 92, 96, 6, 28, 108, 98, 25, 26, 21, 96, 6, 28, 78, 98, 58, 26, 29, 96, 6, 28, 107, 98, 22, 26, 24, 16, 12, 11, 1, 13, 13, 24, 16, 23, 11, 33, 34, 13, 97, 8, 27, 32, 98, 7, 26, 3, 4, 5, 3, 4, 5, 3, 83, 4, 5, 3, 63, 5, 3, 62, 12, 2, 86, 13, 9, 30, 10, 10, 54, 57, 75, 78, 78, 53, 57, 15, 82, 82, 71], relocs: &[] },
-    // .str.2088
+    // .str.2089
     Global { size: 28, init: &[102, 116, 115, 53, 58, 32, 112, 97, 114, 115, 101, 114, 32, 115, 116, 97, 99, 107, 32, 111, 118, 101, 114, 102, 108, 111, 119], relocs: &[] },
     // fts5yyRuleInfoLhs
     Global { size: 28, init: &[16, 20, 20, 20, 20, 21, 21, 17, 17, 17, 17, 17, 17, 19, 19, 18, 18, 22, 22, 22, 23, 23, 25, 25, 24, 24, 26, 26], relocs: &[] },
-    // .str.2089
-    Global { size: 50, init: &[102, 116, 115, 53, 58, 32, 37, 115, 32, 113, 117, 101, 114, 105, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 100, 101, 116, 97, 105, 108, 33, 61, 102, 117, 108, 108, 41], relocs: &[] },
     // .str.2090
-    Global { size: 7, init: &[112, 104, 114, 97, 115, 101], relocs: &[] },
+    Global { size: 50, init: &[102, 116, 115, 53, 58, 32, 37, 115, 32, 113, 117, 101, 114, 105, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 100, 101, 116, 97, 105, 108, 33, 61, 102, 117, 108, 108, 41], relocs: &[] },
     // .str.2091
-    Global { size: 53, init: &[102, 116, 115, 53, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 32, 116, 114, 101, 101, 32, 105, 115, 32, 116, 111, 111, 32, 108, 97, 114, 103, 101, 32, 40, 109, 97, 120, 105, 109, 117, 109, 32, 100, 101, 112, 116, 104, 32, 37, 100, 41], relocs: &[] },
+    Global { size: 7, init: &[112, 104, 114, 97, 115, 101], relocs: &[] },
     // .str.2092
-    Global { size: 57, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 102, 111, 117, 110, 100, 32, 114, 101, 97, 100, 105, 110, 103, 32, 98, 108, 111, 98, 32, 37, 108, 108, 100, 32, 102, 114, 111, 109, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 53, init: &[102, 116, 115, 53, 32, 101, 120, 112, 114, 101, 115, 115, 105, 111, 110, 32, 116, 114, 101, 101, 32, 105, 115, 32, 116, 111, 111, 32, 108, 97, 114, 103, 101, 32, 40, 109, 97, 120, 105, 109, 117, 109, 32, 100, 101, 112, 116, 104, 32, 37, 100, 41], relocs: &[] },
     // .str.2093
-    Global { size: 31, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 105, 110, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 57, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 102, 111, 117, 110, 100, 32, 114, 101, 97, 100, 105, 110, 103, 32, 98, 108, 111, 98, 32, 37, 108, 108, 100, 32, 102, 114, 111, 109, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.2094
-    Global { size: 52, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 100, 44, 32, 115, 101, 103, 109, 101, 110, 116, 32, 37, 100, 44, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 31, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 105, 110, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.2095
-    Global { size: 31, init: &[102, 116, 115, 53, 58, 32, 115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114, 32, 110, 101, 97, 114, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
+    Global { size: 52, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 32, 111, 110, 32, 112, 97, 103, 101, 32, 37, 100, 44, 32, 115, 101, 103, 109, 101, 110, 116, 32, 37, 100, 44, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.2096
+    Global { size: 31, init: &[102, 116, 115, 53, 58, 32, 115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114, 32, 110, 101, 97, 114, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
+    // .str.2097
     Global { size: 29, init: &[101, 120, 112, 101, 99, 116, 101, 100, 32, 105, 110, 116, 101, 103, 101, 114, 44, 32, 103, 111, 116, 32, 34, 37, 46, 42, 115, 34], relocs: &[] },
     // fts5yy_reduce_ofst
     Global { size: 18, init: &[240, 248, 0, 9, 17, 25, 46, 239, 239, 37, 67, 4, 4, 8, 4, 20, 27, 38], relocs: &[] },
-    // .str.2097
-    Global { size: 53, init: &[102, 116, 115, 53, 58, 32, 99, 111, 108, 117, 109, 110, 32, 113, 117, 101, 114, 105, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 100, 101, 116, 97, 105, 108, 61, 110, 111, 110, 101, 41], relocs: &[] },
     // .str.2098
-    Global { size: 46, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 32, 115, 116, 114, 117, 99, 116, 117, 114, 101, 32, 114, 101, 99, 111, 114, 100, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 53, init: &[102, 116, 115, 53, 58, 32, 99, 111, 108, 117, 109, 110, 32, 113, 117, 101, 114, 105, 101, 115, 32, 97, 114, 101, 32, 110, 111, 116, 32, 115, 117, 112, 112, 111, 114, 116, 101, 100, 32, 40, 100, 101, 116, 97, 105, 108, 61, 110, 111, 110, 101, 41], relocs: &[] },
     // .str.2099
-    Global { size: 57, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 40, 115, 101, 103, 105, 100, 44, 116, 101, 114, 109, 44, 112, 103, 110, 111, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 44, 63, 41], relocs: &[] },
+    Global { size: 46, init: &[102, 116, 115, 53, 58, 32, 99, 111, 114, 114, 117, 112, 116, 32, 115, 116, 114, 117, 99, 116, 117, 114, 101, 32, 114, 101, 99, 111, 114, 100, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.2100
-    Global { size: 51, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 32, 86, 65, 76, 85, 69, 83, 32, 40, 39, 118, 101, 114, 115, 105, 111, 110, 39, 44, 32, 37, 100, 41], relocs: &[] },
+    Global { size: 57, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 40, 115, 101, 103, 105, 100, 44, 116, 101, 114, 109, 44, 112, 103, 110, 111, 41, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 63, 44, 63, 41], relocs: &[] },
     // .str.2101
-    Global { size: 77, init: &[85, 80, 68, 65, 84, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 83, 69, 84, 32, 112, 103, 110, 111, 61, 40, 112, 103, 110, 111, 32, 38, 32, 126, 49, 41, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
+    Global { size: 51, init: &[82, 69, 80, 76, 65, 67, 69, 32, 73, 78, 84, 79, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 102, 105, 103, 39, 32, 86, 65, 76, 85, 69, 83, 32, 40, 39, 118, 101, 114, 115, 105, 111, 110, 39, 44, 32, 37, 100, 41], relocs: &[] },
     // .str.2102
-    Global { size: 76, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 83, 69, 84, 32, 116, 101, 114, 109, 61, 63, 49, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 50, 44, 32, 63, 51, 41], relocs: &[] },
+    Global { size: 77, init: &[85, 80, 68, 65, 84, 69, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 83, 69, 84, 32, 112, 103, 110, 111, 61, 40, 112, 103, 110, 111, 32, 38, 32, 126, 49, 41, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
     // .str.2103
-    Global { size: 61, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
+    Global { size: 76, init: &[85, 80, 68, 65, 84, 69, 32, 79, 82, 32, 70, 65, 73, 76, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 83, 69, 84, 32, 116, 101, 114, 109, 61, 63, 49, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 50, 44, 32, 63, 51, 41], relocs: &[] },
     // .str.2104
-    Global { size: 40, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63], relocs: &[] },
+    Global { size: 61, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 40, 115, 101, 103, 105, 100, 44, 32, 40, 112, 103, 110, 111, 47, 50, 41, 41, 32, 61, 32, 40, 63, 49, 44, 32, 63, 50, 41], relocs: &[] },
     // .str.2105
-    Global { size: 49, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 62, 61, 63, 32, 65, 78, 68, 32, 105, 100, 60, 61, 63], relocs: &[] },
+    Global { size: 40, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63], relocs: &[] },
     // .str.2106
-    Global { size: 2, init: &[], relocs: &[] },
+    Global { size: 49, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 32, 87, 72, 69, 82, 69, 32, 105, 100, 62, 61, 63, 32, 65, 78, 68, 32, 105, 100, 60, 61, 63], relocs: &[] },
     // .str.2107
-    Global { size: 82, init: &[83, 69, 76, 69, 67, 84, 32, 112, 103, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63, 32, 65, 78, 68, 32, 116, 101, 114, 109, 62, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 65, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
+    Global { size: 2, init: &[], relocs: &[] },
     // .str.2108
-    Global { size: 84, init: &[83, 69, 76, 69, 67, 84, 32, 112, 103, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63, 32, 65, 78, 68, 32, 116, 101, 114, 109, 60, 61, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 68, 69, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
+    Global { size: 82, init: &[83, 69, 76, 69, 67, 84, 32, 112, 103, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63, 32, 65, 78, 68, 32, 116, 101, 114, 109, 62, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 65, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
     // .str.2109
-    Global { size: 33, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 114, 97, 110, 107, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 84, init: &[83, 69, 76, 69, 67, 84, 32, 112, 103, 110, 111, 32, 70, 82, 79, 77, 32, 39, 37, 113, 39, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 63, 32, 65, 78, 68, 32, 116, 101, 114, 109, 60, 61, 63, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 116, 101, 114, 109, 32, 68, 69, 83, 67, 32, 76, 73, 77, 73, 84, 32, 49], relocs: &[] },
     // .str.2110
-    Global { size: 5, init: &[98, 109, 50, 53], relocs: &[] },
+    Global { size: 33, init: &[112, 97, 114, 115, 101, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 114, 97, 110, 107, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 115], relocs: &[] },
     // .str.2111
-    Global { size: 55, init: &[83, 69, 76, 69, 67, 84, 32, 114, 111, 119, 105, 100, 44, 32, 114, 97, 110, 107, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 37, 115, 40, 34, 37, 119, 34, 37, 115, 37, 115, 41, 32, 37, 115], relocs: &[] },
+    Global { size: 5, init: &[98, 109, 50, 53], relocs: &[] },
     // .str.2112
+    Global { size: 55, init: &[83, 69, 76, 69, 67, 84, 32, 114, 111, 119, 105, 100, 44, 32, 114, 97, 110, 107, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 37, 115, 40, 34, 37, 119, 34, 37, 115, 37, 115, 41, 32, 37, 115], relocs: &[] },
+    // .str.2113
     Global { size: 21, init: &[110, 111, 32, 115, 117, 99, 104, 32, 102, 117, 110, 99, 116, 105, 111, 110, 58, 32, 37, 115], relocs: &[] },
     // sFts5Api
     Global { size: 192, init: &[4], relocs: &[Reloc { off: 8, to: Target::Func(f::fts5ApiUserData), add: 0 }, Reloc { off: 16, to: Target::Func(f::fts5ApiColumnCount), add: 0 }, Reloc { off: 24, to: Target::Func(f::fts5ApiRowCount), add: 0 }, Reloc { off: 32, to: Target::Func(f::fts5ApiColumnTotalSize), add: 0 }, Reloc { off: 40, to: Target::Func(f::fts5ApiTokenize), add: 0 }, Reloc { off: 48, to: Target::Func(f::fts5ApiPhraseCount), add: 0 }, Reloc { off: 56, to: Target::Func(f::fts5ApiPhraseSize), add: 0 }, Reloc { off: 64, to: Target::Func(f::fts5ApiInstCount), add: 0 }, Reloc { off: 72, to: Target::Func(f::fts5ApiInst), add: 0 }, Reloc { off: 80, to: Target::Func(f::fts5ApiRowid), add: 0 }, Reloc { off: 88, to: Target::Func(f::fts5ApiColumnText), add: 0 }, Reloc { off: 96, to: Target::Func(f::fts5ApiColumnSize), add: 0 }, Reloc { off: 104, to: Target::Func(f::fts5ApiQueryPhrase), add: 0 }, Reloc { off: 112, to: Target::Func(f::fts5ApiSetAuxdata), add: 0 }, Reloc { off: 120, to: Target::Func(f::fts5ApiGetAuxdata), add: 0 }, Reloc { off: 128, to: Target::Func(f::fts5ApiPhraseFirst), add: 0 }, Reloc { off: 136, to: Target::Func(f::fts5ApiPhraseNext), add: 0 }, Reloc { off: 144, to: Target::Func(f::fts5ApiPhraseFirstColumn), add: 0 }, Reloc { off: 152, to: Target::Func(f::fts5ApiPhraseNextColumn), add: 0 }, Reloc { off: 160, to: Target::Func(f::fts5ApiQueryToken), add: 0 }, Reloc { off: 168, to: Target::Func(f::fts5ApiInstToken), add: 0 }, Reloc { off: 176, to: Target::Func(f::fts5ApiColumnLocale), add: 0 }, Reloc { off: 184, to: Target::Func(f::fts5ApiTokenize_v2), add: 0 }] },
-    // .str.2113
-    Global { size: 45, init: &[102, 116, 115, 53, 58, 32, 109, 105, 115, 115, 105, 110, 103, 32, 114, 111, 119, 32, 37, 108, 108, 100, 32, 102, 114, 111, 109, 32, 99, 111, 110, 116, 101, 110, 116, 32, 116, 97, 98, 108, 101, 32, 37, 115], relocs: &[] },
     // .str.2114
-    Global { size: 59, init: &[39, 100, 101, 108, 101, 116, 101, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 45, init: &[102, 116, 115, 53, 58, 32, 109, 105, 115, 115, 105, 110, 103, 32, 114, 111, 119, 32, 37, 108, 108, 100, 32, 102, 114, 111, 109, 32, 99, 111, 110, 116, 101, 110, 116, 32, 116, 97, 98, 108, 101, 32, 37, 115], relocs: &[] },
     // .str.2115
-    Global { size: 46, init: &[99, 97, 110, 110, 111, 116, 32, 68, 69, 76, 69, 84, 69, 32, 102, 114, 111, 109, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 59, init: &[39, 100, 101, 108, 101, 116, 101, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 95, 100, 101, 108, 101, 116, 101, 61, 49, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.2116
-    Global { size: 32, init: &[102, 116, 115, 53, 95, 108, 111, 99, 97, 108, 101, 40, 41, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 108, 111, 99, 97, 108, 101, 61, 49], relocs: &[] },
+    Global { size: 46, init: &[99, 97, 110, 110, 111, 116, 32, 68, 69, 76, 69, 84, 69, 32, 102, 114, 111, 109, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.2117
-    Global { size: 11, init: &[100, 101, 108, 101, 116, 101, 45, 97, 108, 108], relocs: &[] },
+    Global { size: 32, init: &[102, 116, 115, 53, 95, 108, 111, 99, 97, 108, 101, 40, 41, 32, 114, 101, 113, 117, 105, 114, 101, 115, 32, 108, 111, 99, 97, 108, 101, 61, 49], relocs: &[] },
     // .str.2118
-    Global { size: 80, init: &[39, 100, 101, 108, 101, 116, 101, 45, 97, 108, 108, 39, 32, 109, 97, 121, 32, 111, 110, 108, 121, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 111, 114, 32, 101, 120, 116, 101, 114, 110, 97, 108, 32, 99, 111, 110, 116, 101, 110, 116, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 11, init: &[100, 101, 108, 101, 116, 101, 45, 97, 108, 108], relocs: &[] },
     // .str.2119
-    Global { size: 56, init: &[39, 114, 101, 98, 117, 105, 108, 100, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101], relocs: &[] },
+    Global { size: 80, init: &[39, 100, 101, 108, 101, 116, 101, 45, 97, 108, 108, 39, 32, 109, 97, 121, 32, 111, 110, 108, 121, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 111, 114, 32, 101, 120, 116, 101, 114, 110, 97, 108, 32, 99, 111, 110, 116, 101, 110, 116, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.2120
-    Global { size: 6, init: &[109, 101, 114, 103, 101], relocs: &[] },
+    Global { size: 56, init: &[39, 114, 101, 98, 117, 105, 108, 100, 39, 32, 109, 97, 121, 32, 110, 111, 116, 32, 98, 101, 32, 117, 115, 101, 100, 32, 119, 105, 116, 104, 32, 97, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101], relocs: &[] },
     // .str.2121
-    Global { size: 50, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 59, 68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 59], relocs: &[] },
+    Global { size: 6, init: &[109, 101, 114, 103, 101], relocs: &[] },
     // .str.2122
-    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
+    Global { size: 50, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 97, 116, 97, 39, 59, 68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 59], relocs: &[] },
     // .str.2123
-    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
+    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 100, 111, 99, 115, 105, 122, 101, 39, 59], relocs: &[] },
     // .str.2124
-    Global { size: 32, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 37, 115, 39], relocs: &[] },
+    Global { size: 29, init: &[68, 69, 76, 69, 84, 69, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 99, 111, 110, 116, 101, 110, 116, 39, 59], relocs: &[] },
     // .str.2125
-    Global { size: 5, init: &[], relocs: &[] },
+    Global { size: 32, init: &[83, 69, 76, 69, 67, 84, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 37, 115, 39], relocs: &[] },
     // .str.2126
-    Global { size: 39, init: &[102, 116, 115, 53, 58, 32, 99, 104, 101, 99, 107, 115, 117, 109, 32, 109, 105, 115, 109, 97, 116, 99, 104, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
+    Global { size: 5, init: &[], relocs: &[] },
     // .str.2127
-    Global { size: 86, init: &[83, 69, 76, 69, 67, 84, 32, 115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 44, 32, 40, 112, 103, 110, 111, 62, 62, 49, 41, 44, 32, 40, 112, 103, 110, 111, 38, 49, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 37, 100, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 49, 44, 32, 50], relocs: &[] },
+    Global { size: 39, init: &[102, 116, 115, 53, 58, 32, 99, 104, 101, 99, 107, 115, 117, 109, 32, 109, 105, 115, 109, 97, 116, 99, 104, 32, 102, 111, 114, 32, 116, 97, 98, 108, 101, 32, 34, 37, 115, 34], relocs: &[] },
     // .str.2128
-    Global { size: 60, init: &[37, 115, 32, 97, 32, 115, 117, 98, 115, 101, 116, 32, 111, 102, 32, 99, 111, 108, 117, 109, 110, 115, 32, 111, 110, 32, 102, 116, 115, 53, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 45, 100, 101, 108, 101, 116, 101, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 86, init: &[83, 69, 76, 69, 67, 84, 32, 115, 101, 103, 105, 100, 44, 32, 116, 101, 114, 109, 44, 32, 40, 112, 103, 110, 111, 62, 62, 49, 41, 44, 32, 40, 112, 103, 110, 111, 38, 49, 41, 32, 70, 82, 79, 77, 32, 37, 81, 46, 39, 37, 113, 95, 105, 100, 120, 39, 32, 87, 72, 69, 82, 69, 32, 115, 101, 103, 105, 100, 61, 37, 100, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 49, 44, 32, 50], relocs: &[] },
     // .str.2129
-    Global { size: 30, init: &[37, 115, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 60, init: &[37, 115, 32, 97, 32, 115, 117, 98, 115, 101, 116, 32, 111, 102, 32, 99, 111, 108, 117, 109, 110, 115, 32, 111, 110, 32, 102, 116, 115, 53, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 45, 100, 101, 108, 101, 116, 101, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.2130
-    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 85, 80, 68, 65, 84, 69], relocs: &[] },
+    Global { size: 30, init: &[37, 115, 32, 99, 111, 110, 116, 101, 110, 116, 108, 101, 115, 115, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115], relocs: &[] },
     // .str.2131
-    Global { size: 21, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 117, 114, 115, 111, 114, 58, 32, 37, 108, 108, 100], relocs: &[] },
+    Global { size: 14, init: &[99, 97, 110, 110, 111, 116, 32, 85, 80, 68, 65, 84, 69], relocs: &[] },
     // .str.2132
-    Global { size: 42, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 37, 115, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 37, 115, 39, 59], relocs: &[] },
+    Global { size: 21, init: &[110, 111, 32, 115, 117, 99, 104, 32, 99, 117, 114, 115, 111, 114, 58, 32, 37, 108, 108, 100], relocs: &[] },
     // .str.2133
-    Global { size: 46, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 53, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 42, init: &[65, 76, 84, 69, 82, 32, 84, 65, 66, 76, 69, 32, 37, 81, 46, 39, 37, 113, 95, 37, 115, 39, 32, 82, 69, 78, 65, 77, 69, 32, 84, 79, 32, 39, 37, 113, 95, 37, 115, 39, 59], relocs: &[] },
     // .str.2134
-    Global { size: 63, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 118, 97, 108, 105, 100, 97, 116, 101, 32, 116, 104, 101, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 53, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115, 58, 32, 37, 115], relocs: &[] },
+    Global { size: 46, init: &[109, 97, 108, 102, 111, 114, 109, 101, 100, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 53, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.2135
-    Global { size: 10, init: &[104, 105, 103, 104, 108, 105, 103, 104, 116], relocs: &[] },
+    Global { size: 63, init: &[117, 110, 97, 98, 108, 101, 32, 116, 111, 32, 118, 97, 108, 105, 100, 97, 116, 101, 32, 116, 104, 101, 32, 105, 110, 118, 101, 114, 116, 101, 100, 32, 105, 110, 100, 101, 120, 32, 102, 111, 114, 32, 70, 84, 83, 53, 32, 116, 97, 98, 108, 101, 32, 37, 115, 46, 37, 115, 58, 32, 37, 115], relocs: &[] },
     // .str.2136
-    Global { size: 16, init: &[102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101], relocs: &[] },
+    Global { size: 10, init: &[104, 105, 103, 104, 108, 105, 103, 104, 116], relocs: &[] },
     // .str.2137
-    Global { size: 7, init: &[37, 122, 37, 46, 42, 115], relocs: &[] },
+    Global { size: 16, init: &[102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101], relocs: &[] },
     // .str.2138
-    Global { size: 50, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 104, 105, 103, 104, 108, 105, 103, 104, 116, 40, 41], relocs: &[] },
+    Global { size: 7, init: &[37, 122, 37, 46, 42, 115], relocs: &[] },
     // .str.2139
-    Global { size: 56, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101, 40, 41], relocs: &[] },
+    Global { size: 50, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 104, 105, 103, 104, 108, 105, 103, 104, 116, 40, 41], relocs: &[] },
     // .str.2140
-    Global { size: 58, init: &[110, 111, 110, 45, 105, 110, 116, 101, 103, 101, 114, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 112, 97, 115, 115, 101, 100, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101, 40, 41], relocs: &[] },
+    Global { size: 56, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101, 40, 41], relocs: &[] },
     // .str.2141
-    Global { size: 6, init: &[97, 115, 99, 105, 105], relocs: &[] },
+    Global { size: 58, init: &[110, 111, 110, 45, 105, 110, 116, 101, 103, 101, 114, 32, 97, 114, 103, 117, 109, 101, 110, 116, 32, 112, 97, 115, 115, 101, 100, 32, 116, 111, 32, 102, 117, 110, 99, 116, 105, 111, 110, 32, 102, 116, 115, 53, 95, 103, 101, 116, 95, 108, 111, 99, 97, 108, 101, 40, 41], relocs: &[] },
     // .str.2142
-    Global { size: 9, init: &[76, 42, 32, 78, 42, 32, 67, 111], relocs: &[] },
+    Global { size: 6, init: &[97, 115, 99, 105, 105], relocs: &[] },
     // .str.2143
-    Global { size: 11, init: &[99, 97, 116, 101, 103, 111, 114, 105, 101, 115], relocs: &[] },
+    Global { size: 9, init: &[76, 42, 32, 78, 42, 32, 67, 111], relocs: &[] },
     // .str.2144
-    Global { size: 11, init: &[116, 111, 107, 101, 110, 99, 104, 97, 114, 115], relocs: &[] },
+    Global { size: 11, init: &[99, 97, 116, 101, 103, 111, 114, 105, 101, 115], relocs: &[] },
     // .str.2145
+    Global { size: 11, init: &[116, 111, 107, 101, 110, 99, 104, 97, 114, 115], relocs: &[] },
+    // .str.2146
     Global { size: 11, init: &[115, 101, 112, 97, 114, 97, 116, 111, 114, 115], relocs: &[] },
     // aFts5UnicodeData
     Global { size: 3530, init: &[1, 4, 61, 0, 117, 0, 55, 0, 117, 0, 54, 0, 50, 0, 53, 0, 57, 0, 53, 0, 49, 0, 85, 0, 77, 1, 85, 0, 121, 0, 85, 0, 73, 3, 54, 0, 53, 0, 50, 0, 56, 0, 48, 0, 56, 0, 69, 3, 54, 0, 57, 0, 50, 0, 57, 0, 33, 4, 61, 0, 53, 0, 151, 0, 58, 0, 53, 0, 56, 0, 58, 0, 39, 0, 52, 0, 57, 0, 34, 0, 58, 0, 56, 0, 58, 0, 57, 0, 79, 0, 56, 0, 37, 0, 85, 0, 56, 0, 47, 0, 39, 0, 51, 0, 111, 0, 53, 0, 233, 2, 57, 0, 233, 0, 5, 3, 57, 0, 5, 1, 30, 7, 37, 0, 30, 2, 37, 0, 254, 5, 222, 0, 69, 0, 73, 0, 37, 0, 126, 0, 126, 0, 73, 0, 69, 0, 137, 0, 37, 0, 73, 0, 37, 0, 105, 0, 101, 0, 73, 0, 37, 0, 73, 0, 37, 0, 190, 0, 158, 0, 37, 0, 126, 0, 126, 0, 73, 0, 37, 0, 126, 0, 94, 0, 37, 0, 39, 0, 94, 0, 69, 0, 135, 0, 41, 0, 40, 0, 37, 0, 41, 0, 40, 0, 37, 0, 41, 0, 40, 0, 37, 0, 30, 2, 37, 0, 94, 2, 37, 0, 41, 0, 40, 0, 37, 0, 126, 0, 73, 0, 37, 0, 94, 7, 197, 0, 73, 0, 37, 0, 73, 0, 69, 0, 126, 0, 105, 0, 37, 0, 30, 1, 133, 8, 39, 0, 101, 3, 70, 2, 152, 0, 134, 1, 216, 1, 166, 0, 248, 0, 38, 0, 56, 0, 38, 0, 56, 2, 12, 14, 158, 0, 38, 0, 56, 0, 94, 0, 38, 0, 101, 0, 53, 0, 88, 0, 41, 0, 53, 0, 105, 0, 41, 0, 73, 0, 37, 0, 41, 2, 41, 1, 101, 4, 94, 0, 37, 0, 105, 0, 101, 0, 30, 3, 133, 0, 94, 0, 57, 0, 126, 0, 94, 0, 37, 0, 105, 6, 5, 6, 94, 4, 58, 0, 172, 0, 75, 0, 254, 6, 222, 1, 37, 0, 30, 11, 201, 4, 38, 0, 213, 0, 229, 4, 53, 0, 49, 0, 55, 0, 172, 5, 49, 0, 44, 0, 53, 0, 76, 0, 53, 0, 76, 0, 53, 0, 44, 0, 103, 3, 103, 0, 85, 0, 162, 0, 121, 0, 85, 0, 55, 0, 85, 0, 90, 0, 108, 1, 53, 0, 85, 0, 7, 4, 38, 0, 71, 1, 172, 2, 77, 1, 149, 0, 71, 0, 44, 0, 103, 12, 53, 0, 39, 0, 236, 0, 34, 0, 58, 0, 204, 0, 70, 0, 76, 0, 58, 0, 140, 0, 71, 0, 77, 1, 103, 0, 90, 0, 39, 0, 213, 1, 34, 0, 39, 0, 44, 0, 199, 3, 108, 3, 39, 11, 108, 1, 39, 0, 77, 1, 39, 4, 44, 1, 70, 0, 58, 0, 117, 0, 38, 0, 199, 2, 140, 0, 38, 0, 44, 1, 38, 0, 108, 0, 38, 0, 172, 0, 245, 1, 39, 3, 108, 0, 53, 0, 39, 0, 103, 1, 108, 3, 108, 0, 42, 0, 199, 6, 44, 0, 42, 0, 44, 0, 39, 0, 106, 0, 12, 1, 138, 0, 44, 0, 74, 0, 39, 0, 236, 0, 71, 1, 76, 0, 85, 0, 77, 1, 53, 0, 38, 0, 199, 0, 231, 0, 44, 0, 74, 0, 7, 1, 71, 0, 199, 2, 231, 0, 39, 0, 135, 0, 44, 0, 39, 0, 106, 0, 140, 0, 74, 0, 74, 0, 44, 0, 39, 0, 42, 0, 71, 0, 103, 0, 76, 0, 77, 1, 71, 0, 87, 0, 207, 0, 58, 0, 55, 0, 76, 0, 42, 0, 199, 0, 71, 0, 199, 2, 231, 0, 71, 0, 71, 0, 71, 0, 44, 0, 106, 0, 76, 0, 76, 0, 108, 0, 44, 0, 135, 0, 39, 0, 77, 1, 76, 0, 103, 0, 44, 0, 76, 0, 42, 0, 39, 1, 103, 0, 199, 2, 231, 0, 71, 0, 167, 0, 44, 0, 39, 0, 106, 0, 172, 0, 76, 0, 42, 0, 74, 0, 44, 0, 39, 0, 71, 0, 76, 0, 77, 1, 53, 0, 55, 0, 44, 0, 74, 0, 7, 1, 71, 0, 199, 2, 231, 0, 71, 0, 167, 0, 44, 0, 39, 0, 42, 0, 44, 0, 42, 0, 140, 0, 74, 0, 74, 0, 44, 0, 44, 0, 42, 0, 71, 0, 103, 0, 76, 0, 77, 1, 58, 0, 39, 0, 207, 0, 44, 0, 39, 0, 199, 0, 103, 0, 135, 0, 71, 0, 39, 0, 71, 0, 71, 0, 103, 0, 135, 1, 74, 0, 44, 0, 74, 0, 106, 0, 106, 0, 44, 0, 39, 0, 42, 0, 77, 1, 111, 0, 218, 0, 55, 0, 58, 0, 106, 0, 7, 1, 103, 0, 231, 2, 71, 1, 167, 0, 39, 0, 108, 0, 138, 0, 108, 0, 140, 0, 76, 0, 71, 0, 71, 0, 76, 0, 77, 1, 239, 0, 58, 0, 74, 0, 7, 1, 103, 0, 231, 2, 71, 1, 167, 0, 44, 0, 39, 0, 42, 0, 44, 0, 170, 0, 44, 0, 74, 0, 74, 0, 76, 0, 74, 0, 39, 0, 71, 0, 76, 0, 77, 1, 71, 0, 74, 0, 7, 1, 103, 0, 39, 5, 39, 0, 106, 0, 140, 0, 106, 0, 106, 0, 44, 0, 39, 0, 42, 0, 71, 0, 76, 0, 77, 1, 207, 0, 58, 0, 199, 0, 74, 0, 71, 2, 7, 3, 39, 1, 39, 0, 231, 0, 44, 0, 106, 0, 108, 0, 44, 0, 10, 1, 74, 0, 53, 0, 7, 6, 44, 0, 71, 0, 236, 0, 55, 0, 199, 0, 38, 0, 12, 1, 53, 0, 77, 1, 85, 0, 71, 0, 39, 0, 71, 0, 39, 0, 39, 0, 135, 0, 231, 0, 103, 0, 39, 0, 39, 0, 71, 0, 135, 0, 44, 0, 71, 0, 204, 0, 76, 0, 39, 0, 167, 0, 38, 0, 204, 0, 77, 1, 135, 0, 39, 0, 122, 0, 245, 1, 58, 0, 53, 0, 122, 0, 76, 0, 218, 0, 77, 1, 79, 1, 58, 0, 44, 0, 58, 0, 44, 0, 58, 0, 44, 0, 54, 0, 50, 0, 54, 0, 50, 0, 74, 0, 7, 1, 135, 4, 204, 1, 42, 0, 172, 0, 53, 0, 76, 0, 167, 0, 108, 1, 140, 4, 26, 1, 44, 0, 218, 0, 90, 0, 181, 0, 154, 0, 85, 0, 103, 5, 74, 0, 140, 0, 42, 0, 204, 0, 42, 0, 76, 0, 74, 0, 76, 0, 39, 0, 77, 1, 213, 0, 199, 0, 74, 0, 76, 0, 135, 0, 108, 0, 39, 0, 106, 0, 71, 0, 234, 0, 103, 0, 140, 0, 167, 1, 44, 0, 74, 0, 76, 0, 202, 0, 44, 0, 39, 0, 42, 0, 77, 1, 106, 0, 44, 0, 90, 0, 201, 4, 41, 0, 41, 0, 103, 5, 53, 0, 38, 0, 135, 41, 135, 0, 231, 0, 39, 0, 135, 0, 39, 5, 135, 0, 39, 4, 135, 0, 231, 0, 39, 0, 135, 0, 231, 1, 39, 7, 135, 0, 103, 8, 108, 0, 53, 1, 143, 2, 7, 2, 90, 1, 167, 10, 49, 0, 135, 77, 85, 0, 39, 2, 61, 0, 71, 3, 54, 0, 50, 0, 103, 9, 117, 0, 110, 0, 167, 1, 135, 0, 108, 0, 71, 2, 108, 0, 85, 0, 71, 2, 76, 0, 167, 1, 103, 0, 76, 0, 135, 6, 76, 0, 42, 0, 236, 0, 10, 1, 44, 0, 74, 0, 108, 1, 117, 0, 38, 0, 117, 0, 55, 0, 39, 0, 44, 0, 77, 1, 79, 1, 213, 0, 49, 0, 149, 0, 108, 0, 61, 0, 77, 1, 103, 4, 38, 0, 135, 6, 39, 5, 44, 0, 39, 0, 199, 8, 167, 3, 108, 0, 138, 0, 76, 0, 106, 0, 74, 0, 44, 0, 202, 0, 108, 0, 58, 0, 85, 0, 77, 1, 199, 3, 167, 0, 135, 5, 42, 2, 231, 0, 74, 0, 77, 1, 47, 0, 90, 4, 231, 2, 76, 0, 106, 0, 85, 0, 167, 6, 42, 0, 44, 0, 42, 0, 236, 0, 44, 0, 42, 0, 44, 0, 74, 0, 12, 1, 202, 0, 76, 1, 44, 0, 77, 1, 77, 1, 245, 0, 38, 0, 213, 0, 140, 0, 42, 0, 231, 5, 44, 0, 42, 0, 172, 0, 42, 0, 44, 0, 170, 0, 44, 0, 74, 0, 231, 0, 77, 1, 245, 0, 90, 1, 44, 1, 58, 1, 76, 0, 42, 0, 199, 3, 42, 0, 140, 0, 74, 0, 76, 0, 42, 0, 44, 0, 74, 0, 71, 0, 77, 1, 135, 5, 44, 0, 42, 0, 76, 0, 106, 0, 44, 0, 42, 0, 108, 0, 74, 0, 149, 0, 135, 4, 10, 1, 12, 1, 74, 0, 76, 0, 181, 0, 77, 1, 103, 0, 77, 1, 199, 3, 198, 0, 85, 0, 21, 1, 108, 0, 53, 0, 172, 1, 42, 0, 236, 0, 135, 0, 44, 0, 135, 0, 74, 0, 44, 0, 71, 0, 133, 5, 230, 7, 165, 1, 38, 0, 69, 4, 166, 4, 236, 4, 140, 0, 222, 18, 5, 1, 94, 12, 5, 1, 9, 1, 197, 0, 201, 0, 5, 1, 9, 1, 5, 1, 9, 1, 197, 0, 201, 0, 5, 1, 41, 0, 41, 0, 41, 0, 94, 0, 229, 0, 9, 1, 197, 1, 5, 1, 8, 1, 5, 1, 8, 1, 5, 1, 8, 1, 165, 0, 69, 0, 137, 0, 40, 0, 56, 0, 37, 0, 120, 0, 101, 0, 69, 0, 137, 0, 40, 0, 120, 0, 133, 0, 69, 0, 137, 0, 120, 0, 5, 1, 169, 0, 120, 0, 101, 0, 69, 0, 137, 0, 40, 0, 88, 0, 125, 1, 162, 0, 209, 0, 85, 0, 52, 0, 51, 0, 54, 0, 84, 0, 51, 0, 54, 0, 52, 0, 21, 1, 59, 0, 60, 0, 162, 0, 61, 0, 53, 1, 52, 0, 51, 0, 149, 0, 80, 0, 117, 0, 57, 0, 54, 0, 50, 0, 117, 1, 57, 0, 53, 0, 48, 0, 85, 1, 61, 0, 162, 0, 194, 0, 47, 0, 38, 0, 207, 0, 121, 0, 54, 0, 50, 0, 38, 0, 79, 1, 121, 0, 54, 0, 50, 0, 166, 1, 87, 3, 172, 1, 139, 0, 44, 0, 107, 0, 140, 1, 90, 0, 41, 0, 154, 0, 41, 0, 90, 0, 37, 0, 105, 0, 69, 0, 105, 0, 37, 0, 58, 0, 41, 0, 90, 0, 57, 0, 169, 0, 218, 0, 41, 0, 58, 0, 41, 0, 58, 0, 41, 0, 58, 0, 137, 0, 58, 0, 37, 0, 137, 0, 37, 0, 135, 0, 37, 0, 90, 0, 69, 0, 73, 0, 185, 0, 94, 0, 101, 0, 58, 0, 57, 0, 90, 0, 37, 0, 58, 0, 15, 2, 110, 4, 94, 0, 142, 0, 47, 0, 185, 0, 186, 0, 89, 0, 154, 0, 57, 0, 90, 0, 57, 0, 90, 0, 57, 0, 250, 0, 57, 0, 250, 3, 89, 0, 90, 0, 57, 0, 58, 0, 57, 0, 250, 3, 153, 33, 26, 1, 153, 0, 154, 2, 89, 0, 250, 0, 54, 0, 50, 0, 58, 10, 57, 0, 218, 3, 57, 3, 26, 5, 217, 0, 90, 2, 250, 4, 122, 1, 143, 7, 218, 9, 207, 2, 250, 22, 57, 0, 58, 1, 57, 0, 218, 6, 25, 1, 250, 13, 57, 0, 26, 18, 250, 12, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 207, 3, 154, 5, 185, 0, 54, 0, 50, 0, 249, 3, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 25, 2, 26, 32, 121, 16, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 249, 7, 54, 0, 50, 0, 54, 0, 50, 0, 25, 4, 54, 0, 50, 0, 89, 32, 26, 6, 185, 2, 90, 0, 217, 0, 90, 1, 233, 5, 229, 5, 126, 0, 73, 0, 69, 0, 254, 0, 105, 0, 37, 0, 94, 0, 37, 0, 94, 0, 165, 0, 70, 0, 105, 0, 37, 0, 94, 12, 37, 0, 218, 0, 158, 0, 108, 0, 94, 0, 149, 0, 47, 0, 85, 0, 197, 4, 37, 0, 37, 0, 7, 7, 38, 0, 53, 0, 44, 0, 231, 2, 231, 0, 231, 0, 231, 0, 231, 0, 231, 0, 231, 0, 231, 0, 231, 0, 12, 4, 85, 0, 52, 0, 51, 0, 52, 0, 51, 0, 117, 0, 52, 0, 51, 0, 53, 0, 52, 0, 51, 0, 53, 1, 49, 0, 85, 0, 49, 0, 53, 0, 52, 0, 51, 0, 85, 0, 52, 0, 51, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 181, 0, 38, 0, 85, 1, 81, 0, 90, 3, 58, 11, 218, 26, 154, 1, 61, 0, 117, 0, 58, 0, 38, 0, 39, 0, 46, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 90, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 49, 0, 54, 0, 82, 0, 58, 0, 46, 1, 140, 0, 74, 0, 49, 0, 166, 0, 90, 0, 110, 0, 38, 0, 39, 0, 53, 0, 90, 0, 199, 10, 76, 0, 88, 0, 70, 0, 39, 0, 49, 0, 71, 11, 53, 0, 102, 0, 39, 0, 39, 5, 199, 11, 90, 0, 143, 0, 90, 1, 103, 3, 154, 4, 7, 2, 250, 3, 79, 1, 218, 3, 15, 1, 58, 0, 239, 1, 26, 4, 79, 1, 250, 4, 239, 1, 250, 7, 26, 32, 39, 0, 39, 0, 26, 8, 39, 0, 39, 0, 167, 2, 38, 0, 231, 142, 250, 6, 7, 5, 198, 0, 85, 0, 135, 33, 38, 0, 117, 0, 7, 2, 77, 1, 71, 0, 222, 5, 39, 0, 44, 0, 107, 0, 53, 0, 76, 1, 53, 0, 38, 0, 30, 3, 44, 0, 199, 8, 78, 1, 76, 0, 213, 0, 248, 2, 38, 1, 88, 0, 222, 1, 69, 0, 222, 7, 38, 0, 5, 1, 190, 0, 94, 1, 38, 0, 88, 0, 158, 0, 158, 0, 126, 1, 70, 0, 37, 0, 231, 0, 44, 0, 103, 0, 44, 0, 135, 0, 44, 0, 231, 2, 74, 0, 76, 0, 42, 0, 154, 0, 207, 0, 90, 0, 55, 0, 58, 0, 135, 6, 149, 0, 74, 0, 71, 6, 10, 2, 44, 0, 85, 0, 77, 1, 76, 2, 199, 0, 117, 0, 39, 0, 77, 1, 135, 3, 12, 1, 85, 0, 231, 2, 108, 1, 74, 0, 53, 0, 167, 3, 108, 0, 42, 0, 231, 5, 44, 0, 74, 0, 140, 0, 74, 0, 44, 0, 138, 0, 181, 1, 38, 0, 77, 1, 85, 0, 39, 5, 204, 0, 74, 0, 76, 0, 74, 0, 76, 0, 103, 0, 44, 0, 7, 1, 44, 0, 42, 0, 77, 1, 149, 0, 7, 2, 38, 0, 199, 0, 122, 0, 39, 0, 42, 0, 7, 6, 44, 0, 39, 0, 108, 0, 71, 0, 76, 0, 167, 0, 76, 0, 39, 0, 44, 0, 39, 0, 71, 0, 38, 0, 85, 0, 103, 1, 42, 0, 76, 0, 74, 0, 85, 0, 39, 0, 70, 0, 42, 0, 44, 0, 199, 0, 199, 0, 199, 0, 231, 0, 231, 0, 103, 4, 74, 0, 44, 0, 74, 0, 44, 0, 74, 0, 53, 0, 42, 0, 44, 0, 77, 1, 39, 0, 39, 0, 231, 2, 39, 6, 36, 0, 68, 0, 68, 0, 36, 0, 63, 0, 63, 0, 199, 45, 71, 13, 229, 0, 165, 0, 39, 0, 44, 0, 71, 1, 57, 0, 167, 1, 167, 0, 39, 0, 71, 0, 71, 0, 135, 13, 24, 2, 103, 45, 54, 0, 50, 0, 7, 8, 199, 6, 135, 1, 55, 0, 58, 0, 12, 2, 245, 0, 54, 0, 50, 0, 53, 0, 236, 0, 53, 0, 81, 0, 80, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 85, 0, 54, 0, 50, 0, 149, 0, 112, 0, 117, 0, 149, 0, 49, 0, 54, 0, 50, 0, 54, 0, 50, 0, 54, 0, 50, 0, 117, 0, 57, 0, 49, 0, 121, 0, 53, 0, 55, 0, 85, 0, 167, 0, 231, 16, 34, 0, 117, 0, 55, 0, 117, 0, 54, 0, 50, 0, 53, 0, 57, 0, 53, 0, 49, 0, 85, 0, 77, 1, 85, 0, 121, 0, 85, 0, 73, 3, 54, 0, 53, 0, 50, 0, 56, 0, 48, 0, 56, 0, 69, 3, 54, 0, 57, 0, 50, 0, 57, 0, 54, 0, 50, 0, 53, 0, 54, 0, 50, 0, 85, 0, 71, 1, 38, 0, 167, 5, 70, 0, 231, 3, 199, 0, 199, 0, 199, 0, 103, 0, 87, 0, 57, 0, 56, 0, 58, 0, 87, 0, 58, 0, 153, 0, 90, 0, 98, 0, 90, 0, 135, 1, 71, 3, 103, 2, 71, 0, 231, 1, 199, 1, 103, 15, 117, 0, 175, 5, 58, 1, 174, 6, 143, 0, 58, 2, 47, 0, 154, 1, 186, 5, 44, 0, 167, 3, 39, 6, 231, 3, 143, 0, 39, 2, 46, 0, 7, 1, 46, 0, 199, 3, 53, 0, 135, 4, 7, 1, 53, 0, 174, 0, 9, 5, 5, 5, 199, 9, 77, 1, 199, 0, 39, 0, 135, 5, 71, 0, 39, 0, 231, 2, 53, 0, 15, 1, 199, 2, 207, 0, 53, 0, 71, 3, 53, 0, 7, 7, 71, 0, 39, 0, 108, 0, 76, 0, 140, 0, 135, 0, 103, 0, 103, 3, 108, 0, 44, 0, 15, 1, 53, 1, 167, 3, 79, 0, 53, 0, 199, 6, 245, 0, 199, 2, 15, 1, 103, 2, 15, 1, 39, 9, 239, 3, 42, 0, 44, 0, 42, 0, 167, 6, 236, 1, 245, 0, 143, 2, 77, 1, 76, 0, 42, 0, 167, 5, 106, 0, 140, 0, 74, 0, 76, 0, 85, 0, 34, 0, 149, 0, 39, 3, 77, 1, 108, 0, 135, 4, 172, 0, 42, 0, 12, 1, 77, 1, 149, 0, 76, 0, 42, 0, 7, 6, 106, 0, 44, 1, 74, 0, 135, 0, 149, 0, 77, 1, 103, 5, 44, 0, 42, 0, 44, 0, 74, 0, 204, 0, 42, 0, 44, 0, 77, 1, 231, 109, 110, 12, 149, 0, 231, 133, 39, 71, 167, 8, 39, 0, 202, 5, 140, 0, 166, 1, 71, 0, 218, 30, 250, 4, 154, 7, 74, 0, 108, 0, 122, 0, 202, 0, 2, 1, 12, 1, 90, 0, 236, 0, 218, 3, 140, 0, 26, 6, 90, 8, 108, 0, 58, 0, 250, 10, 79, 2, 73, 3, 69, 3, 73, 3, 229, 0, 69, 2, 73, 3, 69, 3, 41, 0, 73, 0, 41, 0, 73, 0, 137, 0, 9, 1, 133, 0, 37, 0, 229, 0, 101, 1, 73, 3, 69, 3, 73, 0, 137, 0, 9, 1, 233, 0, 69, 3, 73, 0, 137, 0, 169, 0, 41, 0, 233, 0, 69, 3, 73, 3, 69, 3, 73, 3, 69, 3, 73, 3, 69, 3, 73, 3, 69, 3, 73, 3, 69, 3, 73, 3, 133, 3, 41, 3, 57, 0, 37, 3, 57, 0, 197, 0, 41, 3, 57, 0, 37, 3, 57, 0, 197, 0, 41, 3, 57, 0, 37, 3, 57, 0, 197, 0, 41, 3, 57, 0, 37, 3, 57, 0, 197, 0, 41, 3, 57, 0, 37, 3, 57, 0, 197, 0, 94, 0, 77, 6, 135, 0, 103, 3, 71, 0, 39, 0, 39, 0, 71, 1, 135, 0, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 103, 0, 71, 0, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 71, 0, 39, 0, 135, 0, 231, 0, 135, 0, 135, 0, 39, 0, 71, 1, 39, 2, 103, 0, 167, 0, 39, 2, 89, 0, 154, 5, 154, 12, 250, 1, 218, 1, 250, 1, 250, 1, 111, 1, 250, 3, 154, 7, 122, 5, 186, 3, 122, 5, 58, 1, 90, 0, 58, 4, 218, 0, 218, 8, 154, 2, 186, 4, 186, 0, 58, 2, 250, 7, 58, 0, 218, 22, 154, 0, 218, 7, 154, 0, 26, 3, 218, 8, 122, 1, 218, 8, 154, 14, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 39, 0, 199, 67, 34, 0, 2, 12, 12, 30, 63, 0, 63], relocs: &[] },
@@ -320130,121 +319902,121 @@ pub static GLOBALS: [Global; 3519] = [
     Global { size: 3530, init: &[0, 0, 32, 0, 33, 0, 36, 0, 37, 0, 40, 0, 41, 0, 42, 0, 43, 0, 44, 0, 45, 0, 46, 0, 48, 0, 58, 0, 60, 0, 63, 0, 65, 0, 91, 0, 92, 0, 93, 0, 94, 0, 95, 0, 96, 0, 97, 0, 123, 0, 124, 0, 125, 0, 126, 0, 127, 0, 160, 0, 161, 0, 162, 0, 166, 0, 167, 0, 168, 0, 169, 0, 170, 0, 171, 0, 172, 0, 173, 0, 174, 0, 175, 0, 176, 0, 177, 0, 178, 0, 180, 0, 181, 0, 182, 0, 184, 0, 185, 0, 186, 0, 187, 0, 188, 0, 191, 0, 192, 0, 215, 0, 216, 0, 223, 0, 247, 0, 248, 0, 0, 1, 56, 1, 57, 1, 73, 1, 74, 1, 121, 1, 127, 1, 129, 1, 131, 1, 132, 1, 135, 1, 138, 1, 140, 1, 142, 1, 146, 1, 147, 1, 149, 1, 150, 1, 153, 1, 156, 1, 158, 1, 159, 1, 161, 1, 162, 1, 167, 1, 171, 1, 172, 1, 175, 1, 178, 1, 180, 1, 181, 1, 184, 1, 186, 1, 187, 1, 188, 1, 190, 1, 192, 1, 196, 1, 197, 1, 198, 1, 199, 1, 200, 1, 201, 1, 202, 1, 203, 1, 204, 1, 205, 1, 221, 1, 222, 1, 240, 1, 241, 1, 242, 1, 243, 1, 244, 1, 247, 1, 249, 1, 250, 1, 52, 2, 58, 2, 60, 2, 61, 2, 63, 2, 65, 2, 68, 2, 71, 2, 72, 2, 80, 2, 148, 2, 149, 2, 176, 2, 194, 2, 198, 2, 210, 2, 224, 2, 229, 2, 236, 2, 237, 2, 238, 2, 239, 2, 0, 3, 112, 3, 116, 3, 117, 3, 118, 3, 122, 3, 123, 3, 126, 3, 132, 3, 134, 3, 135, 3, 136, 3, 140, 3, 142, 3, 144, 3, 145, 3, 163, 3, 172, 3, 207, 3, 209, 3, 210, 3, 213, 3, 216, 3, 240, 3, 244, 3, 246, 3, 247, 3, 250, 3, 252, 3, 253, 3, 48, 4, 96, 4, 130, 4, 131, 4, 136, 4, 138, 4, 193, 4, 207, 4, 208, 4, 49, 5, 89, 5, 90, 5, 97, 5, 137, 5, 138, 5, 143, 5, 145, 5, 190, 5, 191, 5, 192, 5, 193, 5, 195, 5, 196, 5, 198, 5, 199, 5, 208, 5, 240, 5, 243, 5, 0, 6, 6, 6, 9, 6, 11, 6, 12, 6, 14, 6, 16, 6, 27, 6, 30, 6, 32, 6, 64, 6, 65, 6, 75, 6, 96, 6, 106, 6, 110, 6, 112, 6, 113, 6, 212, 6, 213, 6, 214, 6, 221, 6, 222, 6, 223, 6, 229, 6, 231, 6, 233, 6, 234, 6, 238, 6, 240, 6, 250, 6, 253, 6, 255, 6, 0, 7, 15, 7, 16, 7, 17, 7, 18, 7, 48, 7, 77, 7, 166, 7, 177, 7, 192, 7, 202, 7, 235, 7, 244, 7, 246, 7, 247, 7, 250, 7, 0, 8, 22, 8, 26, 8, 27, 8, 36, 8, 37, 8, 40, 8, 41, 8, 48, 8, 64, 8, 89, 8, 94, 8, 160, 8, 162, 8, 228, 8, 0, 9, 3, 9, 4, 9, 58, 9, 59, 9, 60, 9, 61, 9, 62, 9, 65, 9, 73, 9, 77, 9, 78, 9, 80, 9, 81, 9, 88, 9, 98, 9, 100, 9, 102, 9, 112, 9, 113, 9, 114, 9, 121, 9, 129, 9, 130, 9, 133, 9, 143, 9, 147, 9, 170, 9, 178, 9, 182, 9, 188, 9, 189, 9, 190, 9, 193, 9, 199, 9, 203, 9, 205, 9, 206, 9, 215, 9, 220, 9, 223, 9, 226, 9, 230, 9, 240, 9, 242, 9, 244, 9, 250, 9, 251, 9, 1, 10, 3, 10, 5, 10, 15, 10, 19, 10, 42, 10, 50, 10, 53, 10, 56, 10, 60, 10, 62, 10, 65, 10, 71, 10, 75, 10, 81, 10, 89, 10, 94, 10, 102, 10, 112, 10, 114, 10, 117, 10, 129, 10, 131, 10, 133, 10, 143, 10, 147, 10, 170, 10, 178, 10, 181, 10, 188, 10, 189, 10, 190, 10, 193, 10, 199, 10, 201, 10, 203, 10, 205, 10, 208, 10, 224, 10, 226, 10, 230, 10, 240, 10, 241, 10, 1, 11, 2, 11, 5, 11, 15, 11, 19, 11, 42, 11, 50, 11, 53, 11, 60, 11, 61, 11, 62, 11, 63, 11, 64, 11, 65, 11, 71, 11, 75, 11, 77, 11, 86, 11, 87, 11, 92, 11, 95, 11, 98, 11, 102, 11, 112, 11, 113, 11, 114, 11, 130, 11, 131, 11, 133, 11, 142, 11, 146, 11, 153, 11, 156, 11, 158, 11, 163, 11, 168, 11, 174, 11, 190, 11, 192, 11, 193, 11, 198, 11, 202, 11, 205, 11, 208, 11, 215, 11, 230, 11, 240, 11, 243, 11, 249, 11, 250, 11, 1, 12, 5, 12, 14, 12, 18, 12, 42, 12, 53, 12, 61, 12, 62, 12, 65, 12, 70, 12, 74, 12, 85, 12, 88, 12, 96, 12, 98, 12, 102, 12, 120, 12, 127, 12, 130, 12, 133, 12, 142, 12, 146, 12, 170, 12, 181, 12, 188, 12, 189, 12, 190, 12, 191, 12, 192, 12, 198, 12, 199, 12, 202, 12, 204, 12, 213, 12, 222, 12, 224, 12, 226, 12, 230, 12, 241, 12, 2, 13, 5, 13, 14, 13, 18, 13, 61, 13, 62, 13, 65, 13, 70, 13, 74, 13, 77, 13, 78, 13, 87, 13, 96, 13, 98, 13, 102, 13, 112, 13, 121, 13, 122, 13, 130, 13, 133, 13, 154, 13, 179, 13, 189, 13, 192, 13, 202, 13, 207, 13, 210, 13, 214, 13, 216, 13, 242, 13, 244, 13, 1, 14, 49, 14, 50, 14, 52, 14, 63, 14, 64, 14, 70, 14, 71, 14, 79, 14, 80, 14, 90, 14, 129, 14, 132, 14, 135, 14, 138, 14, 141, 14, 148, 14, 153, 14, 161, 14, 165, 14, 167, 14, 170, 14, 173, 14, 177, 14, 178, 14, 180, 14, 187, 14, 189, 14, 192, 14, 198, 14, 200, 14, 208, 14, 220, 14, 0, 15, 1, 15, 4, 15, 19, 15, 20, 15, 21, 15, 24, 15, 26, 15, 32, 15, 42, 15, 52, 15, 53, 15, 54, 15, 55, 15, 56, 15, 57, 15, 58, 15, 59, 15, 60, 15, 61, 15, 62, 15, 64, 15, 73, 15, 113, 15, 127, 15, 128, 15, 133, 15, 134, 15, 136, 15, 141, 15, 153, 15, 190, 15, 198, 15, 199, 15, 206, 15, 208, 15, 213, 15, 217, 15, 0, 16, 43, 16, 45, 16, 49, 16, 50, 16, 56, 16, 57, 16, 59, 16, 61, 16, 63, 16, 64, 16, 74, 16, 80, 16, 86, 16, 88, 16, 90, 16, 94, 16, 97, 16, 98, 16, 101, 16, 103, 16, 110, 16, 113, 16, 117, 16, 130, 16, 131, 16, 133, 16, 135, 16, 141, 16, 142, 16, 143, 16, 144, 16, 154, 16, 157, 16, 158, 16, 160, 16, 199, 16, 205, 16, 208, 16, 251, 16, 252, 16, 253, 16, 74, 18, 80, 18, 88, 18, 90, 18, 96, 18, 138, 18, 144, 18, 178, 18, 184, 18, 192, 18, 194, 18, 200, 18, 216, 18, 18, 19, 24, 19, 93, 19, 96, 19, 105, 19, 128, 19, 144, 19, 160, 19, 0, 20, 1, 20, 109, 22, 111, 22, 128, 22, 129, 22, 155, 22, 156, 22, 160, 22, 235, 22, 238, 22, 0, 23, 14, 23, 18, 23, 32, 23, 50, 23, 53, 23, 64, 23, 82, 23, 96, 23, 110, 23, 114, 23, 128, 23, 180, 23, 182, 23, 183, 23, 190, 23, 198, 23, 199, 23, 201, 23, 212, 23, 215, 23, 216, 23, 219, 23, 220, 23, 221, 23, 224, 23, 240, 23, 0, 24, 6, 24, 7, 24, 11, 24, 14, 24, 16, 24, 32, 24, 67, 24, 68, 24, 128, 24, 169, 24, 170, 24, 176, 24, 0, 25, 32, 25, 35, 25, 39, 25, 41, 25, 48, 25, 50, 25, 51, 25, 57, 25, 64, 25, 68, 25, 70, 25, 80, 25, 112, 25, 128, 25, 176, 25, 193, 25, 200, 25, 208, 25, 218, 25, 222, 25, 0, 26, 23, 26, 25, 26, 30, 26, 32, 26, 85, 26, 86, 26, 87, 26, 88, 26, 96, 26, 97, 26, 98, 26, 99, 26, 101, 26, 109, 26, 115, 26, 127, 26, 128, 26, 144, 26, 160, 26, 167, 26, 168, 26, 0, 27, 4, 27, 5, 27, 52, 27, 53, 27, 54, 27, 59, 27, 60, 27, 61, 27, 66, 27, 67, 27, 69, 27, 80, 27, 90, 27, 97, 27, 107, 27, 116, 27, 128, 27, 130, 27, 131, 27, 161, 27, 162, 27, 166, 27, 168, 27, 170, 27, 171, 27, 172, 27, 174, 27, 176, 27, 186, 27, 230, 27, 231, 27, 232, 27, 234, 27, 237, 27, 238, 27, 239, 27, 242, 27, 252, 27, 0, 28, 36, 28, 44, 28, 52, 28, 54, 28, 59, 28, 64, 28, 77, 28, 80, 28, 90, 28, 120, 28, 126, 28, 192, 28, 208, 28, 211, 28, 212, 28, 225, 28, 226, 28, 233, 28, 237, 28, 238, 28, 242, 28, 244, 28, 245, 28, 0, 29, 44, 29, 107, 29, 120, 29, 121, 29, 155, 29, 192, 29, 252, 29, 0, 30, 150, 30, 158, 30, 0, 31, 8, 31, 16, 31, 24, 31, 32, 31, 40, 31, 48, 31, 56, 31, 64, 31, 72, 31, 80, 31, 89, 31, 91, 31, 93, 31, 95, 31, 97, 31, 104, 31, 112, 31, 128, 31, 136, 31, 144, 31, 152, 31, 160, 31, 168, 31, 176, 31, 182, 31, 184, 31, 188, 31, 189, 31, 190, 31, 191, 31, 194, 31, 198, 31, 200, 31, 204, 31, 205, 31, 208, 31, 214, 31, 216, 31, 221, 31, 224, 31, 232, 31, 237, 31, 242, 31, 246, 31, 248, 31, 252, 31, 253, 31, 0, 32, 11, 32, 16, 32, 22, 32, 24, 32, 25, 32, 26, 32, 27, 32, 29, 32, 30, 32, 31, 32, 32, 32, 40, 32, 41, 32, 42, 32, 47, 32, 48, 32, 57, 32, 58, 32, 59, 32, 63, 32, 65, 32, 68, 32, 69, 32, 70, 32, 71, 32, 82, 32, 83, 32, 84, 32, 85, 32, 95, 32, 96, 32, 106, 32, 112, 32, 113, 32, 116, 32, 122, 32, 125, 32, 126, 32, 127, 32, 128, 32, 138, 32, 141, 32, 142, 32, 144, 32, 160, 32, 208, 32, 221, 32, 225, 32, 226, 32, 229, 32, 0, 33, 2, 33, 3, 33, 7, 33, 8, 33, 10, 33, 11, 33, 14, 33, 16, 33, 19, 33, 20, 33, 21, 33, 22, 33, 24, 33, 25, 33, 30, 33, 36, 33, 37, 33, 38, 33, 39, 33, 40, 33, 41, 33, 42, 33, 46, 33, 47, 33, 48, 33, 52, 33, 53, 33, 57, 33, 58, 33, 60, 33, 62, 33, 64, 33, 69, 33, 71, 33, 74, 33, 75, 33, 76, 33, 78, 33, 79, 33, 80, 33, 96, 33, 131, 33, 133, 33, 137, 33, 144, 33, 149, 33, 154, 33, 156, 33, 160, 33, 161, 33, 163, 33, 164, 33, 166, 33, 167, 33, 174, 33, 175, 33, 206, 33, 208, 33, 210, 33, 211, 33, 212, 33, 213, 33, 244, 33, 0, 35, 8, 35, 12, 35, 32, 35, 34, 35, 41, 35, 42, 35, 43, 35, 124, 35, 125, 35, 155, 35, 180, 35, 220, 35, 226, 35, 0, 36, 64, 36, 96, 36, 156, 36, 234, 36, 0, 37, 183, 37, 184, 37, 193, 37, 194, 37, 248, 37, 0, 38, 111, 38, 112, 38, 1, 39, 104, 39, 105, 39, 106, 39, 107, 39, 108, 39, 109, 39, 110, 39, 111, 39, 112, 39, 113, 39, 114, 39, 115, 39, 116, 39, 117, 39, 118, 39, 148, 39, 192, 39, 197, 39, 198, 39, 199, 39, 230, 39, 231, 39, 232, 39, 233, 39, 234, 39, 235, 39, 236, 39, 237, 39, 238, 39, 239, 39, 240, 39, 0, 40, 0, 41, 131, 41, 132, 41, 133, 41, 134, 41, 135, 41, 136, 41, 137, 41, 138, 41, 139, 41, 140, 41, 141, 41, 142, 41, 143, 41, 144, 41, 145, 41, 146, 41, 147, 41, 148, 41, 149, 41, 150, 41, 151, 41, 152, 41, 153, 41, 216, 41, 217, 41, 218, 41, 219, 41, 220, 41, 252, 41, 253, 41, 254, 41, 0, 43, 48, 43, 69, 43, 71, 43, 80, 43, 0, 44, 48, 44, 96, 44, 99, 44, 101, 44, 103, 44, 110, 44, 113, 44, 114, 44, 116, 44, 117, 44, 119, 44, 124, 44, 126, 44, 129, 44, 130, 44, 228, 44, 229, 44, 235, 44, 239, 44, 242, 44, 249, 44, 253, 44, 254, 44, 0, 45, 39, 45, 45, 45, 48, 45, 111, 45, 112, 45, 127, 45, 128, 45, 160, 45, 168, 45, 176, 45, 184, 45, 192, 45, 200, 45, 208, 45, 216, 45, 224, 45, 0, 46, 2, 46, 3, 46, 4, 46, 5, 46, 6, 46, 9, 46, 10, 46, 11, 46, 12, 46, 13, 46, 14, 46, 23, 46, 24, 46, 26, 46, 27, 46, 28, 46, 29, 46, 30, 46, 32, 46, 33, 46, 34, 46, 35, 46, 36, 46, 37, 46, 38, 46, 39, 46, 40, 46, 41, 46, 42, 46, 47, 46, 48, 46, 58, 46, 128, 46, 155, 46, 0, 47, 240, 47, 0, 48, 1, 48, 4, 48, 5, 48, 6, 48, 7, 48, 8, 48, 9, 48, 10, 48, 11, 48, 12, 48, 13, 48, 14, 48, 15, 48, 16, 48, 17, 48, 18, 48, 20, 48, 21, 48, 22, 48, 23, 48, 24, 48, 25, 48, 26, 48, 27, 48, 28, 48, 29, 48, 30, 48, 32, 48, 33, 48, 42, 48, 46, 48, 48, 48, 49, 48, 54, 48, 56, 48, 59, 48, 60, 48, 61, 48, 62, 48, 65, 48, 153, 48, 155, 48, 157, 48, 159, 48, 160, 48, 161, 48, 251, 48, 252, 48, 255, 48, 5, 49, 49, 49, 144, 49, 146, 49, 150, 49, 160, 49, 192, 49, 240, 49, 0, 50, 32, 50, 42, 50, 72, 50, 80, 50, 81, 50, 96, 50, 128, 50, 138, 50, 177, 50, 192, 50, 0, 51, 0, 52, 181, 77, 192, 77, 0, 78, 204, 159, 0, 160, 21, 160, 22, 160, 144, 164, 208, 164, 248, 164, 254, 164, 0, 165, 12, 166, 13, 166, 16, 166, 32, 166, 42, 166, 64, 166, 110, 166, 111, 166, 112, 166, 115, 166, 116, 166, 126, 166, 127, 166, 128, 166, 159, 166, 160, 166, 230, 166, 240, 166, 242, 166, 0, 167, 23, 167, 32, 167, 34, 167, 48, 167, 50, 167, 112, 167, 113, 167, 121, 167, 126, 167, 136, 167, 137, 167, 139, 167, 144, 167, 160, 167, 248, 167, 250, 167, 251, 167, 2, 168, 3, 168, 6, 168, 7, 168, 11, 168, 12, 168, 35, 168, 37, 168, 39, 168, 40, 168, 48, 168, 54, 168, 56, 168, 57, 168, 64, 168, 116, 168, 128, 168, 130, 168, 180, 168, 196, 168, 206, 168, 208, 168, 224, 168, 242, 168, 248, 168, 251, 168, 0, 169, 10, 169, 38, 169, 46, 169, 48, 169, 71, 169, 82, 169, 95, 169, 96, 169, 128, 169, 131, 169, 132, 169, 179, 169, 180, 169, 182, 169, 186, 169, 188, 169, 189, 169, 193, 169, 207, 169, 208, 169, 222, 169, 0, 170, 41, 170, 47, 170, 49, 170, 51, 170, 53, 170, 64, 170, 67, 170, 68, 170, 76, 170, 77, 170, 80, 170, 92, 170, 96, 170, 112, 170, 113, 170, 119, 170, 122, 170, 123, 170, 128, 170, 176, 170, 177, 170, 178, 170, 181, 170, 183, 170, 185, 170, 190, 170, 192, 170, 193, 170, 194, 170, 219, 170, 221, 170, 222, 170, 224, 170, 235, 170, 236, 170, 238, 170, 240, 170, 242, 170, 243, 170, 245, 170, 246, 170, 1, 171, 9, 171, 17, 171, 32, 171, 40, 171, 192, 171, 227, 171, 229, 171, 230, 171, 232, 171, 233, 171, 235, 171, 236, 171, 237, 171, 240, 171, 0, 172, 163, 215, 176, 215, 203, 215, 0, 216, 127, 219, 255, 219, 255, 223, 0, 224, 255, 248, 0, 249, 112, 250, 0, 251, 19, 251, 29, 251, 30, 251, 31, 251, 41, 251, 42, 251, 56, 251, 62, 251, 64, 251, 67, 251, 70, 251, 178, 251, 211, 251, 62, 253, 63, 253, 80, 253, 146, 253, 240, 253, 252, 253, 253, 253, 0, 254, 16, 254, 23, 254, 24, 254, 25, 254, 32, 254, 48, 254, 49, 254, 51, 254, 53, 254, 54, 254, 55, 254, 56, 254, 57, 254, 58, 254, 59, 254, 60, 254, 61, 254, 62, 254, 63, 254, 64, 254, 65, 254, 66, 254, 67, 254, 68, 254, 69, 254, 71, 254, 72, 254, 73, 254, 77, 254, 80, 254, 84, 254, 88, 254, 89, 254, 90, 254, 91, 254, 92, 254, 93, 254, 94, 254, 95, 254, 98, 254, 99, 254, 100, 254, 104, 254, 105, 254, 106, 254, 112, 254, 118, 254, 255, 254, 1, 255, 4, 255, 5, 255, 8, 255, 9, 255, 10, 255, 11, 255, 12, 255, 13, 255, 14, 255, 16, 255, 26, 255, 28, 255, 31, 255, 33, 255, 59, 255, 60, 255, 61, 255, 62, 255, 63, 255, 64, 255, 65, 255, 91, 255, 92, 255, 93, 255, 94, 255, 95, 255, 96, 255, 97, 255, 98, 255, 99, 255, 100, 255, 102, 255, 112, 255, 113, 255, 158, 255, 160, 255, 194, 255, 202, 255, 210, 255, 218, 255, 224, 255, 226, 255, 227, 255, 228, 255, 229, 255, 232, 255, 233, 255, 237, 255, 249, 255, 252, 255, 0, 0, 13, 0, 40, 0, 60, 0, 63, 0, 80, 0, 128, 0, 0, 1, 7, 1, 55, 1, 64, 1, 117, 1, 121, 1, 138, 1, 144, 1, 208, 1, 253, 1, 128, 2, 160, 2, 0, 3, 32, 3, 48, 3, 65, 3, 66, 3, 74, 3, 128, 3, 159, 3, 160, 3, 200, 3, 208, 3, 209, 3, 0, 4, 40, 4, 80, 4, 160, 4, 0, 8, 8, 8, 10, 8, 55, 8, 60, 8, 63, 8, 87, 8, 88, 8, 0, 9, 22, 9, 31, 9, 32, 9, 63, 9, 128, 9, 190, 9, 0, 10, 1, 10, 5, 10, 12, 10, 16, 10, 21, 10, 25, 10, 56, 10, 63, 10, 64, 10, 80, 10, 96, 10, 125, 10, 127, 10, 0, 11, 57, 11, 64, 11, 88, 11, 96, 11, 120, 11, 0, 12, 96, 14, 0, 16, 1, 16, 2, 16, 3, 16, 56, 16, 71, 16, 82, 16, 102, 16, 128, 16, 130, 16, 131, 16, 176, 16, 179, 16, 183, 16, 185, 16, 187, 16, 189, 16, 190, 16, 208, 16, 240, 16, 0, 17, 3, 17, 39, 17, 44, 17, 45, 17, 54, 17, 64, 17, 128, 17, 130, 17, 131, 17, 179, 17, 182, 17, 191, 17, 193, 17, 197, 17, 208, 17, 128, 22, 171, 22, 172, 22, 173, 22, 174, 22, 176, 22, 182, 22, 183, 22, 192, 22, 0, 32, 0, 36, 112, 36, 0, 48, 0, 104, 0, 111, 80, 111, 81, 111, 143, 111, 147, 111, 0, 176, 0, 208, 0, 209, 41, 209, 101, 209, 103, 209, 106, 209, 109, 209, 115, 209, 123, 209, 131, 209, 133, 209, 140, 209, 170, 209, 174, 209, 0, 210, 66, 210, 69, 210, 0, 211, 96, 211, 0, 212, 26, 212, 52, 212, 78, 212, 86, 212, 104, 212, 130, 212, 156, 212, 158, 212, 162, 212, 165, 212, 169, 212, 174, 212, 182, 212, 187, 212, 189, 212, 197, 212, 208, 212, 234, 212, 4, 213, 7, 213, 13, 213, 22, 213, 30, 213, 56, 213, 59, 213, 64, 213, 70, 213, 74, 213, 82, 213, 108, 213, 134, 213, 160, 213, 186, 213, 212, 213, 238, 213, 8, 214, 34, 214, 60, 214, 86, 214, 112, 214, 138, 214, 168, 214, 193, 214, 194, 214, 219, 214, 220, 214, 226, 214, 251, 214, 252, 214, 21, 215, 22, 215, 28, 215, 53, 215, 54, 215, 79, 215, 80, 215, 86, 215, 111, 215, 112, 215, 137, 215, 138, 215, 144, 215, 169, 215, 170, 215, 195, 215, 196, 215, 202, 215, 206, 215, 0, 238, 5, 238, 33, 238, 36, 238, 39, 238, 41, 238, 52, 238, 57, 238, 59, 238, 66, 238, 71, 238, 73, 238, 75, 238, 77, 238, 81, 238, 84, 238, 87, 238, 89, 238, 91, 238, 93, 238, 95, 238, 97, 238, 100, 238, 103, 238, 108, 238, 116, 238, 121, 238, 126, 238, 128, 238, 139, 238, 161, 238, 165, 238, 171, 238, 240, 238, 0, 240, 48, 240, 160, 240, 177, 240, 193, 240, 209, 240, 0, 241, 16, 241, 48, 241, 112, 241, 230, 241, 16, 242, 64, 242, 80, 242, 0, 243, 48, 243, 55, 243, 128, 243, 160, 243, 198, 243, 224, 243, 0, 244, 64, 244, 66, 244, 249, 244, 0, 245, 64, 245, 80, 245, 251, 245, 69, 246, 128, 246, 0, 247, 0, 0, 214, 166, 0, 167, 52, 183, 64, 183, 29, 184, 0, 248, 1, 0, 32, 0, 0, 1, 0, 0, 253, 255], relocs: &[] },
     // aAsciiTokenChar
     Global { size: 128, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], relocs: &[] },
-    // .str.2146
-    Global { size: 4, init: &[101, 101, 100], relocs: &[] },
     // .str.2147
-    Global { size: 3, init: &[101, 100], relocs: &[] },
+    Global { size: 4, init: &[101, 101, 100], relocs: &[] },
     // .str.2148
-    Global { size: 4, init: &[105, 110, 103], relocs: &[] },
+    Global { size: 3, init: &[101, 100], relocs: &[] },
     // .str.2149
-    Global { size: 3, init: &[97, 116], relocs: &[] },
+    Global { size: 4, init: &[105, 110, 103], relocs: &[] },
     // .str.2150
-    Global { size: 3, init: &[98, 108], relocs: &[] },
+    Global { size: 3, init: &[97, 116], relocs: &[] },
     // .str.2151
-    Global { size: 3, init: &[105, 122], relocs: &[] },
+    Global { size: 3, init: &[98, 108], relocs: &[] },
     // .str.2152
-    Global { size: 8, init: &[97, 116, 105, 111, 110, 97, 108], relocs: &[] },
+    Global { size: 3, init: &[105, 122], relocs: &[] },
     // .str.2153
-    Global { size: 7, init: &[116, 105, 111, 110, 97, 108], relocs: &[] },
+    Global { size: 8, init: &[97, 116, 105, 111, 110, 97, 108], relocs: &[] },
     // .str.2154
-    Global { size: 5, init: &[101, 110, 99, 105], relocs: &[] },
+    Global { size: 7, init: &[116, 105, 111, 110, 97, 108], relocs: &[] },
     // .str.2155
-    Global { size: 5, init: &[97, 110, 99, 105], relocs: &[] },
+    Global { size: 5, init: &[101, 110, 99, 105], relocs: &[] },
     // .str.2156
-    Global { size: 5, init: &[105, 122, 101, 114], relocs: &[] },
+    Global { size: 5, init: &[97, 110, 99, 105], relocs: &[] },
     // .str.2157
-    Global { size: 5, init: &[108, 111, 103, 105], relocs: &[] },
+    Global { size: 5, init: &[105, 122, 101, 114], relocs: &[] },
     // .str.2158
-    Global { size: 4, init: &[98, 108, 105], relocs: &[] },
+    Global { size: 5, init: &[108, 111, 103, 105], relocs: &[] },
     // .str.2159
-    Global { size: 5, init: &[97, 108, 108, 105], relocs: &[] },
+    Global { size: 4, init: &[98, 108, 105], relocs: &[] },
     // .str.2160
-    Global { size: 6, init: &[101, 110, 116, 108, 105], relocs: &[] },
+    Global { size: 5, init: &[97, 108, 108, 105], relocs: &[] },
     // .str.2161
-    Global { size: 4, init: &[101, 108, 105], relocs: &[] },
+    Global { size: 6, init: &[101, 110, 116, 108, 105], relocs: &[] },
     // .str.2162
-    Global { size: 6, init: &[111, 117, 115, 108, 105], relocs: &[] },
+    Global { size: 4, init: &[101, 108, 105], relocs: &[] },
     // .str.2163
-    Global { size: 8, init: &[105, 122, 97, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 6, init: &[111, 117, 115, 108, 105], relocs: &[] },
     // .str.2164
-    Global { size: 6, init: &[97, 116, 105, 111, 110], relocs: &[] },
+    Global { size: 8, init: &[105, 122, 97, 116, 105, 111, 110], relocs: &[] },
     // .str.2165
-    Global { size: 5, init: &[97, 116, 111, 114], relocs: &[] },
+    Global { size: 6, init: &[97, 116, 105, 111, 110], relocs: &[] },
     // .str.2166
-    Global { size: 6, init: &[97, 108, 105, 115, 109], relocs: &[] },
+    Global { size: 5, init: &[97, 116, 111, 114], relocs: &[] },
     // .str.2167
-    Global { size: 8, init: &[105, 118, 101, 110, 101, 115, 115], relocs: &[] },
+    Global { size: 6, init: &[97, 108, 105, 115, 109], relocs: &[] },
     // .str.2168
-    Global { size: 8, init: &[102, 117, 108, 110, 101, 115, 115], relocs: &[] },
+    Global { size: 8, init: &[105, 118, 101, 110, 101, 115, 115], relocs: &[] },
     // .str.2169
-    Global { size: 8, init: &[111, 117, 115, 110, 101, 115, 115], relocs: &[] },
+    Global { size: 8, init: &[102, 117, 108, 110, 101, 115, 115], relocs: &[] },
     // .str.2170
-    Global { size: 6, init: &[97, 108, 105, 116, 105], relocs: &[] },
+    Global { size: 8, init: &[111, 117, 115, 110, 101, 115, 115], relocs: &[] },
     // .str.2171
-    Global { size: 6, init: &[105, 118, 105, 116, 105], relocs: &[] },
+    Global { size: 6, init: &[97, 108, 105, 116, 105], relocs: &[] },
     // .str.2172
-    Global { size: 7, init: &[98, 105, 108, 105, 116, 105], relocs: &[] },
+    Global { size: 6, init: &[105, 118, 105, 116, 105], relocs: &[] },
     // .str.2173
-    Global { size: 5, init: &[105, 99, 97, 108], relocs: &[] },
+    Global { size: 7, init: &[98, 105, 108, 105, 116, 105], relocs: &[] },
     // .str.2174
-    Global { size: 5, init: &[110, 101, 115, 115], relocs: &[] },
+    Global { size: 5, init: &[105, 99, 97, 108], relocs: &[] },
     // .str.2175
-    Global { size: 6, init: &[105, 99, 97, 116, 101], relocs: &[] },
+    Global { size: 5, init: &[110, 101, 115, 115], relocs: &[] },
     // .str.2176
-    Global { size: 6, init: &[105, 99, 105, 116, 105], relocs: &[] },
+    Global { size: 6, init: &[105, 99, 97, 116, 101], relocs: &[] },
     // .str.2177
-    Global { size: 6, init: &[97, 116, 105, 118, 101], relocs: &[] },
+    Global { size: 6, init: &[105, 99, 105, 116, 105], relocs: &[] },
     // .str.2178
-    Global { size: 6, init: &[97, 108, 105, 122, 101], relocs: &[] },
+    Global { size: 6, init: &[97, 116, 105, 118, 101], relocs: &[] },
     // .str.2179
-    Global { size: 3, init: &[101, 114], relocs: &[] },
+    Global { size: 6, init: &[97, 108, 105, 122, 101], relocs: &[] },
     // .str.2180
-    Global { size: 5, init: &[97, 98, 108, 101], relocs: &[] },
+    Global { size: 3, init: &[101, 114], relocs: &[] },
     // .str.2181
-    Global { size: 5, init: &[105, 98, 108, 101], relocs: &[] },
+    Global { size: 5, init: &[97, 98, 108, 101], relocs: &[] },
     // .str.2182
-    Global { size: 4, init: &[97, 110, 116], relocs: &[] },
+    Global { size: 5, init: &[105, 98, 108, 101], relocs: &[] },
     // .str.2183
-    Global { size: 6, init: &[101, 109, 101, 110, 116], relocs: &[] },
+    Global { size: 4, init: &[97, 110, 116], relocs: &[] },
     // .str.2184
-    Global { size: 5, init: &[109, 101, 110, 116], relocs: &[] },
+    Global { size: 6, init: &[101, 109, 101, 110, 116], relocs: &[] },
     // .str.2185
-    Global { size: 4, init: &[105, 111, 110], relocs: &[] },
+    Global { size: 5, init: &[109, 101, 110, 116], relocs: &[] },
     // .str.2186
-    Global { size: 3, init: &[111, 117], relocs: &[] },
+    Global { size: 4, init: &[105, 111, 110], relocs: &[] },
     // .str.2187
-    Global { size: 4, init: &[105, 115, 109], relocs: &[] },
+    Global { size: 3, init: &[111, 117], relocs: &[] },
     // .str.2188
-    Global { size: 10, init: &[102, 116, 115, 53, 118, 111, 99, 97, 98], relocs: &[] },
+    Global { size: 4, init: &[105, 115, 109], relocs: &[] },
     // .str.2189
-    Global { size: 78, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 100, 111, 99, 44, 32, 99, 110, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
+    Global { size: 10, init: &[102, 116, 115, 53, 118, 111, 99, 97, 98], relocs: &[] },
     // .str.2190
-    Global { size: 68, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 110, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
+    Global { size: 78, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 44, 32, 100, 111, 99, 44, 32, 99, 110, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 99, 111, 108, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
     // .str.2191
-    Global { size: 94, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 111, 108, 44, 32, 111, 102, 102, 115, 101, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 111, 108, 44, 32, 111, 102, 102, 115, 101, 116, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
+    Global { size: 68, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 110, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
     // .str.2192
-    Global { size: 33, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 118, 116, 97, 98, 108, 101, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
+    Global { size: 94, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 108, 69, 32, 118, 111, 99, 97, 98, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 111, 108, 44, 32, 111, 102, 102, 115, 101, 116, 44, 32, 80, 82, 73, 77, 65, 82, 89, 32, 75, 69, 89, 40, 116, 101, 114, 109, 44, 32, 100, 111, 99, 44, 32, 99, 111, 108, 44, 32, 111, 102, 102, 115, 101, 116, 41, 41, 32, 87, 73, 84, 72, 79, 85, 84, 32, 82, 79, 87, 73, 68], relocs: &[] },
     // .str.2193
-    Global { size: 4, init: &[99, 111, 108], relocs: &[] },
+    Global { size: 33, init: &[119, 114, 111, 110, 103, 32, 110, 117, 109, 98, 101, 114, 32, 111, 102, 32, 118, 116, 97, 98, 108, 101, 32, 97, 114, 103, 117, 109, 101, 110, 116, 115], relocs: &[] },
     // .str.2194
-    Global { size: 4, init: &[114, 111, 119], relocs: &[] },
+    Global { size: 4, init: &[99, 111, 108], relocs: &[] },
     // .str.2195
-    Global { size: 9, init: &[105, 110, 115, 116, 97, 110, 99, 101], relocs: &[] },
+    Global { size: 4, init: &[114, 111, 119], relocs: &[] },
     // .str.2196
-    Global { size: 34, init: &[102, 116, 115, 53, 118, 111, 99, 97, 98, 58, 32, 117, 110, 107, 110, 111, 119, 110, 32, 116, 97, 98, 108, 101, 32, 116, 121, 112, 101, 58, 32, 37, 81], relocs: &[] },
+    Global { size: 9, init: &[105, 110, 115, 116, 97, 110, 99, 101], relocs: &[] },
     // .str.2197
-    Global { size: 16, init: &[80, 82, 65, 71, 77, 65, 32, 101, 110, 99, 111, 100, 105, 110, 103], relocs: &[] },
+    Global { size: 34, init: &[102, 116, 115, 53, 118, 111, 99, 97, 98, 58, 32, 117, 110, 107, 110, 111, 119, 110, 32, 116, 97, 98, 108, 101, 32, 116, 121, 112, 101, 58, 32, 37, 81], relocs: &[] },
     // .str.2198
-    Global { size: 31, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 100, 101, 102, 105, 110, 105, 116, 105, 111, 110, 32, 102, 111, 114, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 16, init: &[80, 82, 65, 71, 77, 65, 32, 101, 110, 99, 111, 100, 105, 110, 103], relocs: &[] },
     // .str.2199
-    Global { size: 51, init: &[83, 69, 76, 69, 67, 84, 32, 116, 46, 37, 81, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 65, 83, 32, 116, 32, 87, 72, 69, 82, 69, 32, 116, 46, 37, 81, 32, 77, 65, 84, 67, 72, 32, 39, 42, 105, 100, 39], relocs: &[] },
+    Global { size: 31, init: &[114, 101, 99, 117, 114, 115, 105, 118, 101, 32, 100, 101, 102, 105, 110, 105, 116, 105, 111, 110, 32, 102, 111, 114, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.2200
-    Global { size: 26, init: &[110, 111, 32, 115, 117, 99, 104, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
+    Global { size: 51, init: &[83, 69, 76, 69, 67, 84, 32, 116, 46, 37, 81, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 65, 83, 32, 116, 32, 87, 72, 69, 82, 69, 32, 116, 46, 37, 81, 32, 77, 65, 84, 67, 72, 32, 39, 42, 105, 100, 39], relocs: &[] },
     // .str.2201
-    Global { size: 13, init: &[102, 116, 115, 53, 95, 97, 112, 105, 95, 112, 116, 114], relocs: &[] },
+    Global { size: 26, init: &[110, 111, 32, 115, 117, 99, 104, 32, 102, 116, 115, 53, 32, 116, 97, 98, 108, 101, 58, 32, 37, 115, 46, 37, 115], relocs: &[] },
     // .str.2202
-    Global { size: 91, init: &[102, 116, 115, 53, 58, 32, 50, 48, 50, 54, 45, 49, 50, 45, 48, 55, 32, 49, 52, 58, 49, 56, 58, 51, 57, 32, 99, 54, 51, 50, 53, 50, 98, 101, 48, 53, 99, 54, 56, 100, 53, 53, 52, 57, 57, 49, 97, 54, 99, 56, 50, 50, 98, 54, 55, 53, 57, 53, 101, 97, 51, 53, 56, 57, 49, 54, 99, 49, 54, 102, 50, 99, 50, 55, 100, 49, 99, 54, 49, 49, 48, 48, 48, 101, 53, 54, 97, 57, 56, 53], relocs: &[] },
+    Global { size: 13, init: &[102, 116, 115, 53, 95, 97, 112, 105, 95, 112, 116, 114], relocs: &[] },
     // .str.2203
+    Global { size: 91, init: &[102, 116, 115, 53, 58, 32, 50, 48, 50, 54, 45, 49, 50, 45, 48, 55, 32, 49, 52, 58, 49, 56, 58, 51, 57, 32, 99, 54, 51, 50, 53, 50, 98, 101, 48, 53, 99, 54, 56, 100, 53, 53, 52, 57, 57, 49, 97, 54, 99, 56, 50, 50, 98, 54, 55, 53, 57, 53, 101, 97, 51, 53, 56, 57, 49, 54, 99, 49, 54, 102, 50, 99, 50, 55, 100, 49, 99, 54, 49, 49, 48, 48, 48, 101, 53, 54, 97, 57, 56, 53], relocs: &[] },
+    // .str.2204
     Global { size: 72, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 120, 40, 115, 113, 108, 44, 110, 99, 111, 108, 44, 114, 111, 44, 98, 117, 115, 121, 44, 110, 115, 99, 97, 110, 44, 110, 115, 111, 114, 116, 44, 110, 97, 105, 100, 120, 44, 110, 115, 116, 101, 112, 44, 114, 101, 112, 114, 101, 112, 44, 114, 117, 110, 44, 109, 101, 109, 41], relocs: &[] },
     // integerValue.aMult
     Global { size: 144, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 232, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 66, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 202, 154, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 232, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 66, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 202, 154, 59], relocs: &[Reloc { off: 0, to: Target::Global(g::str_265_tu1), add: 0 }, Reloc { off: 16, to: Target::Global(g::str_266_tu1), add: 0 }, Reloc { off: 32, to: Target::Global(g::str_267_tu1), add: 0 }, Reloc { off: 48, to: Target::Global(g::str_268_tu1), add: 0 }, Reloc { off: 64, to: Target::Global(g::str_269_tu1), add: 0 }, Reloc { off: 80, to: Target::Global(g::str_270_tu1), add: 0 }, Reloc { off: 96, to: Target::Global(g::str_271_tu1), add: 0 }, Reloc { off: 112, to: Target::Global(g::str_272_tu1), add: 0 }, Reloc { off: 128, to: Target::Global(g::str_273_tu1), add: 0 }] },

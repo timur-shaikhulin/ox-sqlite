@@ -5,83 +5,6 @@ use crate::crt;
 use crt::{Global, Ptr, Reloc, Target, Va};
 use crt::Record as _;
 
-/// sqlite3.c:116859
-pub fn gatherSelectWindowsSelectCallback(m: &mut Mem, pWalker: impl crt::Bytes, p: Ptr) -> i32 {
-    let v1: Ptr = Walker_u::view(&pWalker.bytes(m, 48)[40..]).pSelect();
-    return if (p == v1) { WRC_Continue } else { WRC_Prune };
-}
-
-/// sqlite3.c:183174
-///
-/// Possibly link window pWin into the list at pSel->pWin (window functions
-/// to be processed as part of SELECT statement pSel). The window is linked
-/// in if either (a) there are no other windows already linked to this
-/// SELECT, or (b) the windows already linked use a compatible window frame.
-pub fn sqlite3WindowLink(m: &mut Mem, pSel: Ptr, pWin: Ptr) {
-    if !pSel.is_null() {
-        let v1: Ptr = m.view::<Select>(pSel).pWin();
-        let v4: bool = if v1.is_null() {
-            true
-        } else {
-            let v2: Ptr = m.view::<Select>(pSel).pWin();
-            let v3: i32 = sqlite3WindowCompare(m, Ptr::NULL, v2, pWin, 0);
-            (0 == v3)
-        };
-        if v4 {
-            let v5: Ptr = m.view::<Select>(pSel).pWin();
-            m.view_mut::<Window>(pWin).set_pNextWin(v5);
-            let v6: Ptr = m.view::<Select>(pSel).pWin();
-            if !v6.is_null() {
-                let v7: Ptr = m.view::<Select>(pSel).pWin();
-                m.view_mut::<Window>(v7).set_ppThis(pWin.add(Window::pNextWin));
-            }
-            m.view_mut::<Select>(pSel).set_pWin(pWin);
-            m.view_mut::<Window>(pWin).set_ppThis(pSel.add(Select::pWin));
-        } else {
-            let v8: Ptr = m.view::<Window>(pWin).pPartition();
-            let v9: Ptr = m.view::<Select>(pSel).pWin();
-            let v10: Ptr = m.view::<Window>(v9).pPartition();
-            let v11: i32 = sqlite3ExprListCompare(m, v8, v10, -1);
-            if v11 != 0 {
-                let v12: u32 = m.view::<Select>(pSel).selFlags();
-                m.view_mut::<Select>(pSel).set_selFlags(v12 | SF_MultiPart);
-            }
-        }
-    }
-}
-
-/// sqlite3.c:89595
-///
-/// Resolve label "x" to be the address of the next instruction to
-/// be inserted.  The parameter "x" must have been obtained from
-/// a prior call to sqlite3VdbeMakeLabel().
-pub fn resizeResolveLabel(m: &mut Mem, mut p: impl crt::Bytes, v: impl crt::Bytes, j: i32) {
-    let v1: i32 = Parse::view(p.bytes(m, 448)).nLabel();
-    let nNewSize: i32 = 25i32.wrapping_sub(v1);
-    let v2: Ptr = Parse::view(p.bytes(m, 448)).db();
-    let v3: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
-    let v4: Ptr = sqlite3DbReallocOrFree(m, v2, v3, (nNewSize as u64).wrapping_mul(size_of::<i32>() as u64));
-    Parse::view_mut(p.bytes_mut(m, 448)).set_aLabel(v4);
-    let v5: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
-    if v5.is_null() {
-        Parse::view_mut(p.bytes_mut(m, 448)).set_nLabelAlloc(0);
-    } else {
-        let v7: bool = if nNewSize >= 100 {
-            let v6: i32 = Parse::view(p.bytes(m, 448)).nLabelAlloc();
-            ((nNewSize / 100) > (v6 / 100))
-        } else {
-            false
-        };
-        if v7 {
-            sqlite3ProgressCheck(m, p.re());
-        }
-        Parse::view_mut(p.bytes_mut(m, 448)).set_nLabelAlloc(nNewSize);
-        let v8: i32 = Vdbe::view(v.bytes(m, 328)).nOp();
-        let v9: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
-        m.st(v9.at(j as i64, 4), v8);
-    }
-}
-
 /// sqlite3.c:38249
 ///
 /// Check for interrupts and invoke progress callback.
@@ -9492,4 +9415,76 @@ pub fn sqlite3RenameExprUnmap(m: &mut Mem, pParse: Ptr, pExpr: Ptr) {
         sqlite3WalkExpr(m, sWalker, pExpr);
         m.view_mut::<Parse>(pParse).set_eParseMode(eMode);
     })
+}
+
+/// sqlite3.c:124042
+///
+/// Walker callback used by sqlite3RenameExprUnmap().
+pub fn renameUnmapExprCb(m: &mut Mem, pWalker: impl crt::Bytes, pExpr: Ptr) -> i32 {
+    let pParse: Ptr = Walker::view(pWalker.bytes(m, 48)).pParse();
+    sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, pExpr);
+    let v2: u32 = m.view::<Expr>(pExpr).flags();
+    if (v2 & ((16777216i32 | 33554432i32) as u32)) == 0 {
+        sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, pExpr.add(Expr::y));
+    }
+    return WRC_Continue;
+}
+
+/// sqlite3.c:124104
+///
+/// Walker callback used by sqlite3RenameExprUnmap().
+pub fn renameUnmapSelectCb(m: &mut Mem, pWalker: Ptr, mut p: impl crt::Bytes) -> i32 {
+    let mut i: i32 = 0;
+    let pParse: Ptr = m.view::<Walker>(pWalker).pParse();
+    let v2: i32 = m.view::<Parse>(pParse).nErr();
+    if v2 != 0 {
+        return WRC_Abort;
+    }
+    let v3: u32 = Select::view(p.bytes(m, 120)).selFlags();
+    if (v3 & ((SF_View | SF_CopyCte) as u32)) != 0 {
+        return WRC_Prune;
+    }
+    let v4: Ptr = Select::view(p.bytes(m, 120)).pEList();
+    if !v4.is_null() {
+        let pList: Ptr = Select::view(p.bytes(m, 120)).pEList();
+        i = 0;
+        'L6: loop {
+            let v7: i32 = m.view::<ExprList>(pList).nExpr();
+            if !(i < v7) { break 'L6; }
+            let v8: Ptr = m.view::<ExprList_item>(pList.add(ExprList::a).at(i as i64, 24)).zEName();
+            let v10: bool = if !v8.is_null() {
+                let v9: u32 = m.view::<ExprList_item_fg>(pList.add(ExprList::a).at(i as i64, 24).add(ExprList_item::fg)).eEName();
+                ((v9 as i32) == ENAME_NAME)
+            } else {
+                false
+            };
+            if v10 {
+                let v11: Ptr = m.view::<ExprList_item>(pList.add(ExprList::a).at(i as i64, 24)).zEName();
+                sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, v11);
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    let v12: Ptr = Select::view(p.bytes(m, 120)).pSrc();
+    if !v12.is_null() {  // Every Select as a SrcList, even if it is empty
+        let pSrc: Ptr = Select::view(p.bytes(m, 120)).pSrc();
+        i = 0;
+        'L14: loop {
+            let v15: i32 = m.view::<SrcList>(pSrc).nSrc();
+            if !(i < v15) { break 'L14; }
+            let v16: Ptr = m.view::<SrcItem>(pSrc.add(SrcList::a).at(i as i64, 72)).zName();
+            sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, v16);
+            let v17: u32 = m.view::<SrcItem_fg>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::fg)).isUsing();
+            if (v17 as i32) == 0 {
+                let v18: Ptr = m.view::<SrcItem_u3>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::u3)).pOn();
+                sqlite3WalkExpr(m, pWalker, v18);
+            } else {
+                let v19: Ptr = m.view::<SrcItem_u3>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::u3)).pUsing();
+                unmapColumnIdlistNames(m, pParse, v19);
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    renameWalkWith(m, pWalker, p.re());
+    return WRC_Continue;
 }

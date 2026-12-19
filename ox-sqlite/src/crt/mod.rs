@@ -26,9 +26,37 @@ use std::fmt as sfmt;
 /// null; each block has its own 4 GiB range, so alignment and the order of
 /// pointers into one block are the C program's. The integer a C program
 /// gets from a pointer is this value.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+///
+/// Order and difference read the offset as a signed 32-bit number, so a
+/// pointer a few bytes before an object is below its start, as in C
+/// (SQLite's `accessPayload` tests `&pBuf[-4] >= pBufStart`; S-PTRORD).
+/// Every object is under 2 GiB (`MAX_OBJECT`), so an offset into one, or
+/// one past its end, is never negative. Pointers into different blocks
+/// order by block, then generation: deterministic, where C leaves it
+/// undefined.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[repr(transparent)]
 pub struct Ptr(pub u64);
+
+/// The largest object crt makes (2 GiB - 1): its offsets, and the one past
+/// its end, are non-negative as signed 32-bit numbers, which `Ptr`'s order
+/// relies on. malloc and realloc of more return null; SQLite asks for at
+/// most `SQLITE_MAX_ALLOCATION_SIZE`, 2,147,483,391 bytes.
+pub const MAX_OBJECT: u64 = 0x7fff_ffff;
+
+impl Ord for Ptr {
+    #[inline(always)]
+    fn cmp(&self, o: &Ptr) -> std::cmp::Ordering {
+        self.ordered().cmp(&o.ordered())
+    }
+}
+
+impl PartialOrd for Ptr {
+    #[inline(always)]
+    fn partial_cmp(&self, o: &Ptr) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(o))
+    }
+}
 
 /// The block number of function pointers: the offset is the function's index.
 const FN_BLOCK: u64 = 0xff_fffe;
@@ -36,8 +64,25 @@ const FN_BLOCK: u64 = 0xff_fffe;
 /// The most blocks a memory has.
 const MAX_BLOCKS: u32 = 0xf0_0000;
 
+/// How many freed heap blocks wait before the oldest is reused (S-STALE).
+/// A block's generation has 8 bits, so a pointer to a freed block is
+/// taken for a live one again after 256 reuses of that block; reusing the
+/// oldest of more than 4,096 freed blocks puts at least 256 x 4,097
+/// (about a million) allocations between a free and the first such
+/// reuse. The cost: up to 4,097 more entries in the block table (32 bytes
+/// each, their data released). Locals (`alloca`) reuse their blocks at
+/// once and keep the 256 limit.
+const QUARANTINE: usize = 4096;
+
 impl Ptr {
     pub const NULL: Ptr = Ptr(0);
+
+    /// The value whose unsigned order is the pointer's: the offset's sign
+    /// bit flipped (block and generation unchanged).
+    #[inline(always)]
+    fn ordered(self) -> u64 {
+        self.0 ^ 0x8000_0000
+    }
 
     #[inline]
     const fn new(block: u32, generation: u8, off: u32) -> Ptr {
@@ -84,7 +129,7 @@ impl Ptr {
     /// parse) and never uses it.
     #[inline]
     pub fn diff(self, q: Ptr) -> i64 {
-        (self.0 as i64).wrapping_sub(q.0 as i64)
+        (self.ordered() as i64).wrapping_sub(q.ordered() as i64)
     }
     /// A function pointer: function `i` of the program's table.
     #[inline]
@@ -473,7 +518,9 @@ pub enum Va {
 pub struct Core {
     id: u64,
     blocks: Vec<Block>,
-    free: Vec<u32>,
+    /// freed heap blocks, oldest first: reused only while more than
+    /// `QUARANTINE` others wait (S-STALE)
+    free: std::collections::VecDeque<u32>,
     /// the frame's locals: their blocks (byte or typed)
     stack: Vec<(u32, u32)>,
     /// dead stack blocks keeping their buffers
@@ -539,7 +586,7 @@ impl Core {
         Core {
             id: 0,
             blocks: Vec::new(),
-            free: Vec::new(),
+            free: std::collections::VecDeque::new(),
             stack: Vec::new(),
             stack_free: Vec::new(),
             globals: Vec::new(),
@@ -557,7 +604,7 @@ impl Core {
         let mut m = Core {
             id: NEXT_CORE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             blocks: vec![Block { data: Vec::new(), generation: 0, live: false, kind: Kind::Global, rtag: TAG_DEAD }],
-            free: Vec::new(),
+            free: std::collections::VecDeque::new(),
             stack: Vec::new(),
             stack_free: Vec::new(),
             globals: Vec::new(),
@@ -613,21 +660,15 @@ impl Core {
 
     #[inline]
     pub(crate) fn try_block(&mut self, n: usize, kind: Kind) -> Ptr {
-        if let Some(i) = self.free.pop() {
-            let b = &mut self.blocks[i as usize];
-            if b.data.try_reserve_exact(n).is_err() {
-                self.free.push(i);
-                return Ptr::NULL;
-            }
-            b.generation = b.generation.wrapping_add(1);
-            b.live = true;
-            b.retag();
-            b.kind = kind;
-            b.data.clear();
-            b.data.resize(n, 0);
-            return Ptr::new(i, b.generation, 0);
+        if n as u64 > MAX_OBJECT {
+            return Ptr::NULL;
         }
         let i = self.blocks.len() as u32;
+        if self.free.len() > QUARANTINE || i >= MAX_BLOCKS {
+            if let Some(i) = self.free.pop_front() {
+                return self.reuse(i, n, kind);
+            }
+        }
         if i >= MAX_BLOCKS {
             return Ptr::NULL;
         }
@@ -638,6 +679,23 @@ impl Core {
         data.resize(n, 0);
         self.blocks.push(Block { data, generation: 0, live: true, kind, rtag: 0 });
         Ptr::new(i, 0, 0)
+    }
+
+    /// Freed block `i` live again, at its next generation.
+    #[inline]
+    fn reuse(&mut self, i: u32, n: usize, kind: Kind) -> Ptr {
+        let b = &mut self.blocks[i as usize];
+        if b.data.try_reserve_exact(n).is_err() {
+            self.free.push_front(i);
+            return Ptr::NULL;
+        }
+        b.generation = b.generation.wrapping_add(1);
+        b.live = true;
+        b.retag();
+        b.kind = kind;
+        b.data.clear();
+        b.data.resize(n, 0);
+        Ptr::new(i, b.generation, 0)
     }
 
     #[inline]
@@ -657,7 +715,7 @@ impl Core {
         b.live = false;
         b.retag();
         b.data = Vec::new();
-        self.free.push(i);
+        self.free.push_back(i);
     }
 
 
@@ -782,7 +840,7 @@ impl Core {
     // ---- the heap
 
     pub fn malloc(&mut self, n: u64) -> Ptr {
-        if n > u32::MAX as u64 {
+        if n > MAX_OBJECT {
             return Ptr::NULL;
         }
         let p = self.try_block(n as usize, Kind::Heap);
@@ -815,7 +873,7 @@ impl Core {
         if p.is_null() {
             return self.malloc(n);
         }
-        if n > u32::MAX as u64 {
+        if n > MAX_OBJECT {
             return Ptr::NULL;
         }
         let b = self.live(p, "realloc");
@@ -841,6 +899,9 @@ impl Core {
     /// call's locals reuse it without allocating.
     #[inline]
     pub fn alloca(&mut self, n: u64) -> Ptr {
+        if n > MAX_OBJECT {
+            panic!("a local of {n} bytes: over crt's object limit of 2 GiB");
+        }
         let p = match self.stack_free.pop() {
             Some(i) => {
                 let b = &mut self.blocks[i as usize];
@@ -1539,6 +1600,63 @@ mod tests {
         assert_eq!(m.ld::<i32>(c_), 0x1a);
         assert_eq!(m.ld::<i32>(d), 63);
         assert_eq!(m.ld::<f32>(e), 1.25f32);
+    }
+
+    /// S-PTRORD: a pointer before an object's start is below it, as in C
+    /// (SQLite's `accessPayload` tests `&pBuf[-4] >= pBufStart`).
+    #[test]
+    fn pointer_order_before_at_and_past_an_object() {
+        let mut m = Core::new(&[]);
+        let p = m.malloc(16);
+        for k in 1..=8i64 {
+            assert!(p.add(-k) < p, "p - {k}");
+            assert!(p.add(-k) < p.add(1 - k));
+            assert_eq!(p.add(-k).diff(p), -k);
+            assert_eq!(p.diff(p.add(-k)), k);
+        }
+        assert!(p >= p && p <= p);
+        assert!(p.add(16) > p && p.add(16) > p.add(15));
+        assert_eq!(p.add(16).diff(p), 16);
+        assert_eq!(p.add(-4).add(4), p);
+        // across blocks: by block, then generation (deterministic)
+        let q = m.malloc(16);
+        assert_eq!(p < q, p.block() < q.block());
+        assert_eq!(p.add(-4) < q, p.block() < q.block());
+        assert!(Ptr::NULL < p && Ptr::NULL < p.add(-4));
+        m.free(q);
+        m.free(p);
+    }
+
+    #[test]
+    fn objects_are_under_2_gib() {
+        let mut m = Core::new(&[]);
+        assert!(m.malloc(MAX_OBJECT + 1).is_null());
+        let p = m.malloc(8);
+        assert!(m.realloc(p, MAX_OBJECT + 1).is_null());
+        m.free(p);
+    }
+
+    /// S-STALE: a freed block is reused only after QUARANTINE others, so a
+    /// stale pointer is caught for at least 256 x (QUARANTINE + 1)
+    /// allocations, and only then can its generation come round again.
+    #[test]
+    fn a_freed_block_waits_before_reuse() {
+        let mut m = Core::new(&[]);
+        let p = m.malloc(8);
+        m.free(p);
+        let mut seen = 0u64;
+        // the 256 x (QUARANTINE + 1)th allocation is the first that can
+        // bring the generation round
+        let n = 256 * (QUARANTINE as u64 + 1) - 1;
+        for k in 0..n {
+            let q = m.malloc(8);
+            assert!(!m.is_live(p), "stale pointer live after {k} allocations");
+            if q.block() == p.block() {
+                seen += 1;
+            }
+            m.free(q);
+        }
+        assert!(seen <= 256, "block reused {seen} times");
     }
 
     #[test]

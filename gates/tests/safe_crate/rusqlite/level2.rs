@@ -140,6 +140,36 @@ fn transactions() -> Result<()> {
     Ok(())
 }
 
+/// S-PTRORD: a blob on overflow pages, read at every offset from a file
+/// (SQLite then reads a whole overflow page straight into the caller's
+/// buffer when `&pBuf[-4] >= pBufStart`: C's pointer order, which crt's
+/// `Ptr` keeps). Before the fix 4 of 4,092 offsets panicked.
+#[test]
+fn blob_read_at_every_offset() -> Result<()> {
+    let dir = std::env::temp_dir().join(format!("ox-sqlite-l2-blobread-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("blob.db3");
+    let data: Vec<u8> = (0..6000u32).map(|i| (i.wrapping_mul(2654435761) >> 24) as u8).collect();
+    {
+        let db = Connection::open(&path)?;
+        db.execute_batch("PRAGMA page_size = 1024; CREATE TABLE b(x BLOB)")?;
+        db.execute("INSERT INTO b VALUES (?1)", [&data])?;
+    }
+    let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let blob = db.blob_open(::ox_rusqlite::MAIN_DB, "b", "x", 1, true)?;
+    assert_eq!(blob.len(), data.len());
+    let mut buf = vec![0u8; 2100];
+    for off in 0..data.len() {
+        let n = blob.read_at(&mut buf, off)?;
+        assert_eq!(&buf[..n], &data[off..off + n], "offset {off}");
+        assert_eq!(n, buf.len().min(data.len() - off));
+    }
+    drop(blob);
+    drop(db);
+    std::fs::remove_dir_all(&dir).unwrap();
+    Ok(())
+}
+
 #[test]
 fn files_and_flags() -> Result<()> {
     let dir = std::env::temp_dir().join(format!("ox-sqlite-level2-{}", std::process::id()));

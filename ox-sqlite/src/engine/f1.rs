@@ -8654,10 +8654,7 @@ pub fn sqlite3_db_config(m: &mut Mem, db: Ptr, op: i32, __va: Ptr) -> i32 {
 /// space for the lookaside memory is obtained from sqlite3_malloc()
 /// or similar.  If pBuf is not NULL then it is sz*cnt bytes of memory
 /// to use for the lookaside memory.
-pub fn setupLookaside(m: &mut Mem, mut db: impl crt::Bytes, pBuf: Ptr, mut sz: i32, mut cnt: i32) -> i32 {
-    let mut pStart: Ptr = Ptr::NULL;
-    let mut nBig: i32 = 0;
-    let mut nSm: i32 = 0;
+pub fn setupLookaside(m: &mut Mem, db: impl crt::Bytes, pBuf: Ptr, sz: i32, cnt: i32) -> i32 {
     // Database connection being configured
     // Memory to use for lookaside.  May be NULL
     // Desired size of each lookaside memory slot
@@ -8666,118 +8663,16 @@ pub fn setupLookaside(m: &mut Mem, mut db: impl crt::Bytes, pBuf: Ptr, mut sz: i
     // Total space set aside for lookaside memory
     // Number of full-size slots
     // Number smaller LOOKASIDE_SMALL-byte slots
-    let v1: i32 = sqlite3LookasideUsed(m, db.re(), Ptr::NULL);
-    if v1 > 0 {
-        return SQLITE_BUSY;
-    }
     // Free any existing lookaside buffer for this handle before
     // ** allocating a new one so we don't have to have space for
     // ** both at the same time.
-    let v2: u8 = Lookaside::view(&db.bytes(m, 880)[456..]).bMalloced();
-    if v2 != 0 {
-        let v3: Ptr = Lookaside::view(&db.bytes(m, 880)[456..]).pStart();
-        sqlite3_free(m, v3);
-    }
     // The size of a lookaside slot after ROUNDDOWN8 needs to be larger
     // ** than a pointer and small enough to fit in a u16.
-    sz &= -8;
-    if sz <= 8 {
-        sz = 0;
-    }
-    if sz > 65528 {
-        sz = 65528;
-    }
     // Count must be at least 1 to be useful, but not so large as to use
     // ** more than 0x7fff0000 total bytes for lookaside.
-    if cnt < 1 {
-        cnt = 0;
-    }
-    let v5: bool = if sz > 0 {
-        let v4: i32 = cnt;
-        (v4 > (2147418112 / sz))
-    } else {
-        false
-    };
-    if v5 {
-        cnt = 2147418112 / sz;
-    }
-    let mut szAlloc: i64 = (sz as i64).wrapping_mul(cnt as i64);
-    if szAlloc == 0 {
-        sz = 0;
-        pStart = Ptr::NULL;
-    } else if pBuf.is_null() {
-        sqlite3BeginBenignMalloc(m);
-        pStart = sqlite3Malloc(m, szAlloc as u64);
-        sqlite3EndBenignMalloc(m);
-        if !pStart.is_null() {
-            let v7: i32 = sqlite3MallocSize(m, pStart);
-            szAlloc = v7 as i64;
-        }
-    } else {
-        pStart = pBuf;
-    }
-    if sz >= LOOKASIDE_SMALL.wrapping_mul(3) {
-        nBig = (szAlloc / ((3i32.wrapping_mul(LOOKASIDE_SMALL)).wrapping_add(sz) as i64)) as i32;
-        nSm = (szAlloc.wrapping_sub((sz as i64).wrapping_mul(nBig as i64)) / (LOOKASIDE_SMALL as i64)) as i32;
-    } else if sz >= LOOKASIDE_SMALL.wrapping_mul(2) {
-        nBig = (szAlloc / (LOOKASIDE_SMALL.wrapping_add(sz) as i64)) as i32;
-        nSm = (szAlloc.wrapping_sub((sz as i64).wrapping_mul(nBig as i64)) / (LOOKASIDE_SMALL as i64)) as i32;
-    } else {
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        if sz > 0 {
-            nBig = (szAlloc / (sz as i64)) as i32;
-            nSm = 0;
-        } else {
-            nSm = 0;
-            nBig = nSm;
-        }
-    }
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pStart(pStart);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pInit(Ptr::NULL);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pFree(Ptr::NULL);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_sz(sz as u16);
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_szTrue(sz as u16);
-    if !pStart.is_null() {
-        let mut i: i32 = 0;
-        let mut p: Ptr = pStart;
-        i = 0;
-        while i < nBig {
-            let v9: Ptr = Lookaside::view(&db.bytes(m, 880)[456..]).pInit();
-            m.view_mut::<LookasideSlot>(p).set_pNext(v9);
-            Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pInit(p);
-            p = p.at(sz as i64, 1);
-            i = i.wrapping_add(1);
-        }
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pSmallInit(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pSmallFree(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pMiddle(p);
-        i = 0;
-        while i < nSm {
-            let v11: Ptr = Lookaside::view(&db.bytes(m, 880)[456..]).pSmallInit();
-            m.view_mut::<LookasideSlot>(p).set_pNext(v11);
-            Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pSmallInit(p);
-            p = p.at(128i64, 1);
-            i = i.wrapping_add(1);
-        }
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pEnd(p);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_bDisable(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_bMalloced((if pBuf.is_null() { 1i32 } else { 0i32 }) as u8);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_nSlot(nBig.wrapping_add(nSm) as u32);
-    } else {
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pStart(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pSmallInit(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pSmallFree(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pMiddle(Ptr::NULL);
-        // SQLITE_OMIT_TWOSIZE_LOOKASIDE
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pEnd(Ptr::NULL);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_bDisable(1);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_sz(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_bMalloced(0);
-        Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_nSlot(0);
-    }
-    let v12: Ptr = Lookaside::view(&db.bytes(m, 880)[456..]).pEnd();
-    Lookaside::view_mut(&mut db.bytes_mut(m, 880)[456..]).set_pTrueEnd(v12);
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
+    // SQLITE_OMIT_TWOSIZE_LOOKASIDE
     // SQLITE_OMIT_LOOKASIDE
     return SQLITE_OK;
 }
@@ -10601,5 +10496,103 @@ pub fn sqlite3_create_collation_v2(m: &mut Mem, db: Ptr, zName: Ptr, enc: i32, p
     rc = sqlite3ApiExit(m, db, rc);
     let v6: Ptr = m.view::<sqlite3>(db).mutex();
     sqlite3_mutex_leave(m, v6);
+    return rc;
+}
+
+/// sqlite3.c:195520
+///
+/// Create a new collating function for database "db".  The name is zName
+/// and the encoding is enc.
+pub fn createCollation(m: &mut Mem, db: Ptr, zName: Ptr, enc: u8, pCtx: Ptr, xCompare: Ptr, xDel: Ptr) -> i32 {
+    m.framed(|m| {
+        // If SQLITE_UTF16 is specified as the encoding type, transform this
+        // ** to one of SQLITE_UTF16LE or SQLITE_UTF16BE using the
+        // ** SQLITE_UTF16NATIVE macro. SQLITE_UTF16 is not used internally.
+        let mut enc2: i32 = enc as i32;
+        if (enc2 == SQLITE_UTF16) || (enc2 == SQLITE_UTF16_ALIGNED) {
+            enc2 = SQLITE_UTF16LE as i32;
+        }
+        if (enc2 < (SQLITE_UTF8 as i32)) || (enc2 > (SQLITE_UTF16BE as i32)) {
+            let v1: i32 = sqlite3MisuseError(m, 195544);
+            return v1;
+        }
+        // Check if this call is removing or replacing an existing collation
+        // ** sequence. If so, and there are active VMs, return busy. If there
+        // ** are no active VMs, invalidate any pre-compiled statements.
+        let mut pColl: Ptr = sqlite3FindCollSeq(m, db, enc2 as u8, zName, 0);
+        let v4: bool = if !pColl.is_null() {
+            let v3: Ptr = m.view::<CollSeq>(pColl).xCmp();
+            (!v3.is_null())
+        } else {
+            false
+        };
+        if v4 {
+            let v5: i32 = m.view::<sqlite3>(db).nVdbeActive();
+            if v5 != 0 {
+                let a6 = m.va(&[]);
+                sqlite3ErrorWithMsg(m, db, SQLITE_BUSY, Ptr::global(g::STR_unable_to_delete_modify_f4e71e), a6);
+                return SQLITE_BUSY;
+            }
+            sqlite3ExpirePreparedStatements(m, db, 0);
+            // If collation sequence pColl was created directly by a call to
+            // ** sqlite3_create_collation, and not generated by synthCollSeq(),
+            // ** then any copies made by synthCollSeq() need to be invalidated.
+            // ** Also, collation destructor - CollSeq.xDel() - function may need
+            // ** to be called.
+            let v7: u8 = m.view::<CollSeq>(pColl).enc();
+            if ((v7 as i32) & (-9)) == enc2 {
+                let mut j: i32 = 0;
+                let aColl: Ptr = sqlite3HashFind(m, db.add(sqlite3::aCollSeq), zName);
+                j = 0;
+                while j < 3 {
+                    let p: Ptr = aColl.at(j as i64, 40);
+                    let v10: u8 = m.view::<CollSeq>(p).enc();
+                    let v11: u8 = m.view::<CollSeq>(pColl).enc();
+                    if (v10 as i32) == (v11 as i32) {
+                        let v12: Ptr = m.view::<CollSeq>(p).xDel();
+                        if !v12.is_null() {
+                            let v13: Ptr = m.view::<CollSeq>(p).xDel();
+                            let v14: Ptr = m.view::<CollSeq>(p).pUser();
+                            call_0(m, v13, v14);
+                        }
+                        m.view_mut::<CollSeq>(p).set_xCmp(Ptr::NULL);
+                    }
+                    j = j.wrapping_add(1);
+                }
+            }
+        }
+        pColl = sqlite3FindCollSeq(m, db, enc2 as u8, zName, 1);
+        if pColl.is_null() {
+            return SQLITE_NOMEM;
+        }
+        m.view_mut::<CollSeq>(pColl).set_xCmp(xCompare);
+        m.view_mut::<CollSeq>(pColl).set_pUser(pCtx);
+        m.view_mut::<CollSeq>(pColl).set_xDel(xDel);
+        m.view_mut::<CollSeq>(pColl).set_enc((enc2 | ((enc as i32) & SQLITE_UTF16_ALIGNED)) as u8);
+        sqlite3Error(m, db, SQLITE_OK);
+        return SQLITE_OK;
+    })
+}
+
+/// sqlite3.c:196465
+///
+/// Register a new collation sequence with the database handle db.
+pub fn sqlite3_create_collation16(m: &mut Mem, db: Ptr, zName: Ptr, enc: i32, pCtx: Ptr, xCompare: Ptr) -> i32 {
+    let mut rc: i32 = SQLITE_OK;
+    let v1: i32 = sqlite3SafetyCheckOk(m, db);
+    if (!(v1 != 0)) || zName.is_null() {
+        let v2: i32 = sqlite3MisuseError(m, 196476);
+        return v2;
+    }
+    let v3: Ptr = m.view::<sqlite3>(db).mutex();
+    sqlite3_mutex_enter(m, v3);
+    let zName8: Ptr = sqlite3Utf16to8(m, db, zName, -1, SQLITE_UTF16LE);
+    if !zName8.is_null() {
+        rc = createCollation(m, db, zName8, enc as u8, pCtx, xCompare, Ptr::NULL);
+        sqlite3DbFree(m, db, zName8);
+    }
+    rc = sqlite3ApiExit(m, db, rc);
+    let v7: Ptr = m.view::<sqlite3>(db).mutex();
+    sqlite3_mutex_leave(m, v7);
     return rc;
 }
