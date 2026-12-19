@@ -1,5 +1,5 @@
 //! SQLite's Level 1 API (`capi`, D30) from the safe translation
-//! (tools/cpp2rs --lib): safe code only, the library owning its memory.
+//! (./oxlift c --lib): safe code only, the library owning its memory.
 //! Each test checks what the functions return, not only that they run
 //! (backlog F-APITEST); text and blobs come back as the library's bytes.
 #![forbid(unsafe_code)]

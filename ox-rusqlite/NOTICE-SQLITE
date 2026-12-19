@@ -1,5 +1,5 @@
 ox-sqlite is a translation of SQLite 3550000 (https://sqlite.org) to Rust
-by cpp2rs, and ox-rusqlite is built on it. SQLite is in the public domain;
+by oxlift, and ox-rusqlite is built on it. SQLite is in the public domain;
 its notice, from sqlite3.h:
 
 /*

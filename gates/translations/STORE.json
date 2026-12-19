@@ -1,9 +1,9 @@
 {
- "cpp2rs": "511e17f570ca53705f3cf2160e64f6f5aa701127",
- "cpp2rs_changes": 0,
- "translator": "89e5bb400a708c5b169a98ae540de5355f83e485",
+ "oxlift": "1bd2fea6fcf6799dfc1470b314396cff3b600db2",
+ "oxlift_changes": 0,
+ "translator": "6392f0c09dc0cb8a6d4a404b2c3045966a0861e0",
  "translator_changes": 0,
- "cir_rust": "fa2e13f074fb3128",
- "inputs": "abb973cfd369ec191e7f9d824947759c",
- "made": "2026-12-19 14:35:10"
+ "cir_rust": "fcc1eaf077a83ff9",
+ "inputs": "bfd3138dbb2cd2cbfbba5f09d267301b",
+ "made": "2026-12-19 20:05:56"
 }

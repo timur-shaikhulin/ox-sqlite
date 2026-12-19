@@ -64,7 +64,7 @@ code, which is fast and well tested but unchecked: a bug or a misuse
 somewhere in the engine can corrupt memory.
 
 This crate is the same SQLite, translated line by line into safe Rust by
-cpp2rs. The engine's memory
+oxlift. The engine's memory
 is a checked object: every read and write is bounds-checked, and an
 access that would be undefined behaviour in C stops with a panic instead.
 There is no `unsafe` code in the crate, the runtime included: files and
