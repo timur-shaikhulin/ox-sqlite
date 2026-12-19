@@ -1,4 +1,4 @@
-//! crt: the runtime of cpp2rs's translations (docs/safe.md). A translated C
+//! crt: the runtime of oxlift's translations (docs/safe.md). A translated C
 //! program keeps every object whose address it uses in its `Mem`, as
 //! checked bytes (one block per allocation, local or global); a C pointer
 //! is a `Ptr` into them, and a record is reached through its generated
@@ -16,7 +16,7 @@ pub mod posix;
 pub mod objects;
 pub use objects::{call_object, call_object_any};
 // (only the programs': the safe crate is made without it, and without these
-// two lines: tools/cpp2rs.py)
+// two lines: lang/c/translate.py)
 pub mod fmt;
 pub mod ops;
 

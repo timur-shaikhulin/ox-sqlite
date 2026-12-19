@@ -4,7 +4,7 @@
 /// Level 1, the API this crate is made over: the crate `ox_sqlite`.
 use ox_sqlite as capi;
 
-// ---- Level 2 (cpp2rs D30): a crate of its own, rusqlite's shape ----------
+// ---- Level 2 (oxlift D30): a crate of its own, rusqlite's shape ----------
 //
 // cir-rust's pattern "an SQL database API in rusqlite's shape"
 // (clang/lib/CIR/Rust/Level2.rs.inc) over Level 1 (`capi`, the engine
@@ -18,39 +18,39 @@ use ox_sqlite as capi;
 
 // The pattern's dependencies (rusqlite's, re-exported: their traits are
 // how its rows are iterated), read by the crate's maker:
-// cpp2rs:dependency fallible-iterator = "0.3"
-// cpp2rs:dependency fallible-streaming-iterator = "0.1"
+// oxlift:dependency fallible-iterator = "0.3"
+// oxlift:dependency fallible-streaming-iterator = "0.1"
 // (its flag sets, L2-FLAGS)
-// cpp2rs:dependency bitflags = "2.6"
+// oxlift:dependency bitflags = "2.6"
 //
 // rusqlite feature aliases, of what the engine always has:
-// cpp2rs:feature backup = []
-// cpp2rs:feature blob = []
-// cpp2rs:feature bundled = ["modern_sqlite"]
-// cpp2rs:feature bundled-full = ["modern-full", "bundled"]
-// cpp2rs:feature cache = []
-// cpp2rs:feature collation = []
-// cpp2rs:feature column_decltype = []
-// cpp2rs:feature column_metadata = []
-// cpp2rs:feature extra_check = []
-// cpp2rs:feature functions = []
-// cpp2rs:feature hooks = ["wal"]
-// cpp2rs:feature limits = []
-// cpp2rs:feature modern-full = ["backup", "blob", "modern_sqlite", "chrono", "collation", "column_metadata", "column_decltype", "csvtab", "extra_check", "functions", "hooks", "i128_blob", "jiff", "limits", "serde_json", "serialize", "time", "trace", "url", "uuid", "vtab", "wal", "window", "array", "series", "unlock_notify", "fallible_uint"]
-// cpp2rs:feature modern_sqlite = []
-// cpp2rs:feature preupdate_hook = ["hooks"]
-// cpp2rs:feature serialize = []
-// cpp2rs:feature session = ["hooks"]
-// cpp2rs:feature trace = []
-// cpp2rs:feature vtab = []
-// cpp2rs:feature wal = []
-// cpp2rs:feature window = ["functions"]
+// oxlift:feature backup = []
+// oxlift:feature blob = []
+// oxlift:feature bundled = ["modern_sqlite"]
+// oxlift:feature bundled-full = ["modern-full", "bundled"]
+// oxlift:feature cache = []
+// oxlift:feature collation = []
+// oxlift:feature column_decltype = []
+// oxlift:feature column_metadata = []
+// oxlift:feature extra_check = []
+// oxlift:feature functions = []
+// oxlift:feature hooks = ["wal"]
+// oxlift:feature limits = []
+// oxlift:feature modern-full = ["backup", "blob", "modern_sqlite", "chrono", "collation", "column_metadata", "column_decltype", "csvtab", "extra_check", "functions", "hooks", "i128_blob", "jiff", "limits", "serde_json", "serialize", "time", "trace", "url", "uuid", "vtab", "wal", "window", "array", "series", "unlock_notify", "fallible_uint"]
+// oxlift:feature modern_sqlite = []
+// oxlift:feature preupdate_hook = ["hooks"]
+// oxlift:feature serialize = []
+// oxlift:feature session = ["hooks"]
+// oxlift:feature trace = []
+// oxlift:feature vtab = []
+// oxlift:feature wal = []
+// oxlift:feature window = ["functions"]
 // (L2-FULL) rusqlite's `array` table and its unlock-notify wait
-// cpp2rs:feature array = ["vtab"]
-// cpp2rs:feature series = ["vtab"]
+// oxlift:feature array = ["vtab"]
+// oxlift:feature series = ["vtab"]
 // (L2-REST) accepted: u64, usize and their NonZero convert always (fallibly)
-// cpp2rs:feature fallible_uint = []
-// cpp2rs:feature unlock_notify = []
+// oxlift:feature fallible_uint = []
+// oxlift:feature unlock_notify = []
 pub use fallible_iterator;
 pub use fallible_streaming_iterator;
 use fallible_iterator::FallibleIterator;
@@ -2503,7 +2503,7 @@ pub mod types {
     }
     non_zero_fallible!(std::num::NonZeroU64, u64; std::num::NonZeroUsize, usize);
 
-    // cpp2rs:feature i128_blob = []
+    // oxlift:feature i128_blob = []
     #[cfg(feature = "i128_blob")]
     mod i128_blob {
         use super::*;
@@ -2533,7 +2533,7 @@ pub mod types {
         non_zero!(std::num::NonZeroI128, i128);
     }
 
-    // cpp2rs:dependency uuid = { version = "1.28", optional = true }
+    // oxlift:dependency uuid = { version = "1.28", optional = true }
     #[cfg(feature = "uuid")]
     mod uuid_conv {
         use super::*;
@@ -2560,7 +2560,7 @@ pub mod types {
         }
     }
 
-    // cpp2rs:dependency url = { version = "2.1", optional = true }
+    // oxlift:dependency url = { version = "2.1", optional = true }
     #[cfg(feature = "url")]
     mod url_conv {
         use super::*;
@@ -2583,7 +2583,7 @@ pub mod types {
         }
     }
 
-    // cpp2rs:dependency serde_json = { version = "1.0", optional = true }
+    // oxlift:dependency serde_json = { version = "1.0", optional = true }
     #[cfg(feature = "serde_json")]
     mod serde_json_conv {
         use super::*;
@@ -2615,7 +2615,7 @@ pub mod types {
         }
     }
 
-    // cpp2rs:dependency chrono = { version = "0.4.42", optional = true, default-features = false, features = ["clock"] }
+    // oxlift:dependency chrono = { version = "0.4.42", optional = true, default-features = false, features = ["clock"] }
     #[cfg(feature = "chrono")]
     mod chrono_conv {
         use super::*;
@@ -2706,7 +2706,7 @@ pub mod types {
         }
     }
 
-    // cpp2rs:dependency time = { version = "0.3.47", optional = true, features = ["formatting", "macros", "parsing"] }
+    // oxlift:dependency time = { version = "0.3.47", optional = true, features = ["formatting", "macros", "parsing"] }
     #[cfg(feature = "time")]
     mod time_conv {
         use super::*;
@@ -2810,7 +2810,7 @@ pub mod types {
     }
 
     // (the engine depends on jiff too, for local time: crt's, D47)
-    // cpp2rs:dependency jiff = { version = "0.2", optional = true, default-features = false, features = ["std"] }
+    // oxlift:dependency jiff = { version = "0.2", optional = true, default-features = false, features = ["std"] }
     #[cfg(feature = "jiff")]
     mod jiff_conv {
         use super::*;
@@ -3225,7 +3225,7 @@ pub fn version_number() -> i32 {
 
 // ---- connections
 
-/// A library instance and the connections that use it (cpp2rs D46). An
+/// A library instance and the connections that use it (oxlift D46). An
 /// instance locks a file as a process does, and the safe engine keeps a
 /// database file to one process (its `unix-excl` VFS, D40), so all the
 /// connections of this process to one database file use one instance,
@@ -3636,7 +3636,7 @@ impl Connection {
     /// library answers that it would wait for a lock (its busy handler
     /// records that and answers at once): the wait is here, with the
     /// instance free, so the connection of the same file that holds the
-    /// lock can go on (cpp2rs D46). An answer the library gives without
+    /// lock can go on (oxlift D46). An answer the library gives without
     /// asking to wait (a deadlock it sees) is returned as it is.
     fn retrying(&self, mut call: impl FnMut(&mut LibraryGuard<'_>) -> i32) -> i32 {
         use std::sync::atomic::Ordering;
@@ -9922,8 +9922,8 @@ pub mod vtab {
     }
 
     /// CSV files as virtual tables (rusqlite's `csvtab`).
-    // cpp2rs:dependency csv = { version = "1.1", optional = true }
-    // cpp2rs:feature csvtab = ["dep:csv", "vtab"]
+    // oxlift:dependency csv = { version = "1.1", optional = true }
+    // oxlift:feature csvtab = ["dep:csv", "vtab"]
     #[cfg(feature = "csvtab")]
     pub mod csvtab {
         use super::*;

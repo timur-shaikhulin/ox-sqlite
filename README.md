@@ -87,15 +87,15 @@ For SQLite's own API in safe Rust, see [ox-sqlite](ox-sqlite).
 ## How this repository is made
 
 Nothing here is written by hand. Every file, this README included, is
-produced by cpp2rs, a
+produced by oxlift, a
 translator from C to Rust, from SQLite's released source. The repository
 changes only when SQLite or the translator changes, and each commit names
 the versions it was made from. Even [CHANGELOG.md](CHANGELOG.md) is
-computed, by comparing each version with the one before. cpp2rs's source is not public yet. To
+computed, by comparing each version with the one before. oxlift's source is not public yet. To
 report a problem, open an issue in [this repository](https://github.com/timur-shaikhulin/ox-sqlite/issues); its fix
-is made in cpp2rs and reaches this repository with the next regeneration.
+is made in oxlift and reaches this repository with the next regeneration.
 
-Every test that cpp2rs runs on these crates can be run from this
+Every test that oxlift runs on these crates can be run from this
 repository alone, without the translator: [gates/](gates) holds the
 gates, the translations they check and their data, and CI runs all of
 them on every change.
@@ -105,8 +105,8 @@ This version was made from:
 | Input | Version |
 | --- | --- |
 | SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| cpp2rs | `511e17f570ca53705f3cf2160e64f6f5aa701127` |
-| the translator (cpp2rs's LLVM branch) | `89e5bb400a708c5b169a98ae540de5355f83e485`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
+| oxlift | `0cde01fc110e5e952e8df2ae007e8d4b8a597452` |
+| the translator (oxlift's LLVM branch) | `6392f0c09dc0cb8a6d4a404b2c3045966a0861e0`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
 | rustc | 1.100.0 |
 
 ## What is where

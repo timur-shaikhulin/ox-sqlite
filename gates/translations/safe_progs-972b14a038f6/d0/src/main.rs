@@ -256373,7 +256373,7 @@ pub fn shellReset(m: &mut Mem, mut pRc: impl crt::Place<i32>, pStmt: Ptr) {
 /// utf8_main            On Windows
 /// fiddle_main          In Fiddle
 /// sqlite3_shell        Other projects that use shell.c as a subroutine
-pub fn cpp2rs_shell_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
+pub fn oxlift_shell_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
     m.framed(|m| {
         let data = m.alloca(5680);
         let zLine = m.alloca(100);
@@ -256478,7 +256478,7 @@ pub fn cpp2rs_shell_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
                     };
                     if v25 {
                     } else {
-                        crt::c::__assert_fail(m, Ptr::global(g::str_80_tu1), Ptr::global(g::str_58_tu1), 41199, Ptr::global(g::PRETTY_FUNCTION___cpp2rs_shell_main));
+                        crt::c::__assert_fail(m, Ptr::global(g::str_80_tu1), Ptr::global(g::str_58_tu1), 41199, Ptr::global(g::PRETTY_FUNCTION___oxlift_shell_main));
                     }
                     let v26: Ptr = m.ld(argv.at(0i64, 8));
                     m.st(Ptr::global(g::Argv0), v26);
@@ -256625,7 +256625,7 @@ pub fn cpp2rs_shell_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
                                                                 let v71: i32 = m.ld(val);
                                                                 if v71 == 0 {
                                                                 } else {
-                                                                    crt::c::__assert_fail(m, Ptr::global(g::str_94_tu1), Ptr::global(g::str_58_tu1), 41280, Ptr::global(g::PRETTY_FUNCTION___cpp2rs_shell_main));
+                                                                    crt::c::__assert_fail(m, Ptr::global(g::str_94_tu1), Ptr::global(g::str_58_tu1), 41280, Ptr::global(g::PRETTY_FUNCTION___oxlift_shell_main));
                                                                 }
                                                             } else {
                                                                 let v72: i32 = cli_strcmp(m, z, Ptr::global(g::str_95_tu1));
@@ -299780,7 +299780,7 @@ pub fn testset_parsenumber(m: &mut Mem) {
 }
 
 /// speedtest1.c:3022
-pub fn cpp2rs_speedtest1_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
+pub fn oxlift_speedtest1_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
     m.framed(|m| {
         let mut iCur: i32 = 0;
         let mut iHi: i32 = 0;
@@ -300509,7 +300509,7 @@ pub fn cpp2rs_speedtest1_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
         }
         let v250: i32 = crt::c::strcmp(m, zTSet, Ptr::global(g::str_277_tu2));
         if v250 == 0 {
-            zTSet = Ptr::global(g::cpp2rs_speedtest1_main_zMix1Tests);
+            zTSet = Ptr::global(g::oxlift_speedtest1_main_zMix1Tests);
         }
         'L251: loop {
             let zThisTest: Ptr = zTSet;
@@ -301399,7 +301399,7 @@ pub fn sqllogictestRegisterEngine(m: &mut Mem, p: Ptr) {
 ///
 /// This is the main routine.  This routine runs first.  It processes
 /// command-line arguments then runs the test.
-pub fn cpp2rs_sqllogictest_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
+pub fn oxlift_sqllogictest_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
     m.framed(|m| {
         let zDbEngine = m.alloca(8);
         let pConn = m.alloca(8);
@@ -303163,7 +303163,7 @@ pub fn c_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
             false
         };
         if v7 {
-            let v8: i32 = cpp2rs_shell_main(m, argc, argv);
+            let v8: i32 = oxlift_shell_main(m, argc, argv);
             return v8;
         }
         let v10: bool = if k == 10 {
@@ -303173,7 +303173,7 @@ pub fn c_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
             false
         };
         if v10 {
-            let v11: i32 = cpp2rs_speedtest1_main(m, argc, argv);
+            let v11: i32 = oxlift_speedtest1_main(m, argc, argv);
             return v11;
         }
         let v13: bool = if k == 12 {
@@ -303183,7 +303183,7 @@ pub fn c_main(m: &mut Mem, argc: i32, argv: Ptr) -> i32 {
             false
         };
         if v13 {
-            let v14: i32 = cpp2rs_sqllogictest_main(m, argc, argv);
+            let v14: i32 = oxlift_sqllogictest_main(m, argc, argv);
             return v14;
         }
         let v15: Ptr = m.ld(crt::c::var(m, "stderr"));
@@ -307652,7 +307652,7 @@ pub mod g {
     pub const str_78_tu1: u32 = 2597;
     pub const str_79_tu1: u32 = 2598;
     pub const str_80_tu1: u32 = 2599;
-    pub const PRETTY_FUNCTION___cpp2rs_shell_main: u32 = 2600;
+    pub const PRETTY_FUNCTION___oxlift_shell_main: u32 = 2600;
     pub const Argv0: u32 = 2601;
     pub const str_81_tu1: u32 = 2602;
     pub const str_82_tu1: u32 = 2603;
@@ -310037,7 +310037,7 @@ pub mod g {
     pub const STR_s_s_109923: u32 = 4982;
     pub const displayLinuxIoStats_aTrans_tu2: u32 = 4983;
     pub const integerValue_aMult_tu2: u32 = 4984;
-    pub const cpp2rs_speedtest1_main_zMix1Tests: u32 = 4985;
+    pub const oxlift_speedtest1_main_zMix1Tests: u32 = 4985;
     pub const testset_orm_zType: u32 = 4986;
     pub const testset_cte_azPuzzle: u32 = 4987;
     pub const speedtest1_numbername_tens: u32 = 4988;
@@ -357414,8 +357414,8 @@ pub static GLOBALS: [Global; 5537] = [
     Global { size: 49, init: &[83, 81, 76, 105, 116, 101, 32, 104, 101, 97, 100, 101, 114, 32, 97, 110, 100, 32, 115, 111, 117, 114, 99, 101, 32, 118, 101, 114, 115, 105, 111, 110, 32, 109, 105, 115, 109, 97, 116, 99, 104, 10, 37, 115, 10, 37, 115, 10], relocs: &[] },
     // .str.80_tu1
     Global { size: 27, init: &[97, 114, 103, 99, 62, 61, 49, 32, 38, 38, 32, 97, 114, 103, 118, 32, 38, 38, 32, 97, 114, 103, 118, 91, 48, 93], relocs: &[] },
-    // __PRETTY_FUNCTION__.cpp2rs_shell_main
-    Global { size: 36, init: &[105, 110, 116, 32, 99, 112, 112, 50, 114, 115, 95, 115, 104, 101, 108, 108, 95, 109, 97, 105, 110, 40, 105, 110, 116, 44, 32, 99, 104, 97, 114, 32, 42, 42, 41], relocs: &[] },
+    // __PRETTY_FUNCTION__.oxlift_shell_main
+    Global { size: 36, init: &[105, 110, 116, 32, 111, 120, 108, 105, 102, 116, 95, 115, 104, 101, 108, 108, 95, 109, 97, 105, 110, 40, 105, 110, 116, 44, 32, 99, 104, 97, 114, 32, 42, 42, 41], relocs: &[] },
     // Argv0
     Global { size: 8, init: &[], relocs: &[] },
     // .str.81_tu1
@@ -362184,7 +362184,7 @@ pub static GLOBALS: [Global; 5537] = [
     Global { size: 112, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(g::str_431_tu2), add: 0 }, Reloc { off: 8, to: Target::Global(g::str_432_tu2), add: 0 }, Reloc { off: 16, to: Target::Global(g::str_433_tu2), add: 0 }, Reloc { off: 24, to: Target::Global(g::str_434_tu2), add: 0 }, Reloc { off: 32, to: Target::Global(g::str_435_tu2), add: 0 }, Reloc { off: 40, to: Target::Global(g::str_436_tu2), add: 0 }, Reloc { off: 48, to: Target::Global(g::str_437_tu2), add: 0 }, Reloc { off: 56, to: Target::Global(g::str_438_tu2), add: 0 }, Reloc { off: 64, to: Target::Global(g::str_439_tu2), add: 0 }, Reloc { off: 72, to: Target::Global(g::str_440_tu2), add: 0 }, Reloc { off: 80, to: Target::Global(g::str_441_tu2), add: 0 }, Reloc { off: 88, to: Target::Global(g::str_442_tu2), add: 0 }, Reloc { off: 96, to: Target::Global(g::str_443_tu2), add: 0 }, Reloc { off: 104, to: Target::Global(g::str_444_tu2), add: 0 }] },
     // integerValue.aMult_tu2
     Global { size: 144, init: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 232, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 66, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 202, 154, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 232, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 66, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 202, 154, 59], relocs: &[Reloc { off: 0, to: Target::Global(g::str_406_tu2), add: 0 }, Reloc { off: 16, to: Target::Global(g::str_407_tu2), add: 0 }, Reloc { off: 32, to: Target::Global(g::str_408_tu2), add: 0 }, Reloc { off: 48, to: Target::Global(g::str_409_tu2), add: 0 }, Reloc { off: 64, to: Target::Global(g::str_410_tu2), add: 0 }, Reloc { off: 80, to: Target::Global(g::str_411_tu2), add: 0 }, Reloc { off: 96, to: Target::Global(g::str_412_tu2), add: 0 }, Reloc { off: 112, to: Target::Global(g::str_413_tu2), add: 0 }, Reloc { off: 128, to: Target::Global(g::str_414_tu2), add: 0 }] },
-    // cpp2rs_speedtest1_main.zMix1Tests
+    // oxlift_speedtest1_main.zMix1Tests
     Global { size: 70, init: &[109, 97, 105, 110, 44, 111, 114, 109, 47, 50, 53, 44, 99, 116, 101, 47, 50, 48, 44, 106, 115, 111, 110, 44, 102, 112, 47, 51, 44, 112, 97, 114, 115, 101, 110, 117, 109, 98, 101, 114, 47, 50, 53, 44, 111, 114, 105, 110, 100, 101, 120, 44, 114, 116, 114, 101, 101, 47, 49, 48, 44, 115, 116, 97, 114, 44, 97, 112, 112], relocs: &[] },
     // testset_orm.zType
     Global { size: 120, init: &[73, 66, 66, 73, 73, 73, 84, 73, 86, 86, 73, 84, 66, 84, 66, 70, 66, 70, 73, 84, 84, 70, 66, 84, 66, 86, 66, 86, 73, 70, 84, 66, 66, 70, 73, 84, 70, 70, 86, 66, 73, 70, 73, 86, 66, 86, 86, 86, 66, 84, 86, 84, 73, 66, 66, 70, 70, 73, 86, 73, 66, 84, 66, 84, 86, 84, 84, 70, 84, 86, 84, 86, 70, 70, 73, 73, 84, 73, 70, 66, 73, 84, 70, 84, 84, 70, 70, 70, 86, 66, 73, 73, 66, 84, 84, 73, 84, 70, 84, 70, 70, 86, 86, 86, 70, 73, 73, 73, 84, 86, 66, 66, 86, 70, 70, 84, 86, 86, 66], relocs: &[] },
@@ -363111,7 +363111,7 @@ pub static GLOBALS: [Global; 5537] = [
     // .str.1_tu3
     Global { size: 24, init: &[111, 117, 116, 32, 111, 102, 32, 109, 101, 109, 111, 114, 121, 32, 97, 116, 32, 37, 115, 58, 37, 100, 10], relocs: &[] },
     // .str.2_tu3
-    Global { size: 75, init: &[47, 99, 112, 112, 50, 114, 115, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 49, 57, 45, 49, 52, 51, 53, 49, 48, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 113, 108, 108, 111, 103, 105, 99, 116, 101, 115, 116, 46, 99], relocs: &[] },
+    Global { size: 75, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 49, 57, 45, 49, 57, 48, 55, 49, 54, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 113, 108, 108, 111, 103, 105, 99, 116, 101, 115, 116, 46, 99], relocs: &[] },
     // .str.3_tu3
     Global { size: 36, init: &[37, 115, 58, 32, 78, 111, 32, 114, 101, 103, 105, 115, 116, 101, 114, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 101, 110, 103, 105, 110, 101, 115, 10], relocs: &[] },
     // .str.4_tu3
@@ -363257,7 +363257,7 @@ pub static GLOBALS: [Global; 5537] = [
     // .str.73_tu3
     Global { size: 3, init: &[37, 115], relocs: &[] },
     // .str.74_tu3
-    Global { size: 73, init: &[47, 99, 112, 112, 50, 114, 115, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 49, 57, 45, 49, 52, 51, 53, 49, 48, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 108, 116, 95, 115, 113, 108, 105, 116, 101, 46, 99], relocs: &[] },
+    Global { size: 73, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 49, 57, 45, 49, 57, 48, 55, 49, 54, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 108, 116, 95, 115, 113, 108, 105, 116, 101, 46, 99], relocs: &[] },
     // .str.75_tu3
     Global { size: 36, init: &[109, 101, 109, 111, 114, 121, 32, 108, 101, 97, 107, 32, 97, 102, 116, 101, 114, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110, 32, 99, 108, 111, 115, 101, 10], relocs: &[] },
     // .str.76_tu3

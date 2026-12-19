@@ -88,7 +88,7 @@ fn library_wide() {
     l.sqlite3_free(q);
     // (sqlite3_get_table's result is copied out and freed: nothing to free)
     l.sqlite3_free_table(None);
-    // SQLITE_ENABLE_MEMORY_MANAGEMENT is not set in sqlite.options (R-34391-24921: returns 0)
+    // SQLITE_ENABLE_MEMORY_MANAGEMENT is not set in libs/sqlite/options (R-34391-24921: returns 0)
     assert_eq!(l.sqlite3_release_memory(1 << 20), 0);
     // heap limits: a negative argument reads
     assert_eq!(l.sqlite3_soft_heap_limit64(-1), 0);

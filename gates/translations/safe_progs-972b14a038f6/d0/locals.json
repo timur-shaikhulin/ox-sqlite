@@ -1124,143 +1124,20 @@
   },
   {
    "id": 149,
-   "function": "cpp2rs_shell_main",
-   "local": "data",
-   "bytes": 5680,
-   "verdict": "memory",
-   "why": "a member's address does more than load and store"
-  },
-  {
-   "id": 150,
-   "function": "cpp2rs_shell_main",
-   "local": "zLine",
-   "bytes": 100,
-   "verdict": "memory",
-   "why": "an array"
-  },
-  {
-   "id": 151,
-   "function": "cpp2rs_shell_main",
-   "local": "val",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a variadic argument"
-  },
-  {
-   "id": 152,
-   "function": "cpp2rs_shell_main",
-   "local": "szHdr",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a variadic argument"
-  },
-  {
-   "id": 153,
-   "function": "cpp2rs_shell_main",
-   "local": "nErr",
-   "bytes": 4,
-   "verdict": "rust"
-  },
-  {
-   "id": 154,
-   "function": "cpp2rs_shell_main",
-   "local": "nTest",
-   "bytes": 4,
-   "verdict": "rust"
-  },
-  {
-   "id": 155,
-   "function": "cpp2rs_shell_main",
-   "local": "db",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 156,
-   "function": "cpp2rs_shell_main",
-   "local": "zErr",
-   "bytes": 8,
-   "verdict": "rust"
-  },
-  {
-   "id": 157,
-   "function": "cpp2rs_speedtest1_main",
-   "local": "iCur",
-   "bytes": 4,
-   "verdict": "rust"
-  },
-  {
-   "id": 158,
-   "function": "cpp2rs_speedtest1_main",
-   "local": "iHi",
-   "bytes": 4,
-   "verdict": "rust"
-  },
-  {
-   "id": 159,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "zDbEngine",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed through a function pointer"
-  },
-  {
-   "id": 160,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "pConn",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed through a function pointer"
-  },
-  {
-   "id": 161,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "nResult",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "passed through a function pointer"
-  },
-  {
-   "id": 162,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "azResult",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed through a function pointer"
-  },
-  {
-   "id": 163,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "sScript",
-   "bytes": 848,
-   "verdict": "memory",
-   "why": "a member's address does more than load and store"
-  },
-  {
-   "id": 164,
-   "function": "cpp2rs_sqllogictest_main",
-   "local": "zHash",
-   "bytes": 100,
-   "verdict": "memory",
-   "why": "an array"
-  },
-  {
-   "id": 165,
    "function": "createSelftestTable",
    "local": "zErrMsg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 166,
+   "id": 150,
    "function": "createTableStmt",
    "local": "k",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 167,
+   "id": 151,
    "function": "ctxErrorMsg",
    "local": "ap",
    "bytes": 24,
@@ -1268,7 +1145,7 @@
    "why": "an array"
   },
   {
-   "id": 168,
+   "id": 152,
    "function": "databaseIsUnmoved",
    "local": "bHasMoved",
    "bytes": 4,
@@ -1276,14 +1153,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 169,
+   "id": 153,
    "function": "dateFunc",
    "local": "x",
    "bytes": 48,
    "verdict": "rust"
   },
   {
-   "id": 170,
+   "id": 154,
    "function": "dateFunc",
    "local": "zBuf",
    "bytes": 16,
@@ -1291,14 +1168,14 @@
    "why": "an array"
   },
   {
-   "id": 171,
+   "id": 155,
    "function": "datetimeFunc",
    "local": "x",
    "bytes": 48,
    "verdict": "rust"
   },
   {
-   "id": 172,
+   "id": 156,
    "function": "datetimeFunc",
    "local": "zBuf",
    "bytes": 32,
@@ -1306,14 +1183,14 @@
    "why": "an array"
   },
   {
-   "id": 173,
+   "id": 157,
    "function": "daysAfterJan01",
    "local": "jan01",
    "bytes": 48,
    "verdict": "rust"
   },
   {
-   "id": 174,
+   "id": 158,
    "function": "db_int",
    "local": "pStmt",
    "bytes": 8,
@@ -1321,7 +1198,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 175,
+   "id": 159,
    "function": "db_int",
    "local": "ap",
    "bytes": 24,
@@ -1329,14 +1206,14 @@
    "why": "an array"
   },
   {
-   "id": 176,
+   "id": 160,
    "function": "dbdataColumn",
    "local": "iType",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 177,
+   "id": 161,
    "function": "dbdataDbsize",
    "local": "pStmt",
    "bytes": 8,
@@ -1344,77 +1221,77 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 178,
+   "id": 162,
    "function": "dbdataGetEncoding",
    "local": "nPg1",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 179,
+   "id": 163,
    "function": "dbdataGetEncoding",
    "local": "aPg1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 180,
+   "id": 164,
    "function": "dbdataGetVarintU32",
    "local": "val",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 181,
+   "id": 165,
    "function": "dbdataNext",
    "local": "nPayload",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 182,
+   "id": 166,
    "function": "dbdataNext",
    "local": "nHdr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 183,
+   "id": 167,
    "function": "dbdataNext",
    "local": "aOvfl",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 184,
+   "id": 168,
    "function": "dbdataNext",
    "local": "nOvfl",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 185,
+   "id": 169,
    "function": "dbdataNext",
    "local": "iType",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 186,
+   "id": 170,
    "function": "dbdataValue",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 187,
+   "id": 171,
    "function": "dbdataValue",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 188,
+   "id": 172,
    "function": "dbpageColumn",
    "local": "pDbPage",
    "bytes": 8,
@@ -1422,7 +1299,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 189,
+   "id": 173,
    "function": "dbpageUpdate",
    "local": "pDbPage",
    "bytes": 8,
@@ -1430,21 +1307,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 190,
+   "id": 174,
    "function": "decimalFromDouble",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 191,
+   "id": 175,
    "function": "decimalFromDouble",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 192,
+   "id": 176,
    "function": "decimalFromDouble",
    "local": "zNum",
    "bytes": 100,
@@ -1452,35 +1329,35 @@
    "why": "an array"
   },
   {
-   "id": 193,
+   "id": 177,
    "function": "decimalFunc",
    "local": "N",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 194,
+   "id": 178,
    "function": "decimalPow2Func",
    "local": "N",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 195,
+   "id": 179,
    "function": "decimal_new",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 196,
+   "id": 180,
    "function": "decimal_new",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 197,
+   "id": 181,
    "function": "decimal_result_sci",
    "local": "zero",
    "bytes": 1,
@@ -1488,7 +1365,7 @@
    "why": "its address is stored"
   },
   {
-   "id": 198,
+   "id": 182,
    "function": "deduceDatabaseType",
    "local": "zBuf",
    "bytes": 100,
@@ -1496,7 +1373,7 @@
    "why": "an array"
   },
   {
-   "id": 199,
+   "id": 183,
    "function": "detachFunc",
    "local": "zErr",
    "bytes": 128,
@@ -1504,7 +1381,7 @@
    "why": "an array"
   },
   {
-   "id": 200,
+   "id": 184,
    "function": "disable_debug_trace_modes",
    "local": "zero",
    "bytes": 4,
@@ -1512,7 +1389,7 @@
    "why": "a variadic argument"
   },
   {
-   "id": 201,
+   "id": 185,
    "function": "diskusedError",
    "local": "ap",
    "bytes": 24,
@@ -1520,7 +1397,7 @@
    "why": "an array"
   },
   {
-   "id": 202,
+   "id": 186,
    "function": "diskusedFunc",
    "local": "ii",
    "bytes": 8,
@@ -1528,7 +1405,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 203,
+   "id": 187,
    "function": "diskusedFunc",
    "local": "pgsz",
    "bytes": 8,
@@ -1536,7 +1413,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 204,
+   "id": 188,
    "function": "diskusedFunc",
    "local": "nPage",
    "bytes": 8,
@@ -1544,7 +1421,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 205,
+   "id": 189,
    "function": "diskusedFunc",
    "local": "nPageInUse",
    "bytes": 8,
@@ -1552,7 +1429,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 206,
+   "id": 190,
    "function": "diskusedFunc",
    "local": "nFreeList",
    "bytes": 8,
@@ -1560,7 +1437,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 207,
+   "id": 191,
    "function": "diskusedFunc",
    "local": "nIndex",
    "bytes": 8,
@@ -1568,7 +1445,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 208,
+   "id": 192,
    "function": "diskusedFunc",
    "local": "nWORowid",
    "bytes": 8,
@@ -1576,7 +1453,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 209,
+   "id": 193,
    "function": "diskusedFunc",
    "local": "s",
    "bytes": 40,
@@ -1584,7 +1461,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 210,
+   "id": 194,
    "function": "diskusedFunc",
    "local": "r",
    "bytes": 16,
@@ -1592,7 +1469,7 @@
    "why": "an array"
   },
   {
-   "id": 211,
+   "id": 195,
    "function": "diskusedLine",
    "local": "ap",
    "bytes": 24,
@@ -1600,7 +1477,7 @@
    "why": "an array"
   },
   {
-   "id": 212,
+   "id": 196,
    "function": "diskusedPercent",
    "local": "zNum",
    "bytes": 100,
@@ -1608,7 +1485,7 @@
    "why": "an array"
   },
   {
-   "id": 213,
+   "id": 197,
    "function": "diskusedPrepare",
    "local": "ap",
    "bytes": 24,
@@ -1616,7 +1493,7 @@
    "why": "an array"
   },
   {
-   "id": 214,
+   "id": 198,
    "function": "diskusedSql",
    "local": "ap",
    "bytes": 24,
@@ -1624,7 +1501,7 @@
    "why": "an array"
   },
   {
-   "id": 215,
+   "id": 199,
    "function": "diskusedSqlInt",
    "local": "ap",
    "bytes": 24,
@@ -1632,7 +1509,7 @@
    "why": "an array"
   },
   {
-   "id": 216,
+   "id": 200,
    "function": "diskusedTitle",
    "local": "ap",
    "bytes": 24,
@@ -1640,7 +1517,7 @@
    "why": "an array"
   },
   {
-   "id": 217,
+   "id": 201,
    "function": "diskusedVPrep",
    "local": "pStmt",
    "bytes": 8,
@@ -1648,7 +1525,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 218,
+   "id": 202,
    "function": "displayLinuxIoStats",
    "local": "z",
    "bytes": 200,
@@ -1656,7 +1533,7 @@
    "why": "an array"
   },
   {
-   "id": 219,
+   "id": 203,
    "function": "displayLinuxIoStats_tu2",
    "local": "z",
    "bytes": 200,
@@ -1664,21 +1541,21 @@
    "why": "an array"
   },
   {
-   "id": 220,
+   "id": 204,
    "function": "displayStatLine",
    "local": "iCur",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 221,
+   "id": 205,
    "function": "displayStatLine",
    "local": "iHiwtr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 222,
+   "id": 206,
    "function": "displayStatLine",
    "local": "zLine",
    "bytes": 200,
@@ -1686,35 +1563,35 @@
    "why": "an array"
   },
   {
-   "id": 223,
+   "id": 207,
    "function": "display_stats",
    "local": "iCur",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 224,
+   "id": 208,
    "function": "display_stats",
    "local": "iHiwtr",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 225,
+   "id": 209,
    "function": "display_stats",
    "local": "iCur64",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 226,
+   "id": 210,
    "function": "display_stats",
    "local": "iHiwtr64",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 227,
+   "id": 211,
    "function": "display_stats",
    "local": "x",
    "bytes": 4,
@@ -1722,7 +1599,7 @@
    "why": "a variadic argument"
   },
   {
-   "id": 228,
+   "id": 212,
    "function": "display_stats",
    "local": "z",
    "bytes": 100,
@@ -1730,14 +1607,14 @@
    "why": "an array"
   },
   {
-   "id": 229,
+   "id": 213,
    "function": "doAutoDetectRestore",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 230,
+   "id": 214,
    "function": "doAutoDetectRestore",
    "local": "pStmt",
    "bytes": 8,
@@ -1745,7 +1622,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 231,
+   "id": 215,
    "function": "doAutoDetectRestore",
    "local": "bDefense",
    "bytes": 4,
@@ -1753,7 +1630,7 @@
    "why": "a variadic argument"
   },
   {
-   "id": 232,
+   "id": 216,
    "function": "doAutoDetectRestore",
    "local": "bDqsDdl",
    "bytes": 4,
@@ -1761,12 +1638,139 @@
    "why": "a variadic argument"
   },
   {
-   "id": 233,
+   "id": 217,
    "function": "do_meta_command",
    "local": "pDest",
    "bytes": 8,
    "verdict": "memory",
    "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 218,
+   "function": "do_meta_command",
+   "local": "pStmt",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 219,
+   "function": "do_meta_command",
+   "local": "v",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a variadic argument"
+  },
+  {
+   "id": 220,
+   "function": "do_meta_command",
+   "local": "saved_mode",
+   "bytes": 208,
+   "verdict": "memory",
+   "why": "passed to a parameter that is not place-like"
+  },
+  {
+   "id": 221,
+   "function": "do_meta_command",
+   "local": "iRes",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 222,
+   "function": "do_meta_command",
+   "local": "x",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 223,
+   "function": "do_meta_command",
+   "local": "x",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 224,
+   "function": "do_meta_command",
+   "local": "x",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 225,
+   "function": "do_meta_command",
+   "local": "z",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 226,
+   "function": "do_meta_command",
+   "local": "x",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 227,
+   "function": "do_meta_command",
+   "local": "zBuf",
+   "bytes": 100,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 228,
+   "function": "do_meta_command",
+   "local": "data",
+   "bytes": 5680,
+   "verdict": "memory",
+   "why": "passed to a parameter that is not place-like"
+  },
+  {
+   "id": 229,
+   "function": "do_meta_command",
+   "local": "hasStat",
+   "bytes": 20,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 230,
+   "function": "do_meta_command",
+   "local": "pStmt",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 231,
+   "function": "do_meta_command",
+   "local": "pStmt",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 232,
+   "function": "do_meta_command",
+   "local": "zLabel",
+   "bytes": 20,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 233,
+   "function": "do_meta_command",
+   "local": "zErrMsg",
+   "bytes": 8,
+   "verdict": "rust"
   },
   {
    "id": 234,
@@ -1779,77 +1783,21 @@
   {
    "id": 235,
    "function": "do_meta_command",
-   "local": "v",
-   "bytes": 4,
+   "local": "pStmt",
+   "bytes": 8,
    "verdict": "memory",
-   "why": "a variadic argument"
+   "why": "passed to a parameter of another type"
   },
   {
    "id": 236,
    "function": "do_meta_command",
-   "local": "saved_mode",
-   "bytes": 208,
+   "local": "pSrc",
+   "bytes": 8,
    "verdict": "memory",
-   "why": "passed to a parameter that is not place-like"
+   "why": "passed to a parameter of another type"
   },
   {
    "id": 237,
-   "function": "do_meta_command",
-   "local": "iRes",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 238,
-   "function": "do_meta_command",
-   "local": "x",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 239,
-   "function": "do_meta_command",
-   "local": "x",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 240,
-   "function": "do_meta_command",
-   "local": "x",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 241,
-   "function": "do_meta_command",
-   "local": "z",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 242,
-   "function": "do_meta_command",
-   "local": "x",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 243,
-   "function": "do_meta_command",
-   "local": "zBuf",
-   "bytes": 100,
-   "verdict": "memory",
-   "why": "an array"
-  },
-  {
-   "id": 244,
    "function": "do_meta_command",
    "local": "data",
    "bytes": 5680,
@@ -1857,20 +1805,73 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 245,
+   "id": 238,
    "function": "do_meta_command",
-   "local": "hasStat",
-   "bytes": 20,
+   "local": "zErrMsg",
+   "bytes": 8,
    "verdict": "memory",
-   "why": "an array"
+   "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 246,
+   "id": 239,
    "function": "do_meta_command",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "memory",
    "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 240,
+   "function": "do_meta_command",
+   "local": "zScNum",
+   "bytes": 30,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 241,
+   "function": "do_meta_command",
+   "local": "x",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a variadic argument"
+  },
+  {
+   "id": 242,
+   "function": "do_meta_command",
+   "local": "szChng",
+   "bytes": 4,
+   "verdict": "rust"
+  },
+  {
+   "id": 243,
+   "function": "do_meta_command",
+   "local": "pChng",
+   "bytes": 8,
+   "verdict": "rust"
+  },
+  {
+   "id": 244,
+   "function": "do_meta_command",
+   "local": "str",
+   "bytes": 24,
+   "verdict": "memory",
+   "why": "a cast of its address"
+  },
+  {
+   "id": 245,
+   "function": "do_meta_command",
+   "local": "pStmt",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 246,
+   "function": "do_meta_command",
+   "local": "zErrMsg",
+   "bytes": 8,
+   "verdict": "rust"
   },
   {
    "id": 247,
@@ -1883,22 +1884,21 @@
   {
    "id": 248,
    "function": "do_meta_command",
-   "local": "zLabel",
-   "bytes": 20,
-   "verdict": "memory",
-   "why": "an array"
+   "local": "sSql",
+   "bytes": 24,
+   "verdict": "rust"
   },
   {
    "id": 249,
    "function": "do_meta_command",
-   "local": "zErrMsg",
-   "bytes": 8,
+   "local": "sQuery",
+   "bytes": 24,
    "verdict": "rust"
   },
   {
    "id": 250,
    "function": "do_meta_command",
-   "local": "pStmt",
+   "local": "pCheckStmt",
    "bytes": 8,
    "verdict": "memory",
    "why": "passed to a parameter of another type"
@@ -1914,136 +1914,13 @@
   {
    "id": 252,
    "function": "do_meta_command",
-   "local": "pSrc",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 253,
-   "function": "do_meta_command",
-   "local": "data",
-   "bytes": 5680,
-   "verdict": "memory",
-   "why": "passed to a parameter that is not place-like"
-  },
-  {
-   "id": 254,
-   "function": "do_meta_command",
-   "local": "zErrMsg",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter that is not place-like"
-  },
-  {
-   "id": 255,
-   "function": "do_meta_command",
-   "local": "pStmt",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 256,
-   "function": "do_meta_command",
-   "local": "zScNum",
-   "bytes": 30,
-   "verdict": "memory",
-   "why": "an array"
-  },
-  {
-   "id": 257,
-   "function": "do_meta_command",
-   "local": "x",
-   "bytes": 4,
-   "verdict": "memory",
-   "why": "a variadic argument"
-  },
-  {
-   "id": 258,
-   "function": "do_meta_command",
-   "local": "szChng",
-   "bytes": 4,
-   "verdict": "rust"
-  },
-  {
-   "id": 259,
-   "function": "do_meta_command",
-   "local": "pChng",
-   "bytes": 8,
-   "verdict": "rust"
-  },
-  {
-   "id": 260,
-   "function": "do_meta_command",
-   "local": "str",
-   "bytes": 24,
-   "verdict": "memory",
-   "why": "a cast of its address"
-  },
-  {
-   "id": 261,
-   "function": "do_meta_command",
-   "local": "pStmt",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 262,
-   "function": "do_meta_command",
-   "local": "zErrMsg",
-   "bytes": 8,
-   "verdict": "rust"
-  },
-  {
-   "id": 263,
-   "function": "do_meta_command",
-   "local": "pStmt",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 264,
-   "function": "do_meta_command",
-   "local": "sSql",
-   "bytes": 24,
-   "verdict": "rust"
-  },
-  {
-   "id": 265,
-   "function": "do_meta_command",
-   "local": "sQuery",
-   "bytes": 24,
-   "verdict": "rust"
-  },
-  {
-   "id": 266,
-   "function": "do_meta_command",
-   "local": "pCheckStmt",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 267,
-   "function": "do_meta_command",
-   "local": "pStmt",
-   "bytes": 8,
-   "verdict": "memory",
-   "why": "passed to a parameter of another type"
-  },
-  {
-   "id": 268,
-   "function": "do_meta_command",
    "local": "rc2",
    "bytes": 4,
    "verdict": "memory",
    "why": "a variadic argument"
   },
   {
-   "id": 269,
+   "id": 253,
    "function": "do_meta_command",
    "local": "curOpt",
    "bytes": 8,
@@ -2051,14 +1928,14 @@
    "why": "a variadic argument"
   },
   {
-   "id": 270,
+   "id": 254,
    "function": "do_meta_command",
    "local": "m",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 271,
+   "id": 255,
    "function": "do_meta_command",
    "local": "ii",
    "bytes": 4,
@@ -2066,7 +1943,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 272,
+   "id": 256,
    "function": "do_meta_command",
    "local": "x",
    "bytes": 8,
@@ -2074,7 +1951,7 @@
    "why": "a variadic argument"
   },
   {
-   "id": 273,
+   "id": 257,
    "function": "do_meta_command",
    "local": "pVfs",
    "bytes": 8,
@@ -2082,7 +1959,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 274,
+   "id": 258,
    "function": "do_meta_command",
    "local": "pCurrent",
    "bytes": 8,
@@ -2090,7 +1967,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 275,
+   "id": 259,
    "function": "do_meta_command",
    "local": "zVfsName",
    "bytes": 8,
@@ -2098,7 +1975,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 276,
+   "id": 260,
    "function": "do_meta_command",
    "local": "x",
    "bytes": 4,
@@ -2106,35 +1983,35 @@
    "why": "a variadic argument"
   },
   {
-   "id": 277,
+   "id": 261,
    "function": "dotCmdCheck",
    "local": "nPat",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 278,
+   "id": 262,
    "function": "dotCmdCheck",
    "local": "pRe",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 279,
+   "id": 263,
    "function": "dotCmdCheck",
    "local": "nPat",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 280,
+   "id": 264,
    "function": "dotCmdCheck",
    "local": "nTest",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 281,
+   "id": 265,
    "function": "dotCmdClone",
    "local": "pStmt",
    "bytes": 8,
@@ -2142,7 +2019,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 282,
+   "id": 266,
    "function": "dotCmdError",
    "local": "ap",
    "bytes": 24,
@@ -2150,7 +2027,7 @@
    "why": "an array"
   },
   {
-   "id": 283,
+   "id": 267,
    "function": "dotCmdImport",
    "local": "pStmt",
    "bytes": 8,
@@ -2158,7 +2035,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 284,
+   "id": 268,
    "function": "dotCmdImport",
    "local": "sCtx",
    "bytes": 104,
@@ -2166,7 +2043,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 285,
+   "id": 269,
    "function": "dotCmdImport",
    "local": "zLine",
    "bytes": 2000,
@@ -2174,7 +2051,7 @@
    "why": "an array"
   },
   {
-   "id": 286,
+   "id": 270,
    "function": "dotCmdImport",
    "local": "zSep",
    "bytes": 2,
@@ -2182,7 +2059,7 @@
    "why": "an array"
   },
   {
-   "id": 287,
+   "id": 271,
    "function": "dotCmdImport",
    "local": "dbCols",
    "bytes": 8,
@@ -2190,14 +2067,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 288,
+   "id": 272,
    "function": "dotCmdImport",
    "local": "zRenames",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 289,
+   "id": 273,
    "function": "dotCmdMode",
    "local": "zErr",
    "bytes": 8,
@@ -2205,7 +2082,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 290,
+   "id": 274,
    "function": "dotCmdMode",
    "local": "zErr",
    "bytes": 8,
@@ -2213,7 +2090,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 291,
+   "id": 275,
    "function": "dotCmdMode",
    "local": "zErr",
    "bytes": 8,
@@ -2221,7 +2098,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 292,
+   "id": 276,
    "function": "dotCmdMode",
    "local": "zErr",
    "bytes": 8,
@@ -2229,7 +2106,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 293,
+   "id": 277,
    "function": "dotCmdMode",
    "local": "zErr",
    "bytes": 8,
@@ -2237,7 +2114,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 294,
+   "id": 278,
    "function": "dotCmdMode",
    "local": "azBQuote",
    "bytes": 56,
@@ -2245,7 +2122,7 @@
    "why": "an array"
   },
   {
-   "id": 295,
+   "id": 279,
    "function": "dropColumnFunc",
    "local": "sParse",
    "bytes": 448,
@@ -2253,63 +2130,63 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 296,
+   "id": 280,
    "function": "dropColumnFunc",
    "local": "eTok",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 297,
+   "id": 281,
    "function": "dropConstraintFunc",
    "local": "iOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 298,
+   "id": 282,
    "function": "dropConstraintFunc",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 299,
+   "id": 283,
    "function": "dropConstraintFunc",
    "local": "cmp",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 300,
+   "id": 284,
    "function": "dropConstraintFunc",
    "local": "t2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 301,
+   "id": 285,
    "function": "dump_callback",
    "local": "sSelect",
    "bytes": 24,
    "verdict": "rust"
   },
   {
-   "id": 302,
+   "id": 286,
    "function": "dump_callback",
    "local": "sTable",
    "bytes": 24,
    "verdict": "rust"
   },
   {
-   "id": 303,
+   "id": 287,
    "function": "dump_callback",
    "local": "savedMode",
    "bytes": 208,
    "verdict": "rust"
   },
   {
-   "id": 304,
+   "id": 288,
    "function": "editFunc",
    "local": "zTempFile",
    "bytes": 8,
@@ -2317,7 +2194,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 305,
+   "id": 289,
    "function": "editFunc",
    "local": "r",
    "bytes": 8,
@@ -2325,14 +2202,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 306,
+   "id": 290,
    "function": "editPage",
    "local": "pData",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 307,
+   "id": 291,
    "function": "endTimer",
    "local": "sEnd",
    "bytes": 144,
@@ -2340,7 +2217,7 @@
    "why": "passed to the C library (getrusage)"
   },
   {
-   "id": 308,
+   "id": 292,
    "function": "errorMPrintf",
    "local": "ap",
    "bytes": 24,
@@ -2348,7 +2225,7 @@
    "why": "an array"
   },
   {
-   "id": 309,
+   "id": 293,
    "function": "estLikePatternLength",
    "local": "w",
    "bytes": 48,
@@ -2356,14 +2233,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 310,
+   "id": 294,
    "function": "execSql",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 311,
+   "id": 295,
    "function": "execSqlF",
    "local": "ap",
    "bytes": 24,
@@ -2371,7 +2248,7 @@
    "why": "an array"
   },
   {
-   "id": 312,
+   "id": 296,
    "function": "expand_prompt",
    "local": "now",
    "bytes": 8,
@@ -2379,7 +2256,7 @@
    "why": "passed to the C library (time)"
   },
   {
-   "id": 313,
+   "id": 297,
    "function": "expand_prompt",
    "local": "zBuf",
    "bytes": 200,
@@ -2387,21 +2264,21 @@
    "why": "an array"
   },
   {
-   "id": 314,
+   "id": 298,
    "function": "expertBestIndex",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 315,
+   "id": 299,
    "function": "expertConnect",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 316,
+   "id": 300,
    "function": "expertDbContainsObject",
    "local": "pSql",
    "bytes": 8,
@@ -2409,7 +2286,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 317,
+   "id": 301,
    "function": "expertDotCommand",
    "local": "zErr",
    "bytes": 8,
@@ -2417,14 +2294,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 318,
+   "id": 302,
    "function": "expertOpen",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 319,
+   "id": 303,
    "function": "expertSchemaExec",
    "local": "pStmt",
    "bytes": 8,
@@ -2432,42 +2309,42 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 320,
+   "id": 304,
    "function": "expertSchemaSql",
    "local": "zErr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 321,
+   "id": 305,
    "function": "exprAnalyze",
    "local": "pStr1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 322,
+   "id": 306,
    "function": "exprAnalyze",
    "local": "isComplete",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 323,
+   "id": 307,
    "function": "exprAnalyze",
    "local": "noCase",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 324,
+   "id": 308,
    "function": "exprAnalyze",
    "local": "eOp2",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 325,
+   "id": 309,
    "function": "exprAnalyze",
    "local": "aiCurCol",
    "bytes": 8,
@@ -2475,21 +2352,21 @@
    "why": "an array"
   },
   {
-   "id": 326,
+   "id": 310,
    "function": "exprAnalyze",
    "local": "pRight",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 327,
+   "id": 311,
    "function": "exprAnalyze",
    "local": "pLeft",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 328,
+   "id": 312,
    "function": "exprCodeBetween",
    "local": "exprAnd",
    "bytes": 72,
@@ -2497,7 +2374,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 329,
+   "id": 313,
    "function": "exprCodeBetween",
    "local": "compLeft",
    "bytes": 72,
@@ -2505,7 +2382,7 @@
    "why": "its address is stored"
   },
   {
-   "id": 330,
+   "id": 314,
    "function": "exprCodeBetween",
    "local": "compRight",
    "bytes": 72,
@@ -2513,14 +2390,14 @@
    "why": "its address is stored"
   },
   {
-   "id": 331,
+   "id": 315,
    "function": "exprCodeBetween",
    "local": "regFree1",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 332,
+   "id": 316,
    "function": "exprCodeInlineFunction",
    "local": "caseExpr",
    "bytes": 72,
@@ -2528,7 +2405,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 333,
+   "id": 317,
    "function": "exprCodeInlineFunction",
    "local": "azAff",
    "bytes": 48,
@@ -2536,21 +2413,21 @@
    "why": "an array"
   },
   {
-   "id": 334,
+   "id": 318,
    "function": "exprCompareVariable",
    "local": "pR",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 335,
+   "id": 319,
    "function": "exprDup",
    "local": "sEdupBuf",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 336,
+   "id": 320,
    "function": "exprIsConst",
    "local": "w",
    "bytes": 48,
@@ -2558,7 +2435,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 337,
+   "id": 321,
    "function": "exprIsDeterministic",
    "local": "w",
    "bytes": 48,
@@ -2566,28 +2443,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 338,
+   "id": 322,
    "function": "exprListAppendList",
    "local": "iDummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 339,
+   "id": 323,
    "function": "exprProbability",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 340,
+   "id": 324,
    "function": "exprSetHeight",
    "local": "nHeight",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 341,
+   "id": 325,
    "function": "failIfSafeMode",
    "local": "ap",
    "bytes": 24,
@@ -2595,7 +2472,7 @@
    "why": "an array"
   },
   {
-   "id": 342,
+   "id": 326,
    "function": "fatal_error",
    "local": "ap",
    "bytes": 24,
@@ -2603,7 +2480,7 @@
    "why": "an array"
   },
   {
-   "id": 343,
+   "id": 327,
    "function": "fcntlSizeHint",
    "local": "buf",
    "bytes": 144,
@@ -2611,7 +2488,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 344,
+   "id": 328,
    "function": "fileHasMoved",
    "local": "buf",
    "bytes": 144,
@@ -2619,7 +2496,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 345,
+   "id": 329,
    "function": "fileSize",
    "local": "x",
    "bytes": 144,
@@ -2627,28 +2504,28 @@
    "why": "passed to the C library (stat64)"
   },
   {
-   "id": 346,
+   "id": 330,
    "function": "fillInCell",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 347,
+   "id": 331,
    "function": "fillInCell",
    "local": "pgnoOvfl",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 348,
+   "id": 332,
    "function": "fillInCell",
    "local": "pOvfl",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 349,
+   "id": 333,
    "function": "filterHash",
    "local": "x",
    "bytes": 8,
@@ -2656,7 +2533,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 350,
+   "id": 334,
    "function": "filterHash",
    "local": "x",
    "bytes": 8,
@@ -2664,14 +2541,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 351,
+   "id": 335,
    "function": "filterPullDown",
    "local": "zStartAff",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 352,
+   "id": 336,
    "function": "findBtree",
    "local": "sParse",
    "bytes": 448,
@@ -2679,21 +2556,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 353,
+   "id": 337,
    "function": "findConstraintFunc",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 354,
+   "id": 338,
    "function": "findConstraintFunc",
    "local": "cmp",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 355,
+   "id": 339,
    "function": "findCreateFileMode",
    "local": "zDb",
    "bytes": 513,
@@ -2701,7 +2578,7 @@
    "why": "an array"
   },
   {
-   "id": 356,
+   "id": 340,
    "function": "findInodeInfo",
    "local": "fileId",
    "bytes": 16,
@@ -2709,7 +2586,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 357,
+   "id": 341,
    "function": "findInodeInfo",
    "local": "statbuf",
    "bytes": 144,
@@ -2717,14 +2594,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 358,
+   "id": 342,
    "function": "findNextHostParameter",
    "local": "tokenType",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 359,
+   "id": 343,
    "function": "findReusableFd",
    "local": "sStat",
    "bytes": 144,
@@ -2732,14 +2609,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 360,
+   "id": 344,
    "function": "fixBoundingBox",
    "local": "ii",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 361,
+   "id": 345,
    "function": "fixBoundingBox",
    "local": "box",
    "bytes": 48,
@@ -2747,7 +2624,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 362,
+   "id": 346,
    "function": "fixBoundingBox",
    "local": "cell",
    "bytes": 48,
@@ -2755,49 +2632,49 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 363,
+   "id": 347,
    "function": "fkActionTrigger",
    "local": "pIdx",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 364,
+   "id": 348,
    "function": "fkActionTrigger",
    "local": "aiCol",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 365,
+   "id": 349,
    "function": "fkActionTrigger",
    "local": "tOld",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 366,
+   "id": 350,
    "function": "fkActionTrigger",
    "local": "tNew",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 367,
+   "id": 351,
    "function": "fkActionTrigger",
    "local": "tFromCol",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 368,
+   "id": 352,
    "function": "fkActionTrigger",
    "local": "tToCol",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 369,
+   "id": 353,
    "function": "fkScanChildren",
    "local": "sNameContext",
    "bytes": 56,
@@ -2805,7 +2682,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 370,
+   "id": 354,
    "function": "flattenSubquery",
    "local": "w",
    "bytes": 48,
@@ -2813,35 +2690,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 371,
+   "id": 355,
    "function": "flattenSubquery",
    "local": "x",
    "bytes": 40,
    "verdict": "rust"
   },
   {
-   "id": 372,
+   "id": 356,
    "function": "freePage2",
    "local": "pTrunk",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 373,
+   "id": 357,
    "function": "freePage2",
    "local": "pPage",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 374,
+   "id": 358,
    "function": "freePage2",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 375,
+   "id": 359,
    "function": "fsdirColumn",
    "local": "aStatic",
    "bytes": 64,
@@ -2849,7 +2726,7 @@
    "why": "an array"
   },
   {
-   "id": 376,
+   "id": 360,
    "function": "fsdirSetErrmsg",
    "local": "ap",
    "bytes": 24,
@@ -2857,21 +2734,21 @@
    "why": "an array"
   },
   {
-   "id": 377,
+   "id": 361,
    "function": "fts3AllocateSegdirIdx",
    "local": "pNextIdx",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 378,
+   "id": 362,
    "function": "fts3AppendToNode",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 379,
+   "id": 363,
    "function": "fts3Appendf",
    "local": "ap",
    "bytes": 24,
@@ -2879,14 +2756,14 @@
    "why": "an array"
   },
   {
-   "id": 380,
+   "id": 364,
    "function": "fts3BestSnippet",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 381,
+   "id": 365,
    "function": "fts3BestSnippet",
    "local": "sIter",
    "bytes": 40,
@@ -2894,35 +2771,35 @@
    "why": "a cast of its address"
   },
   {
-   "id": 382,
+   "id": 366,
    "function": "fts3BestSnippet",
    "local": "iPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 383,
+   "id": 367,
    "function": "fts3BestSnippet",
    "local": "iScore",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 384,
+   "id": 368,
    "function": "fts3BestSnippet",
    "local": "mCover",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 385,
+   "id": 369,
    "function": "fts3BestSnippet",
    "local": "mHighlite",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 386,
+   "id": 370,
    "function": "fts3ChecksumIndex",
    "local": "filter",
    "bytes": 24,
@@ -2930,14 +2807,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 387,
+   "id": 371,
    "function": "fts3ChecksumIndex",
    "local": "csr",
    "bytes": 88,
    "verdict": "rust"
   },
   {
-   "id": 388,
+   "id": 372,
    "function": "fts3ChecksumIndex",
    "local": "iDocid",
    "bytes": 8,
@@ -2945,35 +2822,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 389,
+   "id": 373,
    "function": "fts3ChecksumIndex",
    "local": "iCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 390,
+   "id": 374,
    "function": "fts3ChecksumIndex",
    "local": "iVal",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 391,
+   "id": 375,
    "function": "fts3ColumnFilter",
    "local": "iCurrent",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 392,
+   "id": 376,
    "function": "fts3ContentColumns",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 393,
+   "id": 377,
    "function": "fts3CreateTables",
    "local": "rc",
    "bytes": 4,
@@ -2981,14 +2858,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 394,
+   "id": 378,
    "function": "fts3DatabasePageSize",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 395,
+   "id": 379,
    "function": "fts3DbExec",
    "local": "ap",
    "bytes": 24,
@@ -2996,7 +2873,7 @@
    "why": "an array"
   },
   {
-   "id": 396,
+   "id": 380,
    "function": "fts3DecodeIntArray",
    "local": "x",
    "bytes": 8,
@@ -3004,14 +2881,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 397,
+   "id": 381,
    "function": "fts3DeleteAll",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 398,
+   "id": 382,
    "function": "fts3DeleteByRowid",
    "local": "pRowid",
    "bytes": 8,
@@ -3019,42 +2896,42 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 399,
+   "id": 383,
    "function": "fts3DeleteByRowid",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 400,
+   "id": 384,
    "function": "fts3DeleteByRowid",
    "local": "bFound",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 401,
+   "id": 385,
    "function": "fts3DeleteByRowid",
    "local": "isEmpty",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 402,
+   "id": 386,
    "function": "fts3DeleteSegdir",
    "local": "pDelete",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 403,
+   "id": 387,
    "function": "fts3DeleteSegment",
    "local": "pDelete",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 404,
+   "id": 388,
    "function": "fts3DeleteTerms",
    "local": "pRowid",
    "bytes": 8,
@@ -3062,14 +2939,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 405,
+   "id": 389,
    "function": "fts3DeleteTerms",
    "local": "pSelect",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 406,
+   "id": 390,
    "function": "fts3DestroyMethod",
    "local": "rc",
    "bytes": 4,
@@ -3077,14 +2954,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 407,
+   "id": 391,
    "function": "fts3DoAutoincrmerge",
    "local": "zParam",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 408,
+   "id": 392,
    "function": "fts3DoAutoincrmerge",
    "local": "rc",
    "bytes": 4,
@@ -3092,14 +2969,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 409,
+   "id": 393,
    "function": "fts3DoAutoincrmerge",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 410,
+   "id": 394,
    "function": "fts3DoIncrmerge",
    "local": "rc",
    "bytes": 4,
@@ -3107,238 +2984,238 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 411,
+   "id": 395,
    "function": "fts3DoIncrmerge",
    "local": "z",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 412,
+   "id": 396,
    "function": "fts3DoIntegrityCheck",
    "local": "bOk",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 413,
+   "id": 397,
    "function": "fts3DoOptimize",
    "local": "pAllLangid",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 414,
+   "id": 398,
    "function": "fts3DoRebuild",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 415,
+   "id": 399,
    "function": "fts3DoRebuild",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 416,
+   "id": 400,
    "function": "fts3DoclistCountDocids",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 417,
+   "id": 401,
    "function": "fts3DoclistOrMerge",
    "local": "i1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 418,
+   "id": 402,
    "function": "fts3DoclistOrMerge",
    "local": "i2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 419,
+   "id": 403,
    "function": "fts3DoclistOrMerge",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 420,
+   "id": 404,
    "function": "fts3DoclistOrMerge",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 421,
+   "id": 405,
    "function": "fts3DoclistOrMerge",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 422,
+   "id": 406,
    "function": "fts3DoclistOrMerge",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 423,
+   "id": 407,
    "function": "fts3DoclistOrMerge",
    "local": "bFirstOut",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 424,
+   "id": 408,
    "function": "fts3DoclistPhraseMerge",
    "local": "i1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 425,
+   "id": 409,
    "function": "fts3DoclistPhraseMerge",
    "local": "i2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 426,
+   "id": 410,
    "function": "fts3DoclistPhraseMerge",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 427,
+   "id": 411,
    "function": "fts3DoclistPhraseMerge",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 428,
+   "id": 412,
    "function": "fts3DoclistPhraseMerge",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 429,
+   "id": 413,
    "function": "fts3DoclistPhraseMerge",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 430,
+   "id": 414,
    "function": "fts3DoclistPhraseMerge",
    "local": "bFirstOut",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 431,
+   "id": 415,
    "function": "fts3EvalAverageDocsize",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 432,
+   "id": 416,
    "function": "fts3EvalAverageDocsize",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 433,
+   "id": 417,
    "function": "fts3EvalAverageDocsize",
    "local": "nDoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 434,
+   "id": 418,
    "function": "fts3EvalAverageDocsize",
    "local": "nByte",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 435,
+   "id": 419,
    "function": "fts3EvalDeferredPhrase",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 436,
+   "id": 420,
    "function": "fts3EvalDeferredPhrase",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 437,
+   "id": 421,
    "function": "fts3EvalDeferredPhrase",
    "local": "aOut",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 438,
+   "id": 422,
    "function": "fts3EvalDeferredPhrase",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 439,
+   "id": 423,
    "function": "fts3EvalDeferredPhrase",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 440,
+   "id": 424,
    "function": "fts3EvalDeferredPhrase",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 441,
+   "id": 425,
    "function": "fts3EvalDeferredPhrase",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 442,
+   "id": 426,
    "function": "fts3EvalDeferredPhrase",
    "local": "aOut",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 443,
+   "id": 427,
    "function": "fts3EvalDlPhraseNext",
    "local": "pIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 444,
+   "id": 428,
    "function": "fts3EvalDlPhraseNext",
    "local": "iDelta",
    "bytes": 8,
@@ -3346,21 +3223,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 445,
+   "id": 429,
    "function": "fts3EvalGatherStats",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 446,
+   "id": 430,
    "function": "fts3EvalIncrPhraseNext",
    "local": "bEof",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 447,
+   "id": 431,
    "function": "fts3EvalIncrPhraseNext",
    "local": "a",
    "bytes": 128,
@@ -3368,189 +3245,189 @@
    "why": "an array"
   },
   {
-   "id": 448,
+   "id": 432,
    "function": "fts3EvalIncrPhraseNext",
    "local": "pL",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 449,
+   "id": 433,
    "function": "fts3EvalIncrPhraseNext",
    "local": "pR",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 450,
+   "id": 434,
    "function": "fts3EvalIncrPhraseNext",
    "local": "pOut",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 451,
+   "id": 435,
    "function": "fts3EvalNearTest",
    "local": "aPoslist",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 452,
+   "id": 436,
    "function": "fts3EvalNearTest",
    "local": "nToken",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 453,
+   "id": 437,
    "function": "fts3EvalNearTrim",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 454,
+   "id": 438,
    "function": "fts3EvalNearTrim",
    "local": "pOut",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 455,
+   "id": 439,
    "function": "fts3EvalNext",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 456,
+   "id": 440,
    "function": "fts3EvalPhraseLoad",
    "local": "nThis",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 457,
+   "id": 441,
    "function": "fts3EvalPhraseLoad",
    "local": "pThis",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 458,
+   "id": 442,
    "function": "fts3EvalPhraseMergeToken",
    "local": "pRight",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 459,
+   "id": 443,
    "function": "fts3EvalPhraseMergeToken",
    "local": "nRight",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 460,
+   "id": 444,
    "function": "fts3EvalSelectDeferred",
    "local": "nDocSize",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 461,
+   "id": 445,
    "function": "fts3EvalSelectDeferred",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 462,
+   "id": 446,
    "function": "fts3EvalSelectDeferred",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 463,
+   "id": 447,
    "function": "fts3EvalStart",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 464,
+   "id": 448,
    "function": "fts3EvalStart",
    "local": "nToken",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 465,
+   "id": 449,
    "function": "fts3EvalStart",
    "local": "nOr",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 466,
+   "id": 450,
    "function": "fts3EvalStart",
    "local": "pTC",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 467,
+   "id": 451,
    "function": "fts3EvalStart",
    "local": "ppOr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 468,
+   "id": 452,
    "function": "fts3EvalUpdateCounts",
    "local": "iCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 469,
+   "id": 453,
    "function": "fts3ExprBalance",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 470,
+   "id": 454,
    "function": "fts3ExprBalance",
    "local": "pLeft",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 471,
+   "id": 455,
    "function": "fts3ExprBalance",
    "local": "pRight",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 472,
+   "id": 456,
    "function": "fts3ExprLHits",
    "local": "pIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 473,
+   "id": 457,
    "function": "fts3ExprLHits",
    "local": "iCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 474,
+   "id": 458,
    "function": "fts3ExprLoadDoclists",
    "local": "sCtx",
    "bytes": 16,
@@ -3558,49 +3435,49 @@
    "why": "a cast of its address"
   },
   {
-   "id": 475,
+   "id": 459,
    "function": "fts3ExprLocalHitsCb",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 476,
+   "id": 460,
    "function": "fts3ExprParse",
    "local": "pRet",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 477,
+   "id": 461,
    "function": "fts3ExprParse",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 478,
+   "id": 462,
    "function": "fts3ExprParse",
    "local": "nByte",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 479,
+   "id": 463,
    "function": "fts3ExprParseUnbalanced",
    "local": "nParsed",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 480,
+   "id": 464,
    "function": "fts3ExprParseUnbalanced",
    "local": "sParse",
    "bytes": 56,
    "verdict": "rust"
   },
   {
-   "id": 481,
+   "id": 465,
    "function": "fts3ExprPhraseCount",
    "local": "nPhrase",
    "bytes": 4,
@@ -3608,21 +3485,21 @@
    "why": "a cast of its address"
   },
   {
-   "id": 482,
+   "id": 466,
    "function": "fts3ExprTermOffsetInit",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 483,
+   "id": 467,
    "function": "fts3ExprTermOffsetInit",
    "local": "iPos",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 484,
+   "id": 468,
    "function": "fts3FindFunctionMethod",
    "local": "aOverload",
    "bytes": 64,
@@ -3630,14 +3507,14 @@
    "why": "an array"
   },
   {
-   "id": 485,
+   "id": 469,
    "function": "fts3GetDeltaPosition",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 486,
+   "id": 470,
    "function": "fts3GetDeltaVarint",
    "local": "iVal",
    "bytes": 8,
@@ -3645,14 +3522,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 487,
+   "id": 471,
    "function": "fts3GetDeltaVarint3",
    "local": "iVal",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 488,
+   "id": 472,
    "function": "fts3GetMatchinfo",
    "local": "sInfo",
    "bytes": 40,
@@ -3660,14 +3537,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 489,
+   "id": 473,
    "function": "fts3GetMatchinfo",
    "local": "aOut",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 490,
+   "id": 474,
    "function": "fts3GetMatchinfo",
    "local": "zErr",
    "bytes": 8,
@@ -3675,7 +3552,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 491,
+   "id": 475,
    "function": "fts3GetReverseVarint",
    "local": "iVal",
    "bytes": 8,
@@ -3683,91 +3560,91 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 492,
+   "id": 476,
    "function": "fts3GobbleInt",
    "local": "nInt",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 493,
+   "id": 477,
    "function": "fts3IncrmergeAppend",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 494,
+   "id": 478,
    "function": "fts3IncrmergeCsr",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 495,
+   "id": 479,
    "function": "fts3IncrmergeHintLoad",
    "local": "pSelect",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 496,
+   "id": 480,
    "function": "fts3IncrmergeHintLoad",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 497,
+   "id": 481,
    "function": "fts3IncrmergeHintStore",
    "local": "pReplace",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 498,
+   "id": 482,
    "function": "fts3IncrmergeLoad",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 499,
+   "id": 483,
    "function": "fts3IncrmergeLoad",
    "local": "pSelect",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 500,
+   "id": 484,
    "function": "fts3IncrmergeLoad",
    "local": "iEnd",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 501,
+   "id": 485,
    "function": "fts3IncrmergeLoad",
    "local": "bAppendable",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 502,
+   "id": 486,
    "function": "fts3IncrmergeLoad",
    "local": "aLeaf",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 503,
+   "id": 487,
    "function": "fts3IncrmergeLoad",
    "local": "nLeaf",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 504,
+   "id": 488,
    "function": "fts3IncrmergeLoad",
    "local": "reader",
    "bytes": 56,
@@ -3775,7 +3652,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 505,
+   "id": 489,
    "function": "fts3IncrmergeLoad",
    "local": "reader",
    "bytes": 56,
@@ -3783,56 +3660,56 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 506,
+   "id": 490,
    "function": "fts3IncrmergeLoad",
    "local": "aBlock",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 507,
+   "id": 491,
    "function": "fts3IncrmergeLoad",
    "local": "nBlock",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 508,
+   "id": 492,
    "function": "fts3IncrmergeOutputIdx",
    "local": "pOutputIdx",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 509,
+   "id": 493,
    "function": "fts3IncrmergePush",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 510,
+   "id": 494,
    "function": "fts3IncrmergeRelease",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 511,
+   "id": 495,
    "function": "fts3IncrmergeWriter",
    "local": "pLeafEst",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 512,
+   "id": 496,
    "function": "fts3IncrmergeWriter",
    "local": "pFirstBlock",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 513,
+   "id": 497,
    "function": "fts3InitVtab",
    "local": "rc",
    "bytes": 4,
@@ -3840,28 +3717,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 514,
+   "id": 498,
    "function": "fts3InitVtab",
    "local": "nString",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 515,
+   "id": 499,
    "function": "fts3InitVtab",
    "local": "nCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 516,
+   "id": 500,
    "function": "fts3InitVtab",
    "local": "aCol",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 517,
+   "id": 501,
    "function": "fts3InitVtab",
    "local": "pTokenizer",
    "bytes": 8,
@@ -3869,35 +3746,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 518,
+   "id": 502,
    "function": "fts3InitVtab",
    "local": "nIndex",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 519,
+   "id": 503,
    "function": "fts3InitVtab",
    "local": "aIndex",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 520,
+   "id": 504,
    "function": "fts3InitVtab",
    "local": "nKey",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 521,
+   "id": 505,
    "function": "fts3InitVtab",
    "local": "zVal",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 522,
+   "id": 506,
    "function": "fts3InitVtab",
    "local": "aFts4Opt",
    "bytes": 128,
@@ -3905,49 +3782,49 @@
    "why": "an array"
   },
   {
-   "id": 523,
+   "id": 507,
    "function": "fts3InitVtab",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 524,
+   "id": 508,
    "function": "fts3InsertData",
    "local": "pContentInsert",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 525,
+   "id": 509,
    "function": "fts3InsertDocsize",
    "local": "nBlob",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 526,
+   "id": 510,
    "function": "fts3InsertDocsize",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 527,
+   "id": 511,
    "function": "fts3IntegrityMethod",
    "local": "bOk",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 528,
+   "id": 512,
    "function": "fts3IsAppendable",
    "local": "pCheck",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 529,
+   "id": 513,
    "function": "fts3IsEmpty",
    "local": "pRowid",
    "bytes": 8,
@@ -3955,14 +3832,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 530,
+   "id": 514,
    "function": "fts3IsEmpty",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 531,
+   "id": 515,
    "function": "fts3LcsIteratorAdvance",
    "local": "iRead",
    "bytes": 8,
@@ -3970,63 +3847,63 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 532,
+   "id": 516,
    "function": "fts3MatchinfoFunc",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 533,
+   "id": 517,
    "function": "fts3MatchinfoSelectDoctotal",
    "local": "nDoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 534,
+   "id": 518,
    "function": "fts3MatchinfoValues",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 535,
+   "id": 519,
    "function": "fts3MatchinfoValues",
    "local": "pSelect",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 536,
+   "id": 520,
    "function": "fts3MatchinfoValues",
    "local": "nDoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 537,
+   "id": 521,
    "function": "fts3MatchinfoValues",
    "local": "nDoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 538,
+   "id": 522,
    "function": "fts3MatchinfoValues",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 539,
+   "id": 523,
    "function": "fts3MatchinfoValues",
    "local": "pEnd",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 540,
+   "id": 524,
    "function": "fts3MatchinfoValues",
    "local": "nToken",
    "bytes": 8,
@@ -4034,56 +3911,56 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 541,
+   "id": 525,
    "function": "fts3MatchinfoValues",
    "local": "pSelectDocsize",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 542,
+   "id": 526,
    "function": "fts3MatchinfoValues",
    "local": "nToken",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 543,
+   "id": 527,
    "function": "fts3NodeAddTerm",
    "local": "pNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 544,
+   "id": 528,
    "function": "fts3NodeAddTerm",
    "local": "pParent",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 545,
+   "id": 529,
    "function": "fts3OffsetsFunc",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 546,
+   "id": 530,
    "function": "fts3OptimizeFunc",
    "local": "pCursor",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 547,
+   "id": 531,
    "function": "fts3PendingListAppend",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 548,
+   "id": 532,
    "function": "fts3PendingTermsAdd",
    "local": "iStart",
    "bytes": 4,
@@ -4091,7 +3968,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 549,
+   "id": 533,
    "function": "fts3PendingTermsAdd",
    "local": "iEnd",
    "bytes": 4,
@@ -4099,7 +3976,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 550,
+   "id": 534,
    "function": "fts3PendingTermsAdd",
    "local": "iPos",
    "bytes": 4,
@@ -4107,7 +3984,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 551,
+   "id": 535,
    "function": "fts3PendingTermsAdd",
    "local": "zToken",
    "bytes": 8,
@@ -4115,7 +3992,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 552,
+   "id": 536,
    "function": "fts3PendingTermsAdd",
    "local": "nToken",
    "bytes": 4,
@@ -4123,217 +4000,217 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 553,
+   "id": 537,
    "function": "fts3PendingTermsAdd",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 554,
+   "id": 538,
    "function": "fts3PendingTermsAddOne",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 555,
+   "id": 539,
    "function": "fts3PendingTermsAddOne",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 556,
+   "id": 540,
    "function": "fts3PoslistMerge",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 557,
+   "id": 541,
    "function": "fts3PoslistMerge",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 558,
+   "id": 542,
    "function": "fts3PoslistMerge",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 559,
+   "id": 543,
    "function": "fts3PoslistMerge",
    "local": "iCol1",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 560,
+   "id": 544,
    "function": "fts3PoslistMerge",
    "local": "iCol2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 561,
+   "id": 545,
    "function": "fts3PoslistMerge",
    "local": "i1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 562,
+   "id": 546,
    "function": "fts3PoslistMerge",
    "local": "i2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 563,
+   "id": 547,
    "function": "fts3PoslistMerge",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 564,
+   "id": 548,
    "function": "fts3PoslistNearMerge",
    "local": "aTmp",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 565,
+   "id": 549,
    "function": "fts3PoslistNearMerge",
    "local": "pTmp1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 566,
+   "id": 550,
    "function": "fts3PoslistNearMerge",
    "local": "pTmp2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 567,
+   "id": 551,
    "function": "fts3PoslistNearMerge",
    "local": "aTmp2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 568,
+   "id": 552,
    "function": "fts3PoslistPhraseMerge",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 569,
+   "id": 553,
    "function": "fts3PoslistPhraseMerge",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 570,
+   "id": 554,
    "function": "fts3PoslistPhraseMerge",
    "local": "p2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 571,
+   "id": 555,
    "function": "fts3PoslistPhraseMerge",
    "local": "iCol1",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 572,
+   "id": 556,
    "function": "fts3PoslistPhraseMerge",
    "local": "iCol2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 573,
+   "id": 557,
    "function": "fts3PoslistPhraseMerge",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 574,
+   "id": 558,
    "function": "fts3PoslistPhraseMerge",
    "local": "iPos1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 575,
+   "id": 559,
    "function": "fts3PoslistPhraseMerge",
    "local": "iPos2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 576,
+   "id": 560,
    "function": "fts3PrefixParameter",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 577,
+   "id": 561,
    "function": "fts3PrefixParameter",
    "local": "nPrefix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 578,
+   "id": 562,
    "function": "fts3PromoteSegments",
    "local": "pRange",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 579,
+   "id": 563,
    "function": "fts3PromoteSegments",
    "local": "nSize",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 580,
+   "id": 564,
    "function": "fts3PromoteSegments",
    "local": "dummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 581,
+   "id": 565,
    "function": "fts3PromoteSegments",
    "local": "pUpdate1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 582,
+   "id": 566,
    "function": "fts3PromoteSegments",
    "local": "pUpdate2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 583,
+   "id": 567,
    "function": "fts3ReadExprList",
    "local": "zRet",
    "bytes": 8,
@@ -4341,21 +4218,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 584,
+   "id": 568,
    "function": "fts3ReadNextPos",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 585,
+   "id": 569,
    "function": "fts3RemoveSegdirEntry",
    "local": "pDelete",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 586,
+   "id": 570,
    "function": "fts3RenameMethod",
    "local": "rc",
    "bytes": 4,
@@ -4363,63 +4240,63 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 587,
+   "id": 571,
    "function": "fts3RepackSegdirLevel",
    "local": "pSelect",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 588,
+   "id": 572,
    "function": "fts3RepackSegdirLevel",
    "local": "pUpdate",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 589,
+   "id": 573,
    "function": "fts3ScanInteriorNode",
    "local": "iChild",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 590,
+   "id": 574,
    "function": "fts3ScanInteriorNode",
    "local": "nSuffix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 591,
+   "id": 575,
    "function": "fts3ScanInteriorNode",
    "local": "nPrefix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 592,
+   "id": 576,
    "function": "fts3SegReaderCursor",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 593,
+   "id": 577,
    "function": "fts3SegReaderCursor",
    "local": "pSeg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 594,
+   "id": 578,
    "function": "fts3SegReaderCursor",
    "local": "pSeg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 595,
+   "id": 579,
    "function": "fts3SegReaderCursor",
    "local": "iStartBlock",
    "bytes": 8,
@@ -4427,7 +4304,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 596,
+   "id": 580,
    "function": "fts3SegReaderCursor",
    "local": "iLeavesEndBlock",
    "bytes": 8,
@@ -4435,105 +4312,105 @@
    "why": "used by cir.yield"
   },
   {
-   "id": 597,
+   "id": 581,
    "function": "fts3SegReaderFirstDocid",
    "local": "bEof",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 598,
+   "id": 582,
    "function": "fts3SegReaderNext",
    "local": "nPrefix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 599,
+   "id": 583,
    "function": "fts3SegReaderNext",
    "local": "nSuffix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 600,
+   "id": 584,
    "function": "fts3SegReaderNextDocid",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 601,
+   "id": 585,
    "function": "fts3SegReaderNextDocid",
    "local": "bEof",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 602,
+   "id": 586,
    "function": "fts3SegReaderNextDocid",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 603,
+   "id": 587,
    "function": "fts3SegWriterAdd",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 604,
+   "id": 588,
    "function": "fts3SegWriterFlush",
    "local": "iLast",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 605,
+   "id": 589,
    "function": "fts3SegWriterFlush",
    "local": "zRoot",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 606,
+   "id": 590,
    "function": "fts3SegWriterFlush",
    "local": "nRoot",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 607,
+   "id": 591,
    "function": "fts3SegmentIsMaxLevel",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 608,
+   "id": 592,
    "function": "fts3SegmentMaxLevel",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 609,
+   "id": 593,
    "function": "fts3SegmentMerge",
    "local": "iIdx",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 610,
+   "id": 594,
    "function": "fts3SegmentMerge",
    "local": "pWriter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 611,
+   "id": 595,
    "function": "fts3SegmentMerge",
    "local": "filter",
    "bytes": 24,
@@ -4541,105 +4418,105 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 612,
+   "id": 596,
    "function": "fts3SegmentMerge",
    "local": "csr",
    "bytes": 88,
    "verdict": "rust"
   },
   {
-   "id": 613,
+   "id": 597,
    "function": "fts3SegmentMerge",
    "local": "iMaxLevel",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 614,
+   "id": 598,
    "function": "fts3SelectDocsize",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 615,
+   "id": 599,
    "function": "fts3SelectLeaf",
    "local": "iHeight",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 616,
+   "id": 600,
    "function": "fts3SelectLeaf",
    "local": "zBlob",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 617,
+   "id": 601,
    "function": "fts3SelectLeaf",
    "local": "nBlob",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 618,
+   "id": 602,
    "function": "fts3SelectLeaf",
    "local": "iNewHeight",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 619,
+   "id": 603,
    "function": "fts3SnippetAdvance",
    "local": "pIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 620,
+   "id": 604,
    "function": "fts3SnippetAdvance",
    "local": "iIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 621,
+   "id": 605,
    "function": "fts3SnippetDetails",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 622,
+   "id": 606,
    "function": "fts3SnippetDetails",
    "local": "iCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 623,
+   "id": 607,
    "function": "fts3SnippetFindPositions",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 624,
+   "id": 608,
    "function": "fts3SnippetFindPositions",
    "local": "iFirst",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 625,
+   "id": 609,
    "function": "fts3SnippetFunc",
    "local": "pCsr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 626,
+   "id": 610,
    "function": "fts3SnippetShift",
    "local": "iCurrent",
    "bytes": 4,
@@ -4647,14 +4524,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 627,
+   "id": 611,
    "function": "fts3SnippetShift",
    "local": "pC",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 628,
+   "id": 612,
    "function": "fts3SnippetShift",
    "local": "ZDUMMY",
    "bytes": 8,
@@ -4662,7 +4539,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 629,
+   "id": 613,
    "function": "fts3SnippetShift",
    "local": "DUMMY1",
    "bytes": 4,
@@ -4670,7 +4547,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 630,
+   "id": 614,
    "function": "fts3SnippetShift",
    "local": "DUMMY2",
    "bytes": 4,
@@ -4678,7 +4555,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 631,
+   "id": 615,
    "function": "fts3SnippetShift",
    "local": "DUMMY3",
    "bytes": 4,
@@ -4686,7 +4563,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 632,
+   "id": 616,
    "function": "fts3SnippetText",
    "local": "iCurrent",
    "bytes": 4,
@@ -4694,28 +4571,28 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 633,
+   "id": 617,
    "function": "fts3SnippetText",
    "local": "iPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 634,
+   "id": 618,
    "function": "fts3SnippetText",
    "local": "hlmask",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 635,
+   "id": 619,
    "function": "fts3SnippetText",
    "local": "pC",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 636,
+   "id": 620,
    "function": "fts3SnippetText",
    "local": "ZDUMMY",
    "bytes": 8,
@@ -4723,7 +4600,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 637,
+   "id": 621,
    "function": "fts3SnippetText",
    "local": "DUMMY1",
    "bytes": 4,
@@ -4731,7 +4608,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 638,
+   "id": 622,
    "function": "fts3SnippetText",
    "local": "iBegin",
    "bytes": 4,
@@ -4739,7 +4616,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 639,
+   "id": 623,
    "function": "fts3SnippetText",
    "local": "iFin",
    "bytes": 4,
@@ -4747,14 +4624,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 640,
+   "id": 624,
    "function": "fts3SqlExec",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 641,
+   "id": 625,
    "function": "fts3SqlStmt",
    "local": "azSql",
    "bytes": 320,
@@ -4762,21 +4639,21 @@
    "why": "an array"
   },
   {
-   "id": 642,
+   "id": 626,
    "function": "fts3SqlStmt",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 643,
+   "id": 627,
    "function": "fts3SyncMethod",
    "local": "mxLevel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 644,
+   "id": 628,
    "function": "fts3TermSelect",
    "local": "tsc",
    "bytes": 192,
@@ -4784,7 +4661,7 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 645,
+   "id": 629,
    "function": "fts3TermSelect",
    "local": "filter",
    "bytes": 24,
@@ -4792,35 +4669,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 646,
+   "id": 630,
    "function": "fts3TermSelectFinishMerge",
    "local": "nNew",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 647,
+   "id": 631,
    "function": "fts3TermSelectFinishMerge",
    "local": "aNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 648,
+   "id": 632,
    "function": "fts3TermSelectMerge",
    "local": "aNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 649,
+   "id": 633,
    "function": "fts3TermSelectMerge",
    "local": "nNew",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 650,
+   "id": 634,
    "function": "fts3TokenizerEnabled",
    "local": "isEnabled",
    "bytes": 4,
@@ -4828,7 +4705,7 @@
    "why": "a variadic argument"
   },
   {
-   "id": 651,
+   "id": 635,
    "function": "fts3TokenizerFunc",
    "local": "pPtr",
    "bytes": 8,
@@ -4836,7 +4713,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 652,
+   "id": 636,
    "function": "fts3TruncateNode",
    "local": "reader",
    "bytes": 56,
@@ -4844,91 +4721,91 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 653,
+   "id": 637,
    "function": "fts3TruncateNode",
    "local": "prev",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 654,
+   "id": 638,
    "function": "fts3TruncateNode",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 655,
+   "id": 639,
    "function": "fts3TruncateSegment",
    "local": "root",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 656,
+   "id": 640,
    "function": "fts3TruncateSegment",
    "local": "block",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 657,
+   "id": 641,
    "function": "fts3TruncateSegment",
    "local": "iBlock",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 658,
+   "id": 642,
    "function": "fts3TruncateSegment",
    "local": "pFetch",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 659,
+   "id": 643,
    "function": "fts3TruncateSegment",
    "local": "aBlock",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 660,
+   "id": 644,
    "function": "fts3TruncateSegment",
    "local": "nBlock",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 661,
+   "id": 645,
    "function": "fts3TruncateSegment",
    "local": "pDel",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 662,
+   "id": 646,
    "function": "fts3TruncateSegment",
    "local": "pChomp",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 663,
+   "id": 647,
    "function": "fts3UpdateDocTotals",
    "local": "nBlob",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 664,
+   "id": 648,
    "function": "fts3UpdateDocTotals",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 665,
+   "id": 649,
    "function": "fts3WriteExprList",
    "local": "zRet",
    "bytes": 8,
@@ -4936,28 +4813,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 666,
+   "id": 650,
    "function": "fts3WriteSegdir",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 667,
+   "id": 651,
    "function": "fts3WriteSegment",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 668,
+   "id": 652,
    "function": "fts3Writelock",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 669,
+   "id": 653,
    "function": "fts3auxNextMethod",
    "local": "v",
    "bytes": 8,
@@ -4965,14 +4842,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 670,
+   "id": 654,
    "function": "fts3tokConnectMethod",
    "local": "pMod",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 671,
+   "id": 655,
    "function": "fts3tokConnectMethod",
    "local": "pTok",
    "bytes": 8,
@@ -4980,14 +4857,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 672,
+   "id": 656,
    "function": "fts3tokConnectMethod",
    "local": "azDequote",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 673,
+   "id": 657,
    "function": "fts5AllocateSegid",
    "local": "aUsed",
    "bytes": 252,
@@ -4995,91 +4872,91 @@
    "why": "an array"
   },
   {
-   "id": 674,
+   "id": 658,
    "function": "fts5ApiColumnLocale",
    "local": "zDummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 675,
+   "id": 659,
    "function": "fts5ApiColumnLocale",
    "local": "nDummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 676,
+   "id": 660,
    "function": "fts5ApiColumnSize",
    "local": "z",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 677,
+   "id": 661,
    "function": "fts5ApiColumnSize",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 678,
+   "id": 662,
    "function": "fts5ApiPhraseFirst",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 679,
+   "id": 663,
    "function": "fts5ApiPhraseFirstColumn",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 680,
+   "id": 664,
    "function": "fts5ApiPhraseFirstColumn",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 681,
+   "id": 665,
    "function": "fts5ApiPhraseNext",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 682,
+   "id": 666,
    "function": "fts5ApiPhraseNextColumn",
    "local": "iIncr",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 683,
+   "id": 667,
    "function": "fts5ApiPhraseNextColumn",
    "local": "dummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 684,
+   "id": 668,
    "function": "fts5ApiQueryPhrase",
    "local": "pNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 685,
+   "id": 669,
    "function": "fts5ApiSetAuxdata",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 686,
+   "id": 670,
    "function": "fts5AsciiTokenize",
    "local": "aFold",
    "bytes": 64,
@@ -5087,14 +4964,14 @@
    "why": "an array"
   },
   {
-   "id": 687,
+   "id": 671,
    "function": "fts5Bm25Function",
    "local": "pData",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 688,
+   "id": 672,
    "function": "fts5Bm25Function",
    "local": "nInst",
    "bytes": 4,
@@ -5102,7 +4979,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 689,
+   "id": 673,
    "function": "fts5Bm25Function",
    "local": "ip",
    "bytes": 4,
@@ -5110,7 +4987,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 690,
+   "id": 674,
    "function": "fts5Bm25Function",
    "local": "ic",
    "bytes": 4,
@@ -5118,7 +4995,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 691,
+   "id": 675,
    "function": "fts5Bm25Function",
    "local": "io",
    "bytes": 4,
@@ -5126,7 +5003,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 692,
+   "id": 676,
    "function": "fts5Bm25Function",
    "local": "nTok",
    "bytes": 4,
@@ -5134,7 +5011,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 693,
+   "id": 677,
    "function": "fts5Bm25GetData",
    "local": "nRow",
    "bytes": 8,
@@ -5142,7 +5019,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 694,
+   "id": 678,
    "function": "fts5Bm25GetData",
    "local": "nToken",
    "bytes": 8,
@@ -5150,7 +5027,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 695,
+   "id": 679,
    "function": "fts5Bm25GetData",
    "local": "nHit",
    "bytes": 8,
@@ -5158,14 +5035,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 696,
+   "id": 680,
    "function": "fts5BufferSwap",
    "local": "tmp",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 697,
+   "id": 681,
    "function": "fts5CInstIterNext",
    "local": "ip",
    "bytes": 4,
@@ -5173,7 +5050,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 698,
+   "id": 682,
    "function": "fts5CInstIterNext",
    "local": "ic",
    "bytes": 4,
@@ -5181,7 +5058,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 699,
+   "id": 683,
    "function": "fts5CInstIterNext",
    "local": "io",
    "bytes": 4,
@@ -5189,42 +5066,42 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 700,
+   "id": 684,
    "function": "fts5CacheInstArray",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 701,
+   "id": 685,
    "function": "fts5CacheInstArray",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 702,
+   "id": 686,
    "function": "fts5CacheInstArray",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 703,
+   "id": 687,
    "function": "fts5ColumnMethod",
    "local": "z",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 704,
+   "id": 688,
    "function": "fts5ColumnMethod",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 705,
+   "id": 689,
    "function": "fts5ConfigMakeExprlist",
    "local": "rc",
    "bytes": 4,
@@ -5232,7 +5109,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 706,
+   "id": 690,
    "function": "fts5ConfigMakeExprlist",
    "local": "buf",
    "bytes": 16,
@@ -5240,7 +5117,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 707,
+   "id": 691,
    "function": "fts5ConfigParseSpecial",
    "local": "rc",
    "bytes": 4,
@@ -5248,7 +5125,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 708,
+   "id": 692,
    "function": "fts5ConfigParseSpecial",
    "local": "aDetail",
    "bytes": 64,
@@ -5256,147 +5133,147 @@
    "why": "an array"
   },
   {
-   "id": 709,
+   "id": 693,
    "function": "fts5CreateTokenizer",
    "local": "pNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 710,
+   "id": 694,
    "function": "fts5CreateTokenizer_v2",
    "local": "pNew",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 711,
+   "id": 695,
    "function": "fts5CsrPoslist",
    "local": "z",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 712,
+   "id": 696,
    "function": "fts5CsrPoslist",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 713,
+   "id": 697,
    "function": "fts5CursorParseRank",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 714,
+   "id": 698,
    "function": "fts5CursorParseRank",
    "local": "zRank",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 715,
+   "id": 699,
    "function": "fts5CursorParseRank",
    "local": "zRankArgs",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 716,
+   "id": 700,
    "function": "fts5DlidxExtractFirstRowid",
    "local": "iRowid",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 717,
+   "id": 701,
    "function": "fts5DlidxLvlNext",
    "local": "iVal",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 718,
+   "id": 702,
    "function": "fts5DlidxLvlPrev",
    "local": "delta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 719,
+   "id": 703,
    "function": "fts5DoSecureDelete",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 720,
+   "id": 704,
    "function": "fts5DoSecureDelete",
    "local": "bLastInDoclist",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 721,
+   "id": 705,
    "function": "fts5DoSecureDelete",
    "local": "nPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 722,
+   "id": 706,
    "function": "fts5DoSecureDelete",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 723,
+   "id": 707,
    "function": "fts5DoSecureDelete",
    "local": "iNextDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 724,
+   "id": 708,
    "function": "fts5DoSecureDelete",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 725,
+   "id": 709,
    "function": "fts5DoSecureDelete",
    "local": "nPrefix",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 726,
+   "id": 710,
    "function": "fts5DoSecureDelete",
    "local": "nSuffix",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 727,
+   "id": 711,
    "function": "fts5DoSecureDelete",
    "local": "nPrefix2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 728,
+   "id": 712,
    "function": "fts5DoSecureDelete",
    "local": "nSuffix2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 729,
+   "id": 713,
    "function": "fts5DoSecureDelete",
    "local": "aTmp",
    "bytes": 10,
@@ -5404,35 +5281,35 @@
    "why": "an array"
   },
   {
-   "id": 730,
+   "id": 714,
    "function": "fts5DoSecureDelete",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 731,
+   "id": 715,
    "function": "fts5DoSecureDelete",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 732,
+   "id": 716,
    "function": "fts5DoclistIterNext",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 733,
+   "id": 717,
    "function": "fts5DoclistIterNext",
    "local": "nPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 734,
+   "id": 718,
    "function": "fts5ExecPrintf",
    "local": "ap",
    "bytes": 24,
@@ -5440,7 +5317,7 @@
    "why": "an array"
   },
   {
-   "id": 735,
+   "id": 719,
    "function": "fts5ExprNearIsMatch",
    "local": "aStatic",
    "bytes": 192,
@@ -5448,42 +5325,42 @@
    "why": "an array"
   },
   {
-   "id": 736,
+   "id": 720,
    "function": "fts5ExprNearIsMatch",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 737,
+   "id": 721,
    "function": "fts5ExprNearTest",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 738,
+   "id": 722,
    "function": "fts5ExprNearTest",
    "local": "bMatch",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 739,
+   "id": 723,
    "function": "fts5ExprNodeTest_STRING",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 740,
+   "id": 724,
    "function": "fts5ExprNodeTest_STRING",
    "local": "iLast",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 741,
+   "id": 725,
    "function": "fts5ExprPhraseIsMatch",
    "local": "writer",
    "bytes": 8,
@@ -5491,7 +5368,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 742,
+   "id": 726,
    "function": "fts5ExprPhraseIsMatch",
    "local": "aStatic",
    "bytes": 128,
@@ -5499,35 +5376,35 @@
    "why": "an array"
   },
   {
-   "id": 743,
+   "id": 727,
    "function": "fts5ExprPhraseIsMatch",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 744,
+   "id": 728,
    "function": "fts5ExprPhraseIsMatch",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 745,
+   "id": 729,
    "function": "fts5ExprPhraseIsMatch",
    "local": "buf",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 746,
+   "id": 730,
    "function": "fts5ExprSynonymAdvanceto",
    "local": "bEof",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 747,
+   "id": 731,
    "function": "fts5ExprSynonymList",
    "local": "aStatic",
    "bytes": 128,
@@ -5535,7 +5412,7 @@
    "why": "an array"
   },
   {
-   "id": 748,
+   "id": 732,
    "function": "fts5ExprSynonymList",
    "local": "writer",
    "bytes": 8,
@@ -5543,7 +5420,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 749,
+   "id": 733,
    "function": "fts5ExtractExprText",
    "local": "rc",
    "bytes": 4,
@@ -5551,56 +5428,56 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 750,
+   "id": 734,
    "function": "fts5ExtractExprText",
    "local": "pText",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 751,
+   "id": 735,
    "function": "fts5ExtractExprText",
    "local": "nText",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 752,
+   "id": 736,
    "function": "fts5ExtractExprText",
    "local": "pLoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 753,
+   "id": 737,
    "function": "fts5ExtractExprText",
    "local": "nLoc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 754,
+   "id": 738,
    "function": "fts5FilterMethod",
    "local": "pExpr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 755,
+   "id": 739,
    "function": "fts5FilterMethod",
    "local": "zText",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 756,
+   "id": 740,
    "function": "fts5FilterMethod",
    "local": "bFreeAndReset",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 757,
+   "id": 741,
    "function": "fts5FindRankFunction",
    "local": "rc",
    "bytes": 4,
@@ -5608,28 +5485,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 758,
+   "id": 742,
    "function": "fts5FindRankFunction",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 759,
+   "id": 743,
    "function": "fts5FlushOneHash",
    "local": "pStruct",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 760,
+   "id": 744,
    "function": "fts5FlushOneHash",
    "local": "pgnoLast",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 761,
+   "id": 745,
    "function": "fts5FlushOneHash",
    "local": "writer",
    "bytes": 120,
@@ -5637,84 +5514,84 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 762,
+   "id": 746,
    "function": "fts5FlushOneHash",
    "local": "zTerm",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 763,
+   "id": 747,
    "function": "fts5FlushOneHash",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 764,
+   "id": 748,
    "function": "fts5FlushOneHash",
    "local": "pDoclist",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 765,
+   "id": 749,
    "function": "fts5FlushOneHash",
    "local": "nDoclist",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 766,
+   "id": 750,
    "function": "fts5FlushOneHash",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 767,
+   "id": 751,
    "function": "fts5FlushOneHash",
    "local": "nDummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 768,
+   "id": 752,
    "function": "fts5FlushOneHash",
    "local": "bDel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 769,
+   "id": 753,
    "function": "fts5FlushOneHash",
    "local": "bDel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 770,
+   "id": 754,
    "function": "fts5FlushOneHash",
    "local": "nPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 771,
+   "id": 755,
    "function": "fts5FlushSecureDelete",
    "local": "pIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 772,
+   "id": 756,
    "function": "fts5FlushSecureDelete",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 773,
+   "id": 757,
    "function": "fts5GetLocaleFunction",
    "local": "zLocale",
    "bytes": 8,
@@ -5722,7 +5599,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 774,
+   "id": 758,
    "function": "fts5GetLocaleFunction",
    "local": "nLocale",
    "bytes": 4,
@@ -5730,14 +5607,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 775,
+   "id": 759,
    "function": "fts5GetPoslistSize",
    "local": "nSz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 776,
+   "id": 760,
    "function": "fts5HashEntryMerge",
    "local": "pRet",
    "bytes": 8,
@@ -5745,14 +5622,14 @@
    "why": "its address is stored"
   },
   {
-   "id": 777,
+   "id": 761,
    "function": "fts5HighlightCb",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 778,
+   "id": 762,
    "function": "fts5HighlightFunction",
    "local": "ctx",
    "bytes": 104,
@@ -5760,14 +5637,14 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 779,
+   "id": 763,
    "function": "fts5HighlightFunction",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 780,
+   "id": 764,
    "function": "fts5HighlightFunction",
    "local": "pLoc",
    "bytes": 8,
@@ -5775,7 +5652,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 781,
+   "id": 765,
    "function": "fts5HighlightFunction",
    "local": "nLoc",
    "bytes": 4,
@@ -5783,63 +5660,63 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 782,
+   "id": 766,
    "function": "fts5IndexCrisismerge",
    "local": "pStruct",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 783,
+   "id": 767,
    "function": "fts5IndexExtractColset",
    "local": "iCurrent",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 784,
+   "id": 768,
    "function": "fts5IndexIntegrityCheckSegment",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 785,
+   "id": 769,
    "function": "fts5IndexIntegrityCheckSegment",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 786,
+   "id": 770,
    "function": "fts5IndexIntegrityCheckSegment",
    "local": "iRowid",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 787,
+   "id": 771,
    "function": "fts5IndexMerge",
    "local": "nRem",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 788,
+   "id": 772,
    "function": "fts5IndexMerge",
    "local": "pStruct",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 789,
+   "id": 773,
    "function": "fts5IndexMergeLevel",
    "local": "pIter",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 790,
+   "id": 774,
    "function": "fts5IndexMergeLevel",
    "local": "writer",
    "bytes": 120,
@@ -5847,140 +5724,140 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 791,
+   "id": 775,
    "function": "fts5IndexMergeLevel",
    "local": "term",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 792,
+   "id": 776,
    "function": "fts5IndexMergeLevel",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 793,
+   "id": 777,
    "function": "fts5IndexTombstoneAdd",
    "local": "nHash",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 794,
+   "id": 778,
    "function": "fts5IndexTombstoneAdd",
    "local": "apHash",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 795,
+   "id": 779,
    "function": "fts5InitVtab",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 796,
+   "id": 780,
    "function": "fts5InitVtab",
    "local": "pConfig",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 797,
+   "id": 781,
    "function": "fts5IntegrityCheckPgidx",
    "local": "buf1",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 798,
+   "id": 782,
    "function": "fts5IntegrityCheckPgidx",
    "local": "buf2",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 799,
+   "id": 783,
    "function": "fts5IntegrityCheckPgidx",
    "local": "nIncr",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 800,
+   "id": 784,
    "function": "fts5IntegrityCheckPgidx",
    "local": "nByte",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 801,
+   "id": 785,
    "function": "fts5IntegrityCheckPgidx",
    "local": "nKeep",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 802,
+   "id": 786,
    "function": "fts5IntegrityCheckPgidx",
    "local": "nByte",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 803,
+   "id": 787,
    "function": "fts5IterSetOutputsTokendata",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 804,
+   "id": 788,
    "function": "fts5LeafFirstTermOff",
    "local": "ret",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 805,
+   "id": 789,
    "function": "fts5LeafSeek",
    "local": "iOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 806,
+   "id": 790,
    "function": "fts5LeafSeek",
    "local": "nKeep",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 807,
+   "id": 791,
    "function": "fts5LeafSeek",
    "local": "nNew",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 808,
+   "id": 792,
    "function": "fts5LeafSeek",
    "local": "iTermOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 809,
+   "id": 793,
    "function": "fts5LeafSeek",
    "local": "nExtra",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 810,
+   "id": 794,
    "function": "fts5MergePrefixLists",
    "local": "aMerger",
    "bytes": 1024,
@@ -5988,7 +5865,7 @@
    "why": "an array"
   },
   {
-   "id": 811,
+   "id": 795,
    "function": "fts5MergePrefixLists",
    "local": "pHead",
    "bytes": 8,
@@ -5996,63 +5873,63 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 812,
+   "id": 796,
    "function": "fts5MergePrefixLists",
    "local": "out",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 813,
+   "id": 797,
    "function": "fts5MergePrefixLists",
    "local": "tmp",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 814,
+   "id": 798,
    "function": "fts5MergePrefixLists",
    "local": "iPrev",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 815,
+   "id": 799,
    "function": "fts5MergeRowidLists",
    "local": "i1",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 816,
+   "id": 800,
    "function": "fts5MergeRowidLists",
    "local": "i2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 817,
+   "id": 801,
    "function": "fts5MergeRowidLists",
    "local": "iRowid1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 818,
+   "id": 802,
    "function": "fts5MergeRowidLists",
    "local": "iRowid2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 819,
+   "id": 803,
    "function": "fts5MergeRowidLists",
    "local": "out",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 820,
+   "id": 804,
    "function": "fts5MultiIterNext",
    "local": "bNewTerm",
    "bytes": 4,
@@ -6060,21 +5937,21 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 821,
+   "id": 805,
    "function": "fts5MultiIterNext",
    "local": "pSeg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 822,
+   "id": 806,
    "function": "fts5MultiIterNext2",
    "local": "pSeg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 823,
+   "id": 807,
    "function": "fts5MultiIterNext2",
    "local": "bNewTerm",
    "bytes": 4,
@@ -6082,49 +5959,49 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 824,
+   "id": 808,
    "function": "fts5NewTokenizerModule",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 825,
+   "id": 809,
    "function": "fts5NextMethod",
    "local": "bSkip",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 826,
+   "id": 810,
    "function": "fts5NextRowid",
    "local": "iVal",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 827,
+   "id": 811,
    "function": "fts5ParseStringFromToken",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 828,
+   "id": 812,
    "function": "fts5ParseTokenize",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 829,
+   "id": 813,
    "function": "fts5PorterCb",
    "local": "nBuf",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 830,
+   "id": 814,
    "function": "fts5PorterCreate",
    "local": "pUserdata",
    "bytes": 8,
@@ -6132,7 +6009,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 831,
+   "id": 815,
    "function": "fts5PorterCreate",
    "local": "pV2",
    "bytes": 8,
@@ -6140,7 +6017,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 832,
+   "id": 816,
    "function": "fts5PorterTokenize",
    "local": "sCtx",
    "bytes": 24,
@@ -6148,98 +6025,98 @@
    "why": "a cast of its address"
   },
   {
-   "id": 833,
+   "id": 817,
    "function": "fts5PoslistBlob",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 834,
+   "id": 818,
    "function": "fts5PoslistBlob",
    "local": "val",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 835,
+   "id": 819,
    "function": "fts5PoslistBlob",
    "local": "dummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 836,
+   "id": 820,
    "function": "fts5PoslistBlob",
    "local": "pPoslist",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 837,
+   "id": 821,
    "function": "fts5PoslistBlob",
    "local": "dummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 838,
+   "id": 822,
    "function": "fts5PoslistBlob",
    "local": "nByte",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 839,
+   "id": 823,
    "function": "fts5PoslistBlob",
    "local": "pPoslist",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 840,
+   "id": 824,
    "function": "fts5PoslistBlob",
    "local": "nPoslist",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 841,
+   "id": 825,
    "function": "fts5PoslistFilterCallback",
    "local": "iCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 842,
+   "id": 826,
    "function": "fts5PoslistFilterCallback",
    "local": "iCol",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 843,
+   "id": 827,
    "function": "fts5PoslistOffsetsCallback",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 844,
+   "id": 828,
    "function": "fts5PoslistPrefix",
    "local": "dummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 845,
+   "id": 829,
    "function": "fts5PrepareStatement",
    "local": "pRet",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 846,
+   "id": 830,
    "function": "fts5PrepareStatement",
    "local": "ap",
    "bytes": 24,
@@ -6247,7 +6124,7 @@
    "why": "an array"
   },
   {
-   "id": 847,
+   "id": 831,
    "function": "fts5PutVarint64",
    "local": "buf",
    "bytes": 10,
@@ -6255,7 +6132,7 @@
    "why": "an array"
   },
   {
-   "id": 848,
+   "id": 832,
    "function": "fts5ResultError",
    "local": "ap",
    "bytes": 24,
@@ -6263,14 +6140,14 @@
    "why": "an array"
   },
   {
-   "id": 849,
+   "id": 833,
    "function": "fts5SecureDeleteOverflow",
    "local": "iNext",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 850,
+   "id": 834,
    "function": "fts5SecureDeleteOverflow",
    "local": "aEmpty",
    "bytes": 4,
@@ -6278,203 +6155,203 @@
    "why": "an array"
   },
   {
-   "id": 851,
+   "id": 835,
    "function": "fts5SecureDeleteOverflow",
    "local": "iFirst",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 852,
+   "id": 836,
    "function": "fts5SegIterHashInit",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 853,
+   "id": 837,
    "function": "fts5SegIterHashInit",
    "local": "z",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 854,
+   "id": 838,
    "function": "fts5SegIterHashInit",
    "local": "n",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 855,
+   "id": 839,
    "function": "fts5SegIterHashInit",
    "local": "pLeaf",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 856,
+   "id": 840,
    "function": "fts5SegIterHashInit",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 857,
+   "id": 841,
    "function": "fts5SegIterLoadNPos",
    "local": "nSz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 858,
+   "id": 842,
    "function": "fts5SegIterLoadTerm",
    "local": "nNew",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 859,
+   "id": 843,
    "function": "fts5SegIterLoadTerm",
    "local": "nExtra",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 860,
+   "id": 844,
    "function": "fts5SegIterNext",
    "local": "iOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 861,
+   "id": 845,
    "function": "fts5SegIterNext",
    "local": "nKeep",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 862,
+   "id": 846,
    "function": "fts5SegIterNext",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 863,
+   "id": 847,
    "function": "fts5SegIterNext",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 864,
+   "id": 848,
    "function": "fts5SegIterNext",
    "local": "zTerm",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 865,
+   "id": 849,
    "function": "fts5SegIterNext",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 866,
+   "id": 850,
    "function": "fts5SegIterNext",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 867,
+   "id": 851,
    "function": "fts5SegIterNext",
    "local": "nSz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 868,
+   "id": 852,
    "function": "fts5SegIterNextInit",
    "local": "iTermOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 869,
+   "id": 853,
    "function": "fts5SegIterNext_None",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 870,
+   "id": 854,
    "function": "fts5SegIterNext_None",
    "local": "nKeep",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 871,
+   "id": 855,
    "function": "fts5SegIterNext_None",
    "local": "pList",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 872,
+   "id": 856,
    "function": "fts5SegIterNext_None",
    "local": "zTerm",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 873,
+   "id": 857,
    "function": "fts5SegIterNext_None",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 874,
+   "id": 858,
    "function": "fts5SegIterNext_None",
    "local": "nList",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 875,
+   "id": 859,
    "function": "fts5SegIterNext_Reverse",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 876,
+   "id": 860,
    "function": "fts5SegIterReverseInitPage",
    "local": "iDelta",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 877,
+   "id": 861,
    "function": "fts5SegIterReverseInitPage",
    "local": "nPos",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 878,
+   "id": 862,
    "function": "fts5SegIterReverseInitPage",
    "local": "bDummy",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 879,
+   "id": 863,
    "function": "fts5SegiterPoslist",
    "local": "sCtx",
    "bytes": 24,
@@ -6482,7 +6359,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 880,
+   "id": 864,
    "function": "fts5SegiterPoslist",
    "local": "sCtx",
    "bytes": 32,
@@ -6490,7 +6367,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 881,
+   "id": 865,
    "function": "fts5SetVtabError",
    "local": "ap",
    "bytes": 24,
@@ -6498,7 +6375,7 @@
    "why": "an array"
   },
   {
-   "id": 882,
+   "id": 866,
    "function": "fts5SetupPrefixIter",
    "local": "s",
    "bytes": 72,
@@ -6506,7 +6383,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 883,
+   "id": 867,
    "function": "fts5SetupPrefixIter",
    "local": "s2",
    "bytes": 16,
@@ -6514,14 +6391,14 @@
    "why": "its address is stored"
   },
   {
-   "id": 884,
+   "id": 868,
    "function": "fts5SetupPrefixIterTokendata",
    "local": "token",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 885,
+   "id": 869,
    "function": "fts5SetupPrefixIterTokendata",
    "local": "ctx",
    "bytes": 16,
@@ -6529,14 +6406,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 886,
+   "id": 870,
    "function": "fts5SetupTokendataIter",
    "local": "bSeek",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 887,
+   "id": 871,
    "function": "fts5SnippetFunction",
    "local": "ctx",
    "bytes": 104,
@@ -6544,14 +6421,14 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 888,
+   "id": 872,
    "function": "fts5SnippetFunction",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 889,
+   "id": 873,
    "function": "fts5SnippetFunction",
    "local": "nInst",
    "bytes": 4,
@@ -6559,7 +6436,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 890,
+   "id": 874,
    "function": "fts5SnippetFunction",
    "local": "nColSize",
    "bytes": 4,
@@ -6567,7 +6444,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 891,
+   "id": 875,
    "function": "fts5SnippetFunction",
    "local": "sFinder",
    "bytes": 32,
@@ -6575,7 +6452,7 @@
    "why": "a member's address does more than load and store"
   },
   {
-   "id": 892,
+   "id": 876,
    "function": "fts5SnippetFunction",
    "local": "pLoc",
    "bytes": 8,
@@ -6583,7 +6460,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 893,
+   "id": 877,
    "function": "fts5SnippetFunction",
    "local": "nLoc",
    "bytes": 4,
@@ -6591,7 +6468,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 894,
+   "id": 878,
    "function": "fts5SnippetFunction",
    "local": "nDoc",
    "bytes": 4,
@@ -6599,7 +6476,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 895,
+   "id": 879,
    "function": "fts5SnippetFunction",
    "local": "nDocsize",
    "bytes": 4,
@@ -6607,7 +6484,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 896,
+   "id": 880,
    "function": "fts5SnippetFunction",
    "local": "ip",
    "bytes": 4,
@@ -6615,7 +6492,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 897,
+   "id": 881,
    "function": "fts5SnippetFunction",
    "local": "ic",
    "bytes": 4,
@@ -6623,7 +6500,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 898,
+   "id": 882,
    "function": "fts5SnippetFunction",
    "local": "io",
    "bytes": 4,
@@ -6631,21 +6508,21 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 899,
+   "id": 883,
    "function": "fts5SnippetFunction",
    "local": "iAdj",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 900,
+   "id": 884,
    "function": "fts5SnippetFunction",
    "local": "nScore",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 901,
+   "id": 885,
    "function": "fts5SnippetFunction",
    "local": "pLoc",
    "bytes": 8,
@@ -6653,7 +6530,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 902,
+   "id": 886,
    "function": "fts5SnippetFunction",
    "local": "nLoc",
    "bytes": 4,
@@ -6661,7 +6538,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 903,
+   "id": 887,
    "function": "fts5SnippetScore",
    "local": "ip",
    "bytes": 4,
@@ -6669,7 +6546,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 904,
+   "id": 888,
    "function": "fts5SnippetScore",
    "local": "ic",
    "bytes": 4,
@@ -6677,7 +6554,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 905,
+   "id": 889,
    "function": "fts5SnippetScore",
    "local": "iOff",
    "bytes": 4,
@@ -6685,7 +6562,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 906,
+   "id": 890,
    "function": "fts5SnippetScore",
    "local": "nInst",
    "bytes": 4,
@@ -6693,42 +6570,42 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 907,
+   "id": 891,
    "function": "fts5SorterNext",
    "local": "iVal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 908,
+   "id": 892,
    "function": "fts5SpecialInsert",
    "local": "bError",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 909,
+   "id": 893,
    "function": "fts5StorageContentlessDelete",
    "local": "pLookup",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 910,
+   "id": 894,
    "function": "fts5StorageCount",
    "local": "pCnt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 911,
+   "id": 895,
    "function": "fts5StorageDeleteFromIndex",
    "local": "pSeek",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 912,
+   "id": 896,
    "function": "fts5StorageDeleteFromIndex",
    "local": "ctx",
    "bytes": 16,
@@ -6736,35 +6613,35 @@
    "why": "a cast of its address"
   },
   {
-   "id": 913,
+   "id": 897,
    "function": "fts5StorageDeleteFromIndex",
    "local": "pText",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 914,
+   "id": 898,
    "function": "fts5StorageDeleteFromIndex",
    "local": "nText",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 915,
+   "id": 899,
    "function": "fts5StorageDeleteFromIndex",
    "local": "pLoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 916,
+   "id": 900,
    "function": "fts5StorageDeleteFromIndex",
    "local": "nLoc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 917,
+   "id": 901,
    "function": "fts5StorageGetStmt",
    "local": "rc",
    "bytes": 4,
@@ -6772,7 +6649,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 918,
+   "id": 902,
    "function": "fts5StorageGetStmt",
    "local": "azStmt",
    "bytes": 96,
@@ -6780,112 +6657,112 @@
    "why": "an array"
   },
   {
-   "id": 919,
+   "id": 903,
    "function": "fts5StorageInsertDocsize",
    "local": "pReplace",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 920,
+   "id": 904,
    "function": "fts5StorageInsertDocsize",
    "local": "iOrigin",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 921,
+   "id": 905,
    "function": "fts5StorageIntegrityCallback",
    "local": "bPresent",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 922,
+   "id": 906,
    "function": "fts5StorageNewRowid",
    "local": "pReplace",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 923,
+   "id": 907,
    "function": "fts5StorageSaveTotals",
    "local": "buf",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 924,
+   "id": 908,
    "function": "fts5StorageSaveTotals",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 925,
+   "id": 909,
    "function": "fts5StructureDecode",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 926,
+   "id": 910,
    "function": "fts5StructureDecode",
    "local": "nLevel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 927,
+   "id": 911,
    "function": "fts5StructureDecode",
    "local": "nSegment",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 928,
+   "id": 912,
    "function": "fts5StructureDecode",
    "local": "nTotal",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 929,
+   "id": 913,
    "function": "fts5StructureReadUncached",
    "local": "pRet",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 930,
+   "id": 914,
    "function": "fts5StructureReadUncached",
    "local": "iCookie",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 931,
+   "id": 915,
    "function": "fts5StructureWrite",
    "local": "buf",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 932,
+   "id": 916,
    "function": "fts5TextFromStmt",
    "local": "pLoc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 933,
+   "id": 917,
    "function": "fts5TextFromStmt",
    "local": "nLoc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 934,
+   "id": 918,
    "function": "fts5TriTokenize",
    "local": "aBuf",
    "bytes": 32,
@@ -6893,7 +6770,7 @@
    "why": "an array"
   },
   {
-   "id": 935,
+   "id": 919,
    "function": "fts5TriTokenize",
    "local": "aStart",
    "bytes": 12,
@@ -6901,14 +6778,14 @@
    "why": "an array"
   },
   {
-   "id": 936,
+   "id": 920,
    "function": "fts5TrimSegments",
    "local": "buf",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 937,
+   "id": 921,
    "function": "fts5TrimSegments",
    "local": "aHdr",
    "bytes": 4,
@@ -6916,42 +6793,42 @@
    "why": "an array"
   },
   {
-   "id": 938,
+   "id": 922,
    "function": "fts5UpdateMethod",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 939,
+   "id": 923,
    "function": "fts5UpdateMethod",
    "local": "bContent",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 940,
+   "id": 924,
    "function": "fts5VisitEntries",
    "local": "p1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 941,
+   "id": 925,
    "function": "fts5VisitEntries",
    "local": "bNewTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 942,
+   "id": 926,
    "function": "fts5VocabFilterMethod",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 943,
+   "id": 927,
    "function": "fts5VocabInitVtab",
    "local": "azSchema",
    "bytes": 24,
@@ -6959,77 +6836,77 @@
    "why": "an array"
   },
   {
-   "id": 944,
+   "id": 928,
    "function": "fts5VocabInitVtab",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 945,
+   "id": 929,
    "function": "fts5VocabInitVtab",
    "local": "eType",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 946,
+   "id": 930,
    "function": "fts5VocabInstanceNewTerm",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 947,
+   "id": 931,
    "function": "fts5VocabInstanceNewTerm",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 948,
+   "id": 932,
    "function": "fts5VocabIsUtf8",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 949,
+   "id": 933,
    "function": "fts5VocabNextMethod",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 950,
+   "id": 934,
    "function": "fts5VocabNextMethod",
    "local": "nTerm",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 951,
+   "id": 935,
    "function": "fts5VocabNextMethod",
    "local": "iPos",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 952,
+   "id": 936,
    "function": "fts5VocabNextMethod",
    "local": "iOff",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 953,
+   "id": 937,
    "function": "fts5VocabNextMethod",
    "local": "ii",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 954,
+   "id": 938,
    "function": "fts5VocabOpenMethod",
    "local": "rc",
    "bytes": 4,
@@ -7037,35 +6914,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 955,
+   "id": 939,
    "function": "fts5VocabOpenMethod",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 956,
+   "id": 940,
    "function": "fts5VocabTableType",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 957,
+   "id": 941,
    "function": "fts5VtoVCreate",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 958,
+   "id": 942,
    "function": "fts5WriteAppendPoslistData",
    "local": "dummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 959,
+   "id": 943,
    "function": "fts5_remove_diacritic",
    "local": "aDia",
    "bytes": 252,
@@ -7073,7 +6950,7 @@
    "why": "an array"
   },
   {
-   "id": 960,
+   "id": 944,
    "function": "fts5_remove_diacritic",
    "local": "aChar",
    "bytes": 126,
@@ -7081,56 +6958,56 @@
    "why": "an array"
   },
   {
-   "id": 961,
+   "id": 945,
    "function": "fts5yy_reduce",
    "local": "coerce",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 962,
+   "id": 946,
    "function": "fts5yy_reduce",
    "local": "fts5yyLookaheadToken",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 963,
+   "id": 947,
    "function": "fts5yy_reduce",
    "local": "fts5yylhsminor",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 964,
+   "id": 948,
    "function": "fts5yy_shift",
    "local": "coerce",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 965,
+   "id": 949,
    "function": "fts5yy_shift",
    "local": "fts5yyMinor",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 966,
+   "id": 950,
    "function": "fts5yy_syntax_error",
    "local": "coerce",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 967,
+   "id": 951,
    "function": "fts5yy_syntax_error",
    "local": "fts5yyminor",
    "bytes": 16,
    "verdict": "rust"
   },
   {
-   "id": 968,
+   "id": 952,
    "function": "full_fsync",
    "local": "buf",
    "bytes": 144,
@@ -7138,7 +7015,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 969,
+   "id": 953,
    "function": "gatherSelectWindows",
    "local": "w",
    "bytes": 48,
@@ -7146,7 +7023,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 970,
+   "id": 954,
    "function": "generateColumnTypes",
    "local": "sNC",
    "bytes": 56,
@@ -7154,35 +7031,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 971,
+   "id": 955,
    "function": "generateColumnTypes",
    "local": "zOrigDb",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 972,
+   "id": 956,
    "function": "generateColumnTypes",
    "local": "zOrigTab",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 973,
+   "id": 957,
    "function": "generateColumnTypes",
    "local": "zOrigCol",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 974,
+   "id": 958,
    "function": "generateWithRecursiveQuery",
    "local": "destQueue",
    "bytes": 40,
    "verdict": "rust"
   },
   {
-   "id": 975,
+   "id": 959,
    "function": "getAndInitPage",
    "local": "pDbPage",
    "bytes": 8,
@@ -7190,35 +7067,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 976,
+   "id": 960,
    "function": "getConstraint",
    "local": "eTok",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 977,
+   "id": 961,
    "function": "getConstraint",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 978,
+   "id": 962,
    "function": "getConstraint",
    "local": "t2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 979,
+   "id": 963,
    "function": "getConstraintToken",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 980,
+   "id": 964,
    "function": "getDigits",
    "local": "ap",
    "bytes": 24,
@@ -7226,7 +7103,7 @@
    "why": "an array"
   },
   {
-   "id": 981,
+   "id": 965,
    "function": "getFileMode",
    "local": "sStat",
    "bytes": 144,
@@ -7234,35 +7111,35 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 982,
+   "id": 966,
    "function": "getIntFromStmt",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 983,
+   "id": 967,
    "function": "getNextNode",
    "local": "nNear",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 984,
+   "id": 968,
    "function": "getNextNode",
    "local": "nConsumed",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 985,
+   "id": 969,
    "function": "getNextString",
    "local": "pCursor",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 986,
+   "id": 970,
    "function": "getNextString",
    "local": "zByte",
    "bytes": 8,
@@ -7270,7 +7147,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 987,
+   "id": 971,
    "function": "getNextString",
    "local": "nByte",
    "bytes": 4,
@@ -7278,7 +7155,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 988,
+   "id": 972,
    "function": "getNextString",
    "local": "iBegin",
    "bytes": 4,
@@ -7286,7 +7163,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 989,
+   "id": 973,
    "function": "getNextString",
    "local": "iEnd",
    "bytes": 4,
@@ -7294,7 +7171,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 990,
+   "id": 974,
    "function": "getNextString",
    "local": "iPos",
    "bytes": 4,
@@ -7302,14 +7179,14 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 991,
+   "id": 975,
    "function": "getNextToken",
    "local": "pCursor",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 992,
+   "id": 976,
    "function": "getNextToken",
    "local": "zToken",
    "bytes": 8,
@@ -7317,7 +7194,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 993,
+   "id": 977,
    "function": "getNextToken",
    "local": "nToken",
    "bytes": 4,
@@ -7325,7 +7202,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 994,
+   "id": 978,
    "function": "getNextToken",
    "local": "iStart",
    "bytes": 4,
@@ -7333,7 +7210,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 995,
+   "id": 979,
    "function": "getNextToken",
    "local": "iEnd",
    "bytes": 4,
@@ -7341,7 +7218,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 996,
+   "id": 980,
    "function": "getNextToken",
    "local": "iPosition",
    "bytes": 4,
@@ -7349,49 +7226,49 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 997,
+   "id": 981,
    "function": "getNodeSize",
    "local": "iPageSize",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 998,
+   "id": 982,
    "function": "getOverflowPage",
    "local": "pPage",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 999,
+   "id": 983,
    "function": "getOverflowPage",
    "local": "pgno",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1000,
+   "id": 984,
    "function": "getOverflowPage",
    "local": "eType",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 1001,
+   "id": 985,
    "function": "getPageMMap",
    "local": "pPg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1002,
+   "id": 986,
    "function": "getPageMMap",
    "local": "iFrame",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1003,
+   "id": 987,
    "function": "getPageMMap",
    "local": "pData",
    "bytes": 8,
@@ -7399,28 +7276,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1004,
+   "id": 988,
    "function": "getPageNormal",
    "local": "pBase",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1005,
+   "id": 989,
    "function": "getToken",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1006,
+   "id": 990,
    "function": "getWhitespace",
    "local": "t",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1007,
+   "id": 991,
    "function": "hasHotJournal",
    "local": "exists",
    "bytes": 4,
@@ -7428,7 +7305,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1008,
+   "id": 992,
    "function": "hasHotJournal",
    "local": "locked",
    "bytes": 4,
@@ -7436,14 +7313,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1009,
+   "id": 993,
    "function": "hasHotJournal",
    "local": "nPage",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1010,
+   "id": 994,
    "function": "hasHotJournal",
    "local": "f",
    "bytes": 4,
@@ -7451,7 +7328,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1011,
+   "id": 995,
    "function": "hasHotJournal",
    "local": "first",
    "bytes": 1,
@@ -7459,7 +7336,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1012,
+   "id": 996,
    "function": "hash_finish",
    "local": "finalcount",
    "bytes": 8,
@@ -7467,7 +7344,7 @@
    "why": "an array"
   },
   {
-   "id": 1013,
+   "id": 997,
    "function": "hash_finish",
    "local": "digest",
    "bytes": 20,
@@ -7475,7 +7352,7 @@
    "why": "an array"
   },
   {
-   "id": 1014,
+   "id": 998,
    "function": "hash_step_vformat",
    "local": "ap",
    "bytes": 24,
@@ -7483,7 +7360,7 @@
    "why": "an array"
   },
   {
-   "id": 1015,
+   "id": 999,
    "function": "hash_step_vformat",
    "local": "zBuf",
    "bytes": 50,
@@ -7491,7 +7368,7 @@
    "why": "an array"
   },
   {
-   "id": 1016,
+   "id": 1000,
    "function": "havingToWhere",
    "local": "sWalker",
    "bytes": 48,
@@ -7499,14 +7376,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1017,
+   "id": 1001,
    "function": "havingToWhereExprCb",
    "local": "t",
    "bytes": 72,
    "verdict": "rust"
   },
   {
-   "id": 1018,
+   "id": 1002,
    "function": "idxAppendText",
    "local": "ap",
    "bytes": 24,
@@ -7514,14 +7391,14 @@
    "why": "an array"
   },
   {
-   "id": 1019,
+   "id": 1003,
    "function": "idxAuthCallback",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1020,
+   "id": 1004,
    "function": "idxCreateFromCons",
    "local": "rc",
    "bytes": 4,
@@ -7529,7 +7406,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1021,
+   "id": 1005,
    "function": "idxCreateFromCons",
    "local": "i",
    "bytes": 4,
@@ -7537,7 +7414,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1022,
+   "id": 1006,
    "function": "idxCreateFromCons",
    "local": "u",
    "bytes": 8,
@@ -7545,7 +7422,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1023,
+   "id": 1007,
    "function": "idxCreateVtabSchema",
    "local": "rc",
    "bytes": 4,
@@ -7553,7 +7430,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1024,
+   "id": 1008,
    "function": "idxCreateVtabSchema",
    "local": "pSchema",
    "bytes": 8,
@@ -7561,21 +7438,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1025,
+   "id": 1009,
    "function": "idxCreateVtabSchema",
    "local": "bExists",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1026,
+   "id": 1010,
    "function": "idxCreateVtabSchema",
    "local": "pTab",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1027,
+   "id": 1011,
    "function": "idxFindCompatible",
    "local": "pIdxList",
    "bytes": 8,
@@ -7583,14 +7460,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1028,
+   "id": 1012,
    "function": "idxFindCompatible",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1029,
+   "id": 1013,
    "function": "idxFindCompatible",
    "local": "pInfo",
    "bytes": 8,
@@ -7598,7 +7475,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1030,
+   "id": 1014,
    "function": "idxFindIndexes",
    "local": "rc",
    "bytes": 4,
@@ -7606,7 +7483,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1031,
+   "id": 1015,
    "function": "idxFindIndexes",
    "local": "hIdx",
    "bytes": 8192,
@@ -7614,7 +7491,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1032,
+   "id": 1016,
    "function": "idxFindIndexes",
    "local": "pExplain",
    "bytes": 8,
@@ -7622,7 +7499,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1033,
+   "id": 1017,
    "function": "idxGetTableInfo",
    "local": "p1",
    "bytes": 8,
@@ -7630,35 +7507,35 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1034,
+   "id": 1018,
    "function": "idxGetTableInfo",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1035,
+   "id": 1019,
    "function": "idxGetTableInfo",
    "local": "zColSeq",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1036,
+   "id": 1020,
    "function": "idxGetTableInfo",
    "local": "zColSeq",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1037,
+   "id": 1021,
    "function": "idxLargestIndex",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1038,
+   "id": 1022,
    "function": "idxLargestIndex",
    "local": "pMax",
    "bytes": 8,
@@ -7666,7 +7543,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1039,
+   "id": 1023,
    "function": "idxPopulateOneStat1",
    "local": "pQuery",
    "bytes": 8,
@@ -7674,7 +7551,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1040,
+   "id": 1024,
    "function": "idxPopulateOneStat1",
    "local": "rc",
    "bytes": 4,
@@ -7682,21 +7559,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1041,
+   "id": 1025,
    "function": "idxPopulateStat1",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1042,
+   "id": 1026,
    "function": "idxPopulateStat1",
    "local": "nMax",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1043,
+   "id": 1027,
    "function": "idxPopulateStat1",
    "local": "samplectx",
    "bytes": 32,
@@ -7704,7 +7581,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1044,
+   "id": 1028,
    "function": "idxPopulateStat1",
    "local": "pAllIndex",
    "bytes": 8,
@@ -7712,7 +7589,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1045,
+   "id": 1029,
    "function": "idxPopulateStat1",
    "local": "pIndexXInfo",
    "bytes": 8,
@@ -7720,7 +7597,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1046,
+   "id": 1030,
    "function": "idxPopulateStat1",
    "local": "pWrite",
    "bytes": 8,
@@ -7728,7 +7605,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1047,
+   "id": 1031,
    "function": "idxPrintfPrepareStmt",
    "local": "ap",
    "bytes": 24,
@@ -7736,7 +7613,7 @@
    "why": "an array"
   },
   {
-   "id": 1048,
+   "id": 1032,
    "function": "idxProcessOneTrigger",
    "local": "pSelect",
    "bytes": 8,
@@ -7744,7 +7621,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1049,
+   "id": 1033,
    "function": "idxProcessOneTrigger",
    "local": "rc",
    "bytes": 4,
@@ -7752,7 +7629,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1050,
+   "id": 1034,
    "function": "idxProcessOneTrigger",
    "local": "pX",
    "bytes": 8,
@@ -7760,7 +7637,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1051,
+   "id": 1035,
    "function": "idxSampleFunc",
    "local": "rnd",
    "bytes": 2,
@@ -7768,21 +7645,21 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1052,
+   "id": 1036,
    "function": "ieee754func",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1053,
+   "id": 1037,
    "function": "ieee754func",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1054,
+   "id": 1038,
    "function": "ieee754func",
    "local": "zResult",
    "bytes": 100,
@@ -7790,70 +7667,70 @@
    "why": "an array"
   },
   {
-   "id": 1055,
+   "id": 1039,
    "function": "ieee754func",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1056,
+   "id": 1040,
    "function": "ieee754func",
    "local": "a",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1057,
+   "id": 1041,
    "function": "ieee754func",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1058,
+   "id": 1042,
    "function": "ieee754func_from_blob",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1059,
+   "id": 1043,
    "function": "ieee754func_from_blob",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1060,
+   "id": 1044,
    "function": "ieee754func_from_int",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1061,
+   "id": 1045,
    "function": "ieee754func_from_int",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1062,
+   "id": 1046,
    "function": "ieee754func_to_blob",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1063,
+   "id": 1047,
    "function": "ieee754func_to_blob",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1064,
+   "id": 1048,
    "function": "ieee754func_to_blob",
    "local": "a",
    "bytes": 8,
@@ -7861,49 +7738,49 @@
    "why": "an array"
   },
   {
-   "id": 1065,
+   "id": 1049,
    "function": "ieee754func_to_int",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1066,
+   "id": 1050,
    "function": "ieee754func_to_int",
    "local": "v",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1067,
+   "id": 1051,
    "function": "ieee754inc",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1068,
+   "id": 1052,
    "function": "ieee754inc",
    "local": "m1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1069,
+   "id": 1053,
    "function": "ieee754inc",
    "local": "m2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1070,
+   "id": 1054,
    "function": "ieee754inc",
    "local": "r2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1071,
+   "id": 1055,
    "function": "incrAggFunctionDepth",
    "local": "w",
    "bytes": 48,
@@ -7911,56 +7788,56 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1072,
+   "id": 1056,
    "function": "incrVacuumStep",
    "local": "eType",
    "bytes": 1,
    "verdict": "rust"
   },
   {
-   "id": 1073,
+   "id": 1057,
    "function": "incrVacuumStep",
    "local": "iPtrPage",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1074,
+   "id": 1058,
    "function": "incrVacuumStep",
    "local": "iFreePg",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1075,
+   "id": 1059,
    "function": "incrVacuumStep",
    "local": "pFreePg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1076,
+   "id": 1060,
    "function": "incrVacuumStep",
    "local": "iFreePg",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1077,
+   "id": 1061,
    "function": "incrVacuumStep",
    "local": "pLastPg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1078,
+   "id": 1062,
    "function": "incrVacuumStep",
    "local": "pFreePg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1079,
+   "id": 1063,
    "function": "indexInAffinityOk",
    "local": "inexpr",
    "bytes": 72,
@@ -7968,49 +7845,49 @@
    "why": "its address is stored"
   },
   {
-   "id": 1080,
+   "id": 1064,
    "function": "insertCell",
    "local": "idx",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1081,
+   "id": 1065,
    "function": "insertCell",
    "local": "rc2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1082,
+   "id": 1066,
    "function": "insertCellFast",
    "local": "idx",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1083,
+   "id": 1067,
    "function": "insertCellFast",
    "local": "rc2",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1084,
+   "id": 1068,
    "function": "intckDatabaseCmd",
    "local": "p",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1085,
+   "id": 1069,
    "function": "intckDatabaseCmd",
    "local": "zErr",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1086,
+   "id": 1070,
    "function": "intckMprintf",
    "local": "ap",
    "bytes": 24,
@@ -8018,14 +7895,14 @@
    "why": "an array"
   },
   {
-   "id": 1087,
+   "id": 1071,
    "function": "intckParseCreateIndexFunc",
    "local": "nRes",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1088,
+   "id": 1072,
    "function": "intckPrepare",
    "local": "pRet",
    "bytes": 8,
@@ -8033,7 +7910,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1089,
+   "id": 1073,
    "function": "intckPrepareFmt",
    "local": "ap",
    "bytes": 24,
@@ -8041,7 +7918,7 @@
    "why": "an array"
   },
   {
-   "id": 1090,
+   "id": 1074,
    "function": "invokeProfileCallback",
    "local": "iNow",
    "bytes": 8,
@@ -8049,7 +7926,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1091,
+   "id": 1075,
    "function": "invokeProfileCallback",
    "local": "iElapse",
    "bytes": 8,
@@ -8057,7 +7934,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1092,
+   "id": 1076,
    "function": "isAuxiliaryVtabOperator",
    "local": "xNotUsed",
    "bytes": 8,
@@ -8065,7 +7942,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 1093,
+   "id": 1077,
    "function": "isAuxiliaryVtabOperator",
    "local": "pNotUsed",
    "bytes": 8,
@@ -8073,7 +7950,7 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 1094,
+   "id": 1078,
    "function": "isDatabaseFile",
    "local": "db",
    "bytes": 8,
@@ -8081,7 +7958,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1095,
+   "id": 1079,
    "function": "isDatabaseFile",
    "local": "pStmt",
    "bytes": 8,
@@ -8089,7 +7966,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1096,
+   "id": 1080,
    "function": "isLikeOrGlob",
    "local": "wc",
    "bytes": 4,
@@ -8097,21 +7974,21 @@
    "why": "an array"
   },
   {
-   "id": 1097,
+   "id": 1081,
    "function": "isLikeOrGlob",
    "local": "z2",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1098,
+   "id": 1082,
    "function": "isNumericPrefix",
    "local": "rDummy",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1099,
+   "id": 1083,
    "function": "isRealTable",
    "local": "azMsg",
    "bytes": 24,
@@ -8119,35 +7996,35 @@
    "why": "an array"
   },
   {
-   "id": 1100,
+   "id": 1084,
    "function": "jsonAfterEditSizeAdjust",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1101,
+   "id": 1085,
    "function": "jsonAppendPathName",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1102,
+   "id": 1086,
    "function": "jsonAppendSqlValue",
    "local": "px",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1103,
+   "id": 1087,
    "function": "jsonArgIsJsonb",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1104,
+   "id": 1088,
    "function": "jsonArrayFunc",
    "local": "jx",
    "bytes": 136,
@@ -8155,14 +8032,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1105,
+   "id": 1089,
    "function": "jsonConvertInteger",
    "local": "u",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1106,
+   "id": 1090,
    "function": "jsonEachBestIndex",
    "local": "aIdx",
    "bytes": 8,
@@ -8170,35 +8047,35 @@
    "why": "an array"
   },
   {
-   "id": 1107,
+   "id": 1091,
    "function": "jsonEachFilter",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1108,
+   "id": 1092,
    "function": "jsonEachNext",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1109,
+   "id": 1093,
    "function": "jsonEachNext",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1110,
+   "id": 1094,
    "function": "jsonErrorFunc",
    "local": "s",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1111,
+   "id": 1095,
    "function": "jsonExtractFunc",
    "local": "jx",
    "bytes": 136,
@@ -8206,91 +8083,91 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1112,
+   "id": 1096,
    "function": "jsonInsertIntoBlob",
    "local": "ax",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1113,
+   "id": 1097,
    "function": "jsonLabelCompareEscaped",
    "local": "cLeft",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1114,
+   "id": 1098,
    "function": "jsonLabelCompareEscaped",
    "local": "cRight",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1115,
+   "id": 1099,
    "function": "jsonLookupStep",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1116,
+   "id": 1100,
    "function": "jsonLookupStep",
    "local": "v",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1117,
+   "id": 1101,
    "function": "jsonLookupStep",
    "local": "ix",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1118,
+   "id": 1102,
    "function": "jsonLookupStep",
    "local": "v",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1119,
+   "id": 1103,
    "function": "jsonMergePatch",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1120,
+   "id": 1104,
    "function": "jsonMergePatch",
    "local": "szTLabel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1121,
+   "id": 1105,
    "function": "jsonMergePatch",
    "local": "szTValue",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1122,
+   "id": 1106,
    "function": "jsonMergePatch",
    "local": "szPLabel",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1123,
+   "id": 1107,
    "function": "jsonMergePatch",
    "local": "szPValue",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1124,
+   "id": 1108,
    "function": "jsonObjectCompute",
    "local": "tmpStr",
    "bytes": 136,
@@ -8298,7 +8175,7 @@
    "why": "its address is stored"
   },
   {
-   "id": 1125,
+   "id": 1109,
    "function": "jsonObjectFunc",
    "local": "jx",
    "bytes": 136,
@@ -8306,7 +8183,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1126,
+   "id": 1110,
    "function": "jsonPrettyFunc",
    "local": "s",
    "bytes": 136,
@@ -8314,14 +8191,14 @@
    "why": "its address is stored"
   },
   {
-   "id": 1127,
+   "id": 1111,
    "function": "jsonPrettyFunc",
    "local": "x",
    "bytes": 32,
    "verdict": "rust"
   },
   {
-   "id": 1128,
+   "id": 1112,
    "function": "jsonPrintf",
    "local": "ap",
    "bytes": 24,
@@ -8329,7 +8206,7 @@
    "why": "an array"
   },
   {
-   "id": 1129,
+   "id": 1113,
    "function": "jsonQuoteFunc",
    "local": "jx",
    "bytes": 136,
@@ -8337,14 +8214,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1130,
+   "id": 1114,
    "function": "jsonReturnFromBlob",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1131,
+   "id": 1115,
    "function": "jsonReturnFromBlob",
    "local": "ival",
    "bytes": 8,
@@ -8352,28 +8229,28 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1132,
+   "id": 1116,
    "function": "jsonReturnFromBlob",
    "local": "rval",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1133,
+   "id": 1117,
    "function": "jsonReturnFromBlob",
    "local": "r",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1134,
+   "id": 1118,
    "function": "jsonReturnFromBlob",
    "local": "v",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1135,
+   "id": 1119,
    "function": "jsonReturnParse",
    "local": "s",
    "bytes": 136,
@@ -8381,21 +8258,21 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1136,
+   "id": 1120,
    "function": "jsonReturnStringAsBlob",
    "local": "px",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1137,
+   "id": 1121,
    "function": "jsonReturnTextJsonFromBlob",
    "local": "x",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1138,
+   "id": 1122,
    "function": "jsonReturnTextJsonFromBlob",
    "local": "s",
    "bytes": 136,
@@ -8403,14 +8280,14 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1139,
+   "id": 1123,
    "function": "jsonSkipLabel",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1140,
+   "id": 1124,
    "function": "jsonTranslateBlobInt5ToText",
    "local": "ival",
    "bytes": 8,
@@ -8418,77 +8295,77 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1141,
+   "id": 1125,
    "function": "jsonTranslateBlobInt5ToText",
    "local": "rval",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1142,
+   "id": 1126,
    "function": "jsonTranslateBlobToPrettyText",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1143,
+   "id": 1127,
    "function": "jsonTranslateBlobToText",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1144,
+   "id": 1128,
    "function": "jsonTranslateTextToBlob",
    "local": "op",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1145,
+   "id": 1129,
    "function": "jsonValidFunc",
    "local": "py",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1146,
+   "id": 1130,
    "function": "jsonValidFunc",
    "local": "px",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1147,
+   "id": 1131,
    "function": "jsonbArrayCount",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1148,
+   "id": 1132,
    "function": "jsonbValidityCheck",
    "local": "sz",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1149,
+   "id": 1133,
    "function": "jsonbValidityCheck",
    "local": "c",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1150,
+   "id": 1134,
    "function": "juliandayFunc",
    "local": "x",
    "bytes": 48,
    "verdict": "rust"
   },
   {
-   "id": 1151,
+   "id": 1135,
    "function": "kahanBabuskaNeumaierStep",
    "local": "r",
    "bytes": 8,
@@ -8496,7 +8373,7 @@
    "why": "accessed as another type"
   },
   {
-   "id": 1152,
+   "id": 1136,
    "function": "kahanBabuskaNeumaierStep",
    "local": "s",
    "bytes": 8,
@@ -8504,7 +8381,7 @@
    "why": "accessed as another type"
   },
   {
-   "id": 1153,
+   "id": 1137,
    "function": "kahanBabuskaNeumaierStep",
    "local": "t",
    "bytes": 8,
@@ -8512,7 +8389,7 @@
    "why": "accessed as another type"
   },
   {
-   "id": 1154,
+   "id": 1138,
    "function": "likeFunc",
    "local": "backupInfo",
    "bytes": 4,
@@ -8520,14 +8397,14 @@
    "why": "its address is stored"
   },
   {
-   "id": 1155,
+   "id": 1139,
    "function": "likeFunc",
    "local": "zEsc",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1156,
+   "id": 1140,
    "function": "lintFkeyIndexes",
    "local": "pSql",
    "bytes": 8,
@@ -8535,7 +8412,7 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1157,
+   "id": 1141,
    "function": "lintFkeyIndexes",
    "local": "pExplain",
    "bytes": 8,
@@ -8543,42 +8420,42 @@
    "why": "passed to a parameter of another type"
   },
   {
-   "id": 1158,
+   "id": 1142,
    "function": "loadExt",
    "local": "zErrMsg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1159,
+   "id": 1143,
    "function": "loadStatTbl",
    "local": "pStmt",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1160,
+   "id": 1144,
    "function": "lockBtree",
    "local": "pPage1",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1161,
+   "id": 1145,
    "function": "lockBtree",
    "local": "nPageFile",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1162,
+   "id": 1146,
    "function": "lockBtree",
    "local": "isOpen",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1163,
+   "id": 1147,
    "function": "lockName",
    "local": "azLockNames",
    "bytes": 40,
@@ -8586,21 +8463,21 @@
    "why": "an array"
   },
   {
-   "id": 1164,
+   "id": 1148,
    "function": "lookupName",
    "local": "pFJMatch",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1165,
+   "id": 1149,
    "function": "lookupName",
    "local": "bRowid",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1166,
+   "id": 1150,
    "function": "lsModeFunc",
    "local": "z",
    "bytes": 16,
@@ -8608,7 +8485,7 @@
    "why": "an array"
   },
   {
-   "id": 1167,
+   "id": 1151,
    "function": "makeDirectory",
    "local": "sStat",
    "bytes": 144,
@@ -8616,7 +8493,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1168,
+   "id": 1152,
    "function": "md5_finish",
    "local": "digest",
    "bytes": 16,
@@ -8624,14 +8501,14 @@
    "why": "an array"
   },
   {
-   "id": 1169,
+   "id": 1153,
    "function": "memIntValue",
    "local": "value",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1170,
+   "id": 1154,
    "function": "memdbFromDbSchema",
    "local": "p",
    "bytes": 8,
@@ -8639,14 +8516,14 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1171,
+   "id": 1155,
    "function": "memjrnlCreateFile",
    "local": "copy",
    "bytes": 80,
    "verdict": "rust"
   },
   {
-   "id": 1172,
+   "id": 1156,
    "function": "modeSetLimit",
    "local": "L",
    "bytes": 4,
@@ -8654,7 +8531,7 @@
    "why": "passed to the C library (__isoc99_sscanf)"
   },
   {
-   "id": 1173,
+   "id": 1157,
    "function": "modeSetLimit",
    "local": "C",
    "bytes": 4,
@@ -8662,7 +8539,7 @@
    "why": "passed to the C library (__isoc99_sscanf)"
   },
   {
-   "id": 1174,
+   "id": 1158,
    "function": "modeSetLimit",
    "local": "T",
    "bytes": 4,
@@ -8670,7 +8547,7 @@
    "why": "passed to the C library (__isoc99_sscanf)"
   },
   {
-   "id": 1175,
+   "id": 1159,
    "function": "modifyPagePointer",
    "local": "info",
    "bytes": 24,
@@ -8678,35 +8555,35 @@
    "why": "passed through a function pointer"
   },
   {
-   "id": 1176,
+   "id": 1160,
    "function": "multiSelect",
    "local": "dest",
    "bytes": 40,
    "verdict": "rust"
   },
   {
-   "id": 1177,
+   "id": 1161,
    "function": "multiSelect",
    "local": "nLimit",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1178,
+   "id": 1162,
    "function": "multiSelectByMerge",
    "local": "destA",
    "bytes": 40,
    "verdict": "rust"
   },
   {
-   "id": 1179,
+   "id": 1163,
    "function": "multiSelectByMerge",
    "local": "destB",
    "bytes": 40,
    "verdict": "rust"
   },
   {
-   "id": 1180,
+   "id": 1164,
    "function": "newTempFile",
    "local": "r",
    "bytes": 8,
@@ -8714,7 +8591,7 @@
    "why": "a cast of its address"
   },
   {
-   "id": 1181,
+   "id": 1165,
    "function": "newTempFile",
    "local": "zRand",
    "bytes": 32,
@@ -8722,28 +8599,28 @@
    "why": "an array"
   },
   {
-   "id": 1182,
+   "id": 1166,
    "function": "nodeReaderNext",
    "local": "nPrefix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1183,
+   "id": 1167,
    "function": "nodeReaderNext",
    "local": "nSuffix",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1184,
+   "id": 1168,
    "function": "nodeReaderNext",
    "local": "rc",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1185,
+   "id": 1169,
    "function": "openChrSource",
    "local": "x",
    "bytes": 144,
@@ -8751,28 +8628,28 @@
    "why": "passed to the C library (stat64)"
   },
   {
-   "id": 1186,
+   "id": 1170,
    "function": "openDatabase",
    "local": "flags",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1187,
+   "id": 1171,
    "function": "openDatabase",
    "local": "zOpen",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1188,
+   "id": 1172,
    "function": "openDatabase",
    "local": "zErrMsg",
    "bytes": 8,
    "verdict": "rust"
   },
   {
-   "id": 1189,
+   "id": 1173,
    "function": "openDirectory",
    "local": "zDirname",
    "bytes": 513,
@@ -8780,7 +8657,7 @@
    "why": "an array"
   },
   {
-   "id": 1190,
+   "id": 1174,
    "function": "openStatTable",
    "local": "aRoot",
    "bytes": 12,
@@ -8788,7 +8665,7 @@
    "why": "an array"
   },
   {
-   "id": 1191,
+   "id": 1175,
    "function": "openStatTable",
    "local": "aCreateTbl",
    "bytes": 3,
@@ -8796,14 +8673,14 @@
    "why": "an array"
   },
   {
-   "id": 1192,
+   "id": 1176,
    "function": "open_db",
    "local": "nData",
    "bytes": 4,
    "verdict": "rust"
   },
   {
-   "id": 1193,
+   "id": 1177,
    "function": "outputDumpWarning",
    "local": "rc",
    "bytes": 4,
@@ -8811,7 +8688,7 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1194,
+   "id": 1178,
    "function": "outputDumpWarning",
    "local": "pStmt",
    "bytes": 8,
@@ -8819,10 +8696,133 @@
    "why": "passed to a parameter that is not place-like"
   },
   {
-   "id": 1195,
+   "id": 1179,
    "function": "output_c_string",
    "local": "ace",
    "bytes": 3,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 1180,
+   "function": "oxlift_shell_main",
+   "local": "data",
+   "bytes": 5680,
+   "verdict": "memory",
+   "why": "a member's address does more than load and store"
+  },
+  {
+   "id": 1181,
+   "function": "oxlift_shell_main",
+   "local": "zLine",
+   "bytes": 100,
+   "verdict": "memory",
+   "why": "an array"
+  },
+  {
+   "id": 1182,
+   "function": "oxlift_shell_main",
+   "local": "val",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a variadic argument"
+  },
+  {
+   "id": 1183,
+   "function": "oxlift_shell_main",
+   "local": "szHdr",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "a variadic argument"
+  },
+  {
+   "id": 1184,
+   "function": "oxlift_shell_main",
+   "local": "nErr",
+   "bytes": 4,
+   "verdict": "rust"
+  },
+  {
+   "id": 1185,
+   "function": "oxlift_shell_main",
+   "local": "nTest",
+   "bytes": 4,
+   "verdict": "rust"
+  },
+  {
+   "id": 1186,
+   "function": "oxlift_shell_main",
+   "local": "db",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed to a parameter of another type"
+  },
+  {
+   "id": 1187,
+   "function": "oxlift_shell_main",
+   "local": "zErr",
+   "bytes": 8,
+   "verdict": "rust"
+  },
+  {
+   "id": 1188,
+   "function": "oxlift_speedtest1_main",
+   "local": "iCur",
+   "bytes": 4,
+   "verdict": "rust"
+  },
+  {
+   "id": 1189,
+   "function": "oxlift_speedtest1_main",
+   "local": "iHi",
+   "bytes": 4,
+   "verdict": "rust"
+  },
+  {
+   "id": 1190,
+   "function": "oxlift_sqllogictest_main",
+   "local": "zDbEngine",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed through a function pointer"
+  },
+  {
+   "id": 1191,
+   "function": "oxlift_sqllogictest_main",
+   "local": "pConn",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed through a function pointer"
+  },
+  {
+   "id": 1192,
+   "function": "oxlift_sqllogictest_main",
+   "local": "nResult",
+   "bytes": 4,
+   "verdict": "memory",
+   "why": "passed through a function pointer"
+  },
+  {
+   "id": 1193,
+   "function": "oxlift_sqllogictest_main",
+   "local": "azResult",
+   "bytes": 8,
+   "verdict": "memory",
+   "why": "passed through a function pointer"
+  },
+  {
+   "id": 1194,
+   "function": "oxlift_sqllogictest_main",
+   "local": "sScript",
+   "bytes": 848,
+   "verdict": "memory",
+   "why": "a member's address does more than load and store"
+  },
+  {
+   "id": 1195,
+   "function": "oxlift_sqllogictest_main",
+   "local": "zHash",
+   "bytes": 100,
    "verdict": "memory",
    "why": "an array"
   },
@@ -22464,27 +22464,6 @@
   {
    "function": "countStep",
    "param": 2,
-   "verdict": "ptr",
-   "why": "pointer arithmetic",
-   "llvm": "readonly nocapture"
-  },
-  {
-   "function": "cpp2rs_shell_main",
-   "param": 1,
-   "verdict": "ptr",
-   "why": "pointer arithmetic",
-   "llvm": "readonly"
-  },
-  {
-   "function": "cpp2rs_speedtest1_main",
-   "param": 1,
-   "verdict": "ptr",
-   "why": "pointer arithmetic",
-   "llvm": "readonly nocapture"
-  },
-  {
-   "function": "cpp2rs_sqllogictest_main",
-   "param": 1,
    "verdict": "ptr",
    "why": "pointer arithmetic",
    "llvm": "readonly nocapture"
@@ -38539,6 +38518,27 @@
    "param": 0,
    "verdict": "ptr",
    "why": "a member's address does more"
+  },
+  {
+   "function": "oxlift_shell_main",
+   "param": 1,
+   "verdict": "ptr",
+   "why": "pointer arithmetic",
+   "llvm": "readonly"
+  },
+  {
+   "function": "oxlift_speedtest1_main",
+   "param": 1,
+   "verdict": "ptr",
+   "why": "pointer arithmetic",
+   "llvm": "readonly nocapture"
+  },
+  {
+   "function": "oxlift_sqllogictest_main",
+   "param": 1,
+   "verdict": "ptr",
+   "why": "pointer arithmetic",
+   "llvm": "readonly nocapture"
   },
   {
    "function": "pageFindSlot",
