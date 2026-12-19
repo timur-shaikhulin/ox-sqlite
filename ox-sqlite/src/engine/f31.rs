@@ -2560,7 +2560,7 @@ pub fn sessionSelectFindNew(m: &mut Mem, zDb1: Ptr, zDb2: Ptr, bRowid: i32, zTbl
         // Pick rows in this db only
         // But not in this one
         // Table name
-        let zSel: Ptr = if (bRowid != 0) { Ptr::global(g::STR_rowid_fe863e) } else { Ptr::global(g::STR_f20d80) };
+        let zSel: Ptr = if (bRowid != 0) { Ptr::global(g::STR_rowid_8c3c9e) } else { Ptr::global(g::STR_f20d80) };
         let a1 = m.va(&[Va::P(zSel), Va::P(zDb1), Va::P(zTbl), Va::P(zDb2), Va::P(zTbl), Va::P(zExpr)]);
         let zRet: Ptr = sqlite3_mprintf(m, Ptr::global(g::STR_SELECT_s_FROM_w_w_WHERE), a1);
         return zRet;
@@ -3993,7 +3993,7 @@ pub fn sessionExprCompareOther(m: &mut Mem, nCol: i32, zDb1: Ptr, zDb2: Ptr, zTa
                 let v4: Ptr = m.ld(azCol.at(i as i64, 8));
                 let a5 = m.va(&[Va::P(zRet), Va::P(zSep), Va::P(zDb1), Va::P(zTab), Va::P(v3), Va::P(zDb2), Va::P(zTab), Va::P(v4)]);
                 zRet = sqlite3_mprintf(m, Ptr::global(g::STR_z_s_w_w_w_IS_NOT_w_w_w), a5);
-                zSep = Ptr::global(g::STR_OR_f6355c);
+                zSep = Ptr::global(g::STR_OR_780476);
                 if zRet.is_null() {
                     break 'L1;
                 }
@@ -4123,7 +4123,7 @@ pub fn sessionSelectStmt(m: &mut Mem, db: Ptr, bIgnoreNoop: i32, zDb: Ptr, zTab:
         pkfield = m.ld_rec::<16>(Ptr::global(g::const_sessionSelectStmt_pkfield));
         m.memcpy(pkvar, Ptr::global(g::const_sessionSelectStmt_pkvar), 16);
         m.memcpy(exact, Ptr::global(g::const_sessionSelectStmt_exact), 16);
-        sessionAppendStr(m, nooptest, Ptr::global(g::STR_1_687033), rc);
+        sessionAppendStr(m, nooptest, Ptr::global(g::STR_1_ccbe5f), rc);
         let v1: i32 = sqlite3_stricmp(m, Ptr::global(g::STR_sqlite_stat1), zTab);
         if 0 == v1 {
             sessionAppendStr(m, nooptest, Ptr::global(g::STR_AND_6_OR_3_IS_stat), rc);
@@ -4147,7 +4147,7 @@ pub fn sessionSelectStmt(m: &mut Mem, db: Ptr, bIgnoreNoop: i32, zDb: Ptr, zTab:
                     let v6: Ptr = m.ld(azCol.at(i as i64, 8));
                     sessionAppendIdent(m, &mut pkfield, v6, rc);
                     let a7 = m.va(&[Va::I(i.wrapping_add(1) as i64)]);
-                    sessionAppendPrintf(m, pkvar, rc, Ptr::global(g::STR_d_2692f6), a7);
+                    sessionAppendPrintf(m, pkvar, rc, Ptr::global(g::STR_d_342ad8), a7);
                     let v8: Ptr = m.ld(azCol.at(i as i64, 8));
                     let v9: Ptr = m.ld(azCol.at(i as i64, 8));
                     let a10 = m.va(&[Va::P(v8), Va::I(i.wrapping_add(1) as i64), Va::P(v9), Va::I(i.wrapping_add(1) as i64)]);
@@ -5688,7 +5688,7 @@ pub fn sessionChangesetApply(m: &mut Mem, db: Ptr, pIter: Ptr, xFilter: Ptr, xFi
             rc = sqlite3_exec(m, db, Ptr::global(g::STR_SAVEPOINT_changeset_appl), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         }
         if rc == SQLITE_OK {
-            rc = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_f64396), Ptr::NULL, Ptr::NULL, Ptr::NULL);
+            rc = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_e01c98), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         }
         'L9: loop {
             let v11: bool = if rc == SQLITE_OK {
@@ -5872,7 +5872,7 @@ pub fn sessionChangesetApply(m: &mut Mem, db: Ptr, pIter: Ptr, xFilter: Ptr, xFi
                 }
             }
         }
-        let rc2: i32 = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_f919bf), Ptr::NULL, Ptr::NULL, Ptr::NULL);
+        let rc2: i32 = sqlite3_exec(m, db, Ptr::global(g::STR_PRAGMA_defer_foreign_key_ba395c), Ptr::NULL, Ptr::NULL, Ptr::NULL);
         if rc == SQLITE_OK {
             rc = rc2;
         }
@@ -6226,7 +6226,7 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
             let v5: Ptr = m.view::<SessionApplyCtx>(p).azCol();
             let v6: Ptr = m.ld(v5.at(i as i64, 8));
             sessionAppendIdent(m, &mut buf, v6, &mut rc);
-            sessionAppendStr(m, &mut buf, Ptr::global(g::STR_b6da20), &mut rc);
+            sessionAppendStr(m, &mut buf, Ptr::global(g::STR_8b0cac), &mut rc);
             sessionAppendInteger(m, &mut buf, i.wrapping_add(1), &mut rc);
             zSep = Ptr::global(g::STR_AND_5d05c2);
         }
@@ -6234,10 +6234,10 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
     }
     let v7: i32 = m.view::<SessionApplyCtx>(p).nCol();
     if nPk < v7 {
-        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_AND_8b0cac), &mut rc);
+        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_AND_79c7f9), &mut rc);
         let v8: i32 = m.view::<SessionApplyCtx>(p).nCol();
         sessionAppendInteger(m, &mut buf, v8.wrapping_add(1), &mut rc);
-        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_OR_f6355c), &mut rc);
+        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_OR_780476), &mut rc);
         zSep = Ptr::global(g::STR_4);
         i = 0;
         'L9: loop {
@@ -6252,7 +6252,7 @@ pub fn sessionDeleteRow(m: &mut Mem, db: Ptr, zTab: Ptr, p: Ptr) -> i32 {
                 sessionAppendIdent(m, &mut buf, v14, &mut rc);
                 sessionAppendStr(m, &mut buf, Ptr::global(g::STR_IS), &mut rc);
                 sessionAppendInteger(m, &mut buf, i.wrapping_add(1), &mut rc);
-                zSep = Ptr::global(g::STR_AND_945a3b);
+                zSep = Ptr::global(g::STR_AND_b2e891);
             }
             i = i.wrapping_add(1);
         }
@@ -6574,7 +6574,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                                 zRand = Ptr::global(g::STR_unhex_hex_random);
                             }
                             _ => {
-                                zRand = Ptr::global(g::STR_random_d1e292);
+                                zRand = Ptr::global(g::STR_random_6449c1);
                             }
                         }
                         let v20: i32 = SessionBuffer::view(&randset).nBuf();
@@ -6584,7 +6584,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                         let v21: Ptr = m.view::<SessionApplyCtx>(pApply).azCol();
                         let v22: Ptr = m.ld(v21.at(ii as i64, 8));
                         sessionAppendIdent(m, &mut randset, v22, rc);
-                        sessionAppendStr(m, &mut randset, Ptr::global(g::STR_6449c1), rc);
+                        sessionAppendStr(m, &mut randset, Ptr::global(g::STR_186948), rc);
                         sessionAppendStr(m, &mut randset, zRand, rc);
                     }
                     let v23: i32 = m.view::<SessionBuffer>(upset).nBuf();
@@ -6595,7 +6595,7 @@ pub fn sessionUpdateToUpdate(m: &mut Mem, db: Ptr, zTab: Ptr, pApply: Ptr, pUp: 
                     let v25: Ptr = m.ld(v24.at(ii as i64, 8));
                     sessionAppendIdent(m, upset, v25, rc);
                     let a26 = m.va(&[Va::I(ii.wrapping_add(1) as i64)]);
-                    sessionAppendPrintf(m, upset, rc, Ptr::global(g::STR_d_186948), a26);
+                    sessionAppendPrintf(m, upset, rc, Ptr::global(g::STR_d_2f6d8e), a26);
                 }
             }
             ii = ii.wrapping_add(1);
@@ -7365,7 +7365,7 @@ pub fn sessionUpdateFind(m: &mut Mem, pIter: impl crt::Bytes, p: Ptr, bPatchset:
                         let v49: Ptr = m.view::<SessionApplyCtx>(p).azCol();
                         let v50: Ptr = m.ld(v49.at(ii as i64, 8));
                         sessionAppendIdent(m, &mut buf, v50, &mut rc);
-                        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_b6da20), &mut rc);
+                        sessionAppendStr(m, &mut buf, Ptr::global(g::STR_8b0cac), &mut rc);
                         sessionAppendInteger(m, &mut buf, ii.wrapping_mul(2).wrapping_add(1), &mut rc);
                         zSep = Ptr::global(g::STR_a25f40);
                     }

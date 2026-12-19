@@ -6865,3 +6865,121 @@ pub fn sqlite3AlterDropColumn(m: &mut Mem, pParse: Ptr, pSrc: Ptr, pName: Ptr) {
         }
     })
 }
+
+/// sqlite3.c:123821
+///
+/// Handles the following parser reduction:
+///
+/// cmd ::= ALTER TABLE pSrc RENAME COLUMN pOld TO pNew
+pub fn sqlite3AlterRenameColumn(m: &mut Mem, pParse: Ptr, pSrc: Ptr, pOld: Ptr, mut pNew: impl crt::Bytes) {
+    m.framed(|m| {
+        let mut db: Ptr = Ptr::NULL;
+        let mut pTab: Ptr = Ptr::NULL;
+        let mut iCol: i32 = 0;
+        let mut zOld: Ptr = Ptr::NULL;
+        let mut zNew: Ptr = Ptr::NULL;
+        let mut zDb: Ptr = Ptr::NULL;
+        let mut iSchema: i32 = 0;
+        let mut bQuote: i32 = 0;
+        let mut __bb1: u32 = 0;
+        'D1: loop {
+            match __bb1 {
+                0 => {
+                    // Parsing context
+                    // Table being altered.  pSrc->nSrc==1
+                    // Name of column being changed
+                    // New column name
+                    let v2: Ptr = m.view::<Parse>(pParse).db();
+                    db = v2;  // Database connection
+                    // Table being updated
+                    // Index of column being renamed
+                    zOld = Ptr::NULL;  // Old column name
+                    zNew = Ptr::NULL;  // New column name
+                    // Name of schema containing the table
+                    // Index of the schema
+                    // True to quote the new name
+                    // Locate the table to be altered
+                    pTab = sqlite3LocateTableItem(m, pParse, 0, pSrc.add(SrcList::a).at(0i64, 72));
+                    if !(!pTab.is_null()) {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    // Cannot alter a system table
+                    let v4: i32 = isAlterableTable(m, pParse, pTab);
+                    if SQLITE_OK != v4 {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    let v5: i32 = isRealTable(m, pParse, pTab, 0);
+                    if SQLITE_OK != v5 {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    // Which schema holds the table to be altered
+                    let v6: Ptr = m.view::<Table>(pTab).pSchema();
+                    iSchema = sqlite3SchemaToIndex(m, db, v6);
+                    let v8: Ptr = m.view::<sqlite3>(db).aDb();
+                    zDb = m.view::<Db>(v8.at(iSchema as i64, 32)).zDbSName();
+                    // Invoke the authorization callback.
+                    let v10: Ptr = m.view::<Table>(pTab).zName();
+                    let v11: i32 = sqlite3AuthCheck(m, pParse, SQLITE_ALTER_TABLE, zDb, v10, Ptr::NULL);
+                    if v11 != 0 {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    // Make sure the old name really is a column name in the table to be
+                    // ** altered.  Set iCol to be the index of the column being renamed
+                    zOld = sqlite3NameFromToken(m, db, pOld);
+                    if !(!zOld.is_null()) {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    iCol = sqlite3ColumnIndex(m, pTab, zOld);
+                    if iCol < 0 {
+                        let a14 = m.va(&[Va::P(pOld)]);
+                        sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_no_such_column_T), a14);
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    // Ensure the schema contains no double-quoted strings
+                    renameTestSchema(m, pParse, zDb, (iSchema == 1) as i32, Ptr::global(g::STR_4), 0);
+                    renameFixQuotes(m, pParse, zDb, (iSchema == 1) as i32);
+                    // Do the rename operation using a recursive UPDATE statement that
+                    // ** uses the sqlite_rename_column() SQL function to compute the new
+                    // ** CREATE statement text for the sqlite_schema table.
+                    sqlite3MayAbort(m, pParse);
+                    zNew = sqlite3NameFromToken(m, db, pNew.re());
+                    if !(!zNew.is_null()) {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    let v16: i32 = isRowidAlias(m, pParse, pTab, zOld, Ptr::global(g::STR_rename_from));
+                    if v16 != 0 {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    let v17: i32 = isRowidAlias(m, pParse, pTab, zNew, Ptr::global(g::STR_rename_to));
+                    if v17 != 0 {
+                        { __bb1 = 1; continue 'D1 };
+                    }
+                    let v18: Ptr = Token::view(pNew.bytes(m, 16)).z();
+                    let v19: i8 = m.ld(v18.at(0i64, 1));
+                    let v20: u8 = m.ld(Ptr::global(g::sqlite3CtypeMap).at(((v19 as u8) as u64) as i64, 1));
+                    bQuote = (v20 as i32) & 128;
+                    let v21: Ptr = m.view::<Table>(pTab).zName();
+                    let v22: Ptr = m.view::<Table>(pTab).zName();
+                    let a23 = m.va(&[Va::P(zDb), Va::P(zDb), Va::P(v21), Va::I(iCol as i64), Va::P(zNew), Va::I(bQuote as i64), Va::I(((iSchema == 1) as i32) as i64), Va::P(v22)]);
+                    sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_w_sqlite_master_S_718b8c), a23);
+                    if iSchema != 1 {
+                        let v24: Ptr = m.view::<Table>(pTab).zName();
+                        let a25 = m.va(&[Va::P(zDb), Va::P(v24), Va::I(iCol as i64), Va::P(zNew), Va::I(bQuote as i64)]);
+                        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_temp_sqlite_maste_19e05f), a25);
+                    }
+                    // Drop and reload the database schema.
+                    renameReloadSchema(m, pParse, iSchema, INITFLAG_AlterRename);
+                    renameTestSchema(m, pParse, zDb, (iSchema == 1) as i32, Ptr::global(g::STR_after_rename), 1);
+                    __bb1 = 1; continue 'D1;
+                }
+                1 => {
+                    sqlite3SrcListDelete(m, db, pSrc);
+                    sqlite3DbFree(m, db, zOld);
+                    sqlite3DbFree(m, db, zNew);
+                    return;
+                }
+                _ => unreachable!(),
+            }
+        }
+    })
+}

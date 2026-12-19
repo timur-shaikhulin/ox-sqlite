@@ -5,124 +5,6 @@ use crate::crt;
 use crt::{Global, Ptr, Reloc, Target, Va};
 use crt::Record as _;
 
-/// sqlite3.c:123821
-///
-/// Handles the following parser reduction:
-///
-/// cmd ::= ALTER TABLE pSrc RENAME COLUMN pOld TO pNew
-pub fn sqlite3AlterRenameColumn(m: &mut Mem, pParse: Ptr, pSrc: Ptr, pOld: Ptr, mut pNew: impl crt::Bytes) {
-    m.framed(|m| {
-        let mut db: Ptr = Ptr::NULL;
-        let mut pTab: Ptr = Ptr::NULL;
-        let mut iCol: i32 = 0;
-        let mut zOld: Ptr = Ptr::NULL;
-        let mut zNew: Ptr = Ptr::NULL;
-        let mut zDb: Ptr = Ptr::NULL;
-        let mut iSchema: i32 = 0;
-        let mut bQuote: i32 = 0;
-        let mut __bb1: u32 = 0;
-        'D1: loop {
-            match __bb1 {
-                0 => {
-                    // Parsing context
-                    // Table being altered.  pSrc->nSrc==1
-                    // Name of column being changed
-                    // New column name
-                    let v2: Ptr = m.view::<Parse>(pParse).db();
-                    db = v2;  // Database connection
-                    // Table being updated
-                    // Index of column being renamed
-                    zOld = Ptr::NULL;  // Old column name
-                    zNew = Ptr::NULL;  // New column name
-                    // Name of schema containing the table
-                    // Index of the schema
-                    // True to quote the new name
-                    // Locate the table to be altered
-                    pTab = sqlite3LocateTableItem(m, pParse, 0, pSrc.add(SrcList::a).at(0i64, 72));
-                    if !(!pTab.is_null()) {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    // Cannot alter a system table
-                    let v4: i32 = isAlterableTable(m, pParse, pTab);
-                    if SQLITE_OK != v4 {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    let v5: i32 = isRealTable(m, pParse, pTab, 0);
-                    if SQLITE_OK != v5 {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    // Which schema holds the table to be altered
-                    let v6: Ptr = m.view::<Table>(pTab).pSchema();
-                    iSchema = sqlite3SchemaToIndex(m, db, v6);
-                    let v8: Ptr = m.view::<sqlite3>(db).aDb();
-                    zDb = m.view::<Db>(v8.at(iSchema as i64, 32)).zDbSName();
-                    // Invoke the authorization callback.
-                    let v10: Ptr = m.view::<Table>(pTab).zName();
-                    let v11: i32 = sqlite3AuthCheck(m, pParse, SQLITE_ALTER_TABLE, zDb, v10, Ptr::NULL);
-                    if v11 != 0 {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    // Make sure the old name really is a column name in the table to be
-                    // ** altered.  Set iCol to be the index of the column being renamed
-                    zOld = sqlite3NameFromToken(m, db, pOld);
-                    if !(!zOld.is_null()) {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    iCol = sqlite3ColumnIndex(m, pTab, zOld);
-                    if iCol < 0 {
-                        let a14 = m.va(&[Va::P(pOld)]);
-                        sqlite3ErrorMsg(m, pParse, Ptr::global(g::STR_no_such_column_T), a14);
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    // Ensure the schema contains no double-quoted strings
-                    renameTestSchema(m, pParse, zDb, (iSchema == 1) as i32, Ptr::global(g::STR_4), 0);
-                    renameFixQuotes(m, pParse, zDb, (iSchema == 1) as i32);
-                    // Do the rename operation using a recursive UPDATE statement that
-                    // ** uses the sqlite_rename_column() SQL function to compute the new
-                    // ** CREATE statement text for the sqlite_schema table.
-                    sqlite3MayAbort(m, pParse);
-                    zNew = sqlite3NameFromToken(m, db, pNew.re());
-                    if !(!zNew.is_null()) {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    let v16: i32 = isRowidAlias(m, pParse, pTab, zOld, Ptr::global(g::STR_rename_from));
-                    if v16 != 0 {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    let v17: i32 = isRowidAlias(m, pParse, pTab, zNew, Ptr::global(g::STR_rename_to));
-                    if v17 != 0 {
-                        { __bb1 = 1; continue 'D1 };
-                    }
-                    let v18: Ptr = Token::view(pNew.bytes(m, 16)).z();
-                    let v19: i8 = m.ld(v18.at(0i64, 1));
-                    let v20: u8 = m.ld(Ptr::global(g::sqlite3CtypeMap).at(((v19 as u8) as u64) as i64, 1));
-                    bQuote = (v20 as i32) & 128;
-                    let v21: Ptr = m.view::<Table>(pTab).zName();
-                    let v22: Ptr = m.view::<Table>(pTab).zName();
-                    let a23 = m.va(&[Va::P(zDb), Va::P(zDb), Va::P(v21), Va::I(iCol as i64), Va::P(zNew), Va::I(bQuote as i64), Va::I(((iSchema == 1) as i32) as i64), Va::P(v22)]);
-                    sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_w_sqlite_master_S_718b8c), a23);
-                    if iSchema != 1 {
-                        let v24: Ptr = m.view::<Table>(pTab).zName();
-                        let a25 = m.va(&[Va::P(zDb), Va::P(v24), Va::I(iCol as i64), Va::P(zNew), Va::I(bQuote as i64)]);
-                        sqlite3NestedParse(m, pParse, Ptr::global(g::STR_UPDATE_temp_sqlite_maste_19e05f), a25);
-                    }
-                    // Drop and reload the database schema.
-                    renameReloadSchema(m, pParse, iSchema, INITFLAG_AlterRename);
-                    renameTestSchema(m, pParse, zDb, (iSchema == 1) as i32, Ptr::global(g::STR_after_rename), 1);
-                    __bb1 = 1; continue 'D1;
-                }
-                1 => {
-                    sqlite3SrcListDelete(m, db, pSrc);
-                    sqlite3DbFree(m, db, zOld);
-                    sqlite3DbFree(m, db, zNew);
-                    return;
-                }
-                _ => unreachable!(),
-            }
-        }
-    })
-}
-
 /// sqlite3.c:126202
 ///
 /// Generate bytecode for one of:
@@ -8601,4 +8483,81 @@ pub fn gatherSelectWindowsCallback(m: &mut Mem, pWalker: impl crt::Bytes, pExpr:
         sqlite3WindowLink(m, pSelect, pWin);
     }
     return WRC_Continue;
+}
+
+/// sqlite3.c:116859
+pub fn gatherSelectWindowsSelectCallback(m: &mut Mem, pWalker: impl crt::Bytes, p: Ptr) -> i32 {
+    let v1: Ptr = Walker_u::view(&pWalker.bytes(m, 48)[40..]).pSelect();
+    return if (p == v1) { WRC_Continue } else { WRC_Prune };
+}
+
+/// sqlite3.c:183174
+///
+/// Possibly link window pWin into the list at pSel->pWin (window functions
+/// to be processed as part of SELECT statement pSel). The window is linked
+/// in if either (a) there are no other windows already linked to this
+/// SELECT, or (b) the windows already linked use a compatible window frame.
+pub fn sqlite3WindowLink(m: &mut Mem, pSel: Ptr, pWin: Ptr) {
+    if !pSel.is_null() {
+        let v1: Ptr = m.view::<Select>(pSel).pWin();
+        let v4: bool = if v1.is_null() {
+            true
+        } else {
+            let v2: Ptr = m.view::<Select>(pSel).pWin();
+            let v3: i32 = sqlite3WindowCompare(m, Ptr::NULL, v2, pWin, 0);
+            (0 == v3)
+        };
+        if v4 {
+            let v5: Ptr = m.view::<Select>(pSel).pWin();
+            m.view_mut::<Window>(pWin).set_pNextWin(v5);
+            let v6: Ptr = m.view::<Select>(pSel).pWin();
+            if !v6.is_null() {
+                let v7: Ptr = m.view::<Select>(pSel).pWin();
+                m.view_mut::<Window>(v7).set_ppThis(pWin.add(Window::pNextWin));
+            }
+            m.view_mut::<Select>(pSel).set_pWin(pWin);
+            m.view_mut::<Window>(pWin).set_ppThis(pSel.add(Select::pWin));
+        } else {
+            let v8: Ptr = m.view::<Window>(pWin).pPartition();
+            let v9: Ptr = m.view::<Select>(pSel).pWin();
+            let v10: Ptr = m.view::<Window>(v9).pPartition();
+            let v11: i32 = sqlite3ExprListCompare(m, v8, v10, -1);
+            if v11 != 0 {
+                let v12: u32 = m.view::<Select>(pSel).selFlags();
+                m.view_mut::<Select>(pSel).set_selFlags(v12 | SF_MultiPart);
+            }
+        }
+    }
+}
+
+/// sqlite3.c:89595
+///
+/// Resolve label "x" to be the address of the next instruction to
+/// be inserted.  The parameter "x" must have been obtained from
+/// a prior call to sqlite3VdbeMakeLabel().
+pub fn resizeResolveLabel(m: &mut Mem, mut p: impl crt::Bytes, v: impl crt::Bytes, j: i32) {
+    let v1: i32 = Parse::view(p.bytes(m, 448)).nLabel();
+    let nNewSize: i32 = 25i32.wrapping_sub(v1);
+    let v2: Ptr = Parse::view(p.bytes(m, 448)).db();
+    let v3: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
+    let v4: Ptr = sqlite3DbReallocOrFree(m, v2, v3, (nNewSize as u64).wrapping_mul(size_of::<i32>() as u64));
+    Parse::view_mut(p.bytes_mut(m, 448)).set_aLabel(v4);
+    let v5: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
+    if v5.is_null() {
+        Parse::view_mut(p.bytes_mut(m, 448)).set_nLabelAlloc(0);
+    } else {
+        let v7: bool = if nNewSize >= 100 {
+            let v6: i32 = Parse::view(p.bytes(m, 448)).nLabelAlloc();
+            ((nNewSize / 100) > (v6 / 100))
+        } else {
+            false
+        };
+        if v7 {
+            sqlite3ProgressCheck(m, p.re());
+        }
+        Parse::view_mut(p.bytes_mut(m, 448)).set_nLabelAlloc(nNewSize);
+        let v8: i32 = Vdbe::view(v.bytes(m, 328)).nOp();
+        let v9: Ptr = Parse::view(p.bytes(m, 448)).aLabel();
+        m.st(v9.at(j as i64, 4), v8);
+    }
 }

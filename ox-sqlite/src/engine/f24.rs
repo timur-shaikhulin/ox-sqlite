@@ -10451,3 +10451,91 @@ pub fn sqlite3PCacheBufferSetup(m: &mut Mem, mut pBuf: Ptr, mut sz: i32, mut n: 
         m.view_mut::<PCacheGlobal>(Ptr::global(g::pcache1_g)).set_pEnd(pBuf);
     }
 }
+
+/// sqlite3.c:138066
+///
+/// Implementation of the sqlite_version() function.  The result is the version
+/// of the SQLite library that is running.
+pub fn versionFunc(m: &mut Mem, mut context: impl crt::Bytes, NotUsed: i32, NotUsed2: impl crt::Place<Ptr>) {
+    // IMP: R-48699-48617 This function is an SQL wrapper around the
+    // ** sqlite3_libversion() C-interface.
+    let v2: Ptr = sqlite3_libversion(m);
+    sqlite3_result_text(m, context.re(), v2, -1, Ptr::NULL);
+}
+
+/// sqlite3.c:138847
+///
+/// Compute the soundex encoding of a word.
+///
+/// IMP: R-59782-00072 The soundex(X) function returns a string that is the
+/// soundex encoding of the string X.
+pub fn soundexFunc(m: &mut Mem, mut context: impl crt::Bytes, argc: i32, argv: Ptr) {
+    m.framed(|m| {
+        let zResult = m.alloca(8);
+        let mut i: i32 = 0;
+        let mut j: i32 = 0;
+        let v1: Ptr = m.ld(argv.at(0i64, 8));
+        let mut zIn: Ptr = sqlite3_value_text(m, v1);
+        if zIn.is_null() {
+            zIn = Ptr::global(g::STR_4);
+        }
+        i = 0;
+        'L3: loop {
+            let v4: u8 = m.ld(zIn.at(i as i64, 1));
+            let v7: bool = if (v4 as i32) != 0 {
+                let v5: u8 = m.ld(zIn.at(i as i64, 1));
+                let v6: u8 = m.ld(Ptr::global(g::sqlite3CtypeMap).at((v5 as u64) as i64, 1));
+                (!(((v6 as i32) & 2) != 0))
+            } else {
+                false
+            };
+            if !v7 { break 'L3; }
+            i = i.wrapping_add(1);
+        }
+        let v8: u8 = m.ld(zIn.at(i as i64, 1));
+        if v8 != 0 {
+            let v9: u8 = m.ld(zIn.at(i as i64, 1));
+            let mut prevcode: u8 = m.ld(Ptr::global(g::soundexFunc_iCode).at(((v9 as i32) & 127) as i64, 1));
+            let v11: u8 = m.ld(zIn.at(i as i64, 1));
+            let v12: u8 = m.ld(zIn.at(i as i64, 1));
+            let v13: u8 = m.ld(Ptr::global(g::sqlite3CtypeMap).at((v12 as u64) as i64, 1));
+            m.st(zResult.at(0i64, 1), ((v11 as i32) & (!((v13 as i32) & 32))) as i8);
+            j = 1;
+            'L14: loop {
+                let v16: bool = if j < 4 {
+                    let v15: u8 = m.ld(zIn.at(i as i64, 1));
+                    ((v15 as i32) != 0)
+                } else {
+                    false
+                };
+                if !v16 { break 'L14; }
+                let v17: u8 = m.ld(zIn.at(i as i64, 1));
+                let v18: u8 = m.ld(Ptr::global(g::soundexFunc_iCode).at(((v17 as i32) & 127) as i64, 1));
+                let code: i32 = v18 as i32;
+                if code > 0 {
+                    if code != (prevcode as i32) {
+                        prevcode = code as u8;
+                        let v19: i8 = code.wrapping_add(b'0' as i32) as i8;
+                        let v20: i32 = j;
+                        j = v20.wrapping_add(1);
+                        m.st(zResult.at(v20 as i64, 1), v19);
+                    }
+                } else {
+                    prevcode = 0;
+                }
+                i = i.wrapping_add(1);
+            }
+            while j < 4 {
+                let v22: i32 = j;
+                j = v22.wrapping_add(1);
+                m.st(zResult.at(v22 as i64, 1), b'0' as i8);
+            }
+            m.st(zResult.at(j as i64, 1), 0i8);
+            sqlite3_result_text(m, context.re(), zResult, 4, Ptr::from_addr(18446744073709551615u64 as u64));
+        } else {
+            // IMP: R-64894-50321 The string "?000" is returned if the argument
+            // ** is NULL or contains no ASCII alphabetic characters.
+            sqlite3_result_text(m, context.re(), Ptr::global(g::STR_000), 4, Ptr::NULL);
+        }
+    })
+}

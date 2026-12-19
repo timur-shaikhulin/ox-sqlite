@@ -2,10 +2,10 @@
  "summary": {
   "locals_in_memory": 2352,
   "locals_rust": 1456,
-  "pointer_params": 7552,
+  "pointer_params": 7550,
   "params_place": 1026,
-  "params_bytes": 2267,
-  "functions_generic": 1933,
+  "params_bytes": 2265,
+  "functions_generic": 1931,
   "functions_two_forms": 318,
   "place_llvm_not_nocapture": 118,
   "translated": true
@@ -32630,11 +32630,6 @@
    "verdict": "bytes"
   },
   {
-   "function": "isLookaside",
-   "param": 0,
-   "verdict": "bytes"
-  },
-  {
    "function": "isNHex",
    "param": 0,
    "verdict": "ptr",
@@ -34040,11 +34035,6 @@
    "verdict": "ptr",
    "why": "pointer arithmetic",
    "llvm": "nonnull deref(8) readonly nocapture"
-  },
-  {
-   "function": "lookasideMallocSize",
-   "param": 0,
-   "verdict": "bytes"
   },
   {
    "function": "lookupName",
@@ -43633,7 +43623,7 @@
    "function": "sqlite3DbMallocRawNN",
    "param": 0,
    "verdict": "ptr",
-   "why": "a member's address does more"
+   "why": "passed to a parameter that is not place-like"
   },
   {
    "function": "sqlite3DbMallocSize",
@@ -57571,7 +57561,7 @@
    "param": 1,
    "verdict": "ptr",
    "why": "pointer arithmetic",
-   "llvm": "nocapture"
+   "llvm": "nonnull nocapture"
   },
   {
    "function": "srclistRenumberCursors",

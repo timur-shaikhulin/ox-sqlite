@@ -5,163 +5,6 @@ use crate::crt;
 use crt::{Global, Ptr, Reloc, Target, Va};
 use crt::Record as _;
 
-/// sqlite3.c:46768
-///
-/// The DMS lock has not yet been taken on shm file pShmNode. Attempt to
-/// take it now. Return SQLITE_OK if successful, or an SQLite error
-/// code otherwise.
-///
-/// If the DMS cannot be locked because this is a readonly_shm=1
-/// connection and no other process already holds a lock, return
-/// SQLITE_READONLY_CANTINIT and set pShmNode->isUnlocked=1.
-pub fn unixLockSharedMemory(m: &mut Mem, mut pDbFd: impl crt::Bytes, mut pShmNode: impl crt::Bytes) -> i32 {
-    m.framed(|m| {
-        let lock = m.alloca(32);
-        let mut rc: i32 = SQLITE_OK;
-        // Use F_GETLK to determine the locks other processes are holding
-        // ** on the DMS byte. If it indicates that another process is holding
-        // ** a SHARED lock, then this process may also take a SHARED lock
-        // ** and proceed with opening the *-shm file.
-        // **
-        // ** Or, if no other process is holding any lock, then this process
-        // ** is the first to open it. In this case take an EXCLUSIVE lock on the
-        // ** DMS byte and truncate the *-shm file to zero bytes in size. Then
-        // ** downgrade to a SHARED lock on the DMS byte.
-        // **
-        // ** If another process is holding an EXCLUSIVE lock on the DMS byte,
-        // ** return SQLITE_BUSY to the caller (it will try again). An earlier
-        // ** version of this code attempted the SHARED lock at this point. But
-        // ** this introduced a subtle race condition: if the process holding
-        // ** EXCLUSIVE failed just before truncating the *-shm file, then this
-        // ** process might open and use the *-shm file without truncating it.
-        // ** And if the *-shm file has been corrupted by a power failure or
-        // ** system crash, the database itself may also become corrupt.
-        m.view_mut::<flock>(lock).set_l_whence(SEEK_SET);
-        m.view_mut::<flock>(lock).set_l_start((22i32.wrapping_add(8i32)).wrapping_mul(4).wrapping_add(8) as i64);
-        m.view_mut::<flock>(lock).set_l_len(1i64);
-        m.view_mut::<flock>(lock).set_l_type(F_WRLCK);
-        let v1: Ptr = m.view::<unix_syscall>(Ptr::global(g::aSyscall).at(7i64, 24)).pCurrent();
-        let v2: i32 = unixShmNode::view(pShmNode.bytes(m, 96)).hShm();
-        let a3 = m.va(&[Va::P(lock)]);
-        let v4: i32 = call_24(m, v1, v2, F_GETLK64, a3);
-        if v4 != 0 {
-            rc = (15i32 << 8) | 10;
-        } else {
-            let v5: i16 = m.view::<flock>(lock).l_type();
-            if (v5 as i32) == F_UNLCK {
-                let v6: u8 = unixShmNode::view(pShmNode.bytes(m, 96)).isReadonly();
-                if v6 != 0 {
-                    unixShmNode::view_mut(pShmNode.bytes_mut(m, 96)).set_isUnlocked(1);
-                    rc = (5i32 << 8) | 8;
-                } else {
-                    // Do not use a blocking lock here. If the lock cannot be obtained
-                    // ** immediately, it means some other connection is truncating the
-                    // ** *-shm file. And after it has done so, it will not release its
-                    // ** lock, but only downgrade it to a shared lock. So no point in
-                    // ** blocking here. The call below to obtain the shared DMS lock may
-                    // ** use a blocking lock.
-                    rc = unixShmSystemLock(m, pDbFd.re(), F_WRLCK as i32, (22i32.wrapping_add(8i32)).wrapping_mul(4).wrapping_add(8), 1);
-                    // The first connection to attach must truncate the -shm file.  We
-                    // ** truncate to 3 bytes (an arbitrary small number, less than the
-                    // ** -shm header size) rather than 0 as a system debugging aid, to
-                    // ** help detect if a -shm file truncation is legitimate or is the work
-                    // ** or a rogue process.
-                    let v10: bool = if rc == SQLITE_OK {
-                        let v8: i32 = unixShmNode::view(pShmNode.bytes(m, 96)).hShm();
-                        let v9: i32 = robust_ftruncate(m, v8, 3);
-                        (v9 != 0)
-                    } else {
-                        false
-                    };
-                    if v10 {
-                        let v11: Ptr = unixShmNode::view(pShmNode.bytes(m, 96)).zFilename();
-                        rc = unixLogErrorAtLine(m, (18i32 << 8) | 10, Ptr::global(g::STR_ftruncate), v11, 46821);
-                    }
-                }
-            } else {
-                let v13: i16 = m.view::<flock>(lock).l_type();
-                if (v13 as i32) == (F_WRLCK as i32) {
-                    rc = SQLITE_BUSY;
-                }
-            }
-        }
-        if rc == SQLITE_OK {
-            rc = unixShmSystemLock(m, pDbFd.re(), F_RDLCK, (22i32.wrapping_add(8i32)).wrapping_mul(4).wrapping_add(8), 1);
-        }
-        return rc;
-    })
-}
-
-/// sqlite3.c:42634
-///
-/// On some systems, calls to fchown() will trigger a message in a security
-/// log if they come from non-root processes.  So avoid calling fchown() if
-/// we are not running as root.
-pub fn robustFchown(m: &mut Mem, fd: i32, uid: u32, gid: u32) -> i32 {
-    let v1: Ptr = m.view::<unix_syscall>(Ptr::global(g::aSyscall).at(21i64, 24)).pCurrent();
-    let v2: u32 = call_32(m, v1);
-    let v5: i32 = if v2 != 0 {
-        0i32
-    } else {
-        let v3: Ptr = m.view::<unix_syscall>(Ptr::global(g::aSyscall).at(20i64, 24)).pCurrent();
-        let v4: i32 = call_33(m, v3, fd, uid, gid);
-        v4
-    };
-    return v5;
-}
-
-/// sqlite3.c:46729
-///
-/// Purge the unixShmNodeList list of all entries with unixShmNode.nRef==0.
-///
-/// This is not a VFS shared-memory method; it is a utility function called
-/// by VFS shared-memory methods.
-pub fn unixShmPurge(m: &mut Mem, mut pFd: impl crt::Bytes) {
-    let v1: Ptr = unixFile::view(pFd.bytes(m, 120)).pInode();
-    let p: Ptr = m.view::<unixInodeInfo>(v1).pShmNode();
-    let v4: bool = if !p.is_null() {
-        let v3: i32 = m.view::<unixShmNode>(p).nRef();
-        (v3 == 0)
-    } else {
-        false
-    };
-    if v4 {
-        let mut i: i32 = 0;
-        let nShmPerMap: i32 = unixShmRegionPerMap(m);
-        let v6: Ptr = m.view::<unixShmNode>(p).pShmMutex();
-        sqlite3_mutex_free(m, v6);
-        i = 0;
-        'L7: loop {
-            let v8: i32 = m.view::<unixShmNode>(p).nRegion();
-            if !(i < v8) { break 'L7; }
-            let v9: i32 = m.view::<unixShmNode>(p).hShm();
-            if v9 >= 0 {
-                let v10: Ptr = m.view::<unix_syscall>(Ptr::global(g::aSyscall).at(23i64, 24)).pCurrent();
-                let v11: Ptr = m.view::<unixShmNode>(p).apRegion();
-                let v12: Ptr = m.ld(v11.at(i as i64, 8));
-                let v13: i32 = m.view::<unixShmNode>(p).szRegion();
-                call_28(m, v10, v12, (v13 as i64).wrapping_mul(nShmPerMap as i64) as u64);
-            } else {
-                let v14: Ptr = m.view::<unixShmNode>(p).apRegion();
-                let v15: Ptr = m.ld(v14.at(i as i64, 8));
-                sqlite3_free(m, v15);
-            }
-            i = i.wrapping_add(nShmPerMap);
-        }
-        let v16: Ptr = m.view::<unixShmNode>(p).apRegion();
-        sqlite3_free(m, v16);
-        let v17: i32 = m.view::<unixShmNode>(p).hShm();
-        if v17 >= 0 {
-            let v18: i32 = m.view::<unixShmNode>(p).hShm();
-            robust_close(m, pFd.re(), v18, 46751);
-            m.view_mut::<unixShmNode>(p).set_hShm(-1i32);
-        }
-        let v19: Ptr = m.view::<unixShmNode>(p).pInode();
-        m.view_mut::<unixInodeInfo>(v19).set_pShmNode(Ptr::NULL);
-        sqlite3_free(m, p);
-    }
-}
-
 /// sqlite3.c:46621
 ///
 /// Apply posix advisory locks for all bytes from ofst through ofst+n-1.
@@ -10744,4 +10587,179 @@ pub fn cellSizePtrNoPayload(m: &mut Mem, pPage: impl crt::Bytes, pCell: Ptr) -> 
     let v5: Ptr = pCell;
     let v6: i64 = v4.diff(v5) as i64;
     return v6 as u16;
+}
+
+/// sqlite3.c:75399
+///
+/// The following routines are implementations of the MemPage.xParseCell()
+/// method.
+///
+/// Parse a cell content block and fill in the CellInfo structure.
+///
+/// btreeParseCellPtr()        =>   table btree leaf nodes
+/// btreeParseCellNoPayload()  =>   table btree internal nodes
+/// btreeParseCellPtrIndex()   =>   index btree nodes
+///
+/// There is also a wrapper function btreeParseCell() that works for
+/// all MemPage types and that references the cell by index rather than
+/// by pointer.
+pub fn btreeParseCellPtrNoPayload(m: &mut Mem, pPage: impl crt::Bytes, pCell: Ptr, pInfo: Ptr) {
+    // Page containing the cell
+    // Pointer to the cell text.
+    // Fill in this structure
+    let v1: u8 = sqlite3GetVarint(m, pCell.at(4i64, 1), pInfo);
+    m.view_mut::<CellInfo>(pInfo).set_nSize((4i32.wrapping_add(v1 as i32)) as u16);
+    m.view_mut::<CellInfo>(pInfo).set_nPayload(0u32);
+    m.view_mut::<CellInfo>(pInfo).set_nLocal(0u16);
+    m.view_mut::<CellInfo>(pInfo).set_pPayload(Ptr::NULL);
+}
+
+/// sqlite3.c:75335
+///
+/// This is common tail processing for btreeParseCellPtr() and
+/// btreeParseCellPtrIndex() for the case when the cell does not fit entirely
+/// on a single B-tree page.  Make necessary adjustments to the CellInfo
+/// structure.
+pub fn btreeParseCellAdjustSizeForOverflow(m: &mut Mem, pPage: impl crt::Bytes, pCell: Ptr, mut pInfo: impl crt::Bytes) {
+    // Page containing the cell
+    // Pointer to the cell text.
+    // Fill in this structure
+    // If the payload will not fit completely on the local page, we have
+    // ** to decide how much to store locally and how much to spill onto
+    // ** overflow pages.  The strategy is to minimize the amount of unused
+    // ** space on overflow pages while keeping the amount of local storage
+    // ** in between minLocal and maxLocal.
+    // **
+    // ** Warning:  changing the way overflow payload is distributed in any
+    // ** way will result in an incompatible file format.
+    // Minimum amount of payload held locally
+    // Maximum amount of payload held locally
+    // Overflow payload available for local storage
+    let v1: u16 = MemPage::view(pPage.bytes(m, 136)).minLocal();
+    let minLocal: i32 = v1 as i32;
+    let v2: u16 = MemPage::view(pPage.bytes(m, 136)).maxLocal();
+    let maxLocal: i32 = v2 as i32;
+    let v3: u32 = minLocal as u32;
+    let v4: u32 = CellInfo::view(pInfo.bytes(m, 24)).nPayload();
+    let v5: Ptr = MemPage::view(pPage.bytes(m, 136)).pBt();
+    let v6: u32 = m.view::<BtShared>(v5).usableSize();
+    let surplus: i32 = v3.wrapping_add(v4.wrapping_sub(minLocal as u32) % v6.wrapping_sub(4)) as i32;
+    if surplus <= maxLocal {
+        CellInfo::view_mut(pInfo.bytes_mut(m, 24)).set_nLocal(surplus as u16);
+    } else {
+        CellInfo::view_mut(pInfo.bytes_mut(m, 24)).set_nLocal(minLocal as u16);
+    }
+    let v7: Ptr = CellInfo::view(pInfo.bytes(m, 24)).pPayload();
+    let v8: u16 = CellInfo::view(pInfo.bytes(m, 24)).nLocal();
+    let v9: Ptr = v7.at((v8 as u64) as i64, 1);
+    let v10: Ptr = pCell;
+    let v11: i64 = v9.diff(v10) as i64;
+    CellInfo::view_mut(pInfo.bytes_mut(m, 24)).set_nSize(((v11 as u16) as i32).wrapping_add(4) as u16);
+}
+
+/// sqlite3.c:39668
+///
+/// Read a 64-bit variable-length integer from memory starting at p[0].
+/// Return the number of bytes read.  The value is stored in *v.
+pub fn sqlite3GetVarint(m: &mut Mem, mut p: Ptr, mut v: impl crt::Place<u64>) -> u8 {
+    let v1: u8 = m.ld(p.at(0i64, 1));
+    let mut iKey: u64 = v1 as u64;
+    let pStart: Ptr = p;
+    if iKey >= 128 {
+        let v2: u64 = iKey << 7;
+        p = p.at(1i32 as i64, 1);
+        let v3: u8 = m.ld(p);
+        let mut x: u8 = v3;
+        iKey = v2 ^ (v3 as u64);
+        if (x as i32) >= 128 {
+            let v4: u64 = iKey << 7;
+            p = p.at(1i32 as i64, 1);
+            let v5: u8 = m.ld(p);
+            x = v5;
+            iKey = v4 ^ (v5 as u64);
+            if (x as i32) >= 128 {
+                let v6: u64 = (iKey << 7) ^ 270548992;
+                p = p.at(1i32 as i64, 1);
+                let v7: u8 = m.ld(p);
+                x = v7;
+                iKey = v6 ^ (v7 as u64);
+                if (x as i32) >= 128 {
+                    let v8: u64 = (iKey << 7) ^ 16384;
+                    p = p.at(1i32 as i64, 1);
+                    let v9: u8 = m.ld(p);
+                    x = v9;
+                    iKey = v8 ^ (v9 as u64);
+                    if (x as i32) >= 128 {
+                        let v10: u64 = (iKey << 7) ^ 16384;
+                        p = p.at(1i32 as i64, 1);
+                        let v11: u8 = m.ld(p);
+                        x = v11;
+                        iKey = v10 ^ (v11 as u64);
+                        if (x as i32) >= 128 {
+                            let v12: u64 = (iKey << 7) ^ 16384;
+                            p = p.at(1i32 as i64, 1);
+                            let v13: u8 = m.ld(p);
+                            x = v13;
+                            iKey = v12 ^ (v13 as u64);
+                            if (x as i32) >= 128 {
+                                let v14: u64 = (iKey << 7) ^ 16384;
+                                p = p.at(1i32 as i64, 1);
+                                let v15: u8 = m.ld(p);
+                                x = v15;
+                                iKey = v14 ^ (v15 as u64);
+                                if (x as i32) >= 128 {
+                                    let v16: u64 = (iKey << 8) ^ 32768;
+                                    p = p.at(1i32 as i64, 1);
+                                    let v17: u8 = m.ld(p);
+                                    iKey = v16 ^ (v17 as u64);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                iKey ^= 2113536;
+            }
+        } else {
+            iKey ^= 16384;
+        }
+    }
+    v.set(m, iKey);
+    let v18: Ptr = p;
+    let v19: Ptr = pStart;
+    let v20: i64 = v18.diff(v19) as i64;
+    return ((v20 as u8) as i32).wrapping_add(1) as u8;
+}
+
+/// sqlite3.c:194416
+///
+/// Invoke the given busy handler.
+///
+/// This routine is called when an operation failed to acquire a
+/// lock on VFS file pFile.
+///
+/// If this routine returns non-zero, the lock is retried.  If it
+/// returns 0, the operation aborts with an SQLITE_BUSY error.
+pub fn sqlite3InvokeBusyHandler(m: &mut Mem, mut p: impl crt::Bytes) -> i32 {
+    let v1: Ptr = BusyHandler::view(p.bytes(m, 24)).xBusyHandler();
+    let v3: bool = if v1.is_null() {
+        true
+    } else {
+        let v2: i32 = BusyHandler::view(p.bytes(m, 24)).nBusy();
+        (v2 < 0)
+    };
+    if v3 {
+        return 0;
+    }
+    let v4: Ptr = BusyHandler::view(p.bytes(m, 24)).xBusyHandler();
+    let v5: Ptr = BusyHandler::view(p.bytes(m, 24)).pBusyArg();
+    let v6: i32 = BusyHandler::view(p.bytes(m, 24)).nBusy();
+    let rc: i32 = call_8(m, v4, v5, v6);
+    if rc == 0 {
+        BusyHandler::view_mut(p.bytes_mut(m, 24)).set_nBusy(-1);
+    } else {
+        let v8: i32 = BusyHandler::view(p.bytes(m, 24)).nBusy();
+        BusyHandler::view_mut(p.bytes_mut(m, 24)).set_nBusy(v8.wrapping_add(1));
+    }
+    return rc;
 }

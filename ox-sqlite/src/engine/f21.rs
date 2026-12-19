@@ -5,78 +5,6 @@ use crate::crt;
 use crt::{Global, Ptr, Reloc, Target, Va};
 use crt::Record as _;
 
-/// sqlite3.c:124042
-///
-/// Walker callback used by sqlite3RenameExprUnmap().
-pub fn renameUnmapExprCb(m: &mut Mem, pWalker: impl crt::Bytes, pExpr: Ptr) -> i32 {
-    let pParse: Ptr = Walker::view(pWalker.bytes(m, 48)).pParse();
-    sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, pExpr);
-    let v2: u32 = m.view::<Expr>(pExpr).flags();
-    if (v2 & ((16777216i32 | 33554432i32) as u32)) == 0 {
-        sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, pExpr.add(Expr::y));
-    }
-    return WRC_Continue;
-}
-
-/// sqlite3.c:124104
-///
-/// Walker callback used by sqlite3RenameExprUnmap().
-pub fn renameUnmapSelectCb(m: &mut Mem, pWalker: Ptr, mut p: impl crt::Bytes) -> i32 {
-    let mut i: i32 = 0;
-    let pParse: Ptr = m.view::<Walker>(pWalker).pParse();
-    let v2: i32 = m.view::<Parse>(pParse).nErr();
-    if v2 != 0 {
-        return WRC_Abort;
-    }
-    let v3: u32 = Select::view(p.bytes(m, 120)).selFlags();
-    if (v3 & ((SF_View | SF_CopyCte) as u32)) != 0 {
-        return WRC_Prune;
-    }
-    let v4: Ptr = Select::view(p.bytes(m, 120)).pEList();
-    if !v4.is_null() {
-        let pList: Ptr = Select::view(p.bytes(m, 120)).pEList();
-        i = 0;
-        'L6: loop {
-            let v7: i32 = m.view::<ExprList>(pList).nExpr();
-            if !(i < v7) { break 'L6; }
-            let v8: Ptr = m.view::<ExprList_item>(pList.add(ExprList::a).at(i as i64, 24)).zEName();
-            let v10: bool = if !v8.is_null() {
-                let v9: u32 = m.view::<ExprList_item_fg>(pList.add(ExprList::a).at(i as i64, 24).add(ExprList_item::fg)).eEName();
-                ((v9 as i32) == ENAME_NAME)
-            } else {
-                false
-            };
-            if v10 {
-                let v11: Ptr = m.view::<ExprList_item>(pList.add(ExprList::a).at(i as i64, 24)).zEName();
-                sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, v11);
-            }
-            i = i.wrapping_add(1);
-        }
-    }
-    let v12: Ptr = Select::view(p.bytes(m, 120)).pSrc();
-    if !v12.is_null() {  // Every Select as a SrcList, even if it is empty
-        let pSrc: Ptr = Select::view(p.bytes(m, 120)).pSrc();
-        i = 0;
-        'L14: loop {
-            let v15: i32 = m.view::<SrcList>(pSrc).nSrc();
-            if !(i < v15) { break 'L14; }
-            let v16: Ptr = m.view::<SrcItem>(pSrc.add(SrcList::a).at(i as i64, 72)).zName();
-            sqlite3RenameTokenRemap(m, pParse, Ptr::NULL, v16);
-            let v17: u32 = m.view::<SrcItem_fg>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::fg)).isUsing();
-            if (v17 as i32) == 0 {
-                let v18: Ptr = m.view::<SrcItem_u3>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::u3)).pOn();
-                sqlite3WalkExpr(m, pWalker, v18);
-            } else {
-                let v19: Ptr = m.view::<SrcItem_u3>(pSrc.add(SrcList::a).at(i as i64, 72).add(SrcItem::u3)).pUsing();
-                unmapColumnIdlistNames(m, pParse, v19);
-            }
-            i = i.wrapping_add(1);
-        }
-    }
-    renameWalkWith(m, pWalker, p.re());
-    return WRC_Continue;
-}
-
 /// sqlite3.c:124090
 ///
 /// Unmap all tokens in the IdList object passed as the second argument.
@@ -10376,4 +10304,84 @@ pub fn constInsert(m: &mut Mem, mut pConst: impl crt::Bytes, pColumn: Ptr, pValu
         let v28: i32 = WhereConst::view(pConst.bytes(m, 40)).nConst();
         m.st(v27.at(v28.wrapping_mul(2).wrapping_sub(1) as i64, 8), pValue);
     }
+}
+
+/// sqlite3.c:157873
+///
+/// This is a helper function for Walker callback propagateConstantExprRewrite().
+///
+/// Argument pExpr is a candidate expression to be replaced by a value. If
+/// pExpr is equivalent to one of the columns named in pWalker->u.pConst,
+/// then overwrite it with the corresponding value. Except, do not do so
+/// if argument bIgnoreAffBlob is non-zero and the affinity of pExpr
+/// is SQLITE_AFF_BLOB.
+pub fn propagateConstantExprRewriteOne(m: &mut Mem, mut pConst: impl crt::Bytes, pExpr: Ptr, bIgnoreAffBlob: i32) -> i32 {
+    let mut i: i32 = 0;
+    let v1: Ptr = WhereConst::view(pConst.bytes(m, 40)).pOomFault();
+    let v2: u8 = m.ld(v1.at(0i64, 1));
+    if v2 != 0 {
+        return WRC_Prune;
+    }
+    let v3: u8 = m.view::<Expr>(pExpr).op();
+    if (v3 as i32) != TK_COLUMN {
+        return WRC_Continue;
+    }
+    let v4: u32 = m.view::<Expr>(pExpr).flags();
+    let v5: u32 = WhereConst::view(pConst.bytes(m, 40)).mExcludeOn();
+    if (v4 & (v5 | 32)) != 0 {
+        return WRC_Continue;
+    }
+    i = 0;
+    'L6: loop {
+        let v7: i32 = WhereConst::view(pConst.bytes(m, 40)).nConst();
+        if !(i < v7) { break 'L6; }
+        'C6: {
+            let v8: Ptr = WhereConst::view(pConst.bytes(m, 40)).apExpr();
+            let pColumn: Ptr = m.ld(v8.at(i.wrapping_mul(2) as i64, 8));
+            if pColumn == pExpr {
+                break 'C6;
+            }
+            let v10: i32 = m.view::<Expr>(pColumn).iTable();
+            let v11: i32 = m.view::<Expr>(pExpr).iTable();
+            if v10 != v11 {
+                break 'C6;
+            }
+            let v12: i16 = m.view::<Expr>(pColumn).iColumn();
+            let v13: i16 = m.view::<Expr>(pExpr).iColumn();
+            if (v12 as i32) != (v13 as i32) {
+                break 'C6;
+            }
+            let v15: bool = if bIgnoreAffBlob != 0 {
+                let v14: i8 = sqlite3ExprAffinity(m, pColumn);
+                ((v14 as i32) <= SQLITE_AFF_BLOB)
+            } else {
+                false
+            };
+            if v15 {
+                break 'L6;
+            }
+            // A match is found.  Add the EP_FixedCol property
+            let v16: i32 = WhereConst::view(pConst.bytes(m, 40)).nChng();
+            WhereConst::view_mut(pConst.bytes_mut(m, 40)).set_nChng(v16.wrapping_add(1));
+            let v17: u32 = m.view::<Expr>(pExpr).flags();
+            m.view_mut::<Expr>(pExpr).set_flags(v17 & 4286578687);
+            let v18: u32 = m.view::<Expr>(pExpr).flags();
+            m.view_mut::<Expr>(pExpr).set_flags(v18 | 32);
+            let v19: Ptr = WhereConst::view(pConst.bytes(m, 40)).pParse();
+            let v20: Ptr = m.view::<Parse>(v19).db();
+            let v21: Ptr = WhereConst::view(pConst.bytes(m, 40)).apExpr();
+            let v22: Ptr = m.ld(v21.at(i.wrapping_mul(2).wrapping_add(1) as i64, 8));
+            let v23: Ptr = sqlite3ExprDup(m, v20, v22, 0);
+            m.view_mut::<Expr>(pExpr).set_pLeft(v23);
+            let v24: Ptr = WhereConst::view(pConst.bytes(m, 40)).pParse();
+            let v25: Ptr = m.view::<Parse>(v24).db();
+            let v26: u8 = m.view::<sqlite3>(v25).mallocFailed();
+            if v26 != 0 {
+                return WRC_Prune;
+            }
+            break 'L6;
+        }
+        i = i.wrapping_add(1);
+    }
+    return WRC_Prune;
 }

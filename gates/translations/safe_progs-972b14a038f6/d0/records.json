@@ -2,7 +2,7 @@
  "records": [
   {
    "record": "sqlite3",
-   "member_accesses": 1974
+   "member_accesses": 1925
   },
   {
    "record": "Expr",
@@ -337,10 +337,6 @@
    "member_accesses": 141
   },
   {
-   "record": "Lookaside",
-   "member_accesses": 137
-  },
-  {
    "record": "tu1_ReCompiled",
    "member_accesses": 137
   },
@@ -539,6 +535,10 @@
   {
    "record": "IntegrityCk",
    "member_accesses": 90
+  },
+  {
+   "record": "Lookaside",
+   "member_accesses": 88
   },
   {
    "record": "sqlite3_changegroup",
@@ -1485,10 +1485,6 @@
    "member_accesses": 18
   },
   {
-   "record": "LookasideSlot",
-   "member_accesses": 17
-  },
-  {
    "record": "unixShm",
    "member_accesses": 17
   },
@@ -1735,6 +1731,10 @@
   {
    "record": "tu3_ResAccum",
    "member_accesses": 12
+  },
+  {
+   "record": "LookasideSlot",
+   "member_accesses": 11
   },
   {
    "record": "et_info",

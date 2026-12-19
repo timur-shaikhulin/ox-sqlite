@@ -238,6 +238,53 @@ fn incremental_blobs() {
     assert_eq!(l.sqlite3_blob_close(blob), Ok(()));
 }
 
+// ---- stale handles (S-STALE): a handle used after its object was freed
+// panics (Handle: "checked: a stale one panics"), crt's check naming a
+// dangling pointer. The engine is
+// translated without lookaside, so every statement and blob is a block of
+// its own and its freed handle fails crt's check.
+
+/// The code audit's case: a finalized SELECT, stepped after a DELETE was
+/// prepared (with lookaside, into the same slot: it ran the DELETE).
+#[test]
+#[should_panic(expected = "through a dangling pointer")]
+fn stale_statement_step() {
+    let mut l = Library::new();
+    let db = open(&mut l);
+    exec(&mut l, db, "CREATE TABLE t(a); INSERT INTO t VALUES (1), (2)");
+    let select = prepare(&mut l, db, "SELECT a FROM t");
+    assert_eq!(l.sqlite3_finalize(select), Ok(()));
+    let delete = prepare(&mut l, db, "DELETE FROM t");
+    let _ = l.sqlite3_step(select);
+    let _ = delete;
+}
+
+/// A finalized statement's column, with nothing prepared since (with
+/// lookaside: an error whose code was 0, "not an error").
+#[test]
+#[should_panic(expected = "through a dangling pointer")]
+fn stale_statement_column() {
+    let mut l = Library::new();
+    let db = open(&mut l);
+    let s = prepare(&mut l, db, "SELECT 42");
+    assert_eq!(l.sqlite3_step(s), Ok(Step::Row));
+    assert_eq!(l.sqlite3_column_int(s, 0), 42);
+    assert_eq!(l.sqlite3_finalize(s), Ok(()));
+    let _ = l.sqlite3_column_int(s, 0);
+}
+
+#[test]
+#[should_panic(expected = "through a dangling pointer")]
+fn stale_blob() {
+    let mut l = Library::new();
+    let db = open(&mut l);
+    exec(&mut l, db, "CREATE TABLE t(b BLOB); INSERT INTO t VALUES (zeroblob(8))");
+    let blob = l.sqlite3_blob_open(db, c"main", c"t", c"b", 1, 0).unwrap();
+    assert_eq!(l.sqlite3_blob_close(blob), Ok(()));
+    let mut buf = [0u8; 4];
+    let _ = l.sqlite3_blob_read(blob, &mut buf, 0);
+}
+
 #[test]
 fn library_memory() {
     let mut l = Library::new();

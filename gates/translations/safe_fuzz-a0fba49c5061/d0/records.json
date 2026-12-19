@@ -1,12 +1,12 @@
 {
  "records": [
   {
-   "record": "sqlite3",
-   "member_accesses": 1908
-  },
-  {
    "record": "Expr",
    "member_accesses": 1867
+  },
+  {
+   "record": "sqlite3",
+   "member_accesses": 1859
   },
   {
    "record": "Parse",
@@ -305,10 +305,6 @@
    "member_accesses": 141
   },
   {
-   "record": "Lookaside",
-   "member_accesses": 137
-  },
-  {
    "record": "tu14_ReCompiled",
    "member_accesses": 137
   },
@@ -503,6 +499,10 @@
   {
    "record": "tu5_sqlite3_file",
    "member_accesses": 89
+  },
+  {
+   "record": "Lookaside",
+   "member_accesses": 88
   },
   {
    "record": "sqlite3_changegroup",
@@ -1429,10 +1429,6 @@
    "member_accesses": 18
   },
   {
-   "record": "LookasideSlot",
-   "member_accesses": 17
-  },
-  {
    "record": "DistinctCtx",
    "member_accesses": 17
   },
@@ -1663,6 +1659,10 @@
   {
    "record": "tu6_sqlite3_index_constraint",
    "member_accesses": 12
+  },
+  {
+   "record": "LookasideSlot",
+   "member_accesses": 11
   },
   {
    "record": "et_info",
