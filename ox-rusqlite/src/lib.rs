@@ -197,11 +197,11 @@ pub mod l1 {
         l.sqlite3_errcode(a0).0 as i32
     }
     /// Role errmsg: `sqlite3_errmsg`.
-    pub fn errmsg(l: &mut Library, a0: Handle<sqlite3>) -> Option<&CStr> {
+    pub fn errmsg<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3>) -> Option<&'l CStr> {
         l.sqlite3_errmsg(a0)
     }
     /// Role errstr: `sqlite3_errstr`.
-    pub fn errstr(l: &mut Library, a0: i32) -> Option<&CStr> {
+    pub fn errstr<'l>(l: &'l mut Library<'_>, a0: i32) -> Option<&'l CStr> {
         l.sqlite3_errstr(crate::capi::ResultCode(a0 as i32))
     }
     /// Role error_offset: `sqlite3_error_offset`.
@@ -240,7 +240,7 @@ pub mod l1 {
         l.sqlite3_db_readonly(a0, a1)
     }
     /// Role db_name: `sqlite3_db_name`.
-    pub fn db_name(l: &mut Library, a0: Handle<sqlite3>, a1: i32) -> Option<&CStr> {
+    pub fn db_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_db_name(a0, a1)
     }
     /// Role is_interrupted: `sqlite3_is_interrupted`.
@@ -291,7 +291,7 @@ pub mod l1 {
         l.sqlite3_stmt_isexplain(a0)
     }
     /// Role sql: `sqlite3_sql`.
-    pub fn sql(l: &mut Library, a0: Handle<sqlite3_stmt>) -> Option<&CStr> {
+    pub fn sql<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>) -> Option<&'l CStr> {
         l.sqlite3_sql(a0)
     }
     /// Role expanded_sql: `sqlite3_expanded_sql`.
@@ -303,11 +303,11 @@ pub mod l1 {
         l.sqlite3_column_count(a0)
     }
     /// Role column_name: `sqlite3_column_name`.
-    pub fn column_name(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_name(a0, a1)
     }
     /// Role column_decltype: `sqlite3_column_decltype`.
-    pub fn column_decltype(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_decltype<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_decltype(a0, a1)
     }
     /// Role column_type: `sqlite3_column_type`.
@@ -323,11 +323,11 @@ pub mod l1 {
         l.sqlite3_column_double(a0, a1)
     }
     /// Role column_text: `sqlite3_column_text`.
-    pub fn column_text(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_text<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_text(a0, a1)
     }
     /// Role column_blob: `sqlite3_column_blob`.
-    pub fn column_blob(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&[u8]> {
+    pub fn column_blob<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l [u8]> {
         l.sqlite3_column_blob(a0, a1)
     }
     /// Role bind_parameter_count: `sqlite3_bind_parameter_count`.
@@ -339,7 +339,7 @@ pub mod l1 {
         l.sqlite3_bind_parameter_index(a0, a1)
     }
     /// Role bind_parameter_name: `sqlite3_bind_parameter_name`.
-    pub fn bind_parameter_name(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn bind_parameter_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_bind_parameter_name(a0, a1)
     }
     /// Role bind_null: `sqlite3_bind_null`.
@@ -447,11 +447,11 @@ pub mod l1 {
         l.sqlite3_value_double(a0)
     }
     /// Role value_text: `sqlite3_value_text`.
-    pub fn value_text(l: &mut Library, a0: Handle<sqlite3_value>) -> Option<&CStr> {
+    pub fn value_text<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_value>) -> Option<&'l CStr> {
         l.sqlite3_value_text(a0)
     }
     /// Role value_blob: `sqlite3_value_blob`.
-    pub fn value_blob(l: &mut Library, a0: Handle<sqlite3_value>) -> Option<&[u8]> {
+    pub fn value_blob<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_value>) -> Option<&'l [u8]> {
         l.sqlite3_value_blob(a0)
     }
     /// Role value_subtype: `sqlite3_value_subtype`.
@@ -543,11 +543,11 @@ pub mod l1 {
         l.sqlite3_result_value(a0, a1)
     }
     /// Role aggregate_context: `sqlite3_aggregate_context`.
-    pub fn aggregate_context(l: &mut Library, a0: Handle<sqlite3_context>, a1: i32) -> Option<&mut [u8]> {
+    pub fn aggregate_context<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_context>, a1: i32) -> Option<&'l mut [u8]> {
         l.sqlite3_aggregate_context(a0, a1)
     }
     /// Role get_auxdata: `sqlite3_get_auxdata`.
-    pub fn get_auxdata(l: &mut Library, a0: Handle<sqlite3_context>, a1: i32) -> Option<&mut (dyn std::any::Any + Send)> {
+    pub fn get_auxdata<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_context>, a1: i32) -> Option<&'l mut (dyn std::any::Any + Send)> {
         l.sqlite3_get_auxdata(a0, a1)
     }
     /// Role set_auxdata: `sqlite3_set_auxdata`.
@@ -721,15 +721,15 @@ pub mod l1 {
         }
     }
     /// Role column_database_name: `sqlite3_column_database_name`.
-    pub fn column_database_name(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_database_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_database_name(a0, a1)
     }
     /// Role column_table_name: `sqlite3_column_table_name`.
-    pub fn column_table_name(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_table_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_table_name(a0, a1)
     }
     /// Role column_origin_name: `sqlite3_column_origin_name`.
-    pub fn column_origin_name(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&CStr> {
+    pub fn column_origin_name<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_origin_name(a0, a1)
     }
     /// Role create_module: `sqlite3_create_module_v2`.
@@ -770,7 +770,7 @@ pub mod l1 {
         l.sqlite3_vtab_nochange(a0)
     }
     /// Role vtab_collation: `sqlite3_vtab_collation`.
-    pub fn vtab_collation(l: &mut Library, a0: Handle<sqlite3_index_info>, a1: i32) -> Option<&CStr> {
+    pub fn vtab_collation<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_index_info>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_vtab_collation(a0, a1)
     }
     /// Role vtab_distinct: `sqlite3_vtab_distinct`.
@@ -1646,7 +1646,7 @@ pub mod ffi {
 /// The library's description of a result code (its errstr), from an
 /// instance kept for the purpose by each thread.
 fn code_to_string(code: i32) -> String {
-    thread_local!(static LIB: RefCell<Option<capi::Library>> = const { RefCell::new(None) });
+    thread_local!(static LIB: RefCell<Option<capi::Library<'static>>> = const { RefCell::new(None) });
     LIB.with(|c| {
         let mut c = c.borrow_mut();
         let l = c.get_or_insert_with(capi::Library::new);
@@ -2922,12 +2922,15 @@ pub mod types {
     }
 
     /// The library as a call lends it: a cell its arguments share.
-    pub(crate) trait Lend {
-        fn borrow_mut(&self) -> std::cell::RefMut<'_, capi::Library>;
+    pub(crate) trait Lend<'a> {
+        fn borrow_mut(&self) -> std::cell::RefMut<'_, capi::Library<'a>>;
     }
 
-    impl Lend for RefCell<&mut capi::Library> {
-        fn borrow_mut(&self) -> std::cell::RefMut<'_, capi::Library> {
+    // (the library a closure is given borrows its memory from the call and
+    // its own reference from the closure: lent on, `relend`, it has one
+    // lifetime, the call's)
+    impl<'a> Lend<'a> for RefCell<capi::Relent<'a>> {
+        fn borrow_mut(&self) -> std::cell::RefMut<'_, capi::Library<'a>> {
             std::cell::RefMut::map(RefCell::borrow_mut(self), |l| &mut **l)
         }
     }
@@ -2935,11 +2938,11 @@ pub mod types {
     /// (L2-VTAB) The lent library, shared by the call's arguments; a trait
     /// object, so a value borrowed for less than the call can name it
     /// (`vtab::Filters::in_values`).
-    pub(crate) type LentLib<'a> = Rc<dyn Lend + 'a>;
+    pub(crate) type LentLib<'a> = Rc<dyn Lend<'a> + 'a>;
 
     /// Lends `l` for a call.
-    pub(crate) fn lend(l: &mut capi::Library) -> LentLib<'_> {
-        Rc::new(RefCell::new(l))
+    pub(crate) fn lend<'a>(l: &'a mut capi::Library<'_>) -> LentLib<'a> {
+        Rc::new(RefCell::new(l.relend()))
     }
 
     /// An argument as rusqlite's `RawValue`: its value copied out of the
@@ -3234,7 +3237,7 @@ pub fn version_number() -> i32 {
 /// held for each call: they take turns. A memory or temporary database
 /// has an instance of its own.
 struct Instance {
-    lib: std::sync::Mutex<capi::Library>,
+    lib: std::sync::Mutex<capi::Library<'static>>,
     /// the thread whose call holds `lib` (0: none), to refuse a call that
     /// would wait for itself
     holder: std::sync::atomic::AtomicU64,
@@ -3246,19 +3249,19 @@ struct LibCell(Arc<Instance>);
 /// The library of a connection's instance, held for a call
 /// (`Connection::capi`).
 pub struct LibraryGuard<'a> {
-    g: std::sync::MutexGuard<'a, capi::Library>,
+    g: std::sync::MutexGuard<'a, capi::Library<'static>>,
     holder: &'a std::sync::atomic::AtomicU64,
 }
 
 impl std::ops::Deref for LibraryGuard<'_> {
-    type Target = capi::Library;
-    fn deref(&self) -> &capi::Library {
+    type Target = capi::Library<'static>;
+    fn deref(&self) -> &capi::Library<'static> {
         &self.g
     }
 }
 
 impl std::ops::DerefMut for LibraryGuard<'_> {
-    fn deref_mut(&mut self) -> &mut capi::Library {
+    fn deref_mut(&mut self) -> &mut capi::Library<'static> {
         &mut self.g
     }
 }
@@ -3277,7 +3280,7 @@ fn thread_token() -> u64 {
 }
 
 impl LibCell {
-    fn new(lib: capi::Library) -> LibCell {
+    fn new(lib: capi::Library<'static>) -> LibCell {
         LibCell(Arc::new(Instance { lib: std::sync::Mutex::new(lib), holder: std::sync::atomic::AtomicU64::new(0) }))
     }
 
@@ -3308,7 +3311,7 @@ impl LibCell {
     }
 
     /// Puts `lib` in the instance's place, giving back what was there.
-    fn replace(&self, lib: capi::Library) -> capi::Library {
+    fn replace(&self, lib: capi::Library<'static>) -> capi::Library<'static> {
         std::mem::replace(&mut *self.borrow_mut(), lib)
     }
 }
@@ -5249,7 +5252,7 @@ tuple_try_from_row!(A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P);
 // where rusqlite catches it.
 
 /// The library, as a closure is lent it.
-type Lib = capi::Library;
+type Lib<'m> = capi::Library<'m>;
 
 /// An SQL value copied out of the library: its value (text as its bytes)
 /// and type.
@@ -5280,7 +5283,9 @@ fn value_ref_of(v: &Value, t: i32) -> ValueRef<'_> {
 /// The connection a closure is given (rusqlite gives `&Connection`): the
 /// library lent to it for the call, not closed when it is dropped.
 fn with_lent_connection<R>(l: &mut Lib, db: l1::Db, f: impl FnOnce(&Connection) -> R) -> R {
-    let lib = std::mem::replace(l, capi::Library::new());
+    // (a connection owns its library: the lent one's memory is copied for
+    // the closure and copied back after it, `detach` and `rejoin`)
+    let lib = l.detach();
     let conn = Connection {
         lib: LibCell::new(lib),
         read_only: false,
@@ -5296,7 +5301,7 @@ fn with_lent_connection<R>(l: &mut Lib, db: l1::Db, f: impl FnOnce(&Connection) 
         progress: RefCell::new(None),
     };
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&conn)));
-    *l = conn.lib.replace(capi::Library::new());
+    l.rejoin(conn.lib.replace(capi::Library::new()));
     match r {
         Ok(r) => r,
         Err(e) => std::panic::resume_unwind(e),
@@ -6320,7 +6325,7 @@ pub mod hooks {
 
     /// A write-ahead log, as a hook sees it.
     pub struct Wal<'a> {
-        lib: &'a mut Lib,
+        lib: capi::Relent<'a>,
         db: l1::Db,
         db_name: CString,
     }
@@ -6334,7 +6339,7 @@ pub mod hooks {
 
         /// Checkpoints it.
         pub fn checkpoint_v2(&mut self, mode: CheckpointMode) -> Result<(c_int, c_int)> {
-            super::wal::checkpoint(self.lib, self.db, Some(&self.db_name), mode)
+            super::wal::checkpoint(&mut self.lib, self.db, Some(&self.db_name), mode)
         }
 
         /// The database's name.
@@ -6509,7 +6514,7 @@ pub mod hooks {
                 let f = std::sync::Mutex::new(f);
                 Box::new(move |l: &mut Lib, db: Option<l1::Db>, name: Option<&CStr>, pages: i32| -> i32 {
                     let (Some(db), Some(name)) = (db, name) else { return l1::ERROR };
-                    let mut wal = Wal { lib: l, db, db_name: name.to_owned() };
+                    let mut wal = Wal { lib: l.relend(), db, db_name: name.to_owned() };
                     let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
                     match catch_unwind(AssertUnwindSafe(|| g(&mut wal, pages))) {
                         Ok(Ok(())) => l1::OK,
@@ -6600,7 +6605,7 @@ pub mod trace {
 
     /// The statement of an event.
     pub struct StmtRef<'s> {
-        lib: &'s RefCell<&'s mut Lib>,
+        lib: types::LentLib<'s>,
         stmt: l1::Stmt,
     }
 
@@ -6662,16 +6667,13 @@ pub mod trace {
                         match ev {
                             capi::TraceEvent::Stmt { stmt, sql } => {
                                 let sql = sql.to_string_lossy().into_owned();
-                                let cell = RefCell::new(&mut *l);
-                                f(TraceEvent::Stmt(StmtRef { lib: &cell, stmt }, &sql));
+                                f(TraceEvent::Stmt(StmtRef { lib: types::lend(l), stmt }, &sql));
                             }
                             capi::TraceEvent::Profile { stmt, nanoseconds } => {
-                                let cell = RefCell::new(&mut *l);
-                                f(TraceEvent::Profile(StmtRef { lib: &cell, stmt }, Duration::from_nanos(u64::try_from(nanoseconds).unwrap_or_default())));
+                                f(TraceEvent::Profile(StmtRef { lib: types::lend(l), stmt }, Duration::from_nanos(u64::try_from(nanoseconds).unwrap_or_default())));
                             }
                             capi::TraceEvent::Row { stmt } => {
-                                let cell = RefCell::new(&mut *l);
-                                f(TraceEvent::Row(StmtRef { lib: &cell, stmt }));
+                                f(TraceEvent::Row(StmtRef { lib: types::lend(l), stmt }));
                             }
                             capi::TraceEvent::Close { db } => {
                                 let autocommit = l1::get_autocommit(l, db) != 0;
@@ -8056,7 +8058,7 @@ pub mod session {
 
     /// A changeset's changes, one at a time (a `FallibleStreamingIterator`).
     pub struct ChangesetIter<'changeset> {
-        lib: capi::Library,
+        lib: capi::Library<'static>,
         it: Option<l1::Iter>,
         item: Option<ChangesetItem>,
         phantom: std::marker::PhantomData<&'changeset ()>,
@@ -8239,7 +8241,7 @@ pub mod session {
 
     /// Changesets grouped into one.
     pub struct Changegroup {
-        lib: capi::Library,
+        lib: capi::Library<'static>,
         cg: l1::Group,
     }
 
@@ -8537,14 +8539,14 @@ pub mod vtab {
 
     /// The connection a table's constructor is given.
     pub struct VTabConnection<'a> {
-        lib: &'a mut Lib,
+        lib: capi::Relent<'a>,
         db: l1::Db,
     }
 
     impl VTabConnection<'_> {
         /// Sets an option of the table being made.
         pub fn config(&mut self, config: VTabConfig) -> Result<()> {
-            let r = l1::vtab_config(self.lib, self.db, config as i32, &mut []);
+            let r = l1::vtab_config(&mut self.lib, self.db, config as i32, &mut []);
             if r == l1::OK { Ok(()) } else { Err(error_from_code(r, None)) }
         }
     }
@@ -8639,7 +8641,7 @@ pub mod vtab {
 
     /// A column's value, set by a cursor.
     pub struct Context<'a> {
-        lib: &'a mut Lib,
+        lib: capi::Relent<'a>,
         ctx: l1::Ctx,
     }
 
@@ -8647,14 +8649,14 @@ pub mod vtab {
         /// The value.
         pub fn set_result<T: ToSql>(&mut self, value: T) -> Result<()> {
             let t = value.to_sql()?;
-            functions::set_result(self.lib, self.ctx, &[], &t);
+            functions::set_result(&mut self.lib, self.ctx, &[], &t);
             Ok(())
         }
 
         /// Whether the column is read for an UPDATE that does not change it.
         #[must_use]
         pub fn no_change(&mut self) -> bool {
-            l1::vtab_nochange(self.lib, self.ctx) != 0
+            l1::vtab_nochange(&mut self.lib, self.ctx) != 0
         }
     }
 
@@ -8677,7 +8679,7 @@ pub mod vtab {
         }
     }
 
-    impl Filters<'_> {
+    impl<'a> Filters<'a> {
         /// Argument `idx`'s values, when it is an `array::Array`.
         #[cfg(feature = "array")]
         pub(crate) fn array(&self, idx: usize) -> Option<&Vec<Value>> {
@@ -8686,7 +8688,7 @@ pub mod vtab {
 
         /// The values of argument `idx`, the right side of an IN constraint
         /// the plan takes whole (`IndexInfo::set_in_constraint`).
-        pub fn in_values(&self, idx: usize) -> Result<InValues<'_>> {
+        pub fn in_values(&self, idx: usize) -> Result<InValues<'a>> {
             Ok(InValues { lib: self.lib.clone(), list: self.args[idx], first: true, item: None })
         }
     }
@@ -9362,7 +9364,7 @@ pub mod vtab {
                 args.get(2).copied().unwrap_or_default(), args.get(3..).unwrap_or_default());
             let mut g = st.lock().unwrap_or_else(|e| e.into_inner());
             let r = {
-                let mut c = VTabConnection { lib: &mut *l, db };
+                let mut c = VTabConnection { lib: l.relend(), db };
                 let aux = g.aux.as_ref();
                 catch_unwind(AssertUnwindSafe(|| make(&mut c, aux, module, database, table, rest)))
             };
@@ -9562,7 +9564,7 @@ pub mod vtab {
                     let g = st_col.lock().unwrap_or_else(|e| e.into_inner());
                     let Some(c) = g.cursors.get(&cur) else { return l1::MISUSE };
                     let r = {
-                        let mut cx = Context { lib: &mut *l, ctx };
+                        let mut cx = Context { lib: l.relend(), ctx };
                         catch_unwind(AssertUnwindSafe(|| c.column(&mut cx, i)))
                     };
                     match r {

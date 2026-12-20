@@ -60,22 +60,27 @@ Each runs with `cargo run --example NAME` in the crate's folder.
 ## What makes it different
 
 SQLite is written in C. Every other way to use it from Rust links that C
-code, which is fast and well tested but unchecked: a bug or a misuse
-somewhere in the engine can corrupt memory.
+code, which is fast and well tested but shares your program's memory: a
+bug or a misuse somewhere in the engine can corrupt it.
 
 This crate is the same SQLite, translated line by line into safe Rust by
-oxlift. The engine's memory
-is a checked object: every read and write is bounds-checked, and an
-access that would be undefined behaviour in C stops with a panic instead.
+oxlift. The engine works in a memory of its own, one array of bytes for
+each instance, and every read and write is kept inside it: whatever the
+engine does, it cannot touch your program's memory. A null pointer, an
+access outside that memory and a handle used after its object was freed
+stop with a panic; a bug that stays inside the engine's memory can spoil
+the engine's own data, as it would in C, and nothing else.
 There is no `unsafe` code in the crate, the runtime included: files and
 locks go through `std` and `nix`, local time through `jiff`. Those two
 are its only dependencies.
 Nothing in the crate is written by hand. A new SQLite release is a new run
 of the translator.
 
-The price is speed: the engine takes about 4.5 times as long as C SQLite
-on SQLite's speedtest1. If you need C's speed and can accept unchecked
-memory, use SQLite's C (rusqlite with its bundled build, for one).
+The price is speed: the engine takes about 1.5 times as long as C SQLite
+on SQLite's speedtest1, and about 1.35 times as long on an application's
+mix of work on a file. If you need C's speed and can accept its sharing
+your program's memory, use SQLite's C (rusqlite with its bundled build,
+for one).
 
 ## SQLite's own API
 
@@ -110,8 +115,9 @@ an FTS5 tokenizer and a page cache written in safe Rust.
 - `x86_64-unknown-linux-gnu` only (enforced at compile time with `compile_error!`).
 - Requires Rust 1.93 or newer (`rust-version = "1.93"`).
 - The engine is one large Rust file (about 18 MB). A first release build
-  of a project that uses it takes about three minutes on 8 cores and about
-  3 GB of memory (measured 2026-12-11); later builds reuse it.
+  of a project that uses it takes under a minute on 8 cores and about
+  2.3 GB of memory (measured 2026-12-20); later builds reuse it. The
+  package is about 3 MB.
 - Self-contained: the safe runtime (`crt`) is folded inside `src/crt/`. Only
   `nix` (the file lock and a few calls `std` lacks) and `jiff` (local time)
   are required.

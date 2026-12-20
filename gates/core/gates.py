@@ -151,7 +151,7 @@ def registry(tier, replay=False):
     S = ("smoke",)                # smoke's own short forms of full's gates
     END = r"^== "                 # the checks' own last line
     jobs = [J("gates_test", "python3 core/gates_test.py", 1, 0.5, 10, tiers=SMOKE, verdict=r"^(Ran|OK|FAILED)")]
-    # each language's own gates (lang/LANG/module.py: its translator's tests)
+    # the language module's own gates (lang/LANG/module.py: its translator's tests)
     for m in langs.modules():
         jobs += m.jobs(J, SMOKE, S, END)
     for name in ([LIB] if replay else libraries()):
@@ -197,13 +197,18 @@ def snapshot(G, store=None):
     its making stands for it)."""
     cir = (f'cp "{store[0]}/STORE.json" "{G}/snap/translator"' if store and store[1] == "replay"
            else f'cp "$LANG_TRANSLATOR" "{G}/snap/translator"')
+    # (a language's second translator, where it has one: LANG_TRANSLATOR_2)
+    second = ("" if store and store[1] == "replay"
+              else f'[ -z "${{LANG_TRANSLATOR_2:-}}" ] || cp "$LANG_TRANSLATOR_2" "{G}/snap/translator2"')
     script = f'''set -e
 cd "{ROOT}"
 . core/env.sh
 mkdir -p "{G}/snap"
 {cir}
+{second}
 rsync -a --exclude target "$LANG_RUNTIME/" "{G}/snap/runtime/"
 export OXLIFT_TRANSLATOR="{G}/snap/translator" OXLIFT_RUNTIME="{G}/snap/runtime"
+[ ! -e "{G}/snap/translator2" ] || export OXLIFT_TRANSLATOR_2="{G}/snap/translator2"
 . core/env.sh
 export OXLIFT_LIB {EXPORT}
 env -0'''
@@ -359,13 +364,17 @@ def cache_keys(jobs, G, env):
     dependencies' keys (so a changed build reruns what uses it)."""
     import hashlib
     base = hashlib.sha256()
-    for part in ("translator", "runtime"):
-        _hash_path(base, os.path.join(G, "snap", part), "snap/" + part)
+    for part in ("translator", "translator2", "runtime"):
+        if os.path.exists(os.path.join(G, "snap", part)):
+            _hash_path(base, os.path.join(G, "snap", part), "snap/" + part)
     for rel in CACHE_BASE:
         _hash_path(base, os.path.join(ROOT, rel), rel)
     tool = subprocess.run(["bash", "-c", 'rustc -V; cargo -V; rustup run "$RUST_MIN_VERSION" rustc -V 2>/dev/null; '
                            'stat -c "%n %s %Y" $LANG_TOOLS 2>/dev/null; '
-                           'echo "$OXLIFT_LIB $LIB_VERSION"; cat "$LIB_DIR/lib.sh" 2>/dev/null'], env=env, stdout=subprocess.PIPE, text=True).stdout
+                           'echo "$OXLIFT_LIB $LIB_VERSION"; cat "$LIB_DIR/lib.sh" 2>/dev/null; '
+                           # (which of a language's translators makes the functions: its env.sh)
+                           'echo "engine ${OXLIFT_ENGINE:-}"'],
+                          env=env, stdout=subprocess.PIPE, text=True).stdout
     base.update(tool.encode())
     by = {j.name: j for j in jobs}
     done = {}
@@ -775,6 +784,9 @@ def bench(args):
         sys.exit(f"gates.py bench: the library {LIB} has no benchmark (libs/{LIB}/gates.py: BENCH_BUILD)")
     every = {j.name: j for j in registry("full")}
     jobs = [every[LG.BENCH_BUILD]]
+    app = getattr(LG, "BENCH_APP", None) if not args.no_app else None
+    if app:
+        jobs.append(every[LG.BENCH_APP_BUILD])
     cache_keys(jobs, G, env)
     stopping = []
     signal.signal(signal.SIGINT, lambda *_: stopping.append(1))
@@ -817,6 +829,36 @@ def bench(args):
         lines.append(line)
         report["modes"][mode] = {"c": c, "rust": r, "c_median": mc, "rust_median": mr, "ratio": round(ratio, 3),
                                  "max": bar, "verdict": verdict.lower(), "other_load": round(max(0.0, other), 2)}
+    pgo = getattr(LG, "BENCH_PGO", None) if args.pgo else None
+    if pgo:
+        # with profile-guided optimization on both sides (P-PGO)
+        b, ok = settle(args.max_busy, args.wait)
+        if ok:
+            env_pgo = dict(os.environ, PGO_PROGS=os.path.join(G, LG.BENCH_PROGS.split("/")[0]), PGO_OUT=os.path.join(G, "pgo"),
+                           PGO_CPU=str(args.cpu), PGO_RUNS=str(min(args.runs, 5)), PGO_SIZE=str(args.size))
+            r = subprocess.run([os.path.join(ROOT, pgo)], cwd=ROOT, env=env_pgo, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True)
+            last = r.stdout.strip().splitlines()[-1:] or [""]
+            line = ("INFO" if r.returncode == 0 else "FAIL") + " bench_pgo  " + last[0]
+            print(line, flush=True)
+            lines.append(line)
+            report["pgo"] = {"text": r.stdout, "verdict": "info" if r.returncode == 0 else "fail"}
+    if app:
+        # the application (P-APP): its phases on the library's crate and on C,
+        # alone like the rest, in turns
+        b, ok = settle(args.max_busy, args.wait)
+        if ok:
+            env_app = dict(os.environ, APP_CRATE=os.path.join(G, LG.BENCH_APP_CRATE), APP_OUT=os.path.join(G, "app"),
+                           APP_CPU=str(args.cpu), APP_RUNS=str(min(args.runs, 5)))
+            r = subprocess.run([os.path.join(ROOT, app)], cwd=ROOT, env=env_app, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True)
+            total = [l for l in r.stdout.splitlines() if l.startswith("total")]
+            verdict = "INFO" if r.returncode == 0 and total else "FAIL"
+            line = f"{verdict} bench_app  " + (" ".join(total[0].split()) if total else r.stdout.strip()[-300:])
+            print(r.stdout.rstrip(), flush=True)
+            print(line, flush=True)
+            lines.append(line)
+            report["app"] = {"text": r.stdout, "verdict": verdict.lower()}
     with open(os.path.join(G, "bench.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
     with open(os.path.join(G, "bench.json"), "w") as f:
@@ -855,7 +897,7 @@ def store_begin(d):
     info = subprocess.run(["bash", "-c", '. core/env.sh && printf "%s\\0%s\\0%s\\0%s\\0%s" '
                            '"$(git rev-parse HEAD)" "$(git status --porcelain | wc -l)" '
                            '"$(git -C "$LANG_SRC" rev-parse HEAD)" "$(git -C "$LANG_SRC" status --porcelain | wc -l)" '
-                           '"$(sha256sum "$LANG_TRANSLATOR" | cut -c1-16)"'],
+                           '"$(sha256sum "$LANG_TRANSLATOR" ${LANG_TRANSLATOR_2:-} | cut -c1-16 | tr "\\n" " " | sed "s/ $//")"'],
                           cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True).stdout.split("\0")
     sys.path.insert(0, os.path.join(ROOT, "core"))
     import tstore
@@ -871,6 +913,7 @@ def snapshot_env_again(G):
     script = f'''cd "{ROOT}"
 . core/env.sh
 export OXLIFT_TRANSLATOR="{G}/snap/translator" OXLIFT_RUNTIME="{G}/snap/runtime"
+[ ! -e "{G}/snap/translator2" ] || export OXLIFT_TRANSLATOR_2="{G}/snap/translator2"
 . core/env.sh
 export OXLIFT_LIB {EXPORT}
 env -0'''
@@ -901,6 +944,8 @@ def main():
     ap.add_argument("--runs", type=int, default=11, help="bench: runs of each program (the median counts)")
     ap.add_argument("--cpu", type=int, default=2, help="bench: the core the runs are pinned to")
     ap.add_argument("--size", type=int, default=10, help="bench: speedtest1's --size")
+    ap.add_argument("--no-app", action="store_true", help="bench: speedtest1 only, not the application (P-APP)")
+    ap.add_argument("--pgo", action="store_true", help="bench: also speedtest1 with profile-guided optimization on both sides (P-PGO)")
     ap.add_argument("--max-busy", type=float, default=1.0,
                     help="bench: the most cores other work may use (it waits for that, then refuses)")
     ap.add_argument("--wait", type=int, default=180, help="bench: seconds to wait for a quiet machine")

@@ -29,6 +29,15 @@ CLANG_C=${OXLIFT_CLANG_C:-$LLVM_BUILD/bin/clang}
 # the translator (clang/tools/cir-rust); OXLIFT_TRANSLATOR: another build of
 # it (the gates test a snapshot while the build changes)
 export CIR_RUST=${OXLIFT_TRANSLATOR:-$LLVM_BUILD/bin/cir-rust}
+# the translator of the optimized program (clang/tools/ir-rust, L-OPT, D66):
+# the functions are made from clang -O2's LLVM IR with it
+# (docs/opt-ir-2026-12.md; OXLIFT_ENGINE=cir: from ClangIR by cir-rust, as
+# before D66, for the reports on its function bodies). OXLIFT_TRANSLATOR_2:
+# another build of it (the gates' snapshot)
+export IR_RUST=${OXLIFT_TRANSLATOR_2:-${OXLIFT_IR_TRANSLATOR:-$LLVM_BUILD/bin/ir-rust}}
+# what clang is given for it beside -O2: no vector types, no tables of
+# relative addresses, the C library's character tests as calls
+IRFLAGS="-O2 -fno-vectorize -fno-slp-vectorize -fno-pic -D__NO_CTYPE -emit-llvm"
 # bindgen (lang/c/setup.sh) with the pinned LLVM's libclang: a packaged
 # library's declarations from its public header (oxlift c --lib)
 BINDGEN=$WORK/tools/bindgen-$BINDGEN_VERSION/bin/bindgen
@@ -49,6 +58,7 @@ CIRFLAGS_C="-D__NO_CTYPE"
 # for the shared tools (core/gates.py): the translator, the runtime, the
 # tools whose builds decide the results
 LANG_TRANSLATOR=$CIR_RUST
+LANG_TRANSLATOR_2=$IR_RUST     # (a language's second translator, snapshot with the first)
 LANG_RUNTIME=${OXLIFT_RUNTIME:-$OXLIFT/lang/c/crt}
 LANG_TOOLS="$CLANG_C $LLVM_BUILD/bin/clang"
 # the translator's repository and build (the commits a generated repository
@@ -58,4 +68,4 @@ LANG_BUILD=$LLVM_BUILD
 # the runtime as a crate holds it: its folder in src/ and its files
 LANG_RUNTIME_IN_CRATE=crt
 LANG_RUNTIME_FILES="mod.rs c.rs fmt.rs objects.rs ops.rs posix.rs"
-export LANG_TRANSLATOR LANG_RUNTIME LANG_SRC LANG_BUILD LANG_RUNTIME_IN_CRATE LANG_RUNTIME_FILES
+export LANG_TRANSLATOR LANG_TRANSLATOR_2 LANG_RUNTIME LANG_SRC LANG_BUILD LANG_RUNTIME_IN_CRATE LANG_RUNTIME_FILES

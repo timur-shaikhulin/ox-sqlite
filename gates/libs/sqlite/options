@@ -54,3 +54,10 @@
 # old handle reached the next object made there. Without it, every object
 # is a block of its own and an old pointer fails crt's check.
 -DSQLITE_OMIT_LOOKASIDE
+# The GCC version SQLite reads (L-CHECK): clang says 4.2.1, and SQLite then
+# reads big-endian numbers a byte at a time and adds with overflow by
+# comparisons. From 5.4 it uses the builtins, which clang has
+# (__builtin_bswap32, __builtin_add_overflow): one load and a byte swap
+# where the translation had four loads, each with its compare. The C
+# builds it is compared with are made the same way.
+-fgnuc-version=5.4.0

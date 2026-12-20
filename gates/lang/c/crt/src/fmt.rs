@@ -2,15 +2,16 @@
 
 //! printf's formats and strtod's numbers, as glibc writes and reads them.
 
-use super::{Core, Ptr};
+use super::{Core, Memory, Ptr, M};
 
 /// Formats like printf: `fmt` a C string, the arguments read in order from
 /// the variadic area at `*args` (8 bytes each), which advances.
-pub fn format(m: &mut Core, fmt: Ptr, args: &mut Ptr) -> Vec<u8> {
+pub fn format(mem: &mut [u8], m: &mut Core, fmt: Ptr, args: &mut Ptr) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     let f = m.cstr(fmt).to_vec();
     let mut out = Vec::new();
     let mut i = 0;
-    let mut next = |m: &mut Core| -> u64 {
+    let mut next = |m: &mut M| -> u64 {
         let v = m.ld::<u64>(*args);
         *args = args.add(8);
         v
@@ -434,10 +435,11 @@ mod tests {
     use super::super::{Core, Va};
 
     fn pf(fmt: &str, args: &[Va]) -> String {
-        let mut m = Core::new(&[]);
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
         let f = m.new_cstr(fmt.as_bytes());
         let mut a = m.va(args);
-        String::from_utf8(format(&mut m, f, &mut a)).unwrap()
+        String::from_utf8(format(m.mem, m.core, f, &mut a)).unwrap()
     }
 
     #[test]

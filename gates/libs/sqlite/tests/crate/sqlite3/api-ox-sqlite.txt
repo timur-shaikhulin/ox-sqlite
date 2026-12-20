@@ -877,6 +877,8 @@ impl impl Default for sqlite3_io_methods
 impl impl Default for sqlite3_module
 impl impl Default for sqlite3_pcache_methods2
 impl impl Default for sqlite3_vfs
+impl impl Deref for Relent
+impl impl DerefMut for Relent
 impl impl Display for CarrayType
 impl impl Display for ChangeOp
 impl impl Display for ChangegroupConfig
@@ -1110,6 +1112,7 @@ impl impl Send for Limit
 impl impl Send for MutexType
 impl impl Send for OpenFlags
 impl impl Send for PrepareFlags
+impl impl Send for Relent
 impl impl Send for ResultCode
 impl impl Send for SerializeFlags
 impl impl Send for SessionConfig
@@ -1587,6 +1590,7 @@ method ox_sqlite::Library::Fts5ExtensionApi_xTokenize_v2_6(self: &mut Self, f: H
 method ox_sqlite::Library::Fts5ExtensionApi_xUserData(self: &mut Self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>) -> Option<Handle<Void>>
 method ox_sqlite::Library::alloc_bytes(self: &mut Self, p: Handle<Alloc>, n: usize) -> &mut [u8]
 method ox_sqlite::Library::alloc_record<R>(self: &mut Self) -> Option<Handle<R>>
+method ox_sqlite::Library::detach(self: &mut Self) -> Library
 method ox_sqlite::Library::element<R>(self: &Self, h: Handle<R>, i: usize) -> Handle<R>
 method ox_sqlite::Library::filename_text(self: &Self, f: Handle<sqlite3_filename>) -> &CStr
 method ox_sqlite::Library::free_opaque<T>(self: &mut Self, h: Handle<T>)
@@ -1610,6 +1614,8 @@ method ox_sqlite::Library::handle_at<T>(self: &Self, h: Handle<Handle<T>>, i: us
 method ox_sqlite::Library::new() -> Library
 method ox_sqlite::Library::opaque<T>(self: &mut Self) -> Handle<T>
 method ox_sqlite::Library::place<T>(self: &mut Self, n: usize) -> Handle<T>
+method ox_sqlite::Library::rejoin(self: &mut Self, d: Library)
+method ox_sqlite::Library::relend(self: &mut Self) -> Relent
 method ox_sqlite::Library::set<T>(self: &mut Self, h: Handle<T>, i: usize, v: T)
 method ox_sqlite::Library::set_handle_at<T>(self: &mut Self, h: Handle<Handle<T>>, i: usize, v: Option<Handle<T>>)
 method ox_sqlite::Library::sqlite3_aggregate_context(self: &mut Self, p: Handle<sqlite3_context>, nByte: i32) -> Option<&mut [u8]>
@@ -2624,6 +2630,7 @@ struct ox_sqlite::Limit
 struct ox_sqlite::MutexType
 struct ox_sqlite::OpenFlags
 struct ox_sqlite::PrepareFlags
+struct ox_sqlite::Relent
 struct ox_sqlite::ResultCode
 struct ox_sqlite::SerializeFlags
 struct ox_sqlite::SessionConfig

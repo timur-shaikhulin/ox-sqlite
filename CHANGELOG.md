@@ -22,6 +22,64 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `55f3fcd8dc`, translator `21390e1d07` (the previous version: oxlift `1bd2fea6fc`, translator `6392f0c09d`).
+- Changes in oxlift:
+  - Research: concepts to make the safe engine much faster
+  - B-OXREPO: the ox-sqlite repository under the new name
+  - D63: C only; the mentions of other languages removed
+  - Research: whether the safe engine can be faster than SQLite's C
+  - Backlog: P-CHECK, the fast check of the speed hypotheses, is the next step
+  - Docs and plans refined: the state after phase B, S-STALE and the speed research
+  - P-CHECK: the speed hypotheses measured; phase 4 planned anew
+  - P-BYTES, first step: a record's view asks the block table once
+  - P-APP, P-PGO: the application and PGO in ./oxlift bench
+  - P-SIZE: the crates' weight measured; P-LOCAL and P-POOL's first tries
+  - Report: the speed work of 2026-12-19 and 20
+  - P-BYTES, second step: places in one lookup; full-size views of six records
+  - P-BYTES, third step: every record but Expr and WalIndexHdr viewed whole
+  - P-BORROW measured: its cheap forms give nothing after P-BYTES (decide)
+  - P-SMALL, first step: memcmp by eight bytes, span functions by a table
+  - P-SMALL, second step: 24-byte blocks, dead locals kept by size
+  - D64: records become Rust data, the hottest first; the research in English
+  - T-ORDER: SQLite's records ordered by their views at run time
+  - T-MODEL measured first: typing alone gives 6%, a held reference the rest
+  - T-MODEL's forms tried: none reaches a record cheaper than today's view
+  - Where the rest of the gap is: without any check still 3.1x of C
+  - P-LOCAL: a local's declaration keeps its block between calls
+  - The approach rethought: one linear memory runs at about 2x of C
+  - D65, L-MEM: the engine works in one linear memory (1.99x of C)
+  - L-CHECK: the memory is a slice every function is handed (1.92x of C)
+  - L-CHECK: SQLite compiled as for GCC 5.4 (1.78x of C)
+  - L-CHECK: crt's scans a word at a time; the READMEs' release profile
+  - bench.md: the run after crt's scans (speedtest1 1.77x, the application 1.56x)
+  - L-OPT, first step: the optimized program translated (ir-rust), measured
+  - L-OPT: programs and crates from the optimized program, behind OXLIFT_ENGINE=ir
+  - D66: the engine is the optimized program (the IR engine is the one configuration)
+- Changes in the translator:
+  - oxlift: the README and comments name oxlift's present layout
+  - cir-rust: --full-records, views of a record's whole size (P-BYTES)
+  - cir-rust: --short-records, every other record's views of its whole size
+  - cir-rust: a local in memory is made by its declaration's number
+  - cir-rust: globals at addresses, handles tested live (crt's linear memory)
+  - cir-rust: the memory is a slice every function is handed
+  - cir-rust: a call's nocallback attribute (C's leaf) is accepted
+  - ir-rust: the optimized program (LLVM IR) to safe Rust over crt
+  - L-OPT: a library from both translators (ir-rust --lib, cir-rust --engine-ir)
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `1bd2fea6fc`, translator `6392f0c09d` (the previous version: oxlift).
 - Changes in the translator:
   - cir-rust: Level 1 of a library without tables or an allocator; the rules in libs/

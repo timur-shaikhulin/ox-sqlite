@@ -1,0 +1,18 @@
+{
+ "call": [
+  "ir-rust",
+  [
+   "@G/safe_progs/tu0.bc",
+   "@G/safe_progs/tu1.bc",
+   "@G/safe_progs/tu2.bc",
+   "@G/safe_progs/tu3.bc",
+   "@G/safe_progs/tu4.bc",
+   "@G/safe_progs/tu5.bc",
+   "-o",
+   "@G/safe_progs/src"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 40
+}

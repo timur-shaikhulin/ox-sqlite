@@ -66,9 +66,11 @@ def env():
     """The settings core/env.sh makes (the pinned toolchain and fixed flags)."""
     out = subprocess.run(["bash", "-c", f'. "{ROOT}/core/env.sh" && '
                           'printf "%s\\0" "$CLANG_C" "$CXXFLAGS_FIXED" "$CIRFLAGS" "$OXLIFT" "$MALLOC_CONF" '
-                          '"$CIR_RUST" "$CIRFLAGS_C" "$BINDGEN"'],
+                          '"$CIR_RUST" "$CIRFLAGS_C" "$BINDGEN" "$OXLIFT_FULL_RECORDS" "$OXLIFT_SHORT_RECORDS" "$LIB_RULES" '
+                          '"$IR_RUST" "$IRFLAGS"'],
                          stdout=subprocess.PIPE, check=True).stdout
-    keys = ("clang_c", "cxxflags", "cirflags", "root", "malloc_conf", "cir_rust", "cirflags_c", "bindgen")
+    keys = ("clang_c", "cxxflags", "cirflags", "root", "malloc_conf", "cir_rust", "cirflags_c", "bindgen", "full_records",
+            "short_records", "lib_rules", "ir_rust", "irflags")
     e = dict(zip(keys, out.decode().split("\0")))
     os.environ["MALLOC_CONF"] = e["malloc_conf"]     # rustc's allocator (see env.sh)
     os.environ["CIR_RUST"] = e["cir_rust"]           # the translator
@@ -379,6 +381,16 @@ def main():
 
     cirs, c_objs = [], []
     tasks, cir_options = [], []
+    # The engine (L-OPT, D66, docs/opt-ir-2026-12.md): the functions from
+    # the optimized LLVM IR by ir-rust. A program is ir-rust's whole; a
+    # library keeps cir-rust for what knows C's types (its API layers, each
+    # function there a call of ir-rust's), so its units are compiled both
+    # ways. OXLIFT_ENGINE=cir: the functions from ClangIR by cir-rust, as
+    # before D66 (the reports on cir-rust's function bodies).
+    a.engine = os.environ.get("OXLIFT_ENGINE", "ir")
+    if a.engine not in ("cir", "ir"):
+        sys.exit(f"oxlift: OXLIFT_ENGINE: '{a.engine}' (cir or ir)")
+    a.irs = []
     cc = e["clang_c"]
     for k, u in enumerate(units):
         if os.path.splitext(u["src"])[1] not in C_EXT:
@@ -392,16 +404,26 @@ def main():
             cflags += ["-mllvm", f"-cir-oxlift-rules={a.rules}"]
         tasks.append(([cc, *cir_flags(flags), *e["cxxflags"].split(), *e["cirflags"].split(), *cflags, u["src"], "-o", cir],
                       u["dir"]))
+        if a.engine == "ir":
+            # (the unit's own flags, then ours: -O2 whatever it asked for)
+            bc = os.path.join(out, f"tu{len(cirs)}.bc")
+            ir_task = ([cc, *flags, *e["cxxflags"].split(), *e["irflags"].split(), "-c", u["src"], "-o", bc], u["dir"])
+            if a.lib:
+                tasks.append(ir_task)
+            else:
+                tasks[-1] = ir_task
+            a.irs.append(bc)
         cirs.append(cir)
         cir_options.append((cir, unit_options(flags)))
         if a.c_build:
             nobj = os.path.join(out, f"c{k}.o")
             c_objs.append(([cc, *flags, *e["cxxflags"].split(), "-O0", "-c", u["src"], "-o", nobj], u["dir"], nobj))
 
-    print(f"== 1. {len(tasks)} units -> ClangIR", flush=True)
+    what = "ClangIR" if a.engine == "cir" else "ClangIR and LLVM IR (-O2)" if a.lib else "LLVM IR (-O2)"
+    print(f"== 1. {len(units)} units -> {what}", flush=True)
     if tstore.mode() != "replay":       # (replayed: what reads ClangIR is replayed too)
         parallel(lambda k, t: run(t[0], 10, cwd=t[1]), tasks, a.jobs)
-        for cir, opts in cir_options:
+        for cir, opts in cir_options if a.engine == "cir" or a.lib else []:
             mark_options(cir, opts)
     a.extra_flags = extra
     return safe_build(e, out, name, cirs, c_objs, a)
@@ -496,12 +518,25 @@ def safe_build(e, out, name, cirs, c_objs, a):
     root = os.path.dirname(HERE)
     src = os.path.join(out, "src")
     os.makedirs(src, exist_ok=True)
-    print("== 2. ClangIR -> Rust", flush=True)
     rs = os.path.join(src, "lib.rs" if a.lib else "main.rs")
+    if a.engine == "ir" and not a.lib:
+        print("== 2. LLVM IR -> Rust", flush=True)
+        shutil.rmtree(os.path.join(src, "fns"), ignore_errors=True)
+        iargs = [e["ir_rust"], *a.irs, "-o", src]
+        def ir_rust():
+            r = subprocess.run(iargs)
+            if r.returncode != 0:
+                sys.exit(r.returncode)
+        tstore.memo("ir-rust", iargs[1:], [src], ir_rust)
+        return cargo(e, out, name, src, rs, c_objs, a, None)
+    print("== 2. ClangIR -> Rust", flush=True)
     args = [cir_rust(), cirs[0]] + [f"--link={c}" for c in cirs[1:]] + ["-o", rs]
     if a.lib:
         args.append("--lib")
         args.append("--internal-crt")
+        if a.engine == "ir":
+            sigs = os.path.join(out, "ir-sigs.txt")
+            args += ["--engine-ir", f"--ir-sigs={sigs}"]
     # each record's member accesses (core/reports/records.sh)
     args.append(f"--records-report={os.path.join(out, 'records.json')}")
     # address-taken locals that can be Rust locals (core/reports/locals.sh);
@@ -510,6 +545,16 @@ def safe_build(e, out, name, cirs, c_objs, a):
     args.append(f"--locals-report={os.path.join(out, 'locals.json')}")
     if os.environ.get("OXLIFT_COUNT_LOCALS"):
         args.append("--count-locals")
+    # which records' views take their whole size (P-BYTES): the library's
+    # short ones named (lib.sh LIB_SHORT_RECORDS: every other record full),
+    # or its full ones (LIB_FULL_RECORDS); only in a translation of that
+    # library (its rules given), not of other C (the translator's tests)
+    if not (a.rules and a.rules == e.get("lib_rules")):
+        pass
+    elif e.get("short_records", "unset") != "unset":
+        args.append("--short-records=" + ",".join(e["short_records"].split()))
+    elif e.get("full_records", "").strip():
+        args.append("--full-records=" + ",".join(e["full_records"].split()))
     if os.environ.get("OXLIFT_NO_RUST_LOCALS"):
         args.append("--no-rust-locals")
     if a.lib and a.api_header:
@@ -588,6 +633,24 @@ def safe_build(e, out, name, cirs, c_objs, a):
     # (which follow modules) spread over every core (backlog G-MODS): a
     # library's engine module, a program's top level
     modsplit.split(rs, "engine" if a.lib else None)
+    if a.engine == "ir":
+        # the engine itself: the optimized program, a module of the crate
+        # (src/engine/ir), with the signatures cir-rust's side calls through
+        print("== 2b. LLVM IR -> Rust (the engine)", flush=True)
+        ir_dir = os.path.join(src, "engine", "ir")
+        shutil.rmtree(ir_dir, ignore_errors=True)
+        os.makedirs(ir_dir)
+        iargs = [e["ir_rust"], "--lib", "--crt=crate::crt", f"--sigs={sigs}", *a.irs, "-o", ir_dir]
+        def ir_rust_lib():
+            r = subprocess.run(iargs)
+            if r.returncode != 0:
+                sys.exit(r.returncode)
+        tstore.memo("ir-rust-lib", iargs[1:], [ir_dir], ir_rust_lib)
+    return cargo(e, out, name, src, rs, c_objs, a, l2)
+
+
+def cargo(e, out, name, src, rs, c_objs, a, l2):
+    """The translation's Rust (src) made a Cargo package and built."""
     if a.lib:
         crt_src = os.environ.get("OXLIFT_RUNTIME") or os.path.join(HERE, "crt")
         crt_dst = os.path.join(src, "crt")

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verify the machine matches toolchain.lock; prints each mismatch, exit 1 if
 # any: the shared part (rustc, Python, the C library the targets are built
-# against), then each language's own check (lang/LANG/doctor.sh).
+# against), then the language module's own check (lang/LANG/doctor.sh).
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/core/env.sh"
 bad=0

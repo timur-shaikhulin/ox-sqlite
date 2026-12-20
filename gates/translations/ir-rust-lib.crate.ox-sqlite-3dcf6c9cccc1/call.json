@@ -1,0 +1,16 @@
+{
+ "call": [
+  "ir-rust-lib",
+  [
+   "--lib",
+   "--crt=crate::crt",
+   "--sigs=@G/crate/ox-sqlite/ir-sigs.txt",
+   "@G/crate/ox-sqlite/tu0.bc",
+   "-o",
+   "@G/crate/ox-sqlite/src/engine/ir"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 34
+}

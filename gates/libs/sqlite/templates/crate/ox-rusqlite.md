@@ -62,9 +62,12 @@ pattern bound to SQLite's own API, ox-sqlite's. Nothing in it is written
 by hand. A `Connection` gives access to that API through
 `Connection::capi()`.
 
-The price of the safe engine is speed: it takes about 4.5 times as long as
-C SQLite on SQLite's speedtest1. If you need C's speed and can accept
-unchecked memory, use rusqlite itself with its bundled C build.
+The price of the safe engine is speed: it takes about 1.5 times as long
+as C SQLite on SQLite's speedtest1, and about 1.35 times as long on an
+application's mix of inserts, lookups, aggregates, JSON and full-text
+search on a file. If you need C's speed and can accept the engine's
+sharing your program's memory, use rusqlite itself with its bundled C
+build.
 
 ## Examples
 
@@ -123,8 +126,9 @@ nothing: the engine always has what they turn on.
 - `x86_64-unknown-linux-gnu` only, as the engine.
 - Requires Rust @RUST_MIN@ or newer (`rust-version = "@RUST_MIN@"`).
 - The engine is one large Rust file (about 18 MB). A first release build
-  of a project that uses it takes about three minutes on 8 cores and about
-  3 GB of memory (measured 2026-12-11); later builds reuse it.
+  of a project that uses it takes under a minute on 8 cores and about
+  2.3 GB of memory (measured 2026-12-20); later builds reuse it. The
+  package is about 3 MB.
 - Its dependencies: ox-sqlite, at the exact version it was generated with,
   two small iterator crates (`fallible-iterator`,
   `fallible-streaming-iterator`) and `bitflags`, as rusqlite has them, plus

@@ -2,7 +2,7 @@
 """How the safe crate reaches the library's records by name (docs/records.md;
 backlog milestone R, D24 as D29 restates it). Records are views over C's
 bytes: a field loaded or stored goes through its record's view
-(`m.view::<R>(p).f()`, `m.view_mut::<R>(p).set_f(v)`); a member used
+(`mem.view::<R>(p).f()`, `mem.view_mut::<R>(p).set_f(v)`); a member used
 otherwise (an array, a member record, a bit-field's unit, its address)
 is its address by name (`p.add(R::f)`). The goal: every member load and
 store through a view.
@@ -38,9 +38,9 @@ viewed = set(re.findall(r"^impl crt::Record for (\w+) \{", lib, re.M))
 offsets = collections.defaultdict(set)      # record -> its offset constants
 for blk in re.finditer(r"^impl (\w+) \{\n((?:(?:    ///[^\n]*\n)?    pub const \w+: i64 = \d+;\n)+)\}", lib, re.M):
     offsets[blk.group(1)] = set(re.findall(r"pub const (\w+):", blk.group(2)))
-# (a view of checked memory, m.view::<R>(p); of a record local's or a place
+# (a view of checked memory, mem.view::<R>(p); of a record local's or a place
 # parameter's bytes, R::view(..): backlog R-LOCAL2, R-PLACE)
-views = collections.Counter(re.findall(r"\bm\.view(?:_mut)?::<(\w+)>\(", lib))
+views = collections.Counter(re.findall(r"\bmem\.view(?:_full)?(?:_mut)?::<(\w+)>\(", lib))
 views.update(re.findall(r"(?<![\w:])(\w+)::view(?:_mut)?\(", lib))
 addrs = collections.Counter()
 for r, f in re.findall(r"\.add\((\w+)::(\w+)\)", lib):
@@ -52,14 +52,14 @@ for r, f in re.findall(r"\.add\((\w+)::(\w+)\)", lib):
 # through a view
 by_ptr = 0
 for l in lib.splitlines():
-    m_ = re.search(r"\bm\.(?:ld|st)\w*(?:::<[^>]*>)?\((.*)", l)
+    m_ = re.search(r"\bmem\.(?:ld|st)\w*(?:::<[^>]*>)?\((.*)", l)
     if m_ and any(f in offsets.get(r, ()) for r, f in re.findall(r"\.add\((\w+)::(\w+)\)", m_.group(1))):
         by_ptr += 1
 n_views = sum(views.values())
 n_addrs = sum(addrs.values())
-loads = len(re.findall(r"\bm\.ld\w*(?:::<[^>]*>)?\(", lib))
-stores = len(re.findall(r"\bm\.st\w*(?:::<[^>]*>)?\(", lib))
-bits = len(re.findall(r"\bm\.(?:ld|st)_bits\(", lib))
+loads = len(re.findall(r"\bmem\.ld\w*(?:::<[^>]*>)?\(", lib))
+stores = len(re.findall(r"\bmem\.st\w*(?:::<[^>]*>)?\(", lib))
+bits = len(re.findall(r"\bmem\.(?:ld|st)_bits\(", lib))
 
 
 def pct(a, b):
@@ -83,12 +83,12 @@ print(f"| with a view type (`view`) | {sum(1 for _, s, *_ in rows if s == 'view'
 print(f"| only addressed by name (`addr`) | {sum(1 for _, s, *_ in rows if s == 'addr')} |")
 print(f"| member accesses in the CIR | {total_cir} |")
 print(f"| member loads and stores in the code | {n_views + by_ptr} |")
-print(f"| **through views** (`m.view::<R>(p).f()`, `R::view(..).f()`, `set_f`) | **{n_views} ({pct(n_views, n_views + by_ptr)})** |")
-print(f"| through a pointer to a member (`m.ld(p.add(R::f)...)`: array elements) | {by_ptr} |")
+print(f"| **through views** (`mem.view::<R>(p).f()`, `R::view(..).f()`, `set_f`) | **{n_views} ({pct(n_views, n_views + by_ptr)})** |")
+print(f"| through a pointer to a member (`mem.ld(p.add(R::f)...)`: array elements) | {by_ptr} |")
 print(f"| member addresses by name (`p.add(R::f)`: arrays, member records, bit-field units, `&p->f`) | {n_addrs} |")
-print(f"| bit-field reads and writes on their unit (`m.ld_bits`, `m.st_bits`) | {bits} |")
-print(f"| loads through a pointer in the code (`m.ld*`) | {loads} |")
-print(f"| stores through a pointer in the code (`m.st*`) | {stores} |")
+print(f"| bit-field reads and writes on their unit (`mem.ld_bits`, `mem.st_bits`) | {bits} |")
+print(f"| loads through a pointer in the code (`mem.ld*`) | {loads} |")
+print(f"| stores through a pointer in the code (`mem.st*`) | {stores} |")
 print()
 print("| Record | Member accesses (CIR) | Status | Through its view | Addressed by name |")
 print("| --- | ---: | --- | ---: | ---: |")

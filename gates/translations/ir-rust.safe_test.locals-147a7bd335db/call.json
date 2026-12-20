@@ -1,0 +1,13 @@
+{
+ "call": [
+  "ir-rust",
+  [
+   "@ROOT/build/safe_test/locals/tu0.bc",
+   "-o",
+   "@ROOT/build/safe_test/locals/src"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 2
+}
