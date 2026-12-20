@@ -78,7 +78,7 @@ def check_deps(pkg, text):
     lacks a required dependency or names one beyond its allowed list."""
     # (a crate the library does not list: the runtime's own, the operating
     # system through nix and jiff, F-OS)
-    required, optional = SAFE_DEPS.get(pkg, (("nix", "jiff"), ()))
+    required, optional = SAFE_DEPS.get(pkg, (("jiff", "nix", "file-guard"), ()))
     deps = manifest_deps(text)
     for dep in required:
         if dep not in deps:

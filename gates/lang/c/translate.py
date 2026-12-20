@@ -273,19 +273,31 @@ def run(cmd, code, cwd=None):
 
 
 def crt_dependencies(crt):
-    """The safe runtime's own [dependencies] lines (lang/c/crt/Cargo.toml:
-    the operating system through nix and jiff, backlog D47): a library
-    crate that folds crt in depends on what crt does."""
-    lines, inside = [], False
+    """The safe runtime's own [dependencies] and [target.'cfg(...)'.dependencies]
+    lines (lang/c/crt/Cargo.toml: jiff, nix on Unix, file-guard on Windows):
+    a library crate that folds crt in depends on what crt does.
+    Returns (plain_lines, target_sections)."""
+    plain, target_blocks = [], []
+    section = None
+    cur_target = None
     with open(os.path.join(crt, "Cargo.toml")) as f:
         for line in f:
             line = line.rstrip("\n")
             if line.startswith("["):
-                inside = line == "[dependencies]"
+                if cur_target is not None:
+                    target_blocks.append("\n".join(cur_target))
+                    cur_target = None
+                section = line.strip()
+                if re.fullmatch(r"\[target\..+\.dependencies\]", section):
+                    cur_target = [section]
                 continue
-            if inside and line.strip():
-                lines.append(line)
-    return "\n".join(lines)
+            if section == "[dependencies]" and line.strip():
+                plain.append(line)
+            elif cur_target is not None and line.strip():
+                cur_target.append(line)
+    if cur_target is not None:
+        target_blocks.append("\n".join(cur_target))
+    return "\n".join(plain), "\n\n".join(target_blocks)
 
 
 def main():
@@ -658,8 +670,8 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
             shutil.rmtree(crt_dst)
         os.makedirs(crt_dst, exist_ok=True)
         for src_name, dst_name in (("lib.rs", "mod.rs"), ("c.rs", "c.rs"), ("fmt.rs", "fmt.rs"),
-                                   ("objects.rs", "objects.rs"), ("ops.rs", "ops.rs"),
-                                   ("posix.rs", "posix.rs")):
+                                   ("linux_abi.rs", "linux_abi.rs"), ("objects.rs", "objects.rs"),
+                                   ("ops.rs", "ops.rs"), ("posix.rs", "posix.rs")):
             # (not host.rs: what only the programs call, with unsafe; backlog F-OS)
             dst_p = os.path.join(crt_dst, dst_name)
             with open(os.path.join(crt_src, "src", src_name)) as f:
@@ -694,12 +706,27 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
         if a.package_readme:
             code = readme(a.package_readme, out, code, "--package-readme")
             meta += 'readme = "README.md"\n'
-        guard = (f"// Translated for {target}: that target's type sizes, record layouts and\n"
-                 "// calling conventions are in the translation, so it builds for no other.\n"
-                 f"#[cfg(not(all({target_cfg(target)})))]\n"
-                 f'compile_error!("this crate is a translation of C made for {target} (that target\'s '
-                 "type sizes, record layouts and calling conventions are built into it); it cannot be "
-                 'built for another target");\n\n')
+        if target == "x86_64-unknown-linux-gnu":
+            guard = (
+                "// Translated for x86_64-unknown-linux-gnu (LP64 little-endian guest ABI);\n"
+                "// `crt` maps guest constants and syscalls to the tested 64-bit little-endian hosts below.\n"
+                "#[cfg(not(any(\n"
+                '    all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"),\n'
+                '    all(target_arch = "aarch64", target_os = "linux", target_env = "gnu"),\n'
+                '    all(target_arch = "aarch64", target_os = "macos"),\n'
+                '    all(target_arch = "x86_64", target_os = "windows"),\n'
+                '    all(target_arch = "aarch64", target_os = "windows"),\n'
+                ")))]\n"
+                'compile_error!("this crate is a translation of C made for x86_64-unknown-linux-gnu '
+                '(LP64 little-endian guest ABI); it cannot be built for another target");\n\n'
+            )
+        else:
+            guard = (f"// Translated for {target}: that target's type sizes, record layouts and\n"
+                     "// calling conventions are in the translation, so it builds for no other.\n"
+                     f"#[cfg(not(all({target_cfg(target)})))]\n"
+                     f'compile_error!("this crate is a translation of C made for {target} (that target\'s '
+                     "type sizes, record layouts and calling conventions are built into it); it cannot be "
+                     'built for another target");\n\n')
         if "\nmod crt;\n" in code:
             code = code.replace("\nmod crt;\n", "\n" + guard + "mod crt;\n", 1)
         else:
@@ -724,11 +751,12 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
         level2_package(a, l2, out, pkg, meta, target)
     with open(os.path.join(out, "Cargo.toml"), "w") as f:
         prof = "" if a.lib else 'panic = "abort"\n'
-        crt_dep = (
-            crt_dependencies(os.environ.get("OXLIFT_RUNTIME") or os.path.join(HERE, "crt"))
-            if a.lib else
-            f'crt = {{ path = "{os.environ.get("OXLIFT_RUNTIME") or os.path.join(HERE, "crt")}" }}'
-        )
+        crt_path = os.environ.get("OXLIFT_RUNTIME") or os.path.join(HERE, "crt")
+        if a.lib:
+            crt_dep, crt_target_deps = crt_dependencies(crt_path)
+            target_sec = (crt_target_deps + "\n\n") if crt_target_deps else ""
+        else:
+            crt_dep, target_sec = f'crt = {{ path = "{crt_path}" }}', ""
         docs_rs = docs_rs_meta(target) if a.lib and target else ""
         f.write(f"""[package]
 name = "{pkg}"
@@ -738,7 +766,7 @@ edition = "2024"
 [dependencies]
 {crt_dep}
 {deps}
-[profile.release]
+{target_sec}[profile.release]
 debug = false
 {prof}{docs_rs}""")
     if a.no_build:

@@ -18,7 +18,7 @@ NOTICE = "NOTICE-SQLITE"
 # (bitflags, L2-FLAGS) and the optional conversions of D34. Gate `crate`
 # (core/crate.sh) and the assembly (core/repo.py) check them.
 SAFE_DEPS = {
-    "ox-sqlite": (("nix", "jiff"), ()),
+    "ox-sqlite": (("jiff", "nix", "file-guard"), ()),
     "ox-rusqlite": (("ox-sqlite",), ("fallible-iterator", "fallible-streaming-iterator", "bitflags", "chrono", "time",
                                      "jiff", "uuid", "url", "serde_json", "csv")),
 }

@@ -1,9 +1,9 @@
 {
- "oxlift": "55f3fcd8dccb56740f913805413b448880fcd252",
+ "oxlift": "8d6e285cfa7a03cec650488a7c99b29799825243",
  "oxlift_changes": 0,
- "translator": "21390e1d07c48f40db816404e4c2cb8e81c3ddb3",
+ "translator": "c0e0fb20fc30ddee797fc1cf4d6466297655efe5",
  "translator_changes": 0,
- "cir_rust": "d577b20ce4b1b8a7 1a3f39a1602a7270",
- "inputs": "7060d92a3620401dc46bdfdc758350bd",
- "made": "2026-12-20 18:52:18"
+ "cir_rust": "22014e21aa975f5e c4d79f0737ab29c1",
+ "inputs": "ea26ded3e1a973bf2c65b93c7f5554c0",
+ "made": "2026-12-20 19:52:26"
 }

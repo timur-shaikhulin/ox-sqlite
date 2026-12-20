@@ -178,7 +178,14 @@ fn files_and_flags() -> Result<()> {
     {
         let db = Connection::open(&path)?;
         db.execute_batch("CREATE TABLE t(a); INSERT INTO t VALUES (42)")?;
-        assert_eq!(db.path(), Some(path.to_str().unwrap()));
+        #[cfg(windows)]
+        {
+            let got = db.path().unwrap();
+            let got_host = got.strip_prefix('/').unwrap_or(got).replace('/', "\\");
+            assert_eq!(std::fs::canonicalize(&got_host).unwrap(), std::fs::canonicalize(&path).unwrap());
+        }
+        #[cfg(not(windows))]
+        assert_eq!(db.path(), Some(std::fs::canonicalize(&path).unwrap().to_str().unwrap()));
         assert!(!db.is_readonly(::ox_rusqlite::MAIN_DB)?);
     }
     let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;

@@ -11,13 +11,16 @@ suite through the crates, and the crates' own checks, each on the translated cod
 the suite compares, against SQLite's C built here.
 
 ```sh
-core/ci_setup.sh                # Ubuntu 24.04 x86-64: packages and Rust, once
-./run                            # every gate; ./run --group NAME: one group
+core/ci_setup.sh                                      # Ubuntu 24.04 x86-64: packages and Rust, once
+./run                                                 # every replay gate; ./run --group NAME: one group
+python3 core/platform_gates.py crate                  # cross-platform: crate, msrv, rusqlite-api, safe-ext, slt
 ```
 
-About 20 minutes on 8 cores and 20 GB of memory; 15 GB of disk. The CI
-runs the same command, one group a runner (`./oxlift test --groups`
-lists them).
+About 20 minutes on 8 cores and 20 GB of memory; 15 GB of disk for `./run`.
+On Linux ARM64, macOS ARM64, and Windows x86-64 (and Linux x86-64 when
+dispatched with `mode=platform-gates`), CI runs `core/platform_gates.py`
+(`crate`, `msrv`, `rusqlite-api`, `safe-ext`, and sharded `slt`) directly
+against the repository's shipped crates.
 
 | Folder | What |
 | --- | --- |

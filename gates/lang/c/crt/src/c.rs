@@ -48,8 +48,16 @@ pub struct Files {
 }
 
 fn blksize_of(fd: u32) -> usize {
-    use std::os::unix::fs::MetadataExt;
-    std::fs::metadata(format!("/proc/self/fd/{fd}")).map(|m| m.blksize() as usize).unwrap_or(4096).max(1)
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::metadata(format!("/proc/self/fd/{fd}")).map(|m| m.blksize() as usize).unwrap_or(4096).max(1)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = fd;
+        4096
+    }
 }
 
 pub(super) fn init(mem: &mut [u8], m: &mut Core) {
@@ -374,9 +382,21 @@ pub fn clearerr(mem: &mut [u8], m: &mut Core, f: Ptr) {
 
 pub fn fopen(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
     let m = &mut M { mem, core: m };
-    use std::os::unix::ffi::OsStrExt;
     let raw_path = m.cstr(path).to_vec();
-    let p = std::ffi::OsStr::from_bytes(&raw_path);
+    #[cfg(unix)]
+    let p = std::path::PathBuf::from(super::posix::bytes_to_os_string(&raw_path));
+    #[cfg(windows)]
+    let p = match super::posix::to_host_path(&raw_path) {
+        super::posix::WinPath::Host(h) => h,
+        super::posix::WinPath::VirtualRoot => {
+            m.set_errno(super::linux_abi::EISDIR);
+            return Ptr::NULL;
+        }
+        super::posix::WinPath::Urandom => {
+            m.set_errno(super::linux_abi::EOPNOTSUPP);
+            return Ptr::NULL;
+        }
+    };
     let md = m.cstr(mode).to_vec();
     let mut o = std::fs::OpenOptions::new();
     let plus = md.contains(&b'+');
@@ -385,7 +405,7 @@ pub fn fopen(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
         Some(b'w') => o.write(true).create(true).truncate(true).read(plus),
         Some(b'a') => o.append(true).create(true).read(plus),
         _ => {
-            m.set_errno(22);
+            m.set_errno(super::linux_abi::EINVAL);
             return Ptr::NULL;
         }
     };
@@ -395,7 +415,7 @@ pub fn fopen(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
             add_stream(m.mem, m.core, Stream { handle: Handle::File(f), buf: Vec::new(), mode: 2, cap, unread: Vec::new(), eof: false, err: false })
         }
         Err(e) => {
-            m.set_errno(e.raw_os_error().unwrap_or(5));
+            m.set_errno(super::linux_abi::errno_from_io(&e));
             Ptr::NULL
         }
     }
@@ -408,14 +428,21 @@ pub fn fopen64(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
 
 pub fn popen(mem: &mut [u8], m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
     let m = &mut M { mem, core: m };
-    use std::os::unix::ffi::OsStrExt;
     use std::process::{Command, Stdio};
     flush_all(m.mem, m.core);
     let raw_cmd = m.cstr(cmd).to_vec();
-    let c = std::ffi::OsStr::from_bytes(&raw_cmd);
+    let c = super::posix::bytes_to_os_string(&raw_cmd);
     let w = m.cstr(mode).first() == Some(&b'w');
-    let mut k = Command::new("/bin/sh");
-    k.arg("-c").arg(c);
+    let mut k = if cfg!(windows) {
+        let mut cmd = Command::new("cmd");
+        cmd.arg("/C");
+        cmd
+    } else {
+        let mut cmd = Command::new("/bin/sh");
+        cmd.arg("-c");
+        cmd
+    };
+    k.arg(c);
     if w { k.stdin(Stdio::piped()); } else { k.stdout(Stdio::piped()); }
     match k.spawn() {
         Ok(child) => {
@@ -423,7 +450,7 @@ pub fn popen(mem: &mut [u8], m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
             add_stream(m.mem, m.core, Stream { handle: h, buf: Vec::new(), mode: 2, cap: 4096, unread: Vec::new(), eof: false, err: false })
         }
         Err(e) => {
-            m.set_errno(e.raw_os_error().unwrap_or(12));
+            m.set_errno(super::linux_abi::errno_from_io(&e));
             Ptr::NULL
         }
     }
@@ -431,7 +458,6 @@ pub fn popen(mem: &mut [u8], m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
 
 pub fn pclose(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
     let m = &mut M { mem, core: m };
-    use std::os::unix::process::ExitStatusExt;
     let i = stream_index(m.mem, m.core, f);
     flush_stream(&mut m.files.streams[i]);
     let h = std::mem::replace(&mut m.files.streams[i].handle, Handle::Closed);
@@ -445,7 +471,7 @@ pub fn pclose(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
     match h {
         Handle::PipeIn(mut c) | Handle::PipeOut(mut c) => {
             drop(c.stdin.take());
-            c.wait().map(|s| s.into_raw()).unwrap_or(-1)
+            c.wait().map(super::posix::exit_status_raw).unwrap_or(-1)
         }
         _ => -1,
     }
@@ -1041,12 +1067,25 @@ pub fn llabs(_mem: &mut [u8], _m: &mut Core, x: i64) -> i64 {
 
 pub fn getenv(mem: &mut [u8], m: &mut Core, name: Ptr) -> Ptr {
     let m = &mut M { mem, core: m };
-    use std::os::unix::ffi::OsStrExt;
     let key = m.cstr(name).to_vec();
     let val = match m.posix.env.get(&key) {
         Some(Some(v)) => Some(v.clone()),
         Some(None) => None,
-        None => std::env::var_os(std::ffi::OsStr::from_bytes(&key)).map(|v| v.as_bytes().to_vec()),
+        None => match std::env::var_os(super::posix::bytes_to_os_string(&key)) {
+            Some(v) => Some(super::posix::os_str_to_bytes(&v)),
+            None => {
+                #[cfg(windows)]
+                if key == b"TMPDIR" {
+                    Some(super::posix::from_host_path(&std::env::temp_dir()))
+                } else {
+                    None
+                }
+                #[cfg(not(windows))]
+                {
+                    None
+                }
+            }
+        },
     };
     let Some(bytes) = val else {
         if let Some((_, old)) = m.posix.env_ptrs.remove(&key) {
@@ -1169,13 +1208,12 @@ pub fn vsprintf(mem: &mut [u8], m: &mut Core, s: Ptr, fmt: Ptr, ap: Ptr) -> i32 
 /// argc, argv and envp in memory, as the C program's main gets them.
 pub fn args(mem: &mut [u8], m: &mut Core) -> (i32, Ptr, Ptr) {
     let m = &mut M { mem, core: m };
-    use std::os::unix::ffi::OsStrExt;
-    let args: Vec<Vec<u8>> = std::env::args_os().map(|a| a.as_bytes().to_vec()).collect();
+    let args: Vec<Vec<u8>> = std::env::args_os().map(|a| super::posix::os_str_to_bytes(&a)).collect();
     let env: Vec<Vec<u8>> = std::env::vars_os()
         .map(|(k, v)| {
-            let mut e = k.as_bytes().to_vec();
+            let mut e = super::posix::os_str_to_bytes(&k);
             e.push(b'=');
-            e.extend_from_slice(v.as_bytes());
+            e.extend_from_slice(&super::posix::os_str_to_bytes(&v));
             e
         })
         .collect();

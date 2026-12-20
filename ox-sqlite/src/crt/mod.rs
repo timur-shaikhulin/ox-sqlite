@@ -16,6 +16,7 @@
 // (unsafe_code: forbidden at the crate's root)
 
 pub mod c;
+pub mod linux_abi;
 pub mod posix;
 pub mod objects;
 pub use objects::{call_object, call_object_any, object_is};
@@ -1614,7 +1615,7 @@ pub fn bad_call(p: Ptr) -> ! {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nix::libc;
+    use super::linux_abi as libc;
 
     /// Held by the tests that start processes and by the one that checks
     /// a lock is gone once its descriptors are closed: a process being
@@ -1633,7 +1634,7 @@ mod tests {
         // until its last descriptor of the file is closed
         let path = std::env::temp_dir().join(format!("crt-locks-{}", std::process::id()));
         std::fs::write(&path, b"x").unwrap();
-        let mut name = path.to_str().unwrap().as_bytes().to_vec();
+        let mut name = posix::from_host_path(&path);
         name.push(0);
         let open = |m: &mut M| {
             let p = m.new_bytes(&name);
@@ -1901,7 +1902,7 @@ mod tests {
         std::fs::write(&path, [7u8; 8192]).unwrap();
         let (mut mem_, mut state_) = Mem::new(&[]);
         let m = &mut M { mem: &mut mem_, core: &mut state_.core };
-        let name = m.new_cstr(path.to_str().unwrap().as_bytes());
+        let name = m.new_cstr(&posix::from_host_path(&path));
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
         assert!(fd >= 0);
         let rw = libc::PROT_READ | libc::PROT_WRITE;
@@ -1994,7 +1995,7 @@ mod tests {
         let k = m.new_cstr(b"PATH");
         let dir = std::env::temp_dir().join(format!("crt-dir-noleak-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let mut dbytes = dir.to_str().unwrap().as_bytes().to_vec();
+        let mut dbytes = posix::from_host_path(&dir);
         dbytes.push(0);
         let dp = m.new_bytes(&dbytes);
 
@@ -2098,7 +2099,7 @@ mod tests {
 
     /// A path as the C program's NUL-terminated string.
     fn c_path(m: &mut M, p: &std::path::Path) -> Ptr {
-        m.new_cstr(p.to_str().unwrap().as_bytes())
+        m.new_cstr(&posix::from_host_path(p))
     }
 
     fn errno_of(m: &M) -> i32 {
@@ -2120,6 +2121,7 @@ mod tests {
         let rw_new = libc::O_RDWR | libc::O_CREAT | libc::O_EXCL;
         let fd = posix::open(m.mem, m.core, name, rw_new, mode);
         assert!(fd > 2);
+        #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             let md = std::fs::metadata(&path).unwrap();
@@ -2176,53 +2178,90 @@ mod tests {
         assert_eq!(posix::rmdir(m.mem, m.core, sub), 0);
         let cwd = m.malloc(4096);
         assert_eq!(posix::getcwd(m.mem, m.core, cwd, 4096), cwd);
-        assert_eq!(m.cstr(cwd), std::env::current_dir().unwrap().to_str().unwrap().as_bytes());
+        assert_eq!(m.cstr(cwd), posix::from_host_path(&std::env::current_dir().unwrap()).as_slice());
         assert!(posix::getcwd(m.mem, m.core, cwd, 1).is_null());
         assert_eq!(errno_of(&m), libc::ERANGE);
-        assert_eq!(posix::sysconf(m.mem, m.core, libc::_SC_PAGESIZE), 4096);
+        let page_size = posix::sysconf(m.mem, m.core, libc::_SC_PAGESIZE);
+        assert!(page_size >= 4096 && (page_size as u64).is_power_of_two(), "unexpected page size {page_size}");
         assert_eq!(posix::getpid(m.mem, m.core), std::process::id() as i32);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn stat_is_glibc_s_struct() {
-        use std::os::unix::fs::MetadataExt;
         let dir = std::env::temp_dir().join(format!("crt-stat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("f");
         std::fs::write(&path, [1u8; 5000]).unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink(&path, dir.join("l")).unwrap();
         let (mut mem_, mut core_) = Core::new(&[], 0);
         let m = &mut M { mem: &mut mem_, core: &mut core_ };
         let st = m.malloc(posix::STAT_SIZE as u64);
         let name = c_path(m, &path);
         assert_eq!(posix::stat64(m.mem, m.core, name, st), 0);
-        let md = std::fs::metadata(&path).unwrap();
-        assert_eq!(m.ld::<u64>(st), md.dev());
-        assert_eq!(m.ld::<u64>(st.add(8)), md.ino());
-        assert_eq!(m.ld::<u64>(st.add(16)), md.nlink());
-        assert_eq!(m.ld::<u32>(st.add(24)), md.mode());
-        assert_eq!(m.ld::<u32>(st.add(28)), md.uid());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let md = std::fs::metadata(&path).unwrap();
+            assert_eq!(m.ld::<u64>(st), md.dev());
+            assert_eq!(m.ld::<u64>(st.add(8)), md.ino());
+            assert_eq!(m.ld::<u64>(st.add(16)), md.nlink());
+            assert_eq!(m.ld::<u32>(st.add(24)), md.mode());
+            assert_eq!(m.ld::<u32>(st.add(28)), md.uid());
+            assert_eq!(m.ld::<i64>(st.add(64)), md.blocks() as i64);
+            assert_eq!(m.ld::<i64>(st.add(88)), md.mtime());
+            assert_eq!(m.ld::<i64>(st.add(96)), md.mtime_nsec());
+        }
         assert_eq!(m.ld::<i64>(st.add(48)), 5000);
-        assert_eq!(m.ld::<i64>(st.add(64)), md.blocks() as i64);
-        assert_eq!(m.ld::<i64>(st.add(88)), md.mtime());
-        assert_eq!(m.ld::<i64>(st.add(96)), md.mtime_nsec());
-        // fstat of an open file: the same; lstat of a link: the link
+        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
+        // fstat of an open file: the same; lstat of a link: the link (Unix)
         let fd = posix::open(m.mem, m.core, name, libc::O_RDONLY, Ptr::NULL);
         let st2 = m.malloc(posix::STAT_SIZE as u64);
         assert_eq!(posix::fstat64(m.mem, m.core, fd, st2), 0);
         assert_eq!(m.bytes(st, 64), m.bytes(st2, 64));
         posix::close(m.mem, m.core, fd);
-        let link = c_path(m, &dir.join("l"));
-        assert_eq!(posix::lstat64(m.mem, m.core, link, st), 0);
-        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFLNK);
-        assert_eq!(posix::stat64(m.mem, m.core, link, st), 0);
-        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
-        let buf = m.malloc(4096);
-        let n = posix::readlink(m.mem, m.core, link, buf, 4096);
-        assert_eq!(m.bytes(buf, n as usize), path.to_str().unwrap().as_bytes());
+        #[cfg(unix)]
+        {
+            let link = c_path(m, &dir.join("l"));
+            assert_eq!(posix::lstat64(m.mem, m.core, link, st), 0);
+            assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFLNK);
+            assert_eq!(posix::stat64(m.mem, m.core, link, st), 0);
+            assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
+            let buf = m.malloc(4096);
+            let n = posix::readlink(m.mem, m.core, link, buf, 4096);
+            assert_eq!(m.bytes(buf, n as usize), path.to_str().unwrap().as_bytes());
+        }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn o_tmpfile_rejected_off_linux() {
+        #[cfg(not(target_os = "linux"))]
+        {
+            let (mut mem_, mut core_) = Core::new(&[], 0);
+            let m = &mut M { mem: &mut mem_, core: &mut core_ };
+            let d = c_path(m, &std::env::temp_dir());
+            assert_eq!(posix::open(m.mem, m.core, d, libc::O_RDWR | libc::O_EXCL | libc::O_TMPFILE, Ptr::NULL), -1);
+            assert_eq!(errno_of(&m), libc::EOPNOTSUPP);
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_path_codec_handles_raw_and_prefixed_paths() {
+        assert!(matches!(posix::to_host_path(b"/dev/urandom"), posix::WinPath::Urandom));
+        assert!(matches!(posix::to_host_path(b"/"), posix::WinPath::VirtualRoot));
+        match posix::to_host_path(br"/D:/cwd/C:\Users\dev\a.db") {
+            posix::WinPath::Host(p) => assert_eq!(p, std::path::PathBuf::from(r"C:\Users\dev\a.db")),
+            _ => panic!("expected Host"),
+        }
+        match posix::to_host_path(b"/D:/cwd/C:/Users/dev/a.db") {
+            posix::WinPath::Host(p) => assert_eq!(p, std::path::PathBuf::from(r"C:\Users\dev\a.db")),
+            _ => panic!("expected Host"),
+        }
+        assert_eq!(posix::from_host_path(std::path::Path::new(r"C:\Users\dev\a.db")), b"/C:/Users/dev/a.db");
     }
 
     /// Run again by `locks_between_processes`: an instance in another
@@ -2232,7 +2271,7 @@ mod tests {
         let Ok(path) = std::env::var("CRT_LOCK_PROBE") else { return };
         let (mut mem_, mut core_) = Core::new(&[], 0);
         let m = &mut M { mem: &mut mem_, core: &mut core_ };
-        let name = m.new_cstr(path.as_bytes());
+        let name = c_path(m, std::path::Path::new(&path));
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
         let fl = m.malloc(posix::FLOCK_SIZE as u64);
         m.st(fl, libc::F_WRLCK as i16);
@@ -2289,6 +2328,7 @@ mod tests {
         std::fs::remove_file(&path).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn localtime_is_c_s() {
         let _p = processes();
@@ -2336,6 +2376,31 @@ mod tests {
                 assert_eq!(mine[9].parse::<i64>().unwrap(), off_c, "{zone} at {secs}: offset");
                 assert_eq!(mine[10], parts[9], "{zone} at {secs}: zone name");
             }
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn localtime_resolves_bundled_iana_zones() {
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        let t = m.malloc(8);
+        let tm = m.malloc(56);
+        let key = m.new_cstr(b"TZ");
+        for (zone, secs, want_off, want_abbr) in [
+            ("UTC", 0i64, 0i64, "UTC"),
+            ("America/New_York", 1_700_000_000, -18000, "EST"),
+            ("America/New_York", 1_720_000_000, -14400, "EDT"),
+            ("Europe/Berlin", 1_700_000_000, 3600, "CET"),
+            ("Europe/Berlin", 1_720_000_000, 7200, "CEST"),
+        ] {
+            let v = m.new_cstr(zone.as_bytes());
+            assert_eq!(posix::setenv(m.mem, m.core, key, v, 1), 0);
+            m.st(t, secs);
+            assert_eq!(posix::localtime_r(m.mem, m.core, t, tm), tm);
+            assert_eq!(m.ld::<i64>(tm.add(40)), want_off, "{zone} at {secs}");
+            let z: Ptr = m.ld(tm.add(48));
+            assert_eq!(std::str::from_utf8(m.cstr(z)).unwrap(), want_abbr, "{zone} at {secs}");
         }
     }
 }

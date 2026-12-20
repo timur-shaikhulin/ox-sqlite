@@ -26,7 +26,12 @@ with a panic.
 still change; take them from this repository by git, as below. Today's
 limits:
 
-- x86_64 Linux only. Windows comes next, then macOS and aarch64 Linux.
+- Platforms: Linux x86-64 (`x86_64-unknown-linux-gnu`), Linux ARM64
+  (`aarch64-unknown-linux-gnu`), macOS ARM64 (`aarch64-apple-darwin`), and
+  Windows x86-64 (`x86_64-pc-windows-msvc`) are CI-verified; Windows ARM64
+  (`aarch64-pc-windows-msvc`) uses the same Windows backend and is admitted
+  by the target guard. 32-bit and big-endian targets are rejected at compile
+  time.
 - They take about 1.5 times the time of SQLite's C on its benchmark and
   about 1.35 times on an application, and their first build
   takes about a minute and 2.9 GB of memory.
@@ -86,8 +91,11 @@ For SQLite's own API in safe Rust, see [ox-sqlite](ox-sqlite).
 
 ## Requirements
 
-- x86_64 Linux (`x86_64-unknown-linux-gnu`). The engine enforces this target
-  at compile time with `compile_error!`.
+- Supported 64-bit little-endian targets: `x86_64-unknown-linux-gnu`,
+  `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`,
+  `x86_64-pc-windows-msvc` (all CI-verified), and `aarch64-pc-windows-msvc`
+  (same Windows backend, enabled in the target guard). Other targets are
+  refused at compile time with `compile_error!`.
 - Rust @RUST_MIN@ or newer (the crates declare `rust-version = "@RUST_MIN@"`
   and are tested with Rust @RUST_MIN@ and @RUSTC_VERSION@).
 - The first build takes a while: the translated engine is one large source
@@ -107,8 +115,11 @@ is made in oxlift and reaches this repository with the next regeneration.
 
 Every test that oxlift runs on these crates can be run from this
 repository alone, without the translator: [gates/](gates) holds the
-gates, the translations they check and their data, and CI runs all of
-them on every change.
+gates, the translations they check and their data. `gates/run` runs the full
+replay suite on Ubuntu 24.04 x86-64, and `gates/core/platform_gates.py` runs
+the shipped-crate gates (`crate`, `msrv`, `rusqlite-api`, `safe-ext`, `slt`)
+on Linux x86-64, Linux ARM64, macOS ARM64, and Windows x86-64. CI runs them
+on every change.
 
 This version was made from:
 

@@ -22,6 +22,29 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `8d6e285cfa`, translator `c0e0fb20fc` (the previous version: oxlift `55f3fcd8dc`, translator `21390e1d07`).
+- Changes in oxlift:
+  - opt-ir: the ox-sqlite repository holds the IR engine (pull request 5, merged)
+  - platforms: Linux ARM64, macOS ARM64, Windows x86-64/ARM64 guest-ABI crt & 4-OS CI
+  - platforms: run shipped-crate gates on Linux x86-64, Linux ARM64, macOS ARM64, and Windows x86-64
+  - platforms: regenerate oxlift-clang.patch (Level2.rs.inc), read lock in platform_gates, update docs
+- Changes in the translator:
+  - cir-rust: normalize Windows paths and shared-cache keys in Level2.rs.inc
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `55f3fcd8dc`, translator `21390e1d07` (the previous version: oxlift `1bd2fea6fc`, translator `6392f0c09d`).
 - Changes in oxlift:
   - Research: concepts to make the safe engine much faster

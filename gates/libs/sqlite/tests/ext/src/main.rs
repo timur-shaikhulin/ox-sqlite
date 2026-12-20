@@ -28,7 +28,7 @@ const OK: i32 = SQLITE_OK;
 /// C `sqlite3`'s standard error for `sql` on `db` (its output discarded).
 fn run_c_shell_err(c_shell: &Path, db: &Path, sql: &str) -> String {
     let out = Command::new(c_shell).args(["-batch", "-noheader"]).arg(db).arg(sql).output().unwrap();
-    String::from_utf8_lossy(&out.stderr).trim().to_owned()
+    String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n").trim().to_owned()
 }
 
 fn run_c_shell(c_shell: &Path, db: &Path, sql: &str) -> String {
@@ -46,7 +46,7 @@ fn run_c_shell(c_shell: &Path, db: &Path, sql: &str) -> String {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n").trim().to_owned()
 }
 
 fn mp_wal_worker(db: &Path, role: &str, id: usize, iters: usize) {
@@ -788,6 +788,25 @@ fn cmd_oom_ioerr(dir: &Path) {
         ("WAL", "fault_wal.db-wal", "fault_wal.db"),
     ] {
         let db_path = dir.join(read_suffix);
+        #[cfg(windows)]
+        let db_c = {
+            let s = db_path.to_string_lossy().replace('\\', "/");
+            let s = if let Some(rest) = s.strip_prefix("//?/UNC/") {
+                format!("//{rest}")
+            } else if let Some(rest) = s.strip_prefix("//?/") {
+                rest.to_owned()
+            } else {
+                s
+            };
+            let b = s.as_bytes();
+            let norm = if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+                format!("/{s}")
+            } else {
+                s
+            };
+            CString::new(norm).unwrap()
+        };
+        #[cfg(not(windows))]
         let db_c = CString::new(db_path.to_str().unwrap()).unwrap();
         let mut l = Library::new();
         let unix = l.sqlite3_vfs_find(None).unwrap();

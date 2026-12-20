@@ -3469,6 +3469,25 @@ impl Drop for Connection {
 
 /// A path as the library's C string.
 fn path_to_cstring(p: &Path) -> Result<CString> {
+    #[cfg(windows)]
+    {
+        let s = p.as_os_str().to_string_lossy().replace('\\', "/");
+        let s = if let Some(rest) = s.strip_prefix("//?/UNC/") {
+            format!("//{rest}")
+        } else if let Some(rest) = s.strip_prefix("//?/") {
+            rest.to_owned()
+        } else {
+            s
+        };
+        let b = s.as_bytes();
+        let norm = if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+            format!("/{s}")
+        } else {
+            s
+        };
+        return Ok(CString::new(norm)?);
+    }
+    #[cfg(not(windows))]
     Ok(CString::new(p.as_os_str().as_encoded_bytes())?)
 }
 
@@ -3545,7 +3564,14 @@ impl Connection {
             .unwrap_or_default();
         let p = path.to_bytes();
         let key = if !file.is_empty() {
-            file.clone()
+            #[cfg(windows)]
+            {
+                file.replace('\\', "/").to_ascii_lowercase()
+            }
+            #[cfg(not(windows))]
+            {
+                file.clone()
+            }
         } else if p.starts_with(b"file:") && p.windows(12).any(|w| w == b"cache=shared") {
             format!("memory:{}", path.to_string_lossy())
         } else {
