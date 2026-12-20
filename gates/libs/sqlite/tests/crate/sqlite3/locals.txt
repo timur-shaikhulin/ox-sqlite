@@ -1568,6 +1568,8 @@ local sqlite3GenerateConstraintChecks ix rust
 local sqlite3GenerateConstraintChecks sIdxIter rust
 local sqlite3GenerateConstraintChecks x rust
 local sqlite3GenerateRowIndexDelete iPartIdxLabel rust
+local sqlite3Get4byte x rust
+local sqlite3Get8byte x rust
 local sqlite3GetInt32 u rust
 local sqlite3GetVarint32 v64 rust
 local sqlite3HashInsert h rust
@@ -1643,6 +1645,7 @@ local sqlite3Prepare16 zTail8 rust
 local sqlite3ProcessJoin iLeft rust
 local sqlite3ProcessJoin iLeftCol rust
 local sqlite3ProcessReturningSubqueries w memory
+local sqlite3Put4byte x rust
 local sqlite3RealSameAsInt r1 memory
 local sqlite3RealSameAsInt r2 memory
 local sqlite3ReferencesSrcList w memory
@@ -2112,6 +2115,8 @@ local whereRangeSkipScanEst pVal rust
 local whereShortCut scan memory
 local windowExprGtZero pVal rust
 local write32bits ac memory
+local writeCoord i rust
+local writeInt64 i rust
 local writeSuperJournal jrnlSize memory
 local xPreUpdate pTab rust
 local xferCompatibleCheck w memory

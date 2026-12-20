@@ -11,7 +11,7 @@ import os
 # crate's checks the longest). Every gate a replay runs is in one group
 # (core/gates_test.py checks it).
 CI_GROUPS = {
-    "crate": ("crate", "records", "locals", "api_ux", "api"),
+    "crate": ("crate", "locals", "api_ux", "api"),
     "rusqlite_api": ("rusqlite_api", "crt", "gates_test", "safe"),
     # (safe_ext reuses safe_fuzz's programs when it passed: a full run's
     # record has them only that way)
@@ -29,6 +29,13 @@ EXPORT = ("SLT_CHECKIN", "SQLITE_VERSION")
 # the benchmark (D53): the build that makes its programs, and where they are
 BENCH_BUILD = "safe_progs_build"
 BENCH_PROGS = "safe_progs/speed"
+# the application benchmark (P-APP): its script and the build it reads (the
+# crates, under the run's folder)
+BENCH_APP = "libs/sqlite/suites/app.sh"
+BENCH_APP_BUILD = "crate_translate"
+BENCH_APP_CRATE = "crate"
+# speedtest1 with profile-guided optimization on both sides (P-PGO; bench --pgo)
+BENCH_PGO = "libs/sqlite/suites/pgo.sh"
 
 
 def shard_units(env):
@@ -95,8 +102,10 @@ def jobs(J, SMOKE, S, END):
           deps=("crate_translate",), verdict=END, inputs=("libs/sqlite/tests/crate",)),
         J("api_ux", "UX_CRATE=$G/crate UX_OUT=$G/api_ux ./oxlift report api-ux --check", 2, 4, 60,
           deps=("crate_translate",), verdict=END, inputs=("libs/sqlite/tests/crate",)),
-        J("records", "REC_CRATE=$G/crate/ox-sqlite REC_OUT=$G/records ./oxlift report records --check", 1, 1, 5, deps=("crate_translate",),
-          verdict=END, inputs=("libs/sqlite/tests/crate",)),
+        # (no `records` gate since D66: that report counts how cir-rust's
+        # function bodies reach records by name, and the crates hold
+        # ir-rust's engine; `OXLIFT_ENGINE=cir ./oxlift crate` and
+        # `./oxlift report records` still make it)
         J("locals", "LOC_CRATE=$G/crate/ox-sqlite LOC_OUT=$G/locals ./oxlift report locals --check", 1, 1, 5, deps=("crate_translate",),
           verdict=END, inputs=("libs/sqlite/tests/crate",)),
         J("rusqlite_api", "RAPI_CRATE=$G/crate/ox-rusqlite RAPI_OUT=$G/rusqlite_api ./oxlift report rusqlite-api --check", 1, 4, 245,

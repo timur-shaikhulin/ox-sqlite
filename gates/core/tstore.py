@@ -88,7 +88,7 @@ def key(kind, args):
 # What decides the translator's work besides its own commit (the rules are
 # compiled into it but live here): a store recorded with the same inputs
 # answers HEAD's gates as well as one recorded at HEAD
-# (core/gates_tree.sh). The languages' own (lang/*/module.py: INPUTS); of
+# (core/gates_tree.sh). The language module's own (lang/*/module.py: INPUTS); of
 # lang/ and libs/ besides: the C (sources, headers, rule
 # files) and what a library's translation reads besides (LIB_FILES: its
 # lib.sh, options, header documentation parser); the rest there is tests

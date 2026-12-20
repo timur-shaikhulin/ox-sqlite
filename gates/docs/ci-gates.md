@@ -4,7 +4,7 @@ The ox-sqlite repository carries its own full gates in `gates/`: anyone
 runs them with `gates/run`, without the translator and without this
 repository, and its CI runs exactly that before a pull request is merged
 (docs/development.md, "The generated repository"). They are this
-repository's gates (core/gates.py) as of the commit that made the version:
+repository's gates (`./oxlift test`, core/gates.py) as of the commit that made the version:
 SQLite's suites (sqllogictest, fuzzcheck, speedtest1, the shell's
 scripts), the external suite (processes, threads, crashes, faults,
 fuzzing), rusqlite's suite and the crates' checks, on the translated code. Two gates test the translator
@@ -34,11 +34,11 @@ Everything else runs as it is: rustc and cargo build the translated code,
 the C each gate compares with is built by the machine's clang
 (`OXLIFT_CLANG_C`, `OXLIFT_LIBCLANG` in core/env.sh), and every test runs.
 
-`core/gates.py --record DIR` runs every gate (no cache; `det` without the
+`./oxlift test --record DIR` runs every gate (no cache; `det` without the
 store) with a store of its own, which starts with `STORE.json`: the
 commits of this repository and of the translator it was made from, and
-whether either had uncommitted changes. `core/gates.py --replay DIR` runs
-every gate but `lit` and `det` from it.
+whether either had uncommitted changes. `./oxlift test --replay DIR` runs
+every gate of the store's library but `lit` and `det` from it.
 
 ## gates/
 
@@ -47,9 +47,9 @@ HEAD or with uncommitted changes in either repository:
 
 | In gates/ | From |
 | --- | --- |
-| `run` | libs/sqlite/templates/repo/gates-run: the datasets prepared, then `core/gates.py --replay translations` with what it is given (`--group NAME`, gates by name) |
+| `run` | libs/sqlite/templates/repo/gates-run: the datasets prepared, then `./oxlift test --replay translations` with what it is given (`--group NAME`, gates by name) |
 | `README.md` | libs/sqlite/templates/repo/gates-README.md |
-| `tools/`, `tests/`, `runtime/`, `libs/sqlite/templates/crate/`, `libs/sqlite/templates/repo/`, `libs/sqlite/options`, `toolchain.lock`, licences | this repository at the commit (not rules/ or patches/: the translator's) |
+| `oxlift`, `core/`, `lang/`, `libs/DEFAULT`, `libs/sqlite/`, `toolchain.lock`, licences | this repository at the commit (not the translator's own: `lang/c/llvm`, `lang/c/rules`, the library's rule file and its lit tests; of `libs/`, SQLite only) |
 | `translations/` | the store (text: git keeps a version as its changes) |
 | `data/` | libs/sqlite/data.sh: SQLite's release zips, sqllogictest at its check-in (zstd chunks under 45 MB), the .crate file of rusqlite; DATA.md (origin, version, check, licence of each) and SHA256SUMS; libs/sqlite/prepare.sh checks them (and each origin's own sums: sqlite.org's SHA3, Fossil's manifest, the crates.io index's SHA-256) and unpacks them in the work folder |
 

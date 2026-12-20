@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def modules():
-    """Every language's module, by name."""
+    """The language modules (lang/*/module.py: lang/c)."""
     out = []
     d = os.path.join(ROOT, "lang")
     for name in sorted(os.listdir(d)):

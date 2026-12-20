@@ -8,7 +8,7 @@
 //! (backlog F-OS): an instance's open files are `std::fs::File`s in a table
 //! by their OS descriptor number. What only the programs call is in `host`.
 
-use super::{Kind, Core, Ptr};
+use super::{Core, Kind, Memory, Ptr, M};
 use nix::libc;
 use std::fs::File;
 use std::io::{Read, Seek, Write};
@@ -63,11 +63,12 @@ struct MapEntry {
 }
 
 /// After bytes were written to fd at off: the private maps of that file see them.
-fn sync_maps(m: &mut Core, fd: i32, off: i64, b: &[u8]) {
+fn sync_maps(mem: &mut [u8], m: &mut Core, fd: i32, off: i64, b: &[u8]) {
+    let m = &mut M { mem, core: m };
     if m.posix.maps.is_empty() || b.is_empty() {
         return;
     }
-    let Some(id) = file_id(m, fd) else { return };
+    let Some(id) = file_id(m.core, fd) else { return };
     let hits: Vec<(Ptr, usize, i64)> =
         m.posix.maps.iter().filter(|e| e.id == id).map(|e| (e.at, e.len, e.off)).collect();
     for (at, len, moff) in hits {
@@ -80,7 +81,8 @@ fn sync_maps(m: &mut Core, fd: i32, off: i64, b: &[u8]) {
     }
 }
 
-fn path(m: &mut Core, p: Ptr) -> Vec<u8> {
+fn path(mem: &mut [u8], m: &mut Core, p: Ptr) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     m.cstr(p).to_vec()
 }
 
@@ -94,14 +96,16 @@ fn errno_of(e: &std::io::Error) -> i32 {
 }
 
 /// C's 0 / -1 with errno.
-fn ret_io(m: &mut Core, r: std::io::Result<()>) -> i32 {
+fn ret_io(mem: &mut [u8], m: &mut Core, r: std::io::Result<()>) -> i32 {
+    let m = &mut M { mem, core: m };
     match r {
         Ok(()) => 0,
-        Err(e) => fail(m, errno_of(&e)),
+        Err(e) => fail(m.mem, m.core, errno_of(&e)),
     }
 }
 
-fn fail(m: &mut Core, e: i32) -> i32 {
+fn fail(mem: &mut [u8], m: &mut Core, e: i32) -> i32 {
+    let m = &mut M { mem, core: m };
     m.set_errno(e);
     -1
 }
@@ -143,11 +147,12 @@ fn file_id(m: &Core, fd: i32) -> Option<(u64, u64)> {
 /// open: read and write from the access mode, every other flag as given
 /// (O_CREAT, O_EXCL, O_TRUNC, O_NOFOLLOW, ...), the mode for O_CREAT; std
 /// adds O_CLOEXEC.
-pub fn open64(m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
+pub fn open64(mem: &mut [u8], m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::fd::AsRawFd;
     use std::os::unix::fs::OpenOptionsExt;
     let mode = if flags & libc::O_CREAT != 0 { m.ld::<u32>(va) } else { 0 };
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     let mut o = std::fs::OpenOptions::new();
     match flags & libc::O_ACCMODE {
         libc::O_RDONLY => o.read(true),
@@ -159,17 +164,19 @@ pub fn open64(m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
         Ok(f) => {
             let fd = f.as_raw_fd();
             m.posix.files.insert(fd, f);
-            opened(m, fd);
+            opened(m.mem, m.core, fd);
             fd
         }
-        Err(e) => fail(m, errno_of(&e)),
+        Err(e) => fail(m.mem, m.core, errno_of(&e)),
     }
 }
-pub fn open(m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
-    open64(m, p, flags, va)
+pub fn open(mem: &mut [u8], m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    open64(m.mem, m.core, p, flags, va)
 }
-pub fn close(m: &mut Core, fd: i32) -> i32 {
-    closed(m, fd);
+pub fn close(mem: &mut [u8], m: &mut Core, fd: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    closed(m.mem, m.core, fd);
     match m.posix.files.remove(&fd) {
         Some(f) => {
             drop(f);
@@ -177,7 +184,7 @@ pub fn close(m: &mut Core, fd: i32) -> i32 {
         }
         // (the standard streams stay open: std owns them)
         None if (0..=2).contains(&fd) => 0,
-        None => fail(m, libc::EBADF),
+        None => fail(m.mem, m.core, libc::EBADF),
     }
 }
 /// fd was opened: its file's lock descriptor (State::locks), a description
@@ -186,8 +193,9 @@ pub fn close(m: &mut Core, fd: i32) -> i32 {
 /// read-only reopen: /proc checks the file's mode again, so a read-write fd
 /// of a file whose mode is read-only, as SQLite makes a read-only
 /// database's -shm, would lose its write locks.)
-fn opened(m: &mut Core, fd: i32) {
-    let Some(id) = file_id(m, fd) else { return };
+fn opened(mem: &mut [u8], m: &mut Core, fd: i32) {
+    let m = &mut M { mem, core: m };
+    let Some(id) = file_id(m.core, fd) else { return };
     if let Some(e) = m.posix.locks.get_mut(&id) {
         e.1 += 1;
     } else {
@@ -203,7 +211,8 @@ fn opened(m: &mut Core, fd: i32) {
     m.posix.fd_files.insert(fd, id);
 }
 /// fd is closed: the last of its file closes the lock descriptor.
-fn closed(m: &mut Core, fd: i32) {
+fn closed(mem: &mut [u8], m: &mut Core, fd: i32) {
+    let m = &mut M { mem, core: m };
     let st = &mut m.posix;
     let Some(id) = st.fd_files.remove(&fd) else { return };
     if let Some(e) = st.locks.get_mut(&id) {
@@ -214,30 +223,33 @@ fn closed(m: &mut Core, fd: i32) {
     }
 }
 /// A count or -1 with errno.
-fn ret_n(m: &mut Core, r: Result<usize, i32>) -> i64 {
+fn ret_n(mem: &mut [u8], m: &mut Core, r: Result<usize, i32>) -> i64 {
+    let m = &mut M { mem, core: m };
     match r {
         Ok(n) => n as i64,
-        Err(e) => fail(m, e) as i64,
+        Err(e) => fail(m.mem, m.core, e) as i64,
     }
 }
-pub fn read(m: &mut Core, fd: i32, buf: Ptr, n: u64) -> i64 {
+pub fn read(mem: &mut [u8], m: &mut Core, fd: i32, buf: Ptr, n: u64) -> i64 {
+    let m = &mut M { mem, core: m };
     let mut v = vec![0u8; n as usize];
     let r = if fd == 0 && !m.posix.files.contains_key(&0) {
         std::io::stdin().lock().read(&mut v).map_err(|e| errno_of(&e))
     } else {
-        with_file(m, fd, |mut f| f.read(&mut v))
+        with_file(m.core, fd, |mut f| f.read(&mut v))
     };
     if let Ok(k) = r {
         m.bytes_mut(buf, k).copy_from_slice(&v[..k]);
     }
-    ret_n(m, r)
+    ret_n(m.mem, m.core, r)
 }
-pub fn write(m: &mut Core, fd: i32, buf: Ptr, n: u64) -> i64 {
+pub fn write(mem: &mut [u8], m: &mut Core, fd: i32, buf: Ptr, n: u64) -> i64 {
+    let m = &mut M { mem, core: m };
     let v = if n == 0 { Vec::new() } else { m.bytes(buf, n as usize).to_vec() };
     let standard = (fd == 1 || fd == 2) && !m.posix.files.contains_key(&fd);
     if standard {
         // the C library's own buffered output to the same stream comes first
-        super::c::flush_all(m);
+        super::c::flush_all(m.mem, m.core);
         let r = if fd == 1 {
             let mut o = std::io::stdout().lock();
             o.write_all(&v).and_then(|_| o.flush())
@@ -245,32 +257,34 @@ pub fn write(m: &mut Core, fd: i32, buf: Ptr, n: u64) -> i64 {
             let mut o = std::io::stderr().lock();
             o.write_all(&v).and_then(|_| o.flush())
         };
-        return ret_n(m, r.map(|_| v.len()).map_err(|e| errno_of(&e)));
+        return ret_n(m.mem, m.core, r.map(|_| v.len()).map_err(|e| errno_of(&e)));
     }
-    let at = if m.posix.maps.is_empty() { None } else { with_file(m, fd, |mut f| f.stream_position()).ok() };
-    let r = with_file(m, fd, |mut f| f.write(&v));
+    let at = if m.posix.maps.is_empty() { None } else { with_file(m.core, fd, |mut f| f.stream_position()).ok() };
+    let r = with_file(m.core, fd, |mut f| f.write(&v));
     if let (Ok(k), Some(at)) = (r, at) {
-        sync_maps(m, fd, at as i64, &v[..k]);
+        sync_maps(m.mem, m.core, fd, at as i64, &v[..k]);
     }
-    ret_n(m, r)
+    ret_n(m.mem, m.core, r)
 }
-pub fn pread64(m: &mut Core, fd: i32, buf: Ptr, n: u64, off: i64) -> i64 {
+pub fn pread64(mem: &mut [u8], m: &mut Core, fd: i32, buf: Ptr, n: u64, off: i64) -> i64 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::fs::FileExt;
     let mut v = vec![0u8; n as usize];
-    let r = if off < 0 { Err(libc::EINVAL) } else { with_file(m, fd, |f| f.read_at(&mut v, off as u64)) };
+    let r = if off < 0 { Err(libc::EINVAL) } else { with_file(m.core, fd, |f| f.read_at(&mut v, off as u64)) };
     if let Ok(k) = r {
         m.bytes_mut(buf, k).copy_from_slice(&v[..k]);
     }
-    ret_n(m, r)
+    ret_n(m.mem, m.core, r)
 }
-pub fn pwrite64(m: &mut Core, fd: i32, buf: Ptr, n: u64, off: i64) -> i64 {
+pub fn pwrite64(mem: &mut [u8], m: &mut Core, fd: i32, buf: Ptr, n: u64, off: i64) -> i64 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::fs::FileExt;
     let v = if n == 0 { Vec::new() } else { m.bytes(buf, n as usize).to_vec() };
-    let r = if off < 0 { Err(libc::EINVAL) } else { with_file(m, fd, |f| f.write_at(&v, off as u64)) };
+    let r = if off < 0 { Err(libc::EINVAL) } else { with_file(m.core, fd, |f| f.write_at(&v, off as u64)) };
     if let Ok(k) = r {
-        sync_maps(m, fd, off, &v[..k]);
+        sync_maps(m.mem, m.core, fd, off, &v[..k]);
     }
-    ret_n(m, r)
+    ret_n(m.mem, m.core, r)
 }
 /// glibc's struct stat on x86-64 (144 bytes): dev, ino, nlink, mode, uid,
 /// gid, rdev, size, blksize, blocks, then atime, mtime, ctime with their
@@ -298,69 +312,83 @@ fn stat_bytes(md: &std::fs::Metadata) -> [u8; STAT_SIZE] {
     put(112, &md.ctime_nsec().to_le_bytes());
     b
 }
-fn put_stat(m: &mut Core, st: Ptr, r: Result<std::fs::Metadata, i32>) -> i32 {
+fn put_stat(mem: &mut [u8], m: &mut Core, st: Ptr, r: Result<std::fs::Metadata, i32>) -> i32 {
+    let m = &mut M { mem, core: m };
     match r {
         Ok(md) => {
             m.bytes_mut(st, STAT_SIZE).copy_from_slice(&stat_bytes(&md));
             0
         }
-        Err(e) => fail(m, e),
+        Err(e) => fail(m.mem, m.core, e),
     }
 }
-pub fn fstat64(m: &mut Core, fd: i32, st: Ptr) -> i32 {
-    let r = with_file(m, fd, |f| f.metadata());
-    put_stat(m, st, r)
+pub fn fstat64(mem: &mut [u8], m: &mut Core, fd: i32, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let r = with_file(m.core, fd, |f| f.metadata());
+    put_stat(m.mem, m.core, st, r)
 }
-pub fn stat64(m: &mut Core, p: Ptr, st: Ptr) -> i32 {
-    let b = path(m, p);
+pub fn stat64(mem: &mut [u8], m: &mut Core, p: Ptr, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     let r = std::fs::metadata(os_path(&b)).map_err(|e| errno_of(&e));
-    put_stat(m, st, r)
+    put_stat(m.mem, m.core, st, r)
 }
-pub fn lstat64(m: &mut Core, p: Ptr, st: Ptr) -> i32 {
-    let b = path(m, p);
+pub fn lstat64(mem: &mut [u8], m: &mut Core, p: Ptr, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     let r = std::fs::symlink_metadata(os_path(&b)).map_err(|e| errno_of(&e));
-    put_stat(m, st, r)
+    put_stat(m.mem, m.core, st, r)
 }
-pub fn fstat(m: &mut Core, fd: i32, st: Ptr) -> i32 {
-    fstat64(m, fd, st)
+pub fn fstat(mem: &mut [u8], m: &mut Core, fd: i32, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    fstat64(m.mem, m.core, fd, st)
 }
-pub fn stat(m: &mut Core, p: Ptr, st: Ptr) -> i32 {
-    stat64(m, p, st)
+pub fn stat(mem: &mut [u8], m: &mut Core, p: Ptr, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    stat64(m.mem, m.core, p, st)
 }
-pub fn lstat(m: &mut Core, p: Ptr, st: Ptr) -> i32 {
-    lstat64(m, p, st)
+pub fn lstat(mem: &mut [u8], m: &mut Core, p: Ptr, st: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    lstat64(m.mem, m.core, p, st)
 }
 /// 0 or -1 with errno.
-fn ret0(m: &mut Core, r: Result<(), i32>) -> i32 {
+fn ret0(mem: &mut [u8], m: &mut Core, r: Result<(), i32>) -> i32 {
+    let m = &mut M { mem, core: m };
     match r {
         Ok(()) => 0,
-        Err(e) => fail(m, e),
+        Err(e) => fail(m.mem, m.core, e),
     }
 }
-pub fn ftruncate64(m: &mut Core, fd: i32, n: i64) -> i32 {
-    let r = if n < 0 { Err(libc::EINVAL) } else { with_file(m, fd, |f| f.set_len(n as u64)) };
-    ret0(m, r)
+pub fn ftruncate64(mem: &mut [u8], m: &mut Core, fd: i32, n: i64) -> i32 {
+    let m = &mut M { mem, core: m };
+    let r = if n < 0 { Err(libc::EINVAL) } else { with_file(m.core, fd, |f| f.set_len(n as u64)) };
+    ret0(m.mem, m.core, r)
 }
-pub fn ftruncate(m: &mut Core, fd: i32, n: i64) -> i32 {
-    ftruncate64(m, fd, n)
+pub fn ftruncate(mem: &mut [u8], m: &mut Core, fd: i32, n: i64) -> i32 {
+    let m = &mut M { mem, core: m };
+    ftruncate64(m.mem, m.core, fd, n)
 }
-pub fn fsync(m: &mut Core, fd: i32) -> i32 {
-    let r = with_file(m, fd, |f| f.sync_all());
-    ret0(m, r)
+pub fn fsync(mem: &mut [u8], m: &mut Core, fd: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    let r = with_file(m.core, fd, |f| f.sync_all());
+    ret0(m.mem, m.core, r)
 }
-pub fn fdatasync(m: &mut Core, fd: i32) -> i32 {
-    let r = with_file(m, fd, |f| f.sync_data());
-    ret0(m, r)
+pub fn fdatasync(mem: &mut [u8], m: &mut Core, fd: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    let r = with_file(m.core, fd, |f| f.sync_data());
+    ret0(m.mem, m.core, r)
 }
-pub fn fchmod(m: &mut Core, fd: i32, mode: u32) -> i32 {
+pub fn fchmod(mem: &mut [u8], m: &mut Core, fd: i32, mode: u32) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::fs::PermissionsExt;
-    let r = with_file(m, fd, |f| f.set_permissions(std::fs::Permissions::from_mode(mode)));
-    ret0(m, r)
+    let r = with_file(m.core, fd, |f| f.set_permissions(std::fs::Permissions::from_mode(mode)));
+    ret0(m.mem, m.core, r)
 }
-pub fn fchown(m: &mut Core, fd: i32, u: u32, g: u32) -> i32 {
+pub fn fchown(mem: &mut [u8], m: &mut Core, fd: i32, u: u32, g: u32) -> i32 {
+    let m = &mut M { mem, core: m };
     let id = |x: u32| if x == u32::MAX { None } else { Some(x) };
-    let r = with_file(m, fd, |f| std::os::unix::fs::fchown(f, id(u), id(g)));
-    ret0(m, r)
+    let r = with_file(m.core, fd, |f| std::os::unix::fs::fchown(f, id(u), id(g)));
+    ret0(m.mem, m.core, r)
 }
 /// glibc's struct flock on x86-64 (32 bytes): l_type (i16), l_whence
 /// (i16), l_start (i64 at 8), l_len (i64 at 16), l_pid (i32 at 24).
@@ -368,7 +396,8 @@ pub const FLOCK_SIZE: usize = 32;
 /// fcntl: the locks as open file description locks (Linux's F_OFD_*:
 /// owned by the description, not the process) through the file's lock
 /// descriptor; the descriptor's flags.
-pub fn fcntl64(m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
+pub fn fcntl64(mem: &mut [u8], m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     use nix::fcntl::{fcntl as nix_fcntl, FcntlArg, FdFlag};
     let r = match cmd {
         libc::F_GETLK | libc::F_SETLK | libc::F_SETLKW => {
@@ -383,7 +412,7 @@ pub fn fcntl64(m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
             let lock = m.posix.fd_files.get(&fd).and_then(|id| m.posix.locks.get(id)).and_then(|e| e.0.as_ref());
             let f = match lock.or(m.posix.files.get(&fd)) {
                 Some(f) => f,
-                None => return fail(m, libc::EBADF),
+                None => return fail(m.mem, m.core, libc::EBADF),
             };
             let r = match cmd {
                 libc::F_GETLK => nix_fcntl(f, FcntlArg::F_OFD_GETLK(&mut fl)),
@@ -399,17 +428,17 @@ pub fn fcntl64(m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
             }
             r
         }
-        libc::F_GETFL => with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_GETFL)),
-        libc::F_GETFD => with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_GETFD)),
+        libc::F_GETFL => with_fd(m.core, fd, |f| nix_fcntl(f, FcntlArg::F_GETFL)),
+        libc::F_GETFD => with_fd(m.core, fd, |f| nix_fcntl(f, FcntlArg::F_GETFD)),
         libc::F_SETFD => {
             let a: i64 = m.ld(va);
-            with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_SETFD(FdFlag::from_bits_truncate(a as i32))))
+            with_fd(m.core, fd, |f| nix_fcntl(f, FcntlArg::F_SETFD(FdFlag::from_bits_truncate(a as i32))))
         }
         _ => Err(nix::errno::Errno::EINVAL),
     };
     match r {
         Ok(v) => v,
-        Err(e) => fail(m, e as i32),
+        Err(e) => fail(m.mem, m.core, e as i32),
     }
 }
 /// `op` on the instance's file fd, with nix's errors.
@@ -422,36 +451,42 @@ fn with_fd(m: &Core, fd: i32, op: impl FnOnce(&File) -> nix::Result<i32>) -> nix
         },
     }
 }
-pub fn fcntl(m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
-    fcntl64(m, fd, cmd, va)
+pub fn fcntl(mem: &mut [u8], m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    fcntl64(m.mem, m.core, fd, cmd, va)
 }
-pub fn unlink(m: &mut Core, p: Ptr) -> i32 {
-    let b = path(m, p);
+pub fn unlink(mem: &mut [u8], m: &mut Core, p: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     let r = std::fs::remove_file(os_path(&b));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
-pub fn access(m: &mut Core, p: Ptr, mode: i32) -> i32 {
-    let b = path(m, p);
+pub fn access(mem: &mut [u8], m: &mut Core, p: Ptr, mode: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     match nix::unistd::access(os_path(&b), nix::unistd::AccessFlags::from_bits_truncate(mode)) {
         Ok(()) => 0,
-        Err(e) => fail(m, e as i32),
+        Err(e) => fail(m.mem, m.core, e as i32),
     }
 }
-pub fn mkdir(m: &mut Core, p: Ptr, mode: u32) -> i32 {
+pub fn mkdir(mem: &mut [u8], m: &mut Core, p: Ptr, mode: u32) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::fs::DirBuilderExt;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     let r = std::fs::DirBuilder::new().mode(mode).create(os_path(&b));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
-pub fn rmdir(m: &mut Core, p: Ptr) -> i32 {
-    let b = path(m, p);
+pub fn rmdir(mem: &mut [u8], m: &mut Core, p: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     let r = std::fs::remove_dir(os_path(&b));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
 /// utimes: the times given (two struct timeval: seconds, microseconds), or now.
-pub fn utimes(m: &mut Core, p: Ptr, t: Ptr) -> i32 {
+pub fn utimes(mem: &mut [u8], m: &mut Core, p: Ptr, t: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     use nix::sys::time::TimeVal;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     let (a, w) = if t.is_null() {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
         let tv = TimeVal::new(now.as_secs() as _, now.subsec_micros() as _);
@@ -461,12 +496,13 @@ pub fn utimes(m: &mut Core, p: Ptr, t: Ptr) -> i32 {
     };
     match nix::sys::stat::utimes(os_path(&b), &a, &w) {
         Ok(()) => 0,
-        Err(e) => fail(m, e as i32),
+        Err(e) => fail(m.mem, m.core, e as i32),
     }
 }
-pub fn readlink(m: &mut Core, p: Ptr, buf: Ptr, n: u64) -> i64 {
+pub fn readlink(mem: &mut [u8], m: &mut Core, p: Ptr, buf: Ptr, n: u64) -> i64 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStringExt;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     match std::fs::read_link(os_path(&b)) {
         Ok(v) => {
             let v = v.into_os_string().into_vec();
@@ -474,10 +510,11 @@ pub fn readlink(m: &mut Core, p: Ptr, buf: Ptr, n: u64) -> i64 {
             m.bytes_mut(buf, k).copy_from_slice(&v[..k]);
             k as i64
         }
-        Err(e) => fail(m, errno_of(&e)) as i64,
+        Err(e) => fail(m.mem, m.core, errno_of(&e)) as i64,
     }
 }
-pub fn getcwd(m: &mut Core, buf: Ptr, n: u64) -> Ptr {
+pub fn getcwd(mem: &mut [u8], m: &mut Core, buf: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     match std::env::current_dir() {
         Ok(d) => {
             let mut v = d.into_os_string().into_encoded_bytes();
@@ -499,9 +536,10 @@ pub fn getcwd(m: &mut Core, buf: Ptr, n: u64) -> Ptr {
 // ---- directories: DIR* is a small block; readdir's struct dirent64 lives
 // in a block per stream (d_ino, d_off, d_reclen, d_type, d_name[256])
 
-pub fn opendir(m: &mut Core, p: Ptr) -> Ptr {
+pub fn opendir(mem: &mut [u8], m: &mut Core, p: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     match std::fs::read_dir(std::ffi::OsStr::from_bytes(&b)) {
         Ok(rd) => {
             let d = m.block(4, Kind::File);
@@ -526,7 +564,8 @@ pub fn opendir(m: &mut Core, p: Ptr) -> Ptr {
         }
     }
 }
-pub fn readdir64(m: &mut Core, d: Ptr) -> Ptr {
+pub fn readdir64(mem: &mut [u8], m: &mut Core, d: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     use std::os::unix::fs::DirEntryExt;
     let i = m.ld::<u32>(d) as usize;
@@ -554,39 +593,43 @@ pub fn readdir64(m: &mut Core, d: Ptr) -> Ptr {
         _ => Ptr::NULL,
     }
 }
-pub fn readdir(m: &mut Core, d: Ptr) -> Ptr {
-    readdir64(m, d)
+pub fn readdir(mem: &mut [u8], m: &mut Core, d: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
+    readdir64(m.mem, m.core, d)
 }
-pub fn closedir(m: &mut Core, d: Ptr) -> i32 {
+pub fn closedir(mem: &mut [u8], m: &mut Core, d: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let i = m.ld::<u32>(d) as usize;
     let Some((_, ent)) = m.posix.dirs.get_mut(i).and_then(Option::take) else {
         panic!("closedir of a closed DIR*");
     };
-    m.release(ent.block());
-    m.release(d.block());
+    m.release(ent);
+    m.release(d);
     0
 }
 
 // ---- processes and the environment
 
-pub fn getpid(_m: &mut Core) -> i32 {
+pub fn getpid(_mem: &mut [u8], _m: &mut Core) -> i32 {
     std::process::id() as i32
 }
-pub fn geteuid(_m: &mut Core) -> u32 {
+pub fn geteuid(_mem: &mut [u8], _m: &mut Core) -> u32 {
     nix::unistd::geteuid().as_raw()
 }
 /// sysconf: the page size and the processors; else -1 (EINVAL).
-pub fn sysconf(m: &mut Core, n: i32) -> i64 {
+pub fn sysconf(mem: &mut [u8], m: &mut Core, n: i32) -> i64 {
+    let m = &mut M { mem, core: m };
     use nix::unistd::{sysconf as nix_sysconf, SysconfVar};
     match n {
         libc::_SC_PAGESIZE => nix_sysconf(SysconfVar::PAGE_SIZE).ok().flatten().unwrap_or(4096) as i64,
         libc::_SC_NPROCESSORS_ONLN | libc::_SC_NPROCESSORS_CONF => {
             std::thread::available_parallelism().map_or(1, |k| k.get()) as i64
         }
-        _ => fail(m, libc::EINVAL) as i64,
+        _ => fail(m.mem, m.core, libc::EINVAL) as i64,
     }
 }
-pub fn gettimeofday(m: &mut Core, tv: Ptr, _tz: Ptr) -> i32 {
+pub fn gettimeofday(mem: &mut [u8], m: &mut Core, tv: Ptr, _tz: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
     if !tv.is_null() {
         m.st(tv, now.as_secs() as i64);
@@ -594,27 +637,29 @@ pub fn gettimeofday(m: &mut Core, tv: Ptr, _tz: Ptr) -> i32 {
     }
     0
 }
-pub fn nanosleep(m: &mut Core, req: Ptr, _rem: Ptr) -> i32 {
+pub fn nanosleep(mem: &mut [u8], m: &mut Core, req: Ptr, _rem: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let (s, ns): (i64, i64) = (m.ld(req), m.ld(req.add(8)));
     if s < 0 || !(0..1_000_000_000).contains(&ns) {
-        return fail(m, libc::EINVAL);
+        return fail(m.mem, m.core, libc::EINVAL);
     }
     std::thread::sleep(std::time::Duration::new(s as u64, ns as u32));
     0
 }
-pub fn usleep(_m: &mut Core, us: u32) -> i32 {
+pub fn usleep(_mem: &mut [u8], _m: &mut Core, us: u32) -> i32 {
     std::thread::sleep(std::time::Duration::from_micros(us as u64));
     0
 }
-pub fn sleep(_m: &mut Core, s: u32) -> u32 {
+pub fn sleep(_mem: &mut [u8], _m: &mut Core, s: u32) -> u32 {
     std::thread::sleep(std::time::Duration::from_secs(s as u64));
     0
 }
 
 /// localtime: a struct tm (56 bytes) the C library keeps.
-pub fn localtime(m: &mut Core, t: Ptr) -> Ptr {
+pub fn localtime(mem: &mut [u8], m: &mut Core, t: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     let secs: i64 = m.ld(t);
-    let Some((f, gmtoff, zone)) = local_fields(m, secs) else {
+    let Some((f, gmtoff, zone)) = local_fields(m.core, secs) else {
         m.set_errno(libc::EOVERFLOW);
         return Ptr::NULL;
     };
@@ -638,8 +683,9 @@ pub fn localtime(m: &mut Core, t: Ptr) -> Ptr {
     m.st(tm.add(48), z);
     tm
 }
-pub fn localtime_r(m: &mut Core, t: Ptr, out: Ptr) -> Ptr {
-    let p = localtime(m, t);
+pub fn localtime_r(mem: &mut [u8], m: &mut Core, t: Ptr, out: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
+    let p = localtime(m.mem, m.core, t);
     if p.is_null() {
         return p;
     }
@@ -684,18 +730,19 @@ fn local_fields(m: &Core, secs: i64) -> Option<([i32; 9], i64, Vec<u8>)> {
     ];
     Some((f, info.offset().seconds() as i64, info.abbreviation().as_bytes().to_vec()))
 }
-pub fn setenv(m: &mut Core, k: Ptr, v: Ptr, over: i32) -> i32 {
+pub fn setenv(mem: &mut [u8], m: &mut Core, k: Ptr, v: Ptr, over: i32) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     if k.is_null() {
         m.set_errno(libc::EINVAL);
         return -1;
     }
-    let key = path(m, k);
+    let key = path(m.mem, m.core, k);
     if key.is_empty() || key.contains(&b'=') {
         m.set_errno(libc::EINVAL);
         return -1;
     }
-    let val = path(m, v);
+    let val = path(m.mem, m.core, v);
     if over == 0 {
         let present = match m.posix.env.get(&key) {
             Some(Some(_)) => true,
@@ -714,12 +761,13 @@ pub fn setenv(m: &mut Core, k: Ptr, v: Ptr, over: i32) -> i32 {
     m.posix.env.insert(key, Some(val));
     0
 }
-pub fn unsetenv(m: &mut Core, k: Ptr) -> i32 {
+pub fn unsetenv(mem: &mut [u8], m: &mut Core, k: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if k.is_null() {
         m.set_errno(libc::EINVAL);
         return -1;
     }
-    let key = path(m, k);
+    let key = path(m.mem, m.core, k);
     if key.is_empty() || key.contains(&b'=') {
         m.set_errno(libc::EINVAL);
         return -1;
@@ -732,9 +780,10 @@ pub fn unsetenv(m: &mut Core, k: Ptr) -> i32 {
     m.posix.env.insert(key, None);
     0
 }
-pub fn system(m: &mut Core, cmd: Ptr) -> i32 {
+pub fn system(mem: &mut [u8], m: &mut Core, cmd: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
-    super::c::flush_all(m);
+    super::c::flush_all(m.mem, m.core);
     if cmd.is_null() {
         return 1;
     }
@@ -747,24 +796,26 @@ pub fn system(m: &mut Core, cmd: Ptr) -> i32 {
         Err(_) => -1,
     }
 }
-pub fn atexit(m: &mut Core, f: Ptr) -> i32 {
+pub fn atexit(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     m.posix.atexit.push(f);
     0
 }
 /// The functions atexit registered, last first (exit runs them).
-pub(super) fn run_atexit(m: &mut super::Mem) {
+pub(super) fn run_atexit(mem: &mut [u8], m: &mut super::Mem) {
     while let Some(f) = m.posix.atexit.pop() {
         if let Some(call) = m.hooks.void0 {
-            call(m, f);
+            call(mem, m, f);
         }
     }
 }
 /// signal: handlers are not installed (SIG_DFL is returned).
-pub fn signal(_m: &mut Core, _sig: i32, _h: Ptr) -> Ptr {
+pub fn signal(_mem: &mut [u8], _m: &mut Core, _sig: i32, _h: Ptr) -> Ptr {
     Ptr::NULL
 }
-pub fn raise(m: &mut Core, sig: i32) -> i32 {
-    super::c::flush_all(m);
+pub fn raise(mem: &mut [u8], m: &mut Core, sig: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    super::c::flush_all(m.mem, m.core);
     if sig == libc::SIGABRT || sig == libc::SIGSEGV || sig == libc::SIGILL {
         std::process::abort();
     }
@@ -773,35 +824,35 @@ pub fn raise(m: &mut Core, sig: i32) -> i32 {
 
 // ---- threads: one thread
 
-pub fn pthread_mutex_init(_m: &mut Core, _mu: Ptr, _a: Ptr) -> i32 {
+pub fn pthread_mutex_init(_mem: &mut [u8], _m: &mut Core, _mu: Ptr, _a: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutex_destroy(_m: &mut Core, _mu: Ptr) -> i32 {
+pub fn pthread_mutex_destroy(_mem: &mut [u8], _m: &mut Core, _mu: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutex_lock(_m: &mut Core, _mu: Ptr) -> i32 {
+pub fn pthread_mutex_lock(_mem: &mut [u8], _m: &mut Core, _mu: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutex_trylock(_m: &mut Core, _mu: Ptr) -> i32 {
+pub fn pthread_mutex_trylock(_mem: &mut [u8], _m: &mut Core, _mu: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutex_unlock(_m: &mut Core, _mu: Ptr) -> i32 {
+pub fn pthread_mutex_unlock(_mem: &mut [u8], _m: &mut Core, _mu: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutexattr_init(_m: &mut Core, _a: Ptr) -> i32 {
+pub fn pthread_mutexattr_init(_mem: &mut [u8], _m: &mut Core, _a: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutexattr_destroy(_m: &mut Core, _a: Ptr) -> i32 {
+pub fn pthread_mutexattr_destroy(_mem: &mut [u8], _m: &mut Core, _a: Ptr) -> i32 {
     0
 }
-pub fn pthread_mutexattr_settype(_m: &mut Core, _a: Ptr, _t: i32) -> i32 {
+pub fn pthread_mutexattr_settype(_mem: &mut [u8], _m: &mut Core, _a: Ptr, _t: i32) -> i32 {
     0
 }
 /// Declines (EAGAIN): SQLite then runs the task in the calling thread.
-pub fn pthread_create(_m: &mut Core, _t: Ptr, _a: Ptr, _f: Ptr, _arg: Ptr) -> i32 {
+pub fn pthread_create(_mem: &mut [u8], _m: &mut Core, _t: Ptr, _a: Ptr, _f: Ptr, _arg: Ptr) -> i32 {
     libc::EAGAIN
 }
-pub fn pthread_join(_m: &mut Core, _t: u64, _r: Ptr) -> i32 {
+pub fn pthread_join(_mem: &mut [u8], _m: &mut Core, _t: u64, _r: Ptr) -> i32 {
     libc::ESRCH
 }
 
@@ -809,7 +860,8 @@ pub fn pthread_join(_m: &mut Core, _t: u64, _r: Ptr) -> i32 {
 
 /// dlopen fails; dlerror then says why as glibc would for a missing file,
 /// else that loading is not supported.
-pub fn dlopen(m: &mut Core, p: Ptr, _f: i32) -> Ptr {
+pub fn dlopen(mem: &mut [u8], m: &mut Core, p: Ptr, _f: i32) -> Ptr {
+    let m = &mut M { mem, core: m };
     let name = if p.is_null() { Vec::new() } else { m.cstr(p).to_vec() };
     let exists = name.contains(&b'/') && std::fs::metadata(os_path(&name)).is_ok();
     let mut msg = name.clone();
@@ -828,25 +880,27 @@ pub fn dlopen(m: &mut Core, p: Ptr, _f: i32) -> Ptr {
     m.posix.dlerr = ptr;
     Ptr::NULL
 }
-pub fn dlerror(m: &mut Core) -> Ptr {
+pub fn dlerror(mem: &mut [u8], m: &mut Core) -> Ptr {
+    let m = &mut M { mem, core: m };
     std::mem::replace(&mut m.posix.dlerr, Ptr::NULL)
 }
-pub fn dlsym(_m: &mut Core, _h: Ptr, _n: Ptr) -> Ptr {
+pub fn dlsym(_mem: &mut [u8], _m: &mut Core, _h: Ptr, _n: Ptr) -> Ptr {
     Ptr::NULL
 }
-pub fn dlclose(_m: &mut Core, _h: Ptr) -> i32 {
+pub fn dlclose(_mem: &mut [u8], _m: &mut Core, _h: Ptr) -> i32 {
     0
 }
 
 // ---- memory maps: private copies (MapEntry); MAP_SHARED is refused (D50)
 
-pub fn mmap64(m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: i32, fd: i32, off: i64) -> Ptr {
+pub fn mmap64(mem: &mut [u8], m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: i32, fd: i32, off: i64) -> Ptr {
+    let m = &mut M { mem, core: m };
     let failed = Ptr::from_addr(u64::MAX);
     if fd < 0 || n == 0 || n > u32::MAX as u64 || flags & libc::MAP_SHARED != 0 {
         m.set_errno(libc::ENODEV);
         return failed;
     }
-    let Some(id) = file_id(m, fd) else {
+    let Some(id) = file_id(m.core, fd) else {
         m.set_errno(libc::EBADF);
         return failed;
     };
@@ -858,43 +912,46 @@ pub fn mmap64(m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: i32, fd: i32, of
     }
     let mut v = Vec::new();
     if v.try_reserve_exact(len).is_err() {
-        m.release(at.block());
+        m.release(at);
         m.set_errno(libc::ENOMEM);
         return failed;
     }
     v.resize(len, 0);
     use std::os::unix::fs::FileExt;
-    if let Ok(got) = with_file(m, fd, |f| f.read_at(&mut v, off.max(0) as u64)) {
+    if let Ok(got) = with_file(m.core, fd, |f| f.read_at(&mut v, off.max(0) as u64)) {
         m.bytes_mut(at, got).copy_from_slice(&v[..got]);
     }
     m.posix.maps.push(MapEntry { at, len, id, off });
     at
 }
-pub fn mmap(m: &mut Core, a: Ptr, n: u64, p: i32, f: i32, fd: i32, o: i64) -> Ptr {
-    mmap64(m, a, n, p, f, fd, o)
+pub fn mmap(mem: &mut [u8], m: &mut Core, a: Ptr, n: u64, p: i32, f: i32, fd: i32, o: i64) -> Ptr {
+    let m = &mut M { mem, core: m };
+    mmap64(m.mem, m.core, a, n, p, f, fd, o)
 }
-pub fn munmap(m: &mut Core, a: Ptr, _n: u64) -> i32 {
+pub fn munmap(mem: &mut [u8], m: &mut Core, a: Ptr, _n: u64) -> i32 {
+    let m = &mut M { mem, core: m };
     let Some(i) = m.posix.maps.iter().position(|e| e.at == a) else {
         m.set_errno(libc::EINVAL);
         return -1;
     };
     let e = m.posix.maps.remove(i);
-    m.release(e.at.block());
+    m.release(e.at);
     0
 }
 /// msync: a private map has nothing to write back.
-pub fn msync(_m: &mut Core, _a: Ptr, _n: u64, _f: i32) -> i32 {
+pub fn msync(_mem: &mut [u8], _m: &mut Core, _a: Ptr, _n: u64, _f: i32) -> i32 {
     0
 }
 /// mremap: declined (callers unmap and map again).
-pub fn mremap(m: &mut Core, _a: Ptr, _o: u64, _n: u64, _f: i32, _va: Ptr) -> Ptr {
+pub fn mremap(mem: &mut [u8], m: &mut Core, _a: Ptr, _o: u64, _n: u64, _f: i32, _va: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.set_errno(libc::ENOMEM);
     Ptr::from_addr(u64::MAX)
 }
 
 // ---- qsort (through the program's comparison dispatch)
 
-pub fn qsort(m: &mut super::Mem, base: Ptr, n: u64, size: u64, cmp: Ptr) {
+pub fn qsort(mem: &mut [u8], m: &mut super::Mem, base: Ptr, n: u64, size: u64, cmp: Ptr) {
     if n < 2 || size == 0 {
         return;
     }
@@ -915,7 +972,7 @@ pub fn qsort(m: &mut super::Mem, base: Ptr, n: u64, size: u64, cmp: Ptr) {
             let (mut i, mut j, mut k) = (lo, mid, lo);
             while i < mid && j < hi {
                 // (the right one first only when strictly smaller: stable)
-                if call(m, cmp, at(idx[j]), at(idx[i])) < 0 {
+                if call(mem, m, cmp, at(idx[j]), at(idx[i])) < 0 {
                     tmp[k] = idx[j];
                     j += 1;
                 } else {
@@ -932,44 +989,45 @@ pub fn qsort(m: &mut super::Mem, base: Ptr, n: u64, size: u64, cmp: Ptr) {
         std::mem::swap(&mut idx, &mut tmp);
         width *= 2;
     }
-    let copy = m.malloc((n * size) as u64);
+    let copy = m.malloc(mem, (n * size) as u64);
     for (k, &i) in idx.iter().enumerate() {
-        m.memcpy(copy.add((k * size) as i64), at(i), size as u64);
+        mem.memcpy(copy.add((k * size) as i64), at(i), size as u64);
     }
-    m.memcpy(base, copy, (n * size) as u64);
-    m.free(copy);
+    mem.memcpy(base, copy, (n * size) as u64);
+    m.free(mem, copy);
 }
 
 // ---- math (std's, which calls the system libm)
 
-macro_rules! math1 { ($($f:ident),*) => {$( pub fn $f(_m: &mut Core, x: f64) -> f64 { x.$f() } )*}; }
+macro_rules! math1 { ($($f:ident),*) => {$( pub fn $f(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 { x.$f() } )*}; }
 math1!(acos, acosh, asin, asinh, atan, atanh, cos, cosh, exp, sin, sinh, sqrt, tan, tanh, trunc, floor, ceil);
-pub fn log(_m: &mut Core, x: f64) -> f64 {
+pub fn log(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 {
     x.ln()
 }
-pub fn log10(_m: &mut Core, x: f64) -> f64 {
+pub fn log10(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 {
     x.log10()
 }
-pub fn log2(_m: &mut Core, x: f64) -> f64 {
+pub fn log2(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 {
     x.log2()
 }
-pub fn pow(_m: &mut Core, x: f64, y: f64) -> f64 {
+pub fn pow(_mem: &mut [u8], _m: &mut Core, x: f64, y: f64) -> f64 {
     x.powf(y)
 }
-pub fn atan2(_m: &mut Core, y: f64, x: f64) -> f64 {
+pub fn atan2(_mem: &mut [u8], _m: &mut Core, y: f64, x: f64) -> f64 {
     y.atan2(x)
 }
-pub fn fmod(_m: &mut Core, x: f64, y: f64) -> f64 {
+pub fn fmod(_mem: &mut [u8], _m: &mut Core, x: f64, y: f64) -> f64 {
     x % y
 }
 
 // ---- sscanf (the conversions C programs use: d i u x ld lld f lf s c n %[)
 
-pub fn __isoc99_sscanf(m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+pub fn __isoc99_sscanf(mem: &mut [u8], m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let input = m.cstr(s).to_vec();
     let f = m.cstr(fmt).to_vec();
     let mut args = va;
-    let mut next = |m: &mut Core| -> Ptr {
+    let mut next = |m: &mut M| -> Ptr {
         let p: Ptr = m.ld(args);
         args = args.add(8);
         p
@@ -1131,17 +1189,18 @@ pub fn __isoc99_sscanf(m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
     }
     if input.is_empty() { -1 } else { assigned }
 }
-pub fn sscanf(m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
-    __isoc99_sscanf(m, s, fmt, va)
+pub fn sscanf(mem: &mut [u8], m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    __isoc99_sscanf(m.mem, m.core, s, fmt, va)
 }
 
 /// alarm: no signal is delivered (signal handlers are not installed).
-pub fn alarm(_m: &mut Core, _s: u32) -> u32 {
+pub fn alarm(_mem: &mut [u8], _m: &mut Core, _s: u32) -> u32 {
     0
 }
 
 /// rdtsc for inline assembly: a monotonic count of nanoseconds (lo, hi).
-pub fn rdtsc(_m: &mut Core) -> (u32, u32) {
+pub fn rdtsc(_mem: &mut [u8], _m: &mut Core) -> (u32, u32) {
     use std::sync::OnceLock;
     static START: OnceLock<std::time::Instant> = OnceLock::new();
     let t = START.get_or_init(std::time::Instant::now).elapsed().as_nanos() as u64;

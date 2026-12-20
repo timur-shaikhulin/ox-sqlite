@@ -1,0 +1,1828 @@
+{
+ "records": [
+  {
+   "record": "sqlite3",
+   "member_accesses": 1918
+  },
+  {
+   "record": "Expr",
+   "member_accesses": 1858
+  },
+  {
+   "record": "Parse",
+   "member_accesses": 1817
+  },
+  {
+   "record": "Table",
+   "member_accesses": 1269
+  },
+  {
+   "record": "sqlite3_value",
+   "member_accesses": 1075
+  },
+  {
+   "record": "YYMINORTYPE",
+   "member_accesses": 989
+  },
+  {
+   "record": "Select",
+   "member_accesses": 959
+  },
+  {
+   "record": "yyStackEntry",
+   "member_accesses": 907
+  },
+  {
+   "record": "Pager",
+   "member_accesses": 840
+  },
+  {
+   "record": "Index",
+   "member_accesses": 806
+  },
+  {
+   "record": "VdbeOp",
+   "member_accesses": 753
+  },
+  {
+   "record": "Vdbe",
+   "member_accesses": 745
+  },
+  {
+   "record": "SrcItem",
+   "member_accesses": 745
+  },
+  {
+   "record": "MemPage",
+   "member_accesses": 708
+  },
+  {
+   "record": "ExprList",
+   "member_accesses": 633
+  },
+  {
+   "record": "WhereLoop",
+   "member_accesses": 612
+  },
+  {
+   "record": "Fts5Config",
+   "member_accesses": 540
+  },
+  {
+   "record": "Fts5Index",
+   "member_accesses": 494
+  },
+  {
+   "record": "Fts5SegIter",
+   "member_accesses": 468
+  },
+  {
+   "record": "BtShared",
+   "member_accesses": 455
+  },
+  {
+   "record": "JsonParse",
+   "member_accesses": 453
+  },
+  {
+   "record": "BtCursor",
+   "member_accesses": 439
+  },
+  {
+   "record": "Fts3Table",
+   "member_accesses": 414
+  },
+  {
+   "record": "ExprList_item",
+   "member_accesses": 402
+  },
+  {
+   "record": "Window",
+   "member_accesses": 400
+  },
+  {
+   "record": "SrcList",
+   "member_accesses": 387
+  },
+  {
+   "record": "Db",
+   "member_accesses": 361
+  },
+  {
+   "record": "WhereTerm",
+   "member_accesses": 354
+  },
+  {
+   "record": "Fts5Buffer",
+   "member_accesses": 341
+  },
+  {
+   "record": "Fts3Expr",
+   "member_accesses": 340
+  },
+  {
+   "record": "DateTime",
+   "member_accesses": 334
+  },
+  {
+   "record": "Walker",
+   "member_accesses": 332
+  },
+  {
+   "record": "WhereInfo",
+   "member_accesses": 329
+  },
+  {
+   "record": "Wal",
+   "member_accesses": 321
+  },
+  {
+   "record": "VdbeCursor",
+   "member_accesses": 314
+  },
+  {
+   "record": "Column",
+   "member_accesses": 292
+  },
+  {
+   "record": "__va_list_tag_",
+   "member_accesses": 285
+  },
+  {
+   "record": "WhereLevel",
+   "member_accesses": 276
+  },
+  {
+   "record": "SrcItem_fg",
+   "member_accesses": 274
+  },
+  {
+   "record": "Rtree",
+   "member_accesses": 274
+  },
+  {
+   "record": "Token",
+   "member_accesses": 271
+  },
+  {
+   "record": "sqlite3_changeset_iter",
+   "member_accesses": 256
+  },
+  {
+   "record": "Fts5Cursor",
+   "member_accesses": 251
+  },
+  {
+   "record": "Fts5Iter",
+   "member_accesses": 250
+  },
+  {
+   "record": "Fts5Data",
+   "member_accesses": 242
+  },
+  {
+   "record": "sqlite3_index_info",
+   "member_accesses": 229
+  },
+  {
+   "record": "Fts5ExprNode",
+   "member_accesses": 227
+  },
+  {
+   "record": "SessionBuffer",
+   "member_accesses": 223
+  },
+  {
+   "record": "SessionTable",
+   "member_accesses": 221
+  },
+  {
+   "record": "JsonString",
+   "member_accesses": 221
+  },
+  {
+   "record": "MemValue",
+   "member_accesses": 217
+  },
+  {
+   "record": "Fts3SegReader",
+   "member_accesses": 208
+  },
+  {
+   "record": "PgHdr",
+   "member_accesses": 197
+  },
+  {
+   "record": "Fts3Cursor",
+   "member_accesses": 195
+  },
+  {
+   "record": "Btree",
+   "member_accesses": 183
+  },
+  {
+   "record": "Expr_x",
+   "member_accesses": 183
+  },
+  {
+   "record": "SessionApplyCtx",
+   "member_accesses": 183
+  },
+  {
+   "record": "JsonEachCursor",
+   "member_accesses": 179
+  },
+  {
+   "record": "Sqlite3Config",
+   "member_accesses": 178
+  },
+  {
+   "record": "unixFile",
+   "member_accesses": 174
+  },
+  {
+   "record": "WhereClause",
+   "member_accesses": 173
+  },
+  {
+   "record": "sqlite3_str",
+   "member_accesses": 168
+  },
+  {
+   "record": "Fts3Phrase",
+   "member_accesses": 168
+  },
+  {
+   "record": "NameContext",
+   "member_accesses": 158
+  },
+  {
+   "record": "sqlite3_session",
+   "member_accesses": 156
+  },
+  {
+   "record": "VdbeSorter",
+   "member_accesses": 153
+  },
+  {
+   "record": "StatAccum",
+   "member_accesses": 149
+  },
+  {
+   "record": "Blob",
+   "member_accesses": 147
+  },
+  {
+   "record": "FKey",
+   "member_accesses": 146
+  },
+  {
+   "record": "FuncDef",
+   "member_accesses": 144
+  },
+  {
+   "record": "SessionInput",
+   "member_accesses": 141
+  },
+  {
+   "record": "UnpackedRecord",
+   "member_accesses": 136
+  },
+  {
+   "record": "RtreeCoord",
+   "member_accesses": 136
+  },
+  {
+   "record": "Schema",
+   "member_accesses": 133
+  },
+  {
+   "record": "WhereLoop_u",
+   "member_accesses": 132
+  },
+  {
+   "record": "Fts3MultiSegReader",
+   "member_accesses": 131
+  },
+  {
+   "record": "Trigger",
+   "member_accesses": 128
+  },
+  {
+   "record": "CellInfo",
+   "member_accesses": 127
+  },
+  {
+   "record": "sqlite3_context",
+   "member_accesses": 126
+  },
+  {
+   "record": "SelectDest",
+   "member_accesses": 124
+  },
+  {
+   "record": "SessionChange",
+   "member_accesses": 123
+  },
+  {
+   "record": "AggInfo",
+   "member_accesses": 123
+  },
+  {
+   "record": "RtreeNode",
+   "member_accesses": 122
+  },
+  {
+   "record": "Fts5VocabCursor",
+   "member_accesses": 117
+  },
+  {
+   "record": "Fts5Structure",
+   "member_accesses": 116
+  },
+  {
+   "record": "TriggerStep",
+   "member_accesses": 115
+  },
+  {
+   "record": "PCache1",
+   "member_accesses": 114
+  },
+  {
+   "record": "WalIndexHdr",
+   "member_accesses": 112
+  },
+  {
+   "record": "RtreeCursor",
+   "member_accesses": 111
+  },
+  {
+   "record": "StatCursor",
+   "member_accesses": 111
+  },
+  {
+   "record": "HashElem",
+   "member_accesses": 110
+  },
+  {
+   "record": "p4union",
+   "member_accesses": 110
+  },
+  {
+   "record": "sqlite3_vtab_cursor",
+   "member_accesses": 110
+  },
+  {
+   "record": "fts5YYMINORTYPE",
+   "member_accesses": 110
+  },
+  {
+   "record": "Expr_u",
+   "member_accesses": 109
+  },
+  {
+   "record": "Fts5ExprPhrase",
+   "member_accesses": 108
+  },
+  {
+   "record": "Fts3Doclist",
+   "member_accesses": 107
+  },
+  {
+   "record": "Fts5Storage",
+   "member_accesses": 107
+  },
+  {
+   "record": "PmaReader",
+   "member_accesses": 106
+  },
+  {
+   "record": "Fts5StructureSegment",
+   "member_accesses": 105
+  },
+  {
+   "record": "Fts5ExprTerm",
+   "member_accesses": 103
+  },
+  {
+   "record": "sqlite3_backup",
+   "member_accesses": 102
+  },
+  {
+   "record": "Fts5FullTable",
+   "member_accesses": 102
+  },
+  {
+   "record": "RtreeCell",
+   "member_accesses": 102
+  },
+  {
+   "record": "anon_34",
+   "member_accesses": 101
+  },
+  {
+   "record": "Fts5IndexIter",
+   "member_accesses": 101
+  },
+  {
+   "record": "StatSample",
+   "member_accesses": 100
+  },
+  {
+   "record": "SrcItem_u4",
+   "member_accesses": 99
+  },
+  {
+   "record": "sqlite3InitInfo",
+   "member_accesses": 98
+  },
+  {
+   "record": "Expr_y",
+   "member_accesses": 97
+  },
+  {
+   "record": "Fts5StructureLevel",
+   "member_accesses": 96
+  },
+  {
+   "record": "CellArray",
+   "member_accesses": 93
+  },
+  {
+   "record": "Hash",
+   "member_accesses": 90
+  },
+  {
+   "record": "IntegrityCk",
+   "member_accesses": 90
+  },
+  {
+   "record": "Lookaside",
+   "member_accesses": 88
+  },
+  {
+   "record": "sqlite3_changegroup",
+   "member_accesses": 88
+  },
+  {
+   "record": "Table_u",
+   "member_accesses": 87
+  },
+  {
+   "record": "HighlightContext",
+   "member_accesses": 87
+  },
+  {
+   "record": "SortSubtask",
+   "member_accesses": 86
+  },
+  {
+   "record": "AggInfo_func",
+   "member_accesses": 86
+  },
+  {
+   "record": "Fts5Table",
+   "member_accesses": 86
+  },
+  {
+   "record": "Fts5Expr",
+   "member_accesses": 86
+  },
+  {
+   "record": "Subquery",
+   "member_accesses": 85
+  },
+  {
+   "record": "VdbeCursor_uc",
+   "member_accesses": 85
+  },
+  {
+   "record": "KeyInfo",
+   "member_accesses": 85
+  },
+  {
+   "record": "Fts5TokenDataIter",
+   "member_accesses": 85
+  },
+  {
+   "record": "PreUpdate",
+   "member_accesses": 84
+  },
+  {
+   "record": "WindowCodeArg",
+   "member_accesses": 83
+  },
+  {
+   "record": "fts5yyStackEntry",
+   "member_accesses": 83
+  },
+  {
+   "record": "SortCtx",
+   "member_accesses": 82
+  },
+  {
+   "record": "PCache",
+   "member_accesses": 81
+  },
+  {
+   "record": "Fts5HashEntry",
+   "member_accesses": 81
+  },
+  {
+   "record": "sqlite3_index_constraint",
+   "member_accesses": 80
+  },
+  {
+   "record": "Upsert",
+   "member_accesses": 80
+  },
+  {
+   "record": "MemStore",
+   "member_accesses": 79
+  },
+  {
+   "record": "StatPage",
+   "member_accesses": 79
+  },
+  {
+   "record": "sqlite3_vfs",
+   "member_accesses": 78
+  },
+  {
+   "record": "NodeReader",
+   "member_accesses": 77
+  },
+  {
+   "record": "Fts5SegWriter",
+   "member_accesses": 77
+  },
+  {
+   "record": "unixInodeInfo",
+   "member_accesses": 73
+  },
+  {
+   "record": "unixShmNode",
+   "member_accesses": 73
+  },
+  {
+   "record": "Walker_u",
+   "member_accesses": 72
+  },
+  {
+   "record": "Fts3auxCursor",
+   "member_accesses": 72
+  },
+  {
+   "record": "unix_syscall",
+   "member_accesses": 71
+  },
+  {
+   "record": "NodeWriter",
+   "member_accesses": 71
+  },
+  {
+   "record": "VTable",
+   "member_accesses": 69
+  },
+  {
+   "record": "sqlite3_vtab",
+   "member_accesses": 69
+  },
+  {
+   "record": "Fts5Parse",
+   "member_accesses": 69
+  },
+  {
+   "record": "Fts5ExprNearset",
+   "member_accesses": 67
+  },
+  {
+   "record": "sqlite3_file",
+   "member_accesses": 66
+  },
+  {
+   "record": "WhereLoopBuilder",
+   "member_accesses": 66
+  },
+  {
+   "record": "Fts5PageWriter",
+   "member_accesses": 66
+  },
+  {
+   "record": "PgHdr1",
+   "member_accesses": 65
+  },
+  {
+   "record": "ExprList_item_fg",
+   "member_accesses": 64
+  },
+  {
+   "record": "RtreeCheck",
+   "member_accesses": 64
+  },
+  {
+   "record": "CollSeq",
+   "member_accesses": 61
+  },
+  {
+   "record": "VdbeFrame",
+   "member_accesses": 61
+  },
+  {
+   "record": "RtreeSearchPoint",
+   "member_accesses": 60
+  },
+  {
+   "record": "Incrblob",
+   "member_accesses": 59
+  },
+  {
+   "record": "SumCtx",
+   "member_accesses": 58
+  },
+  {
+   "record": "IncrmergeWriter",
+   "member_accesses": 58
+  },
+  {
+   "record": "PmaWriter",
+   "member_accesses": 56
+  },
+  {
+   "record": "flock",
+   "member_accesses": 55
+  },
+  {
+   "record": "Fts5DlidxLvl",
+   "member_accesses": 55
+  },
+  {
+   "record": "PrefixMerger",
+   "member_accesses": 55
+  },
+  {
+   "record": "PCacheGlobal",
+   "member_accesses": 54
+  },
+  {
+   "record": "SegmentNode",
+   "member_accesses": 54
+  },
+  {
+   "record": "IncrMerger",
+   "member_accesses": 53
+  },
+  {
+   "record": "yyParser",
+   "member_accesses": 53
+  },
+  {
+   "record": "sqlite3_module",
+   "member_accesses": 52
+  },
+  {
+   "record": "A_0af2c5267ba73b563f4d",
+   "member_accesses": 52
+  },
+  {
+   "record": "MemJournal",
+   "member_accesses": 52
+  },
+  {
+   "record": "SorterList",
+   "member_accesses": 52
+  },
+  {
+   "record": "RowSetEntry",
+   "member_accesses": 52
+  },
+  {
+   "record": "Fts3HashElem",
+   "member_accesses": 52
+  },
+  {
+   "record": "SessionHook",
+   "member_accesses": 51
+  },
+  {
+   "record": "Bitvec",
+   "member_accesses": 51
+  },
+  {
+   "record": "IndexedExpr",
+   "member_accesses": 51
+  },
+  {
+   "record": "WherePath",
+   "member_accesses": 51
+  },
+  {
+   "record": "RowSet",
+   "member_accesses": 50
+  },
+  {
+   "record": "ChangeData",
+   "member_accesses": 50
+  },
+  {
+   "record": "WhereScan",
+   "member_accesses": 50
+  },
+  {
+   "record": "SegmentWriter",
+   "member_accesses": 50
+  },
+  {
+   "record": "TabResult",
+   "member_accesses": 49
+  },
+  {
+   "record": "Fts3Hash",
+   "member_accesses": 49
+  },
+  {
+   "record": "PrefixSetupCtx",
+   "member_accesses": 48
+  },
+  {
+   "record": "BtreePayload",
+   "member_accesses": 47
+  },
+  {
+   "record": "sqlite3_index_constraint_usage",
+   "member_accesses": 47
+  },
+  {
+   "record": "Fts3PhraseToken",
+   "member_accesses": 47
+  },
+  {
+   "record": "MatchInfo",
+   "member_accesses": 47
+  },
+  {
+   "record": "Fts5Hash",
+   "member_accesses": 47
+  },
+  {
+   "record": "MergeEngine",
+   "member_accesses": 46
+  },
+  {
+   "record": "ExprList_item_u",
+   "member_accesses": 45
+  },
+  {
+   "record": "Module",
+   "member_accesses": 44
+  },
+  {
+   "record": "Fts5TokenizerModule",
+   "member_accesses": 43
+  },
+  {
+   "record": "WhereConst",
+   "member_accesses": 42
+  },
+  {
+   "record": "RtreeConstraint",
+   "member_accesses": 42
+  },
+  {
+   "record": "InitData",
+   "member_accesses": 41
+  },
+  {
+   "record": "anon_5",
+   "member_accesses": 41
+  },
+  {
+   "record": "IdList",
+   "member_accesses": 41
+  },
+  {
+   "record": "Cte",
+   "member_accesses": 41
+  },
+  {
+   "record": "GroupConcatCtx",
+   "member_accesses": 41
+  },
+  {
+   "record": "Returning",
+   "member_accesses": 40
+  },
+  {
+   "record": "anon_17",
+   "member_accesses": 40
+  },
+  {
+   "record": "SubstContext",
+   "member_accesses": 40
+  },
+  {
+   "record": "Mem0Global",
+   "member_accesses": 38
+  },
+  {
+   "record": "FpDecode",
+   "member_accesses": 38
+  },
+  {
+   "record": "PGroup",
+   "member_accesses": 38
+  },
+  {
+   "record": "Fts5DoclistIter",
+   "member_accesses": 38
+  },
+  {
+   "record": "WalHashLoc",
+   "member_accesses": 37
+  },
+  {
+   "record": "WindowCsrAndReg",
+   "member_accesses": 37
+  },
+  {
+   "record": "Fts5DlidxWriter",
+   "member_accesses": 37
+  },
+  {
+   "record": "SorterFile",
+   "member_accesses": 36
+  },
+  {
+   "record": "MatchinfoBuffer",
+   "member_accesses": 36
+  },
+  {
+   "record": "Fts5TokenizerConfig",
+   "member_accesses": 36
+  },
+  {
+   "record": "anon_3",
+   "member_accesses": 35
+  },
+  {
+   "record": "SrcItem_u3",
+   "member_accesses": 35
+  },
+  {
+   "record": "RenameToken",
+   "member_accesses": 35
+  },
+  {
+   "record": "DbFixer",
+   "member_accesses": 35
+  },
+  {
+   "record": "Fts5Global",
+   "member_accesses": 35
+  },
+  {
+   "record": "Fts5PhraseIter",
+   "member_accesses": 35
+  },
+  {
+   "record": "With",
+   "member_accesses": 34
+  },
+  {
+   "record": "Fts3SegFilter",
+   "member_accesses": 34
+  },
+  {
+   "record": "Fts3tokCursor",
+   "member_accesses": 34
+  },
+  {
+   "record": "Fts5VocabTable",
+   "member_accesses": 34
+  },
+  {
+   "record": "RenameCtx",
+   "member_accesses": 33
+  },
+  {
+   "record": "simple_tokenizer_cursor",
+   "member_accesses": 33
+  },
+  {
+   "record": "fts5yyParser",
+   "member_accesses": 33
+  },
+  {
+   "record": "Fts5InsertCtx",
+   "member_accesses": 33
+  },
+  {
+   "record": "Expr_w",
+   "member_accesses": 32
+  },
+  {
+   "record": "WhereTerm_u",
+   "member_accesses": 32
+  },
+  {
+   "record": "porter_tokenizer_cursor",
+   "member_accesses": 32
+  },
+  {
+   "record": "PendingList",
+   "member_accesses": 32
+  },
+  {
+   "record": "Fts5PoslistReader",
+   "member_accesses": 32
+  },
+  {
+   "record": "Fts5ExtensionApi",
+   "member_accesses": 32
+  },
+  {
+   "record": "SrcItem_u1",
+   "member_accesses": 31
+  },
+  {
+   "record": "WalCkptInfo",
+   "member_accesses": 31
+  },
+  {
+   "record": "IndexSample",
+   "member_accesses": 31
+  },
+  {
+   "record": "WhereOrSet",
+   "member_accesses": 31
+  },
+  {
+   "record": "sqlite3_tokenizer_module",
+   "member_accesses": 31
+  },
+  {
+   "record": "Fts5Colset",
+   "member_accesses": 31
+  },
+  {
+   "record": "Unicode61Tokenizer",
+   "member_accesses": 31
+  },
+  {
+   "record": "DbPath",
+   "member_accesses": 30
+  },
+  {
+   "record": "anon_35",
+   "member_accesses": 30
+  },
+  {
+   "record": "Fts5Token",
+   "member_accesses": 30
+  },
+  {
+   "record": "SubProgram",
+   "member_accesses": 29
+  },
+  {
+   "record": "carray_cursor",
+   "member_accesses": 29
+  },
+  {
+   "record": "TokenCtx",
+   "member_accesses": 29
+  },
+  {
+   "record": "CInstIter",
+   "member_accesses": 29
+  },
+  {
+   "record": "sqlite3_mutex_methods",
+   "member_accesses": 28
+  },
+  {
+   "record": "PagerSavepoint",
+   "member_accesses": 28
+  },
+  {
+   "record": "JsonCache",
+   "member_accesses": 28
+  },
+  {
+   "record": "TermSelect",
+   "member_accesses": 28
+  },
+  {
+   "record": "SnippetIter",
+   "member_accesses": 28
+  },
+  {
+   "record": "Fts5IntegrityCtx",
+   "member_accesses": 28
+  },
+  {
+   "record": "stat",
+   "member_accesses": 27
+  },
+  {
+   "record": "PragmaName",
+   "member_accesses": 27
+  },
+  {
+   "record": "unicode_cursor",
+   "member_accesses": 27
+  },
+  {
+   "record": "sqlite3_io_methods",
+   "member_accesses": 26
+  },
+  {
+   "record": "BtLock",
+   "member_accesses": 26
+  },
+  {
+   "record": "AggInfo_col",
+   "member_accesses": 26
+  },
+  {
+   "record": "WhereRightJoin",
+   "member_accesses": 26
+  },
+  {
+   "record": "IndexIterator",
+   "member_accesses": 26
+  },
+  {
+   "record": "WalIterator",
+   "member_accesses": 25
+  },
+  {
+   "record": "Fts5SFinder",
+   "member_accesses": 25
+  },
+  {
+   "record": "AuxData",
+   "member_accesses": 24
+  },
+  {
+   "record": "Fts3TokenAndCost",
+   "member_accesses": 24
+  },
+  {
+   "record": "Fts5CResult",
+   "member_accesses": 24
+  },
+  {
+   "record": "MemFile",
+   "member_accesses": 23
+  },
+  {
+   "record": "HiddenIndexInfo",
+   "member_accesses": 23
+  },
+  {
+   "record": "PragmaVtabCursor",
+   "member_accesses": 23
+  },
+  {
+   "record": "InLoop",
+   "member_accesses": 23
+  },
+  {
+   "record": "Fts5DlidxIter",
+   "member_accesses": 23
+  },
+  {
+   "record": "sqlite3PrngType",
+   "member_accesses": 22
+  },
+  {
+   "record": "sColMap",
+   "member_accesses": 22
+  },
+  {
+   "record": "sqlite3_pcache_methods2",
+   "member_accesses": 22
+  },
+  {
+   "record": "Bitvec_u",
+   "member_accesses": 22
+  },
+  {
+   "record": "WalWriter",
+   "member_accesses": 22
+  },
+  {
+   "record": "Parse_u1",
+   "member_accesses": 22
+  },
+  {
+   "record": "anon_32",
+   "member_accesses": 22
+  },
+  {
+   "record": "WhereOrCost",
+   "member_accesses": 22
+  },
+  {
+   "record": "CallCount",
+   "member_accesses": 22
+  },
+  {
+   "record": "TokenDoclist",
+   "member_accesses": 22
+  },
+  {
+   "record": "sqlite3_rtree_query_info",
+   "member_accesses": 22
+  },
+  {
+   "record": "sqlite3AutoExtList",
+   "member_accesses": 21
+  },
+  {
+   "record": "SubrtnSig",
+   "member_accesses": 21
+  },
+  {
+   "record": "CteUse",
+   "member_accesses": 21
+  },
+  {
+   "record": "WindowRewrite",
+   "member_accesses": 21
+  },
+  {
+   "record": "JsonPretty",
+   "member_accesses": 21
+  },
+  {
+   "record": "Fts3DeferredToken",
+   "member_accesses": 21
+  },
+  {
+   "record": "Fts5Sorter",
+   "member_accesses": 21
+  },
+  {
+   "record": "Fts5TokenDataMap",
+   "member_accesses": 21
+  },
+  {
+   "record": "PoslistCallbackCtx",
+   "member_accesses": 21
+  },
+  {
+   "record": "StatCell",
+   "member_accesses": 21
+  },
+  {
+   "record": "sqlite3_index_orderby",
+   "member_accesses": 20
+  },
+  {
+   "record": "CheckOnCtx",
+   "member_accesses": 20
+  },
+  {
+   "record": "WhereLevel_u",
+   "member_accesses": 20
+  },
+  {
+   "record": "IndexIterator_u",
+   "member_accesses": 20
+  },
+  {
+   "record": "Fts3HashWrapper",
+   "member_accesses": 20
+  },
+  {
+   "record": "ParseContext",
+   "member_accesses": 20
+  },
+  {
+   "record": "SnippetPhrase",
+   "member_accesses": 20
+  },
+  {
+   "record": "Fts5LookaheadReader",
+   "member_accesses": 20
+  },
+  {
+   "record": "sqlite3_mem_methods",
+   "member_accesses": 19
+  },
+  {
+   "record": "RtreeMatchArg",
+   "member_accesses": 19
+  },
+  {
+   "record": "carray_bind",
+   "member_accesses": 19
+  },
+  {
+   "record": "VdbeTxtBlbCache",
+   "member_accesses": 19
+  },
+  {
+   "record": "SorterRecord",
+   "member_accesses": 19
+  },
+  {
+   "record": "anon_14",
+   "member_accesses": 19
+  },
+  {
+   "record": "DbClientData",
+   "member_accesses": 18
+  },
+  {
+   "record": "FilePoint",
+   "member_accesses": 18
+  },
+  {
+   "record": "IdList_item",
+   "member_accesses": 18
+  },
+  {
+   "record": "OnOrUsing",
+   "member_accesses": 18
+  },
+  {
+   "record": "RefSrcList",
+   "member_accesses": 18
+  },
+  {
+   "record": "CoveringIndexCheck",
+   "member_accesses": 18
+  },
+  {
+   "record": "Fts5Auxdata",
+   "member_accesses": 18
+  },
+  {
+   "record": "unixShm",
+   "member_accesses": 17
+  },
+  {
+   "record": "WalSegment",
+   "member_accesses": 17
+  },
+  {
+   "record": "DistinctCtx",
+   "member_accesses": 17
+  },
+  {
+   "record": "LcsIterator",
+   "member_accesses": 17
+  },
+  {
+   "record": "Fts3auxTable",
+   "member_accesses": 17
+  },
+  {
+   "record": "BusyHandler",
+   "member_accesses": 16
+  },
+  {
+   "record": "VtabCtx",
+   "member_accesses": 16
+  },
+  {
+   "record": "MemFS",
+   "member_accesses": 16
+  },
+  {
+   "record": "PragmaVtab",
+   "member_accesses": 16
+  },
+  {
+   "record": "JsonParent",
+   "member_accesses": 16
+  },
+  {
+   "record": "ValueNewStat4Ctx",
+   "member_accesses": 16
+  },
+  {
+   "record": "AutoincInfo",
+   "member_accesses": 16
+  },
+  {
+   "record": "anon_37",
+   "member_accesses": 16
+  },
+  {
+   "record": "StrBuffer",
+   "member_accesses": 16
+  },
+  {
+   "record": "Fts5Auxiliary",
+   "member_accesses": 16
+  },
+  {
+   "record": "A_80a985bb895ab4e57ffe",
+   "member_accesses": 16
+  },
+  {
+   "record": "TokendataSetupCtx",
+   "member_accesses": 16
+  },
+  {
+   "record": "RtreeConstraint_u",
+   "member_accesses": 16
+  },
+  {
+   "record": "PrintfArguments",
+   "member_accesses": 15
+  },
+  {
+   "record": "sqlite3_u1",
+   "member_accesses": 15
+  },
+  {
+   "record": "RtreeGeomCallback",
+   "member_accesses": 15
+  },
+  {
+   "record": "anon_19",
+   "member_accesses": 15
+  },
+  {
+   "record": "anon_49",
+   "member_accesses": 15
+  },
+  {
+   "record": "NthValueCtx",
+   "member_accesses": 15
+  },
+  {
+   "record": "StatTable",
+   "member_accesses": 15
+  },
+  {
+   "record": "SessionDiffCtx",
+   "member_accesses": 14
+  },
+  {
+   "record": "TriggerPrg",
+   "member_accesses": 14
+  },
+  {
+   "record": "LastValueCtx",
+   "member_accesses": 14
+  },
+  {
+   "record": "unicode_tokenizer",
+   "member_accesses": 14
+  },
+  {
+   "record": "TermOffsetCtx",
+   "member_accesses": 14
+  },
+  {
+   "record": "Fts5VtoVTokenizer",
+   "member_accesses": 14
+  },
+  {
+   "record": "sqlite3StatType",
+   "member_accesses": 13
+  },
+  {
+   "record": "ReusableSpace",
+   "member_accesses": 13
+  },
+  {
+   "record": "FileChunk",
+   "member_accesses": 13
+  },
+  {
+   "record": "Savepoint",
+   "member_accesses": 13
+  },
+  {
+   "record": "SorterRecord_u",
+   "member_accesses": 13
+  },
+  {
+   "record": "VdbeCursor_ub",
+   "member_accesses": 13
+  },
+  {
+   "record": "Fts3Index",
+   "member_accesses": 13
+  },
+  {
+   "record": "fts5_tokenizer_v2",
+   "member_accesses": 13
+  },
+  {
+   "record": "Fts5TombstoneArray",
+   "member_accesses": 13
+  },
+  {
+   "record": "Fts5NearTrimmer",
+   "member_accesses": 13
+  },
+  {
+   "record": "PoslistOffsetsCtx",
+   "member_accesses": 13
+  },
+  {
+   "record": "SessionStat1Ctx",
+   "member_accesses": 13
+  },
+  {
+   "record": "SessionUpdate",
+   "member_accesses": 13
+  },
+  {
+   "record": "compareInfo",
+   "member_accesses": 12
+  },
+  {
+   "record": "SrcItem_u2",
+   "member_accesses": 12
+  },
+  {
+   "record": "TableLock",
+   "member_accesses": 12
+  },
+  {
+   "record": "NtileCtx",
+   "member_accesses": 12
+  },
+  {
+   "record": "sqlite3_tokenizer",
+   "member_accesses": 12
+  },
+  {
+   "record": "TermOffset",
+   "member_accesses": 12
+  },
+  {
+   "record": "TrigramTokenizer",
+   "member_accesses": 12
+  },
+  {
+   "record": "LookasideSlot",
+   "member_accesses": 11
+  },
+  {
+   "record": "et_info",
+   "member_accesses": 11
+  },
+  {
+   "record": "sqlite3_pcache_page",
+   "member_accesses": 11
+  },
+  {
+   "record": "anon_4",
+   "member_accesses": 11
+  },
+  {
+   "record": "FrameBound",
+   "member_accesses": 11
+  },
+  {
+   "record": "NameContext_uNC",
+   "member_accesses": 11
+  },
+  {
+   "record": "StatSample_u",
+   "member_accesses": 11
+  },
+  {
+   "record": "Fts5Bm25Data",
+   "member_accesses": 11
+  },
+  {
+   "record": "UnixUnusedFd",
+   "member_accesses": 10
+  },
+  {
+   "record": "sqlite3_mutex",
+   "member_accesses": 10
+  },
+  {
+   "record": "analysisInfo",
+   "member_accesses": 10
+  },
+  {
+   "record": "anon_41",
+   "member_accesses": 10
+  },
+  {
+   "record": "WhereMaskSet",
+   "member_accesses": 10
+  },
+  {
+   "record": "_fts3ht",
+   "member_accesses": 10
+  },
+  {
+   "record": "Fts3tokTable",
+   "member_accesses": 10
+  },
+  {
+   "record": "fts5_api",
+   "member_accesses": 10
+  },
+  {
+   "record": "fts5_tokenizer",
+   "member_accesses": 10
+  },
+  {
+   "record": "Fts5ExprCtx",
+   "member_accesses": 10
+  },
+  {
+   "record": "Fts5TermsetEntry",
+   "member_accesses": 10
+  },
+  {
+   "record": "FuncDestructor",
+   "member_accesses": 9
+  },
+  {
+   "record": "iovec",
+   "member_accesses": 9
+  },
+  {
+   "record": "_ht",
+   "member_accesses": 9
+  },
+  {
+   "record": "JsonEachConnection",
+   "member_accesses": 9
+  },
+  {
+   "record": "EdupBuf",
+   "member_accesses": 9
+  },
+  {
+   "record": "PorterTokenizer",
+   "member_accesses": 9
+  },
+  {
+   "record": "sqlite3_trace",
+   "member_accesses": 8
+  },
+  {
+   "record": "ValueList",
+   "member_accesses": 8
+  },
+  {
+   "record": "SQLiteThread",
+   "member_accesses": 8
+  },
+  {
+   "record": "IndexListTerm",
+   "member_accesses": 8
+  },
+  {
+   "record": "SnippetFragment",
+   "member_accesses": 8
+  },
+  {
+   "record": "Fts3auxColstats",
+   "member_accesses": 8
+  },
+  {
+   "record": "PorterContext",
+   "member_accesses": 8
+  },
+  {
+   "record": "TrigEvent",
+   "member_accesses": 7
+  },
+  {
+   "record": "Fts3Keyword",
+   "member_accesses": 7
+  },
+  {
+   "record": "VdbeOpList",
+   "member_accesses": 6
+  },
+  {
+   "record": "ParseCleanup",
+   "member_accesses": 6
+  },
+  {
+   "record": "BenignMallocHooks",
+   "member_accesses": 6
+  },
+  {
+   "record": "Sublist",
+   "member_accesses": 6
+  },
+  {
+   "record": "anon_20",
+   "member_accesses": 6
+  },
+  {
+   "record": "EncName",
+   "member_accesses": 6
+  },
+  {
+   "record": "WhereOrInfo",
+   "member_accesses": 6
+  },
+  {
+   "record": "AuthContext",
+   "member_accesses": 6
+  },
+  {
+   "record": "tm",
+   "member_accesses": 6
+  },
+  {
+   "record": "TableEntry",
+   "member_accesses": 6
+  },
+  {
+   "record": "Fts5PoslistPopulator",
+   "member_accesses": 6
+  },
+  {
+   "record": "TableEntry_0",
+   "member_accesses": 6
+  },
+  {
+   "record": "FuncDef_u",
+   "member_accesses": 5
+  },
+  {
+   "record": "unixFileId",
+   "member_accesses": 5
+  },
+  {
+   "record": "DblquoteStr",
+   "member_accesses": 5
+  },
+  {
+   "record": "anon_40",
+   "member_accesses": 5
+  },
+  {
+   "record": "NanInfName",
+   "member_accesses": 5
+  },
+  {
+   "record": "WhereAndInfo",
+   "member_accesses": 5
+  },
+  {
+   "record": "anon_48",
+   "member_accesses": 5
+  },
+  {
+   "record": "anon_52",
+   "member_accesses": 5
+  },
+  {
+   "record": "LoadDoclistCtx",
+   "member_accesses": 5
+  },
+  {
+   "record": "anon_38",
+   "member_accesses": 4
+  },
+  {
+   "record": "sqlite3_rebaser",
+   "member_accesses": 4
+  },
+  {
+   "record": "RCStr",
+   "member_accesses": 4
+  },
+  {
+   "record": "UnpackedRecord_u",
+   "member_accesses": 4
+  },
+  {
+   "record": "FuncDefHash",
+   "member_accesses": 4
+  },
+  {
+   "record": "WindowUpdate",
+   "member_accesses": 4
+  },
+  {
+   "record": "RowLoadInfo",
+   "member_accesses": 4
+  },
+  {
+   "record": "WhereMemBlock",
+   "member_accesses": 4
+  },
+  {
+   "record": "IdxCover",
+   "member_accesses": 4
+  },
+  {
+   "record": "sqlite3_tokenizer_cursor",
+   "member_accesses": 4
+  },
+  {
+   "record": "simple_tokenizer",
+   "member_accesses": 4
+  },
+  {
+   "record": "Builtin",
+   "member_accesses": 4
+  },
+  {
+   "record": "Fts5Termset",
+   "member_accesses": 4
+  },
+  {
+   "record": "RowSetChunk",
+   "member_accesses": 3
+  },
+  {
+   "record": "PgFreeslot",
+   "member_accesses": 3
+  },
+  {
+   "record": "anon_45",
+   "member_accesses": 3
+  },
+  {
+   "record": "OpenMode",
+   "member_accesses": 3
+  },
+  {
+   "record": "CountCtx",
+   "member_accesses": 3
+  },
+  {
+   "record": "Fts4Option",
+   "member_accesses": 3
+  },
+  {
+   "record": "Fts5Enum",
+   "member_accesses": 3
+  },
+  {
+   "record": "Fts5PoslistWriter",
+   "member_accesses": 3
+  },
+  {
+   "record": "AsciiTokenizer",
+   "member_accesses": 3
+  },
+  {
+   "record": "anon_39",
+   "member_accesses": 2
+  },
+  {
+   "record": "timespec",
+   "member_accesses": 2
+  },
+  {
+   "record": "timeval",
+   "member_accesses": 2
+  },
+  {
+   "record": "anon_43",
+   "member_accesses": 2
+  },
+  {
+   "record": "anon_50",
+   "member_accesses": 2
+  },
+  {
+   "record": "Overloaded",
+   "member_accesses": 2
+  },
+  {
+   "record": "BuiltinTokenizer",
+   "member_accesses": 2
+  },
+  {
+   "record": "anon_53",
+   "member_accesses": 2
+  },
+  {
+   "record": "staticMutex",
+   "member_accesses": 1
+  },
+  {
+   "record": "anon_42",
+   "member_accesses": 1
+  },
+  {
+   "record": "anon_44",
+   "member_accesses": 1
+  },
+  {
+   "record": "anon_46",
+   "member_accesses": 1
+  },
+  {
+   "record": "porter_tokenizer",
+   "member_accesses": 1
+  }
+ ]
+}

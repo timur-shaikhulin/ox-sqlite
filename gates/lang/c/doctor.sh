@@ -18,7 +18,7 @@ rev=$("$CLANG_C" --version 2>/dev/null | grep -o '[0-9a-f]\{40\}' | head -1)
 [ -n "$rev" ] && llvm_base "$rev" > /dev/null || { echo "toolchain: clang ($CLANG_C) is built from '$rev', not from $LLVM_COMMIT or the branch on it"; bad=1; }
 llvm_head=$(git -C "$LLVM_SRC" rev-parse HEAD 2>/dev/null || true)
 if [ -n "$rev" ] && [ -n "$llvm_head" ] && [ "$rev" != "$llvm_head" ]; then
-  echo "toolchain: clang ($CLANG_C) is built from '$rev', behind $LLVM_SRC HEAD '$llvm_head' (ninja -C $LLVM_BUILD clang cir-rust libclang)"; bad=1
+  echo "toolchain: clang ($CLANG_C) is built from '$rev', behind $LLVM_SRC HEAD '$llvm_head' (ninja -C $LLVM_BUILD clang cir-rust ir-rust libclang)"; bad=1
 fi
 [ -x "$CIR_RUST" ] || { echo "toolchain: no cir-rust ($CIR_RUST)"; bad=1; }
 # The build has this repository's rules compiled in (the libraries' and the
@@ -29,13 +29,13 @@ newer_than() {   # binary, dirs...
   local bin; bin=$(readlink -f "$1" 2>/dev/null || printf '%s' "$1"); shift
   [ -e "$bin" ] || return 0
   local n; n=$(find "$@" -type f -newer "$bin" 2>/dev/null | sort | head -3)
-  [ -z "$n" ] || { echo "toolchain: $bin is older than its sources (ninja -C $LLVM_BUILD clang cir-rust libclang):"; echo "$n"; bad=1; }
+  [ -z "$n" ] || { echo "toolchain: $bin is older than its sources (ninja -C $LLVM_BUILD clang cir-rust ir-rust libclang):"; echo "$n"; bad=1; }
 }
 if [ -x "$CIR_RUST" ]; then
   newer=$(
     { find "$LLVM_SRC/clang/lib/CIR" "$LLVM_SRC/clang/include/clang/CIR" "$LLVM_SRC/clang/tools/cir-rust" \
            -type f -newer "$CIR_RUST"; find "$here/libs" "$here/lang/c/rules" -name '*.rules.cpp' -newer "$CIR_RUST"; } 2>/dev/null | sort | head -3)
-  [ -z "$newer" ] || { echo "toolchain: $CIR_RUST is older than its sources (ninja -C $LLVM_BUILD clang cir-rust libclang):"; echo "$newer"; bad=1; }
+  [ -z "$newer" ] || { echo "toolchain: $CIR_RUST is older than its sources (ninja -C $LLVM_BUILD clang cir-rust ir-rust libclang):"; echo "$newer"; bad=1; }
 fi
 [ -x "$CLANG_C" ] && newer_than "$CLANG_C" "$LLVM_SRC/clang/lib/CIR" "$LLVM_SRC/clang/include/clang/CIR"
 [ -e "$LIBCLANG_PATH/libclang.so" ] && newer_than "$LIBCLANG_PATH/libclang.so" "$LLVM_SRC/clang/tools/libclang" "$LLVM_SRC/clang/include/clang-c"

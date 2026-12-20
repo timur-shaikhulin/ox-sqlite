@@ -2,7 +2,7 @@
 # generated code or the binaries is fixed here or in toolchain.lock.
 OXLIFT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$OXLIFT/toolchain.lock"
-# Where the languages' toolchains and the libraries' sources live
+# Where the translator's toolchain and the libraries' sources live
 # (core/bootstrap.sh, core/fetch.sh): $WORK/<language toolchain>, $WORK/<library>.
 WORK=${OXLIFT_WORK:-$(dirname "$OXLIFT")}
 export OXLIFT WORK
@@ -15,6 +15,11 @@ LIB_DIR=$OXLIFT/libs/$OXLIFT_LIB
 [ -f "$LIB_DIR/lib.sh" ] || { echo "env.sh: no library $OXLIFT_LIB (libs/*/lib.sh)" >&2; return 2 2>/dev/null || exit 2; }
 . "$LIB_DIR/lib.sh"
 export OXLIFT_LIB LIB_DIR
+# which records' views take their whole size (P-BYTES): the library names
+# those never allocated short (LIB_FULL_RECORDS: the translator's
+# --full-records) or those that may be (LIB_SHORT_RECORDS: --short-records,
+# every other record full)
+export OXLIFT_FULL_RECORDS="${LIB_FULL_RECORDS:-}" OXLIFT_SHORT_RECORDS="${LIB_SHORT_RECORDS-unset}"
 # The library's language (lang/LANG: its toolchain's settings, and
 # LANG_TRANSLATOR, LANG_RUNTIME and LANG_TOOLS for the shared tools: the
 # translator, the runtime its translations use, the tools whose builds

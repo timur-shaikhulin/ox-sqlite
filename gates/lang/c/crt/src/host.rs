@@ -8,7 +8,7 @@
 
 #![allow(unsafe_code)]
 
-use super::{Core, Kind, Ptr};
+use super::{Core, Kind, Memory, Ptr, M};
 use nix::libc;
 use std::ffi::CString;
 
@@ -28,7 +28,8 @@ unsafe fn bytes_of<T>(v: &T) -> Vec<u8> {
     unsafe { std::slice::from_raw_parts(v as *const T as *const u8, std::mem::size_of::<T>()) }.to_vec()
 }
 
-fn path(m: &mut Core, p: Ptr) -> Vec<u8> {
+fn path(mem: &mut [u8], m: &mut Core, p: Ptr) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     m.cstr(p).to_vec()
 }
 
@@ -38,7 +39,8 @@ fn os_path(b: &[u8]) -> &std::path::Path {
 }
 
 /// An `io::Result<()>` as C's 0 / -1 with errno.
-fn ret_io(m: &mut Core, r: std::io::Result<()>) -> i32 {
+fn ret_io(mem: &mut [u8], m: &mut Core, r: std::io::Result<()>) -> i32 {
+    let m = &mut M { mem, core: m };
     match r {
         Ok(()) => 0,
         Err(e) => {
@@ -50,25 +52,29 @@ fn ret_io(m: &mut Core, r: std::io::Result<()>) -> i32 {
 
 // ---- the working directory and paths (std's)
 
-pub fn chdir(m: &mut Core, p: Ptr) -> i32 {
-    let b = path(m, p);
+pub fn chdir(mem: &mut [u8], m: &mut Core, p: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = path(m.mem, m.core, p);
     let r = std::env::set_current_dir(os_path(&b));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
-pub fn chmod(m: &mut Core, p: Ptr, mode: u32) -> i32 {
+pub fn chmod(mem: &mut [u8], m: &mut Core, p: Ptr, mode: u32) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::fs::PermissionsExt;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     let r = std::fs::set_permissions(os_path(&b), std::fs::Permissions::from_mode(mode));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
-pub fn symlink(m: &mut Core, a: Ptr, b: Ptr) -> i32 {
-    let (x, y) = (path(m, a), path(m, b));
+pub fn symlink(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let (x, y) = (path(m.mem, m.core, a), path(m.mem, m.core, b));
     let r = std::os::unix::fs::symlink(os_path(&x), os_path(&y));
-    ret_io(m, r)
+    ret_io(m.mem, m.core, r)
 }
-pub fn realpath(m: &mut Core, p: Ptr, out: Ptr) -> Ptr {
+pub fn realpath(mem: &mut [u8], m: &mut Core, p: Ptr, out: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStringExt;
-    let b = path(m, p);
+    let b = path(m.mem, m.core, p);
     match std::fs::canonicalize(os_path(&b)) {
         Ok(v) => {
             let mut v = v.into_os_string().into_vec();
@@ -89,10 +95,11 @@ pub fn realpath(m: &mut Core, p: Ptr, out: Ptr) -> Ptr {
 
 // ---- the user and the terminal
 
-pub fn getuid(_m: &mut Core) -> u32 {
+pub fn getuid(_mem: &mut [u8], _m: &mut Core) -> u32 {
     nix::unistd::getuid().as_raw()
 }
-pub fn isatty(m: &mut Core, fd: i32) -> i32 {
+pub fn isatty(mem: &mut [u8], m: &mut Core, fd: i32) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::io::IsTerminal;
     let t = match fd {
         0 => std::io::stdin().is_terminal(),
@@ -105,7 +112,8 @@ pub fn isatty(m: &mut Core, fd: i32) -> i32 {
     }
     t as i32
 }
-pub fn gethostname(m: &mut Core, buf: Ptr, n: u64) -> i32 {
+pub fn gethostname(mem: &mut [u8], m: &mut Core, buf: Ptr, n: u64) -> i32 {
+    let m = &mut M { mem, core: m };
     match nix::unistd::gethostname() {
         Ok(h) => {
             use std::os::unix::ffi::OsStrExt;
@@ -122,7 +130,8 @@ pub fn gethostname(m: &mut Core, buf: Ptr, n: u64) -> i32 {
     }
 }
 /// ioctl: the terminal's size (TIOCGWINSZ) only.
-pub fn ioctl(m: &mut Core, fd: i32, req: u64, va: Ptr) -> i32 {
+pub fn ioctl(mem: &mut [u8], m: &mut Core, fd: i32, req: u64, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if req == libc::TIOCGWINSZ as u64 {
         let p: Ptr = m.ld(va);
         // SAFETY: `libc::winsize` is plain data; zeroed is a valid value.
@@ -142,7 +151,8 @@ pub fn ioctl(m: &mut Core, fd: i32, req: u64, va: Ptr) -> i32 {
     -1
 }
 /// getpwuid: a struct passwd (48 bytes) with name, dir and shell.
-pub fn getpwuid(m: &mut Core, u: u32) -> Ptr {
+pub fn getpwuid(mem: &mut [u8], m: &mut Core, u: u32) -> Ptr {
+    let m = &mut M { mem, core: m };
     let Ok(Some(user)) = nix::unistd::User::from_uid(nix::unistd::Uid::from_raw(u)) else { return Ptr::NULL };
     use std::os::unix::ffi::OsStrExt;
     let (name, dir, shell) =
@@ -171,7 +181,8 @@ pub fn getpwuid(m: &mut Core, u: u32) -> Ptr {
 
 // ---- the process's resources
 
-pub fn getrusage(m: &mut Core, who: i32, ru: Ptr) -> i32 {
+pub fn getrusage(mem: &mut [u8], m: &mut Core, who: i32, ru: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     // SAFETY: `libc::rusage` is plain data; zeroed is a valid value.
     let mut r: libc::rusage = unsafe { std::mem::zeroed() };
     // SAFETY: `r` is writable storage for one `rusage`.
@@ -186,7 +197,8 @@ pub fn getrusage(m: &mut Core, who: i32, ru: Ptr) -> i32 {
     0
 }
 /// getrlimit: write `{ rlim_cur: u64, rlim_max: u64 }` into `rlim`.
-pub fn getrlimit(m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
+pub fn getrlimit(mem: &mut [u8], m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if rlim.is_null() {
         m.set_errno(libc::EFAULT);
         return -1;
@@ -203,7 +215,8 @@ pub fn getrlimit(m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
     0
 }
 /// setrlimit: apply `{ rlim_cur: u64, rlim_max: u64 }` from `rlim`.
-pub fn setrlimit(m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
+pub fn setrlimit(mem: &mut [u8], m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if rlim.is_null() {
         m.set_errno(libc::EFAULT);
         return -1;
@@ -220,7 +233,8 @@ pub fn setrlimit(m: &mut Core, resource: i32, rlim: Ptr) -> i32 {
 
 // ---- strftime (glibc's, on the program's struct tm)
 
-pub fn strftime(m: &mut Core, s: Ptr, max: u64, fmt: Ptr, tm: Ptr) -> u64 {
+pub fn strftime(mem: &mut [u8], m: &mut Core, s: Ptr, max: u64, fmt: Ptr, tm: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
     let mut f = [0i32; 9];
     for (i, v) in f.iter_mut().enumerate() {
         *v = m.ld(tm.add(4 * i as i64));
@@ -258,8 +272,9 @@ mod tests {
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 std::thread::spawn(move || {
-                    let mut m = Core::new(&[]);
-                    let pw = getpwuid(&mut m, uid);
+                    let (mut mem_, mut core_) = Core::new(&[], 0);
+                    let m = &mut M { mem: &mut mem_, core: &mut core_ };
+                    let pw = getpwuid(m.mem, m.core, uid);
                     if !pw.is_null() {
                         assert_eq!(m.ld::<u32>(pw.add(16)), uid);
                     }
@@ -273,17 +288,18 @@ mod tests {
 
     #[test]
     fn getrlimit_reads_nofile_and_rejects_null() {
-        let mut m = Core::new(&[]);
-        assert_eq!(getrlimit(&mut m, libc::RLIMIT_NOFILE as i32, Ptr::NULL), -1);
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        assert_eq!(getrlimit(m.mem, m.core, libc::RLIMIT_NOFILE as i32, Ptr::NULL), -1);
         assert_eq!(m.ld::<i32>(m.errno()), libc::EFAULT);
-        assert_eq!(setrlimit(&mut m, libc::RLIMIT_NOFILE as i32, Ptr::NULL), -1);
+        assert_eq!(setrlimit(m.mem, m.core, libc::RLIMIT_NOFILE as i32, Ptr::NULL), -1);
         assert_eq!(m.ld::<i32>(m.errno()), libc::EFAULT);
         let p = m.malloc(16);
-        assert_eq!(getrlimit(&mut m, libc::RLIMIT_NOFILE as i32, p), 0);
+        assert_eq!(getrlimit(m.mem, m.core, libc::RLIMIT_NOFILE as i32, p), 0);
         let cur: u64 = m.ld(p);
         let max: u64 = m.ld(p.add(8));
         assert!(cur > 0 && cur <= max);
-        assert_eq!(setrlimit(&mut m, libc::RLIMIT_NOFILE as i32, p), 0);
+        assert_eq!(setrlimit(m.mem, m.core, libc::RLIMIT_NOFILE as i32, p), 0);
         m.free(p);
     }
 }

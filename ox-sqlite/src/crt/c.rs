@@ -5,7 +5,7 @@
 //! (stdout buffering, printf formats, strtol's edge cases).
 
 pub use super::posix::*;
-use super::{Kind, Core, Ptr};
+use super::{Core, Kind, Memory, Ptr, M};
 use std::io::{IsTerminal, Read, Seek, SeekFrom, Write};
 
 // ---- streams
@@ -50,7 +50,8 @@ fn blksize_of(fd: u32) -> usize {
     std::fs::metadata(format!("/proc/self/fd/{fd}")).map(|m| m.blksize() as usize).unwrap_or(4096).max(1)
 }
 
-pub(super) fn init(m: &mut Core) {
+pub(super) fn init(mem: &mut [u8], m: &mut Core) {
+    let m = &mut M { mem, core: m };
     let out_tty = std::io::stdout().is_terminal();
     for (i, h) in [Handle::Stdin, Handle::Stdout, Handle::Stderr].into_iter().enumerate() {
         let (mode, cap) = match i {
@@ -59,7 +60,7 @@ pub(super) fn init(m: &mut Core) {
             2 => (0, 0),
             _ => (2, 4096),
         };
-        add_stream(m, Stream { handle: h, buf: Vec::new(), mode, cap, unread: Vec::new(), eof: false, err: false });
+        add_stream(m.mem, m.core, Stream { handle: h, buf: Vec::new(), mode, cap, unread: Vec::new(), eof: false, err: false });
     }
     for i in 0..3 {
         let v = m.block(8, Kind::Global);
@@ -70,7 +71,8 @@ pub(super) fn init(m: &mut Core) {
     m.files.fds = vec![None, None, None];
 }
 
-fn add_stream(m: &mut Core, s: Stream) -> Ptr {
+fn add_stream(mem: &mut [u8], m: &mut Core, s: Stream) -> Ptr {
+    let m = &mut M { mem, core: m };
     let i = match m.files.free_streams.pop() {
         Some(idx) => {
             m.files.streams[idx] = s;
@@ -99,7 +101,8 @@ pub fn var(m: &Core, name: &str) -> Ptr {
     }
 }
 
-fn stream_index(m: &mut Core, f: Ptr) -> usize {
+fn stream_index(mem: &mut [u8], m: &mut Core, f: Ptr) -> usize {
+    let m = &mut M { mem, core: m };
     if f.is_null() {
         panic!("stdio call with a null FILE*");
     }
@@ -139,8 +142,9 @@ fn flush_stream(s: &mut Stream) -> bool {
 }
 
 /// Writes bytes to a stream as glibc would (its buffering mode).
-pub fn stream_write(m: &mut Core, f: Ptr, b: &[u8]) -> bool {
-    let i = stream_index(m, f);
+pub fn stream_write(mem: &mut [u8], m: &mut Core, f: Ptr, b: &[u8]) -> bool {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     // reading stdin first flushes stdout's line buffer in glibc: not modelled
     let s = &mut m.files.streams[i];
     match s.mode {
@@ -190,7 +194,8 @@ pub fn stream_write(m: &mut Core, f: Ptr, b: &[u8]) -> bool {
     }
 }
 
-pub fn fflush(m: &mut Core, f: Ptr) -> i32 {
+pub fn fflush(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if f.is_null() {
         let mut ok = true;
         for s in &mut m.files.streams {
@@ -198,45 +203,52 @@ pub fn fflush(m: &mut Core, f: Ptr) -> i32 {
         }
         return if ok { 0 } else { -1 };
     }
-    let i = stream_index(m, f);
+    let i = stream_index(m.mem, m.core, f);
     if flush_stream(&mut m.files.streams[i]) { 0 } else { -1 }
 }
 
-pub fn fputs(m: &mut Core, s: Ptr, f: Ptr) -> i32 {
+pub fn fputs(mem: &mut [u8], m: &mut Core, s: Ptr, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let b = m.cstr(s).to_vec();
-    if stream_write(m, f, &b) { 1 } else { -1 }
+    if stream_write(m.mem, m.core, f, &b) { 1 } else { -1 }
 }
 
-pub fn puts(m: &mut Core, s: Ptr) -> i32 {
+pub fn puts(mem: &mut [u8], m: &mut Core, s: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let mut b = m.cstr(s).to_vec();
     b.push(b'\n');
     let out = m.files.ptrs[1];
-    if stream_write(m, out, &b) { 1 } else { -1 }
+    if stream_write(m.mem, m.core, out, &b) { 1 } else { -1 }
 }
 
-pub fn fputc(m: &mut Core, c: i32, f: Ptr) -> i32 {
-    if stream_write(m, f, &[c as u8]) { c & 0xff } else { -1 }
+pub fn fputc(mem: &mut [u8], m: &mut Core, c: i32, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    if stream_write(m.mem, m.core, f, &[c as u8]) { c & 0xff } else { -1 }
 }
 
-pub fn putc(m: &mut Core, c: i32, f: Ptr) -> i32 {
-    fputc(m, c, f)
+pub fn putc(mem: &mut [u8], m: &mut Core, c: i32, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    fputc(m.mem, m.core, c, f)
 }
 
-pub fn putchar(m: &mut Core, c: i32) -> i32 {
+pub fn putchar(mem: &mut [u8], m: &mut Core, c: i32) -> i32 {
+    let m = &mut M { mem, core: m };
     let out = m.files.ptrs[1];
-    fputc(m, c, out)
+    fputc(m.mem, m.core, c, out)
 }
 
-pub fn fwrite(m: &mut Core, p: Ptr, size: u64, n: u64, f: Ptr) -> u64 {
+pub fn fwrite(mem: &mut [u8], m: &mut Core, p: Ptr, size: u64, n: u64, f: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
     let t = size * n;
     if t == 0 {
         return 0;
     }
     let b = m.bytes(p, t as usize).to_vec();
-    if stream_write(m, f, &b) { n } else { 0 }
+    if stream_write(m.mem, m.core, f, &b) { n } else { 0 }
 }
 
-fn read_some(m: &mut Core, i: usize, want: usize) -> Vec<u8> {
+fn read_some(mem: &mut [u8], m: &mut Core, i: usize, want: usize) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     let s = &mut m.files.streams[i];
     let mut out = Vec::new();
     while !s.unread.is_empty() && out.len() < want {
@@ -263,41 +275,46 @@ fn read_some(m: &mut Core, i: usize, want: usize) -> Vec<u8> {
     out
 }
 
-pub fn fgetc(m: &mut Core, f: Ptr) -> i32 {
-    let i = stream_index(m, f);
-    match read_some(m, i, 1).first() {
+pub fn fgetc(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
+    match read_some(m.mem, m.core, i, 1).first() {
         Some(&c) => c as i32,
         None => -1,
     }
 }
 
-pub fn getc(m: &mut Core, f: Ptr) -> i32 {
-    fgetc(m, f)
+pub fn getc(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    fgetc(m.mem, m.core, f)
 }
 
-pub fn getchar(m: &mut Core) -> i32 {
+pub fn getchar(mem: &mut [u8], m: &mut Core) -> i32 {
+    let m = &mut M { mem, core: m };
     let i = m.files.ptrs[0];
-    fgetc(m, i)
+    fgetc(m.mem, m.core, i)
 }
 
-pub fn ungetc(m: &mut Core, c: i32, f: Ptr) -> i32 {
+pub fn ungetc(mem: &mut [u8], m: &mut Core, c: i32, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     if c < 0 {
         return -1;
     }
-    let i = stream_index(m, f);
+    let i = stream_index(m.mem, m.core, f);
     m.files.streams[i].unread.push(c as u8);
     m.files.streams[i].eof = false;
     c
 }
 
-pub fn fgets(m: &mut Core, s: Ptr, n: i32, f: Ptr) -> Ptr {
+pub fn fgets(mem: &mut [u8], m: &mut Core, s: Ptr, n: i32, f: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     if n <= 0 {
         return Ptr::NULL;
     }
-    let i = stream_index(m, f);
+    let i = stream_index(m.mem, m.core, f);
     let mut line = Vec::new();
     while line.len() + 1 < n as usize {
-        match read_some(m, i, 1).first() {
+        match read_some(m.mem, m.core, i, 1).first() {
             Some(&c) => {
                 line.push(c);
                 if c == b'\n' {
@@ -315,15 +332,16 @@ pub fn fgets(m: &mut Core, s: Ptr, n: i32, f: Ptr) -> Ptr {
     s
 }
 
-pub fn fread(m: &mut Core, p: Ptr, size: u64, n: u64, f: Ptr) -> u64 {
+pub fn fread(mem: &mut [u8], m: &mut Core, p: Ptr, size: u64, n: u64, f: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
     let t = (size * n) as usize;
     if t == 0 {
         return 0;
     }
-    let i = stream_index(m, f);
+    let i = stream_index(m.mem, m.core, f);
     let mut got = Vec::new();
     while got.len() < t {
-        let b = read_some(m, i, t - got.len());
+        let b = read_some(m.mem, m.core, i, t - got.len());
         if b.is_empty() {
             break;
         }
@@ -333,23 +351,27 @@ pub fn fread(m: &mut Core, p: Ptr, size: u64, n: u64, f: Ptr) -> u64 {
     (got.len() as u64) / size
 }
 
-pub fn feof(m: &mut Core, f: Ptr) -> i32 {
-    let i = stream_index(m, f);
+pub fn feof(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     m.files.streams[i].eof as i32
 }
 
-pub fn ferror(m: &mut Core, f: Ptr) -> i32 {
-    let i = stream_index(m, f);
+pub fn ferror(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     m.files.streams[i].err as i32
 }
 
-pub fn clearerr(m: &mut Core, f: Ptr) {
-    let i = stream_index(m, f);
+pub fn clearerr(mem: &mut [u8], m: &mut Core, f: Ptr) {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     m.files.streams[i].eof = false;
     m.files.streams[i].err = false;
 }
 
-pub fn fopen(m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
+pub fn fopen(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     let raw_path = m.cstr(path).to_vec();
     let p = std::ffi::OsStr::from_bytes(&raw_path);
@@ -368,7 +390,7 @@ pub fn fopen(m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
     match o.open(p) {
         Ok(f) => {
             let cap = blksize_of(0).max(4096);
-            add_stream(m, Stream { handle: Handle::File(f), buf: Vec::new(), mode: 2, cap, unread: Vec::new(), eof: false, err: false })
+            add_stream(m.mem, m.core, Stream { handle: Handle::File(f), buf: Vec::new(), mode: 2, cap, unread: Vec::new(), eof: false, err: false })
         }
         Err(e) => {
             m.set_errno(e.raw_os_error().unwrap_or(5));
@@ -377,14 +399,16 @@ pub fn fopen(m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
     }
 }
 
-pub fn fopen64(m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
-    fopen(m, path, mode)
+pub fn fopen64(mem: &mut [u8], m: &mut Core, path: Ptr, mode: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
+    fopen(m.mem, m.core, path, mode)
 }
 
-pub fn popen(m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
+pub fn popen(mem: &mut [u8], m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     use std::process::{Command, Stdio};
-    flush_all(m);
+    flush_all(m.mem, m.core);
     let raw_cmd = m.cstr(cmd).to_vec();
     let c = std::ffi::OsStr::from_bytes(&raw_cmd);
     let w = m.cstr(mode).first() == Some(&b'w');
@@ -394,7 +418,7 @@ pub fn popen(m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
     match k.spawn() {
         Ok(child) => {
             let h = if w { Handle::PipeOut(child) } else { Handle::PipeIn(child) };
-            add_stream(m, Stream { handle: h, buf: Vec::new(), mode: 2, cap: 4096, unread: Vec::new(), eof: false, err: false })
+            add_stream(m.mem, m.core, Stream { handle: h, buf: Vec::new(), mode: 2, cap: 4096, unread: Vec::new(), eof: false, err: false })
         }
         Err(e) => {
             m.set_errno(e.raw_os_error().unwrap_or(12));
@@ -403,9 +427,10 @@ pub fn popen(m: &mut Core, cmd: Ptr, mode: Ptr) -> Ptr {
     }
 }
 
-pub fn pclose(m: &mut Core, f: Ptr) -> i32 {
+pub fn pclose(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     use std::os::unix::process::ExitStatusExt;
-    let i = stream_index(m, f);
+    let i = stream_index(m.mem, m.core, f);
     flush_stream(&mut m.files.streams[i]);
     let h = std::mem::replace(&mut m.files.streams[i].handle, Handle::Closed);
     if i >= 3 {
@@ -413,7 +438,7 @@ pub fn pclose(m: &mut Core, f: Ptr) -> i32 {
         m.files.streams[i].unread = Vec::new();
         m.files.ptrs[i] = Ptr::NULL;
         m.files.free_streams.push(i);
-        m.release(f.block());
+        m.release(f);
     }
     match h {
         Handle::PipeIn(mut c) | Handle::PipeOut(mut c) => {
@@ -424,8 +449,9 @@ pub fn pclose(m: &mut Core, f: Ptr) -> i32 {
     }
 }
 
-pub fn fclose(m: &mut Core, f: Ptr) -> i32 {
-    let i = stream_index(m, f);
+pub fn fclose(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     let ok = flush_stream(&mut m.files.streams[i]);
     m.files.streams[i].handle = Handle::Closed;
     if i >= 3 {
@@ -433,13 +459,14 @@ pub fn fclose(m: &mut Core, f: Ptr) -> i32 {
         m.files.streams[i].unread = Vec::new();
         m.files.ptrs[i] = Ptr::NULL;
         m.files.free_streams.push(i);
-        m.release(f.block());
+        m.release(f);
     }
     if ok { 0 } else { -1 }
 }
 
-pub fn fseek(m: &mut Core, f: Ptr, off: i64, whence: i32) -> i32 {
-    let i = stream_index(m, f);
+pub fn fseek(mem: &mut [u8], m: &mut Core, f: Ptr, off: i64, whence: i32) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     let s = &mut m.files.streams[i];
     flush_stream(s);
     s.unread.clear();
@@ -461,8 +488,9 @@ pub fn fseek(m: &mut Core, f: Ptr, off: i64, whence: i32) -> i32 {
     }
 }
 
-pub fn ftell(m: &mut Core, f: Ptr) -> i64 {
-    let i = stream_index(m, f);
+pub fn ftell(mem: &mut [u8], m: &mut Core, f: Ptr) -> i64 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     let s = &mut m.files.streams[i];
     let pending = s.buf.len() as i64 - s.unread.len() as i64;
     match &mut s.handle {
@@ -471,14 +499,16 @@ pub fn ftell(m: &mut Core, f: Ptr) -> i64 {
     }
 }
 
-pub fn rewind(m: &mut Core, f: Ptr) {
-    fseek(m, f, 0, 0);
-    let i = stream_index(m, f);
+pub fn rewind(mem: &mut [u8], m: &mut Core, f: Ptr) {
+    let m = &mut M { mem, core: m };
+    fseek(m.mem, m.core, f, 0, 0);
+    let i = stream_index(m.mem, m.core, f);
     m.files.streams[i].err = false;
 }
 
-pub fn setvbuf(m: &mut Core, f: Ptr, _buf: Ptr, mode: i32, size: u64) -> i32 {
-    let i = stream_index(m, f);
+pub fn setvbuf(mem: &mut [u8], m: &mut Core, f: Ptr, _buf: Ptr, mode: i32, size: u64) -> i32 {
+    let m = &mut M { mem, core: m };
+    let i = stream_index(m.mem, m.core, f);
     let s = &mut m.files.streams[i];
     flush_stream(s);
     s.mode = match mode {
@@ -493,13 +523,14 @@ pub fn setvbuf(m: &mut Core, f: Ptr, _buf: Ptr, mode: i32, size: u64) -> i32 {
 }
 
 /// Flushes every stream (exit and returning from main do this).
-pub fn flush_all(m: &mut Core) {
-    fflush(m, Ptr::NULL);
+pub fn flush_all(mem: &mut [u8], m: &mut Core) {
+    let m = &mut M { mem, core: m };
+    fflush(m.mem, m.core, Ptr::NULL);
 }
 
-pub fn exit(m: &mut super::Mem, code: i32) -> ! {
-    super::posix::run_atexit(m);
-    flush_all(m);
+pub fn exit(mem: &mut [u8], m: &mut super::Mem, code: i32) -> ! {
+    super::posix::run_atexit(mem, m);
+    flush_all(mem, &mut m.core);
     m.write_local_counts();
     if std::env::var_os("CRT_STATS").is_some() {
         eprintln!("{}", m.stats());
@@ -507,16 +538,18 @@ pub fn exit(m: &mut super::Mem, code: i32) -> ! {
     std::process::exit(code)
 }
 
-pub fn abort(m: &mut Core) -> ! {
+pub fn abort(mem: &mut [u8], m: &mut Core) -> ! {
+    let m = &mut M { mem, core: m };
     let _ = m;
     std::process::abort()
 }
 
-pub fn __assert_fail(m: &mut Core, expr: Ptr, file: Ptr, line: u32, func: Ptr) -> ! {
+pub fn __assert_fail(mem: &mut [u8], m: &mut Core, expr: Ptr, file: Ptr, line: u32, func: Ptr) -> ! {
+    let m = &mut M { mem, core: m };
     let e = String::from_utf8_lossy(m.cstr(expr)).into_owned();
     let f = String::from_utf8_lossy(m.cstr(file)).into_owned();
     let fun = String::from_utf8_lossy(m.cstr(func)).into_owned();
-    flush_all(m);
+    flush_all(m.mem, m.core);
     let prog = std::env::args().next().unwrap_or_default();
     eprintln!("{prog}: {f}:{line}: {fun}: Assertion `{e}' failed.");
     std::process::abort()
@@ -524,34 +557,54 @@ pub fn __assert_fail(m: &mut Core, expr: Ptr, file: Ptr, line: u32, func: Ptr) -
 
 // ---- memory and strings
 
-pub fn malloc(m: &mut Core, n: u64) -> Ptr {
+pub fn malloc(mem: &mut [u8], m: &mut Core, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.malloc(n)
 }
-pub fn calloc(m: &mut Core, n: u64, s: u64) -> Ptr {
+pub fn calloc(mem: &mut [u8], m: &mut Core, n: u64, s: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.calloc(n, s)
 }
-pub fn realloc(m: &mut Core, p: Ptr, n: u64) -> Ptr {
+pub fn realloc(mem: &mut [u8], m: &mut Core, p: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.realloc(p, n)
 }
-pub fn free(m: &mut Core, p: Ptr) {
+pub fn free(mem: &mut [u8], m: &mut Core, p: Ptr) {
+    let m = &mut M { mem, core: m };
     m.free(p)
 }
-pub fn memcpy(m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+pub fn memcpy(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.memcpy(d, s, n)
 }
-pub fn memmove(m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+pub fn memmove(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.memcpy(d, s, n)
 }
-pub fn memset(m: &mut Core, d: Ptr, c: i32, n: u64) -> Ptr {
+pub fn memset(mem: &mut [u8], m: &mut Core, d: Ptr, c: i32, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.memset(d, c, n)
 }
 
-pub fn memcmp(m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+pub fn memcmp(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+    let m = &mut M { mem, core: m };
     if n == 0 {
         return 0;
     }
     let (x, y) = (m.bytes(a, n as usize), m.bytes(b, n as usize));
-    for (p, q) in x.iter().zip(y) {
+    // eight bytes at a time; the first that differ are found in the two
+    // words' difference, and give what one byte at a time gives
+    let mut i = 0;
+    while i + 8 <= x.len() {
+        let p = u64::from_le_bytes(x[i..i + 8].try_into().unwrap());
+        let q = u64::from_le_bytes(y[i..i + 8].try_into().unwrap());
+        if p != q {
+            let k = (p ^ q).trailing_zeros() & !7;
+            return (p >> k) as u8 as i32 - (q >> k) as u8 as i32;
+        }
+        i += 8;
+    }
+    for (p, q) in x[i..].iter().zip(&y[i..]) {
         if p != q {
             return *p as i32 - *q as i32;
         }
@@ -559,7 +612,8 @@ pub fn memcmp(m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
     0
 }
 
-pub fn memchr(m: &mut Core, s: Ptr, c: i32, n: u64) -> Ptr {
+pub fn memchr(mem: &mut [u8], m: &mut Core, s: Ptr, c: i32, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     if n == 0 {
         return Ptr::NULL;
     }
@@ -569,31 +623,36 @@ pub fn memchr(m: &mut Core, s: Ptr, c: i32, n: u64) -> Ptr {
     }
 }
 
-pub fn strlen(m: &mut Core, s: Ptr) -> u64 {
+pub fn strlen(mem: &mut [u8], m: &mut Core, s: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
     m.cstr(s).len() as u64
 }
 
-pub fn strnlen(m: &mut Core, s: Ptr, n: u64) -> u64 {
+pub fn strnlen(mem: &mut [u8], m: &mut Core, s: Ptr, n: u64) -> u64 {
+    let m = &mut M { mem, core: m };
     let r = m.rest(s);
     let lim = r.len().min(n as usize);
     r[..lim].iter().position(|&c| c == 0).unwrap_or(lim) as u64
 }
 
-pub fn strcmp(m: &mut Core, a: Ptr, b: Ptr) -> i32 {
+pub fn strcmp(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     cmp_bytes(m.cstr(a), m.cstr(b), usize::MAX)
 }
 
-pub fn strncmp(m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+pub fn strncmp(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+    let m = &mut M { mem, core: m };
     if n == 0 {
         return 0;
     }
-    let x = bounded(m, a, n as usize);
-    let y = bounded(m, b, n as usize);
+    let x = bounded(m.mem, m.core, a, n as usize);
+    let y = bounded(m.mem, m.core, b, n as usize);
     cmp_bytes(&x, &y, n as usize)
 }
 
 /// The bytes of the string at p up to its NUL or n bytes.
-fn bounded(m: &mut Core, p: Ptr, n: usize) -> Vec<u8> {
+fn bounded(mem: &mut [u8], m: &mut Core, p: Ptr, n: usize) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     let r = m.rest(p);
     let mut v = Vec::new();
     for &c in r.iter().take(n) {
@@ -610,19 +669,21 @@ fn bounded(m: &mut Core, p: Ptr, n: usize) -> Vec<u8> {
 
 /// strcasecmp (POSIX): strcmp of the strings with ASCII letters lowered
 /// (the C locale's tolower, as glibc's in it).
-pub fn strcasecmp(m: &mut Core, a: Ptr, b: Ptr) -> i32 {
+pub fn strcasecmp(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let x: Vec<u8> = m.cstr(a).to_ascii_lowercase();
     let y: Vec<u8> = m.cstr(b).to_ascii_lowercase();
     cmp_bytes(&x, &y, usize::MAX)
 }
 
 /// strncasecmp (POSIX): strcasecmp of at most n bytes.
-pub fn strncasecmp(m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+pub fn strncasecmp(mem: &mut [u8], m: &mut Core, a: Ptr, b: Ptr, n: u64) -> i32 {
+    let m = &mut M { mem, core: m };
     if n == 0 {
         return 0;
     }
-    let x = bounded(m, a, n as usize).to_ascii_lowercase();
-    let y = bounded(m, b, n as usize).to_ascii_lowercase();
+    let x = bounded(m.mem, m.core, a, n as usize).to_ascii_lowercase();
+    let y = bounded(m.mem, m.core, b, n as usize).to_ascii_lowercase();
     cmp_bytes(&x, &y, n as usize)
 }
 
@@ -644,57 +705,64 @@ fn cmp_bytes(a: &[u8], b: &[u8], n: usize) -> i32 {
     }
 }
 
-pub fn strcpy(m: &mut Core, d: Ptr, s: Ptr) -> Ptr {
+pub fn strcpy(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     let mut b = m.cstr(s).to_vec();
     b.push(0);
     m.bytes_mut(d, b.len()).copy_from_slice(&b);
     d
 }
 
-pub fn strncpy(m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
-    let mut b = bounded(m, s, n as usize);
+pub fn strncpy(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
+    let mut b = bounded(m.mem, m.core, s, n as usize);
     b.resize(n as usize, 0);
     m.bytes_mut(d, n as usize).copy_from_slice(&b);
     d
 }
 
-pub fn strcat(m: &mut Core, d: Ptr, s: Ptr) -> Ptr {
+pub fn strcat(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     let n = m.cstr(d).len();
-    strcpy(m, d.add(n as i64), s);
+    strcpy(m.mem, m.core, d.add(n as i64), s);
     d
 }
 
-pub fn strncat(m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+pub fn strncat(mem: &mut [u8], m: &mut Core, d: Ptr, s: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
     let at = d.add(m.cstr(d).len() as i64);
-    let mut b = bounded(m, s, n as usize);
+    let mut b = bounded(m.mem, m.core, s, n as usize);
     b.push(0);
     m.bytes_mut(at, b.len()).copy_from_slice(&b);
     d
 }
 
-pub fn strdup(m: &mut Core, s: Ptr) -> Ptr {
+pub fn strdup(mem: &mut [u8], m: &mut Core, s: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     let b = m.cstr(s).to_vec();
     m.new_cstr(&b)
 }
 
-pub fn strndup(m: &mut Core, s: Ptr, n: u64) -> Ptr {
-    let b = bounded(m, s, n as usize);
+pub fn strndup(mem: &mut [u8], m: &mut Core, s: Ptr, n: u64) -> Ptr {
+    let m = &mut M { mem, core: m };
+    let b = bounded(m.mem, m.core, s, n as usize);
     m.new_cstr(&b)
 }
 
-pub fn strchr(m: &mut Core, s: Ptr, c: i32) -> Ptr {
-    let b = m.cstr(s);
+pub fn strchr(mem: &mut [u8], m: &mut Core, s: Ptr, c: i32) -> Ptr {
+    let m = &mut M { mem, core: m };
+    // (a word at a time, to the byte or the string's end)
     let c = c as u8;
-    if c == 0 {
-        return s.add(b.len() as i64);
-    }
-    match b.iter().position(|&x| x == c) {
-        Some(i) => s.add(i as i64),
-        None => Ptr::NULL,
+    let r = m.rest(s);
+    match super::find_nul_or(r, c) {
+        Some(i) if r[i] == c => s.add(i as i64),
+        Some(_) => Ptr::NULL,
+        None => panic!("C string at {s:?} has no NUL in the memory"),
     }
 }
 
-pub fn strrchr(m: &mut Core, s: Ptr, c: i32) -> Ptr {
+pub fn strrchr(mem: &mut [u8], m: &mut Core, s: Ptr, c: i32) -> Ptr {
+    let m = &mut M { mem, core: m };
     let b = m.cstr(s);
     let c = c as u8;
     if c == 0 {
@@ -706,7 +774,8 @@ pub fn strrchr(m: &mut Core, s: Ptr, c: i32) -> Ptr {
     }
 }
 
-pub fn strstr(m: &mut Core, h: Ptr, n: Ptr) -> Ptr {
+pub fn strstr(mem: &mut [u8], m: &mut Core, h: Ptr, n: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     let (hb, nb) = (m.cstr(h), m.cstr(n));
     if nb.is_empty() {
         return h;
@@ -717,19 +786,44 @@ pub fn strstr(m: &mut Core, h: Ptr, n: Ptr) -> Ptr {
     }
 }
 
-pub fn strspn(m: &mut Core, s: Ptr, a: Ptr) -> u64 {
-    let acc = m.cstr(a).to_vec();
-    m.cstr(s).iter().take_while(|c| acc.contains(c)).count() as u64
+/// The bytes of a C string as a set: a bit for each byte value (P-SMALL:
+/// no copy of the string on the heap).
+struct ByteSet([u64; 4]);
+impl ByteSet {
+    fn of(bytes: &[u8]) -> ByteSet {
+        let mut t = [0u64; 4];
+        for &c in bytes {
+            t[(c >> 6) as usize] |= 1 << (c & 63);
+        }
+        ByteSet(t)
+    }
+    #[inline]
+    fn has(&self, c: u8) -> bool {
+        self.0[(c >> 6) as usize] & (1 << (c & 63)) != 0
+    }
 }
 
-pub fn strcspn(m: &mut Core, s: Ptr, r: Ptr) -> u64 {
-    let rej = m.cstr(r).to_vec();
-    m.cstr(s).iter().take_while(|c| !rej.contains(c)).count() as u64
+pub fn strspn(mem: &mut [u8], m: &mut Core, s: Ptr, a: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
+    let acc = ByteSet::of(m.cstr(a));
+    m.cstr(s).iter().take_while(|&&c| acc.has(c)).count() as u64
 }
 
-pub fn strpbrk(m: &mut Core, s: Ptr, a: Ptr) -> Ptr {
-    let acc = m.cstr(a).to_vec();
-    match m.cstr(s).iter().position(|c| acc.contains(c)) {
+pub fn strcspn(mem: &mut [u8], m: &mut Core, s: Ptr, r: Ptr) -> u64 {
+    let m = &mut M { mem, core: m };
+    let rej = m.cstr(r);
+    if let [c] = *rej {
+        // one byte to stop at (SQLite's formats: "%"): a word at a time
+        return super::find_nul_or(m.rest(s), c).expect("a NUL in the memory") as u64;
+    }
+    let rej = ByteSet::of(rej);
+    m.rest(s).iter().take_while(|&&c| c != 0 && !rej.has(c)).count() as u64
+}
+
+pub fn strpbrk(mem: &mut [u8], m: &mut Core, s: Ptr, a: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
+    let acc = ByteSet::of(m.cstr(a));
+    match m.cstr(s).iter().position(|&c| acc.has(c)) {
         Some(i) => s.add(i as i64),
         None => Ptr::NULL,
     }
@@ -776,40 +870,40 @@ fn c_tolower(c: i32) -> i32 {
     if c_isupper(c) != 0 { c + 32 } else { c }
 }
 
-pub fn isspace(_m: &mut Core, c: i32) -> i32 {
+pub fn isspace(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isspace(c)
 }
-pub fn isdigit(_m: &mut Core, c: i32) -> i32 {
+pub fn isdigit(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isdigit(c)
 }
-pub fn isxdigit(_m: &mut Core, c: i32) -> i32 {
+pub fn isxdigit(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isxdigit(c)
 }
-pub fn isalpha(_m: &mut Core, c: i32) -> i32 {
+pub fn isalpha(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isalpha(c)
 }
-pub fn isalnum(_m: &mut Core, c: i32) -> i32 {
+pub fn isalnum(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isalnum(c)
 }
-pub fn isupper(_m: &mut Core, c: i32) -> i32 {
+pub fn isupper(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isupper(c)
 }
-pub fn islower(_m: &mut Core, c: i32) -> i32 {
+pub fn islower(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_islower(c)
 }
-pub fn isprint(_m: &mut Core, c: i32) -> i32 {
+pub fn isprint(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_isprint(c)
 }
-pub fn ispunct(_m: &mut Core, c: i32) -> i32 {
+pub fn ispunct(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_ispunct(c)
 }
-pub fn iscntrl(_m: &mut Core, c: i32) -> i32 {
+pub fn iscntrl(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_iscntrl(c)
 }
-pub fn toupper(_m: &mut Core, c: i32) -> i32 {
+pub fn toupper(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_toupper(c)
 }
-pub fn tolower(_m: &mut Core, c: i32) -> i32 {
+pub fn tolower(_mem: &mut [u8], _m: &mut Core, c: i32) -> i32 {
     c_tolower(c)
 }
 
@@ -858,7 +952,8 @@ fn parse_int(b: &[u8], base: i32, signed: bool) -> (i128, usize, bool) {
     (if neg { -v } else { v }, i, over)
 }
 
-fn strto(m: &mut Core, s: Ptr, end: Ptr, base: i32, lo: i128, hi: i128, unsigned: bool) -> i128 {
+fn strto(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr, base: i32, lo: i128, hi: i128, unsigned: bool) -> i128 {
+    let m = &mut M { mem, core: m };
     let b = m.cstr(s).to_vec();
     let (v, used, over) = parse_int(&b, base, !unsigned);
     if !end.is_null() {
@@ -887,29 +982,37 @@ fn strto(m: &mut Core, s: Ptr, end: Ptr, base: i32, lo: i128, hi: i128, unsigned
     v
 }
 
-pub fn strtol(m: &mut Core, s: Ptr, end: Ptr, base: i32) -> i64 {
-    strto(m, s, end, base, i64::MIN as i128, i64::MAX as i128, false) as i64
+pub fn strtol(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr, base: i32) -> i64 {
+    let m = &mut M { mem, core: m };
+    strto(m.mem, m.core, s, end, base, i64::MIN as i128, i64::MAX as i128, false) as i64
 }
-pub fn strtoll(m: &mut Core, s: Ptr, end: Ptr, base: i32) -> i64 {
-    strtol(m, s, end, base)
+pub fn strtoll(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr, base: i32) -> i64 {
+    let m = &mut M { mem, core: m };
+    strtol(m.mem, m.core, s, end, base)
 }
-pub fn strtoul(m: &mut Core, s: Ptr, end: Ptr, base: i32) -> u64 {
-    strto(m, s, end, base, 0, u64::MAX as i128, true) as u64
+pub fn strtoul(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr, base: i32) -> u64 {
+    let m = &mut M { mem, core: m };
+    strto(m.mem, m.core, s, end, base, 0, u64::MAX as i128, true) as u64
 }
-pub fn strtoull(m: &mut Core, s: Ptr, end: Ptr, base: i32) -> u64 {
-    strtoul(m, s, end, base)
+pub fn strtoull(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr, base: i32) -> u64 {
+    let m = &mut M { mem, core: m };
+    strtoul(m.mem, m.core, s, end, base)
 }
-pub fn atoi(m: &mut Core, s: Ptr) -> i32 {
-    strtol(m, s, Ptr::NULL, 10) as i32
+pub fn atoi(mem: &mut [u8], m: &mut Core, s: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    strtol(m.mem, m.core, s, Ptr::NULL, 10) as i32
 }
-pub fn atol(m: &mut Core, s: Ptr) -> i64 {
-    strtol(m, s, Ptr::NULL, 10)
+pub fn atol(mem: &mut [u8], m: &mut Core, s: Ptr) -> i64 {
+    let m = &mut M { mem, core: m };
+    strtol(m.mem, m.core, s, Ptr::NULL, 10)
 }
-pub fn atoll(m: &mut Core, s: Ptr) -> i64 {
-    strtol(m, s, Ptr::NULL, 10)
+pub fn atoll(mem: &mut [u8], m: &mut Core, s: Ptr) -> i64 {
+    let m = &mut M { mem, core: m };
+    strtol(m.mem, m.core, s, Ptr::NULL, 10)
 }
 
-pub fn strtod(m: &mut Core, s: Ptr, end: Ptr) -> f64 {
+pub fn strtod(mem: &mut [u8], m: &mut Core, s: Ptr, end: Ptr) -> f64 {
+    let m = &mut M { mem, core: m };
     let b = m.cstr(s).to_vec();
     let (v, used) = super::fmt::parse_double(&b);
     if !end.is_null() {
@@ -917,23 +1020,25 @@ pub fn strtod(m: &mut Core, s: Ptr, end: Ptr) -> f64 {
     }
     v
 }
-pub fn atof(m: &mut Core, s: Ptr) -> f64 {
-    strtod(m, s, Ptr::NULL)
+pub fn atof(mem: &mut [u8], m: &mut Core, s: Ptr) -> f64 {
+    let m = &mut M { mem, core: m };
+    strtod(m.mem, m.core, s, Ptr::NULL)
 }
 
-pub fn abs(_m: &mut Core, x: i32) -> i32 {
+pub fn abs(_mem: &mut [u8], _m: &mut Core, x: i32) -> i32 {
     x.wrapping_abs()
 }
-pub fn labs(_m: &mut Core, x: i64) -> i64 {
+pub fn labs(_mem: &mut [u8], _m: &mut Core, x: i64) -> i64 {
     x.wrapping_abs()
 }
-pub fn llabs(_m: &mut Core, x: i64) -> i64 {
+pub fn llabs(_mem: &mut [u8], _m: &mut Core, x: i64) -> i64 {
     x.wrapping_abs()
 }
 
 // ---- environment and time
 
-pub fn getenv(m: &mut Core, name: Ptr) -> Ptr {
+pub fn getenv(mem: &mut [u8], m: &mut Core, name: Ptr) -> Ptr {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     let key = m.cstr(name).to_vec();
     let val = match m.posix.env.get(&key) {
@@ -964,7 +1069,8 @@ pub fn getenv(m: &mut Core, name: Ptr) -> Ptr {
     ptr
 }
 
-pub fn time(m: &mut Core, t: Ptr) -> i64 {
+pub fn time(mem: &mut [u8], m: &mut Core, t: Ptr) -> i64 {
+    let m = &mut M { mem, core: m };
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     if !t.is_null() {
         m.st(t, now);
@@ -972,20 +1078,23 @@ pub fn time(m: &mut Core, t: Ptr) -> i64 {
     now
 }
 
-pub fn __errno_location(m: &mut Core) -> Ptr {
+pub fn __errno_location(mem: &mut [u8], m: &mut Core) -> Ptr {
+    let m = &mut M { mem, core: m };
     m.errno()
 }
 
 // ---- printf family
 
-fn vformat(m: &mut Core, fmt: Ptr, ap: Ptr) -> Vec<u8> {
+fn vformat(mem: &mut [u8], m: &mut Core, fmt: Ptr, ap: Ptr) -> Vec<u8> {
+    let m = &mut M { mem, core: m };
     let mut at: Ptr = m.ld(ap.add(8));
-    let out = super::fmt::format(m, fmt, &mut at);
+    let out = super::fmt::format(m.mem, m.core, fmt, &mut at);
     m.st(ap.add(8), at);
     out
 }
 
-fn put_n(m: &mut Core, s: Ptr, n: u64, b: &[u8]) {
+fn put_n(mem: &mut [u8], m: &mut Core, s: Ptr, n: u64, b: &[u8]) {
+    let m = &mut M { mem, core: m };
     if n == 0 {
         return;
     }
@@ -995,60 +1104,69 @@ fn put_n(m: &mut Core, s: Ptr, n: u64, b: &[u8]) {
     m.bytes_mut(s, v.len()).copy_from_slice(&v);
 }
 
-pub fn printf(m: &mut Core, fmt: Ptr, va: Ptr) -> i32 {
+pub fn printf(mem: &mut [u8], m: &mut Core, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let mut at = va;
-    let b = super::fmt::format(m, fmt, &mut at);
+    let b = super::fmt::format(m.mem, m.core, fmt, &mut at);
     let out = m.files.ptrs[1];
-    if stream_write(m, out, &b) { b.len() as i32 } else { -1 }
+    if stream_write(m.mem, m.core, out, &b) { b.len() as i32 } else { -1 }
 }
 
-pub fn fprintf(m: &mut Core, f: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+pub fn fprintf(mem: &mut [u8], m: &mut Core, f: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let mut at = va;
-    let b = super::fmt::format(m, fmt, &mut at);
-    if stream_write(m, f, &b) { b.len() as i32 } else { -1 }
+    let b = super::fmt::format(m.mem, m.core, fmt, &mut at);
+    if stream_write(m.mem, m.core, f, &b) { b.len() as i32 } else { -1 }
 }
 
-pub fn sprintf(m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+pub fn sprintf(mem: &mut [u8], m: &mut Core, s: Ptr, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let mut at = va;
-    let b = super::fmt::format(m, fmt, &mut at);
-    put_n(m, s, b.len() as u64 + 1, &b);
+    let b = super::fmt::format(m.mem, m.core, fmt, &mut at);
+    put_n(m.mem, m.core, s, b.len() as u64 + 1, &b);
     b.len() as i32
 }
 
-pub fn snprintf(m: &mut Core, s: Ptr, n: u64, fmt: Ptr, va: Ptr) -> i32 {
+pub fn snprintf(mem: &mut [u8], m: &mut Core, s: Ptr, n: u64, fmt: Ptr, va: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
     let mut at = va;
-    let b = super::fmt::format(m, fmt, &mut at);
-    put_n(m, s, n, &b);
+    let b = super::fmt::format(m.mem, m.core, fmt, &mut at);
+    put_n(m.mem, m.core, s, n, &b);
     b.len() as i32
 }
 
-pub fn vprintf(m: &mut Core, fmt: Ptr, ap: Ptr) -> i32 {
-    let b = vformat(m, fmt, ap);
+pub fn vprintf(mem: &mut [u8], m: &mut Core, fmt: Ptr, ap: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = vformat(m.mem, m.core, fmt, ap);
     let out = m.files.ptrs[1];
-    if stream_write(m, out, &b) { b.len() as i32 } else { -1 }
+    if stream_write(m.mem, m.core, out, &b) { b.len() as i32 } else { -1 }
 }
 
-pub fn vfprintf(m: &mut Core, f: Ptr, fmt: Ptr, ap: Ptr) -> i32 {
-    let b = vformat(m, fmt, ap);
-    if stream_write(m, f, &b) { b.len() as i32 } else { -1 }
+pub fn vfprintf(mem: &mut [u8], m: &mut Core, f: Ptr, fmt: Ptr, ap: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = vformat(m.mem, m.core, fmt, ap);
+    if stream_write(m.mem, m.core, f, &b) { b.len() as i32 } else { -1 }
 }
 
-pub fn vsnprintf(m: &mut Core, s: Ptr, n: u64, fmt: Ptr, ap: Ptr) -> i32 {
-    let b = vformat(m, fmt, ap);
-    put_n(m, s, n, &b);
+pub fn vsnprintf(mem: &mut [u8], m: &mut Core, s: Ptr, n: u64, fmt: Ptr, ap: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = vformat(m.mem, m.core, fmt, ap);
+    put_n(m.mem, m.core, s, n, &b);
     b.len() as i32
 }
 
-pub fn vsprintf(m: &mut Core, s: Ptr, fmt: Ptr, ap: Ptr) -> i32 {
-    let b = vformat(m, fmt, ap);
-    put_n(m, s, b.len() as u64 + 1, &b);
+pub fn vsprintf(mem: &mut [u8], m: &mut Core, s: Ptr, fmt: Ptr, ap: Ptr) -> i32 {
+    let m = &mut M { mem, core: m };
+    let b = vformat(m.mem, m.core, fmt, ap);
+    put_n(m.mem, m.core, s, b.len() as u64 + 1, &b);
     b.len() as i32
 }
 
 // ---- the program's arguments
 
 /// argc, argv and envp in memory, as the C program's main gets them.
-pub fn args(m: &mut Core) -> (i32, Ptr, Ptr) {
+pub fn args(mem: &mut [u8], m: &mut Core) -> (i32, Ptr, Ptr) {
+    let m = &mut M { mem, core: m };
     use std::os::unix::ffi::OsStrExt;
     let args: Vec<Vec<u8>> = std::env::args_os().map(|a| a.as_bytes().to_vec()).collect();
     let env: Vec<Vec<u8>> = std::env::vars_os()
@@ -1059,7 +1177,7 @@ pub fn args(m: &mut Core) -> (i32, Ptr, Ptr) {
             e
         })
         .collect();
-    let table = |m: &mut Core, items: &[Vec<u8>]| {
+    let table = |m: &mut M, items: &[Vec<u8>]| {
         let t = m.block(8 * (items.len() + 1), Kind::Global);
         for (i, a) in items.iter().enumerate() {
             let s = m.block(a.len() + 1, Kind::Global);
@@ -1077,7 +1195,7 @@ pub fn args(m: &mut Core) -> (i32, Ptr, Ptr) {
 mod tests {
     use super::*;
 
-    fn cs(m: &mut Core, s: &str) -> Ptr {
+    fn cs(m: &mut M, s: &str) -> Ptr {
         let p = m.malloc(s.len() as u64 + 1);
         m.bytes_mut(p, s.len()).copy_from_slice(s.as_bytes());
         m.st(p.add(s.len() as i64), 0u8);
@@ -1086,16 +1204,82 @@ mod tests {
 
     #[test]
     fn case_insensitive_compare() {
-        let mut m = Core::new(&[]);
-        let (a, b, c, d) = (cs(&mut m, "Hello"), cs(&mut m, "hELLO"), cs(&mut m, "help"), cs(&mut m, "Hel"));
-        assert_eq!(strcasecmp(&mut m, a, b), 0);
-        assert!(strcasecmp(&mut m, a, c) < 0); // 'l' < 'p'
-        assert!(strcasecmp(&mut m, c, a) > 0);
-        assert!(strcasecmp(&mut m, a, d) > 0); // longer
-        assert_eq!(strncasecmp(&mut m, a, c, 3), 0);
-        assert!(strncasecmp(&mut m, a, c, 4) < 0);
-        assert_eq!(strncasecmp(&mut m, a, c, 0), 0);
-        let (e, f) = (cs(&mut m, "["), cs(&mut m, "a")); // as glibc: lowered first
-        assert!(strcasecmp(&mut m, e, f) < 0);
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        let (a, b, c, d) = (cs(m, "Hello"), cs(m, "hELLO"), cs(m, "help"), cs(m, "Hel"));
+        assert_eq!(strcasecmp(m.mem, m.core, a, b), 0);
+        assert!(strcasecmp(m.mem, m.core, a, c) < 0); // 'l' < 'p'
+        assert!(strcasecmp(m.mem, m.core, c, a) > 0);
+        assert!(strcasecmp(m.mem, m.core, a, d) > 0); // longer
+        assert_eq!(strncasecmp(m.mem, m.core, a, c, 3), 0);
+        assert!(strncasecmp(m.mem, m.core, a, c, 4) < 0);
+        assert_eq!(strncasecmp(m.mem, m.core, a, c, 0), 0);
+        let (e, f) = (cs(m, "["), cs(m, "a")); // as glibc: lowered first
+        assert!(strcasecmp(m.mem, m.core, e, f) < 0);
+    }
+
+    /// P-SMALL: memcmp eight bytes at a time and the span functions by a
+    /// table give what one byte at a time gives.
+    #[test]
+    fn memcmp_and_spans_as_byte_by_byte() {
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        let base: Vec<u8> = (0..40u32).map(|i| (i * 37 % 251) as u8).collect();
+        let a = m.malloc(40);
+        m.bytes_mut(a, 40).copy_from_slice(&base);
+        for k in 0..40 {
+            for d in [1u8, 128, 255] {
+                let mut other = base.clone();
+                other[k] = other[k].wrapping_add(d);
+                let b = m.malloc(40);
+                m.bytes_mut(b, 40).copy_from_slice(&other);
+                for n in [k as u64, k as u64 + 1, 40] {
+                    let want = base[..n as usize].iter().zip(&other).find(|(p, q)| p != q).map_or(0, |(p, q)| *p as i32 - *q as i32);
+                    assert_eq!(memcmp(m.mem, m.core, a, b, n), want, "k {k} d {d} n {n}");
+                }
+                m.free(b);
+            }
+        }
+        let (s, set) = (cs(m, "abc,; xyz\u{7f}"), cs(m, " ;,"));
+        assert_eq!(strcspn(m.mem, m.core, s, set), 3);
+        let s2 = s.add(3);
+        assert_eq!(strspn(m.mem, m.core, s2, set), 3);
+        assert_eq!(strpbrk(m.mem, m.core, s, set), s.add(3));
+        let (hi, none) = (cs(m, "\u{7f}"), cs(m, ""));
+        assert_eq!(strcspn(m.mem, m.core, s, hi), 9);
+        assert_eq!(strcspn(m.mem, m.core, s, none), 10);
+        assert_eq!(strspn(m.mem, m.core, s, none), 0);
+        assert!(strpbrk(m.mem, m.core, s, none).is_null());
+    }
+
+    /// The scans a word at a time find what a byte at a time finds, at
+    /// every position and for bytes with the high bit.
+    #[test]
+    fn word_scans_as_byte_by_byte() {
+        for len in 0..40usize {
+            for fill in [1u8, 0x7f, 0x80, 0xff, b'%' + 1] {
+                for at in 0..=len {
+                    for c in [b'%', 0x80u8, 0xff] {
+                        let mut v = vec![fill; len + 3];
+                        v[len] = 0;
+                        if at < len {
+                            v[at] = c;
+                        }
+                        assert_eq!(super::super::find_nul(&v), v.iter().position(|&b| b == 0), "len {len} fill {fill}");
+                        assert_eq!(super::super::find_nul_or(&v, c), v.iter().position(|&b| b == 0 || b == c), "len {len} fill {fill} at {at} c {c}");
+                    }
+                }
+            }
+        }
+        assert_eq!(super::super::find_nul(&[1, 2, 3]), None);
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        let (s, pct) = (cs(m, "select a, b from t where x=%d and y like '%q'"), cs(m, "%"));
+        assert_eq!(strcspn(m.mem, m.core, s, pct), 27);
+        assert_eq!(strcspn(m.mem, m.core, s.add(28), pct), 14);
+        assert_eq!(strlen(m.mem, m.core, s), 45);
+        assert_eq!(strchr(m.mem, m.core, s, b'%' as i32), s.add(27));
+        assert_eq!(strchr(m.mem, m.core, s, 0), s.add(45));
+        assert!(strchr(m.mem, m.core, s, b'Z' as i32).is_null());
     }
 }

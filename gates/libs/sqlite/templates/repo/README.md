@@ -15,17 +15,21 @@ repository holds two crates made from the same C source:
 | [ox-sqlite](ox-sqlite) | the whole engine in safe Rust, with SQLite's own API, function by function |
 
 Neither has any `unsafe` code, the runtime under the engine included: each
-crate's root says `#![forbid(unsafe_code)]`. The engine's memory is
-checked on every access, so a bug that would corrupt memory in C (an
-access out of bounds, a use after free) stops with a panic instead.
+crate's root says `#![forbid(unsafe_code)]`. The engine works in a
+memory of its own, one array of bytes for each instance, and nothing it
+does reaches outside it: a bug that would corrupt your program's memory
+in C can spoil at most the engine's own data. A null pointer, an access
+outside that memory and a handle used after its object was freed stop
+with a panic.
 
 **Not released yet.** The crates are not on crates.io, and their APIs may
 still change; take them from this repository by git, as below. Today's
 limits:
 
 - x86_64 Linux only. Windows comes next, then macOS and aarch64 Linux.
-- They run about 4.5 times slower than SQLite's C, and their first build
-  takes about three minutes and 3 GB of memory.
+- They take about 1.5 times the time of SQLite's C on its benchmark and
+  about 1.35 times on an application, and their first build
+  takes about a minute and 2.9 GB of memory.
 - One process uses a database file at a time, and the connections of one
   file take turns, one call at a time.
 
@@ -87,8 +91,8 @@ For SQLite's own API in safe Rust, see [ox-sqlite](ox-sqlite).
 - Rust @RUST_MIN@ or newer (the crates declare `rust-version = "@RUST_MIN@"`
   and are tested with Rust @RUST_MIN@ and @RUSTC_VERSION@).
 - The first build takes a while: the translated engine is one large source
-  file. For ox-sqlite (and so ox-rusqlite), expect about three minutes on
-  8 cores and about 3 GB of memory.
+  file. For ox-sqlite (and so ox-rusqlite), expect under a minute on
+  8 cores and about 2.3 GB of memory.
 
 ## How this repository is made
 

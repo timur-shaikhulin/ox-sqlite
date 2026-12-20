@@ -14,8 +14,12 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// The block number of object pointers: the offset is the slot.
-pub(super) const OBJ_BLOCK: u64 = 0xff_fffd;
+/// The tag of object pointers (the high 4 bits): the slot's generation is
+/// in bits 52 to 59, the slot in bits 32 to 51, and the low 32 bits are
+/// zero, so one used as an address is null.
+const OBJ_TAG: u64 = 0xe;
+/// The most slots there are.
+const MAX_SLOTS: usize = 1 << 20;
 
 enum Slot {
     Free,
@@ -46,12 +50,16 @@ impl Ptr {
     /// The pointer of object slot `k`, generation `g`.
     #[inline]
     pub const fn object(k: u32, g: u8) -> Ptr {
-        Ptr((OBJ_BLOCK << 40) | ((g as u64) << 32) | k as u64)
+        Ptr((OBJ_TAG << 60) | ((g as u64) << 52) | ((k as u64 & 0xf_ffff) << 32))
     }
     /// The slot and generation of an object pointer.
     #[inline]
     pub fn object_index(self) -> Option<(u32, u8)> {
-        if (self.0 >> 40) == OBJ_BLOCK { Some((self.0 as u32, (self.0 >> 32) as u8)) } else { None }
+        if (self.0 >> 60) == OBJ_TAG && self.0 as u32 == 0 {
+            Some(((self.0 >> 32) as u32 & 0xf_ffff, (self.0 >> 52) as u8))
+        } else {
+            None
+        }
     }
 }
 
@@ -63,6 +71,7 @@ impl Mem {
         let k = match o.free.pop() {
             Some(k) => k,
             None => {
+                assert!(o.slots.len() < MAX_SLOTS, "too many objects held as pointers ({MAX_SLOTS})");
                 o.slots.push((0, Slot::Free));
                 (o.slots.len() - 1) as u32
             }
@@ -202,6 +211,20 @@ impl Mem {
     }
 }
 
+/// Whether object f holds a closure of type F (exclusive) or S (shared):
+/// where two C function types are one signature in the optimized engine
+/// (`int` and `unsigned` parameters), its dispatch asks before it calls.
+/// A closure that is running, or no object: false (the call then panics
+/// with its own message).
+pub fn object_is<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static>(m: &mut Mem, f: Ptr) -> bool {
+    let k = m.slot(f);
+    match &m.objects.slots[k].1 {
+        Slot::Full(b) => b.downcast_ref::<Box<F>>().is_some(),
+        Slot::Shared { obj, .. } => obj.downcast_ref::<Box<S>>().is_some(),
+        _ => false,
+    }
+}
+
 /// Calls object f as a closure of type F (the C function type's dispatch,
 /// `call_N`): taken out of its slot for the call, so it gets the memory; a
 /// call of a closure that is running panics (C would recurse into it), as
@@ -239,16 +262,17 @@ pub fn call_object<F: ?Sized + 'static, R>(m: &mut Mem, f: Ptr, call: impl FnOnc
 /// Calls object `f`, supporting both shared re-entrant (`Fn + Send + Sync`)
 /// and exclusive (`FnMut + Send`) closures.
 pub fn call_object_any<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static, R>(
+    mem: &mut [u8],
     m: &mut Mem,
     f: Ptr,
-    call_mut: impl FnOnce(&mut Mem, &mut F) -> R,
-    call_shared: impl FnOnce(&mut Mem, &S) -> R,
+    call_mut: impl FnOnce(&mut [u8], &mut Mem, &mut F) -> R,
+    call_shared: impl FnOnce(&mut [u8], &mut Mem, &S) -> R,
 ) -> R {
     let k = m.slot(f);
     let arc = if let Slot::Shared { obj, freed: false, .. } = &m.objects.slots[k].1 {
         Arc::clone(obj)
     } else {
-        return call_object::<F, R>(m, f, call_mut);
+        return call_object::<F, R>(m, f, |m, c| call_mut(mem, m, c));
     };
     let Some(c) = arc.downcast_ref::<Box<S>>() else {
         panic!("{f:?}: an object called as a function of another type");
@@ -257,7 +281,7 @@ pub fn call_object_any<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static, R
         *active += 1;
     }
     let mem_id = m.id();
-    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call_shared(m, &**c)));
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call_shared(mem, m, &**c)));
     if m.id() == mem_id {
         let mut to_drop = None;
         {
@@ -288,21 +312,22 @@ mod tests {
 
     #[test]
     fn closures_and_values() {
-        let mut m = Mem::new(&[]);
+        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (_mem, m) = (&mut mem_[..], &mut state_);
         let mut n = 0;
         let f = m.new_object(Box::new(Box::new(move |_: &mut Mem, x: i32| {
             n += x;
             n
         }) as Box<F>));
-        assert_eq!(call_object::<F, _>(&mut m, f, |m, c| c(m, 2)), 2);
-        assert_eq!(call_object::<F, _>(&mut m, f, |m, c| c(m, 3)), 5);
+        assert_eq!(call_object::<F, _>(m, f, |m, c| c(m, 2)), 2);
+        assert_eq!(call_object::<F, _>(m, f, |m, c| c(m, 3)), 5);
         // a closure that frees itself (a destructor): dropped after its call
         let d = m.reserve_object();
         m.set_object(d, Box::new(Box::new(move |m: &mut Mem, _: i32| {
             m.free_object(d);
             0
         }) as Box<F>));
-        call_object::<F, _>(&mut m, d, |m, c| c(m, 0));
+        call_object::<F, _>(m, d, |m, c| c(m, 0));
         assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| m.object_mut(d).is_none())).is_err());
         // interned: the same key, the same object (made once)
         let a = m.interned("fn 1".into(), || Box::new(1u8));
@@ -317,11 +342,11 @@ mod tests {
         assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| m.object_mut(v).is_none())).is_err());
         // another type, or a recursive call, panics
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object::<dyn FnMut(&mut Mem) + Send, _>(&mut m, f, |m, c| c(m))
+            call_object::<dyn FnMut(&mut Mem) + Send, _>(m, f, |m, c| c(m))
         }));
         assert!(r.is_err());
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object::<F, _>(&mut m, f, |m, _| call_object::<F, _>(m, f, |m, c| c(m, 1)))
+            call_object::<F, _>(m, f, |m, _| call_object::<F, _>(m, f, |m, c| c(m, 1)))
         }));
         assert!(r.is_err());
     }
@@ -341,7 +366,8 @@ mod tests {
             }
         }
 
-        let mut m = Mem::new(&[]);
+        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (_mem, m) = (&mut mem_[..], &mut state_);
         // 1. 3-level recursive re-entry via call_object_any.
         let calls = Arc::new(AtomicUsize::new(0));
         let c1 = calls.clone();
@@ -351,31 +377,29 @@ mod tests {
             if depth <= 0 {
                 return 0;
             }
-            depth + call_object_any::<MutF, SharedF, _>(
-                m,
+            depth + call_object_any::<MutF, SharedF, _>(&mut [], m,
                 slot,
-                |_, _| unreachable!(),
-                |m, c| c(m, depth - 1),
+                |_, _, _| unreachable!(),
+                |_, m, c| c(m, depth - 1),
             )
         }) as Box<SharedF>);
         let s = &mut m.objects.slots[slot.object_index().unwrap().0 as usize].1;
         *s = Slot::Shared { obj: shared, active: 0, freed: false };
-        let res = call_object_any::<MutF, SharedF, _>(&mut m, slot, |_, _| unreachable!(), |m, c| c(m, 3));
+        let res = call_object_any::<MutF, SharedF, _>(&mut [], m, slot, |_, _, _| unreachable!(), |_, m, c| c(m, 3));
         assert_eq!(res, 6);
         assert_eq!(calls.load(Ordering::SeqCst), 4);
 
         // 2. Wrong-type call panics without leaking active count; subsequent call succeeds.
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object_any::<dyn FnMut(&mut Mem) + Send, dyn Fn(&mut Mem) + Send + Sync, _>(
-                &mut m,
+            call_object_any::<dyn FnMut(&mut Mem) + Send, dyn Fn(&mut Mem) + Send + Sync, _>(&mut [], m,
                 slot,
-                |_, _| unreachable!(),
-                |m, c| c(m),
+                |_, _, _| unreachable!(),
+                |_, m, c| c(m),
             )
         }));
         assert!(r.is_err());
         assert_eq!(
-            call_object_any::<MutF, SharedF, _>(&mut m, slot, |_, _| unreachable!(), |m, c| c(m, 1)),
+            call_object_any::<MutF, SharedF, _>(&mut [], m, slot, |_, _, _| unreachable!(), |_, m, c| c(m, 1)),
             1
         );
 
@@ -388,16 +412,16 @@ mod tests {
             if depth == 0 {
                 panic!("boom at depth 2");
             }
-            call_object_any::<MutF, SharedF, _>(m, s2, |_, _| unreachable!(), |m, c| c(m, depth - 1))
+            call_object_any::<MutF, SharedF, _>(&mut [], m, s2, |_, _, _| unreachable!(), |_, m, c| c(m, depth - 1))
         }) as Box<SharedF>);
         m.objects.slots[s2.object_index().unwrap().0 as usize].1 = Slot::Shared { obj: panic_fn, active: 0, freed: false };
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object_any::<MutF, SharedF, _>(&mut m, s2, |_, _| unreachable!(), |m, c| c(m, 2))
+            call_object_any::<MutF, SharedF, _>(&mut [], m, s2, |_, _, _| unreachable!(), |_, m, c| c(m, 2))
         }));
         assert!(r.is_err());
         // If active leaked, free_object wouldn't immediately free it and later calls would fail or miss drop.
         assert_eq!(
-            call_object_any::<MutF, SharedF, _>(&mut m, s2, |_, _| unreachable!(), |m, c| c(m, -1)),
+            call_object_any::<MutF, SharedF, _>(&mut [], m, s2, |_, _, _| unreachable!(), |_, m, c| c(m, -1)),
             -1
         );
         m.free_object(s2);
@@ -416,17 +440,17 @@ mod tests {
                 m.free_object(s3);
                 return 2;
             }
-            let r = call_object_any::<MutF, SharedF, _>(m, s3, |_, _| unreachable!(), |m, c| c(m, depth + 1));
+            let r = call_object_any::<MutF, SharedF, _>(&mut [], m, s3, |_, _, _| unreachable!(), |_, m, c| c(m, depth + 1));
             d_check.store(!d_flag.load(Ordering::SeqCst), Ordering::SeqCst);
             r + 10
         }) as Box<SharedF>);
         m.objects.slots[s3.object_index().unwrap().0 as usize].1 = Slot::Shared { obj: f3, active: 0, freed: false };
-        let out = call_object_any::<MutF, SharedF, _>(&mut m, s3, |_, _| unreachable!(), |m, c| c(m, 0));
+        let out = call_object_any::<MutF, SharedF, _>(&mut [], m, s3, |_, _, _| unreachable!(), |_, m, c| c(m, 0));
         assert_eq!(out, 22);
         assert!(d_still_alive_at_depth1.load(Ordering::SeqCst));
         assert!(dropped.load(Ordering::SeqCst));
         assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object_any::<MutF, SharedF, _>(&mut m, s3, |_, _| unreachable!(), |m, c| c(m, 0))
+            call_object_any::<MutF, SharedF, _>(&mut [], m, s3, |_, _, _| unreachable!(), |_, m, c| c(m, 0))
         }))
         .is_err());
     }

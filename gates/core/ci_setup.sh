@@ -1,7 +1,7 @@
 #!/bin/bash
 # A machine for the gates without the translator (docs/ci-gates.md): GitHub's
 # ubuntu-24.04 runner, or any Ubuntu 24.04 x86-64. The system's packages
-# (each language's CI_PACKAGES, lang/LANG/module.py: the compiler of the
+# (the language module's CI_PACKAGES, lang/LANG/module.py: the compiler of the
 # builds the translations are compared with; zstd for the datasets) and
 # Rust at toolchain.lock's versions: rustc, the crates' minimum, and a
 # target the crates refuse.

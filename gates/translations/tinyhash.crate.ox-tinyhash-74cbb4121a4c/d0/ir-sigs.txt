@@ -1,0 +1,3 @@
+()() obj
+Ptr(Ptr,) obj
+u32(Ptr,Ptr,) obj
