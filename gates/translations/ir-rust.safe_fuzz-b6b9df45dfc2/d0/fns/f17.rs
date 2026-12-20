@@ -5283,7 +5283,7 @@ break 'b13;
 'b14: {
 if !((v15 & 8u32) == 0u32) {
 let v21: f64 = ldh::<f64, 22>(mem, v12, 0, 0);
-let v25: u64 = if v21 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v21 as i64 as u64 };
+let v25: u64 = if v21 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v21) as u64 };
 if v21 < f64::from_bits(14114281232179134463u64) {
 v32 = 9223372036854775808u64;
 break 'b14;
@@ -5683,7 +5683,7 @@ break 'b26;
 }
 if !((v36 & 8u32) == 0u32) {
 let v42: f64 = ldh::<f64, 22>(mem, v33, 0, 0);
-let v46: u64 = if v42 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v42 as i64 as u64 };
+let v46: u64 = if v42 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v42) as u64 };
 if v42 < f64::from_bits(14114281232179134463u64) {
 break 'b30;
 }
@@ -5725,7 +5725,7 @@ let v66: f64 = sqlite3MemRealValueNoRC(mem, m, v53);
 v67 = v66;
 break 'b18;
 }
-let v70: u64 = v67 as i64 as u64;
+let v70: u64 = crt::ops::f64_to_i64(v67) as u64;
 let v73: f64 = if v67 < f64::from_bits(14114281232179134463u64) { f64::from_bits(14114281232179134464u64) } else { if v67 > f64::from_bits(4890909195324358655u64) { f64::from_bits(4890909195324358656u64) } else { (v70 as i64) as f64 } };
 if v67 == v73 {
 v75 = v70;
@@ -7175,7 +7175,7 @@ break 'b10;
 }
 if !((v10 & 8u32) == 0u32) {
 let v16: f64 = ldh::<f64, 36>(mem, v6, 0, 0);
-let v20: u64 = if v16 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v16 as i64 as u64 };
+let v20: u64 = if v16 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v16) as u64 };
 if v16 < f64::from_bits(14114281232179134463u64) {
 v33 = v9;
 v34 = 0u32;

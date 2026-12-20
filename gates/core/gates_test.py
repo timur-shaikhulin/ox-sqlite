@@ -192,11 +192,12 @@ class Registry(unittest.TestCase):
                 g = f"{suite}:{k}/{n}"
                 self.assertIn(g, cmd)
                 self.assertIn(f"{var}=$G/shards/{suite}.{k}-of-{n}.txt", cmd[g])
-        for g in ("det", "safe_fuzz", "safe_ext", "crate", "rusqlite_api", "api", "api_ux", "locals",
+        for g in ("det", "safe_fuzz", "safe_ext", "crate", "rusqlite_api", "api", "api_ux",
                   "safe_speed", "safe_shell", "safe_progs_build", "safe_slt_api_build"):
             self.assertIn(g, cmd)
-        # (D66: the records report counted cir-rust's function bodies; not a gate)
-        self.assertNotIn("records", cmd)
+        # (D66: the reports on cir-rust's function bodies are gone with them)
+        for g in ("records", "locals"):
+            self.assertNotIn(g, cmd)
         # (D59: the gates of the removed mode stay gone)
         for g in ("sys", "progs_build", "shell", "fuzz", "speed", "tcl", "sys_ext", "sys_crate", "rusqlite"):
             self.assertNotIn(g, cmd)

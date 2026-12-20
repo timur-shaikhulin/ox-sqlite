@@ -11,7 +11,7 @@ import os
 # crate's checks the longest). Every gate a replay runs is in one group
 # (core/gates_test.py checks it).
 CI_GROUPS = {
-    "crate": ("crate", "locals", "api_ux", "api"),
+    "crate": ("crate", "api_ux", "api"),
     "rusqlite_api": ("rusqlite_api", "crt", "gates_test", "safe"),
     # (safe_ext reuses safe_fuzz's programs when it passed: a full run's
     # record has them only that way)
@@ -102,12 +102,6 @@ def jobs(J, SMOKE, S, END):
           deps=("crate_translate",), verdict=END, inputs=("libs/sqlite/tests/crate",)),
         J("api_ux", "UX_CRATE=$G/crate UX_OUT=$G/api_ux ./oxlift report api-ux --check", 2, 4, 60,
           deps=("crate_translate",), verdict=END, inputs=("libs/sqlite/tests/crate",)),
-        # (no `records` gate since D66: that report counts how cir-rust's
-        # function bodies reach records by name, and the crates hold
-        # ir-rust's engine; `OXLIFT_ENGINE=cir ./oxlift crate` and
-        # `./oxlift report records` still make it)
-        J("locals", "LOC_CRATE=$G/crate/ox-sqlite LOC_OUT=$G/locals ./oxlift report locals --check", 1, 1, 5, deps=("crate_translate",),
-          verdict=END, inputs=("libs/sqlite/tests/crate",)),
         J("rusqlite_api", "RAPI_CRATE=$G/crate/ox-rusqlite RAPI_OUT=$G/rusqlite_api ./oxlift report rusqlite-api --check", 1, 4, 245,
           deps=("crate_translate",), jobs=2, verdict=END, inputs=("libs/sqlite/tests/crate",)),
         J("safe_slt_api_build", "SLT_API_CRATE=$G/crate SLT_API_OUT=$G/safe_slt_api SLT_API_BUILD_ONLY=1 "

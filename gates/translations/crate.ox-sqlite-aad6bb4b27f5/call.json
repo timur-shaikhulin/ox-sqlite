@@ -7,11 +7,7 @@
    "@G/crate/ox-sqlite/src/lib.rs",
    "--lib",
    "--internal-crt",
-   "--engine-ir",
    "--ir-sigs=@G/crate/ox-sqlite/ir-sigs.txt",
-   "--records-report=@G/crate/ox-sqlite/records.json",
-   "--locals-report=@G/crate/ox-sqlite/locals.json",
-   "--short-records=Expr,WalIndexHdr",
    "--api-export=@G/crate/ox-sqlite/api-export.txt",
    "--api-facts=@G/crate/ox-sqlite/api.json",
    "--rules=sqlite",
@@ -21,5 +17,5 @@
  ],
  "result": null,
  "tuple": false,
- "files": 6
+ "files": 4
 }

@@ -61,15 +61,24 @@ beside them, not in them).
 
 ## The CI
 
-libs/sqlite/templates/repo/ci.yml, job `gates`: one runner (GitHub's public ubuntu-24.04:
-4 cores, 16 GB) for each group of `CI_GROUPS` (libs/sqlite/gates.py), which
-`./oxlift test --groups` checks to name every gate once (a group's builds
-run again in each group that needs them): `core/ci_setup.sh`, then
-`gates/run --group NAME`. The group `crate` also checks that the tree's
-crates are the ones the gates built. A failure uploads the logs. Main's
-ruleset requires one check, the job `CI passed`, which waits for every
-other job but Windows and fails if one did (`core/repo.py
-settings`): a pull request merges only when all of them passed, and a job
+libs/sqlite/templates/repo/ci.yml runs two complementary checks:
+
+- `gates` (`ubuntu-24.04`): one runner (GitHub's public `ubuntu-24.04`: 4
+  cores, 16 GB) for each group of `CI_GROUPS` (libs/sqlite/gates.py), which
+  `./oxlift test --groups` checks to name every gate once (a group's builds
+  run again in each group that needs them): `core/ci_setup.sh`, then
+  `gates/run --group NAME`. The group `crate` also checks that the tree's
+  crates are the ones the gates built. A failure uploads the logs.
+- `platform-crate`, `platform-msrv`, `platform-rusqlite-api`,
+  `platform-safe-ext`, and `platform-slt` (2 shards per OS): run
+  `gates/core/platform_gates.py` directly against the shipped crates on
+  Linux ARM64 (`ubuntu-24.04-arm`), macOS ARM64 (`macos-15`), and Windows
+  x86-64 (`windows-2025`), plus Linux x86-64 when dispatched with
+  `mode=platform-gates`.
+
+Main's ruleset requires one check, the job `CI passed`, which waits for
+every job above and fails if any non-skipped job did (`core/repo.py
+settings`): a pull request merges only when all 4 platforms pass, and a job
 added later needs no change to the ruleset.
 
 ## Publishing a version

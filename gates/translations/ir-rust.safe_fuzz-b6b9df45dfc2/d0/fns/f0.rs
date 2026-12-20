@@ -1640,12 +1640,12 @@ break 'b11;
 }
 let v19: u64 = v15.wrapping_add(43200000u64) / 86400000u64;
 let v20: u32 = v19 as u32;
-let v24: u32 = (((v20 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as i32 as u32;
+let v24: u32 = crt::ops::f64_to_i32(((v20 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as u32;
 let v29: u32 = v20.wrapping_add(1498u32).wrapping_add(v24).wrapping_sub(v24.wrapping_add(48u32).wrapping_shr(2u32 as u32));
-let v33: u32 = ((((v29 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as i32 as u32;
+let v33: u32 = crt::ops::f64_to_i32((((v29 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as u32;
 let v37: u32 = v29.wrapping_sub((v33 & 32767u32).wrapping_mul(1461u32).wrapping_shr(2u32 as u32));
-let v40: u32 = (((v37 as i32) as f64) / f64::from_bits(4629306380116972641u64)) as i32 as u32;
-sth::<_, 60>(mem, fp, 0, 16, v37.wrapping_sub((((v40 as i32) as f64) * f64::from_bits(4629306380116972641u64)) as i32 as u32));
+let v40: u32 = crt::ops::f64_to_i32(((v37 as i32) as f64) / f64::from_bits(4629306380116972641u64)) as u32;
+sth::<_, 60>(mem, fp, 0, 16, v37.wrapping_sub(crt::ops::f64_to_i32(((v40 as i32) as f64) * f64::from_bits(4629306380116972641u64)) as u32));
 let v47: u32 = (if (v40 as i32) < (14u32 as i32) { 4294967295u32 } else { 4294967283u32 }).wrapping_add(v40);
 sth::<_, 60>(mem, fp, 0, 12, v47);
 let v51: u32 = (if (v47 as i32) > (2u32 as i32) { 4294962580u32 } else { 4294962581u32 }).wrapping_add(v33);
@@ -1773,7 +1773,7 @@ sth::<_, 61>(mem, fp, 0, 53, 58u8);
 let v56: f64 = ldh::<f64, 61>(mem, fp, 0, 32);
 'b8: {
 if (v31 & 4u8) == 0u8 {
-let v76: u32 = v56 as i32 as u32;
+let v76: u32 = crt::ops::f64_to_i32(v56) as u32;
 let v77: u32 = (v76 as i32).wrapping_div((10u32 as i32)) as u32;
 v78 = v77;
 v79 = v76;
@@ -1782,7 +1782,7 @@ v81 = 8u32;
 break 'b8;
 }
 let v57: f64 = v56 * f64::from_bits(4652007308841189376u64) + f64::from_bits(4602678819172646912u64);
-let v58: u32 = v57 as i32 as u32;
+let v58: u32 = crt::ops::f64_to_i32(v57) as u32;
 let v59: u32 = (v58 as i32).wrapping_div((10000u32 as i32)) as u32;
 let v60: u32 = (v58 as i32).wrapping_div((1000u32 as i32)) as u32;
 let v61: u32 = (v58 as i32).wrapping_div((100u32 as i32)) as u32;
@@ -1875,7 +1875,7 @@ let v77: u8 = ldh::<u8, 65>(mem, fp, 8, 36);
 let v81: f64 = ldh::<f64, 65>(mem, fp, 8, 24);
 'b5: {
 if (v77 & 4u8) == 0u8 {
-let v101: u32 = v81 as i32 as u32;
+let v101: u32 = crt::ops::f64_to_i32(v81) as u32;
 let v102: u32 = (v101 as i32).wrapping_div((10u32 as i32)) as u32;
 v103 = v102;
 v104 = v101;
@@ -1884,7 +1884,7 @@ v106 = 20u32;
 break 'b5;
 }
 let v82: f64 = v81 * f64::from_bits(4652007308841189376u64) + f64::from_bits(4602678819172646912u64);
-let v83: u32 = v82 as i32 as u32;
+let v83: u32 = crt::ops::f64_to_i32(v82) as u32;
 let v84: u32 = (v83 as i32).wrapping_div((10000u32 as i32)) as u32;
 let v85: u32 = (v83 as i32).wrapping_div((1000u32 as i32)) as u32;
 let v86: u32 = (v83 as i32).wrapping_div((100u32 as i32)) as u32;
@@ -2178,10 +2178,10 @@ break 'b70;
 }
 let v128: u64 = v124.wrapping_add(43200000u64) / 86400000u64;
 let v129: u32 = v128 as u32;
-let v133: u32 = (((v129 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as i32 as u32;
+let v133: u32 = crt::ops::f64_to_i32(((v129 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as u32;
 let v138: u32 = v129.wrapping_add(1498u32).wrapping_add(v133).wrapping_sub(v133.wrapping_add(48u32).wrapping_shr(2u32 as u32));
-let v142: u32 = ((((v138 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as i32 as u32;
-let v149: u32 = (((v138.wrapping_sub((v142 & 32767u32).wrapping_mul(1461u32).wrapping_shr(2u32 as u32)) as i32) as f64) / f64::from_bits(4629306380116972641u64)) as i32 as u32;
+let v142: u32 = crt::ops::f64_to_i32((((v138 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as u32;
+let v149: u32 = crt::ops::f64_to_i32(((v138.wrapping_sub((v142 & 32767u32).wrapping_mul(1461u32).wrapping_shr(2u32 as u32)) as i32) as f64) / f64::from_bits(4629306380116972641u64)) as u32;
 let v155: u32 = (if ((if (v149 as i32) < (14u32 as i32) { 4294967295u32 } else { 4294967283u32 }).wrapping_add(v149) as i32) > (2u32 as i32) { 4294962580u32 } else { 4294962581u32 }).wrapping_add(v142);
 v156 = v5;
 v157 = v155;
@@ -2318,7 +2318,7 @@ break 'b89;
 }
 83u8 => {
 let v215: f64 = ldh::<f64, 260>(mem, fp, 0, 224);
-{ let mk = m.stack_mark(); let va = m.va(mem, &[Va::U((v215 as i32 as u32) as u64), ]); let r = sqlite3_str_appendf(mem, m, v49, Ptr::global(g::_str_1073), va); m.stack_release(mk); r };
+{ let mk = m.stack_mark(); let va = m.va(mem, &[Va::U((crt::ops::f64_to_i32(v215) as u32) as u64), ]); let r = sqlite3_str_appendf(mem, m, v49, Ptr::global(g::_str_1073), va); m.stack_release(mk); r };
 v353 = v100;
 v354 = v99;
 break 'b89;
@@ -2327,7 +2327,7 @@ break 'b89;
 let v217: u32 = ldh::<u32, 260>(mem, fp, 0, 212);
 let v218: u32 = ldh::<u32, 260>(mem, fp, 0, 216);
 let v219: f64 = ldh::<f64, 260>(mem, fp, 0, 224);
-{ let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v217 as u64), Va::U(v218 as u64), Va::U((v219 as i32 as u32) as u64), ]); let r = sqlite3_str_appendf(mem, m, v49, Ptr::global(g::_str_1084), va); m.stack_release(mk); r };
+{ let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v217 as u64), Va::U(v218 as u64), Va::U((crt::ops::f64_to_i32(v219) as u32) as u64), ]); let r = sqlite3_str_appendf(mem, m, v49, Ptr::global(g::_str_1084), va); m.stack_release(mk); r };
 v353 = v100;
 v354 = v99;
 break 'b89;
@@ -2418,10 +2418,10 @@ break 'b39;
 }
 let v278: u64 = v274.wrapping_add(43200000u64) / 86400000u64;
 let v279: u32 = v278 as u32;
-let v283: u32 = (((v279 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as i32 as u32;
+let v283: u32 = crt::ops::f64_to_i32(((v279 as f64) + f64::from_bits(4674537607764377600u64)) / f64::from_bits(4675252668279554048u64)) as u32;
 let v288: u32 = v279.wrapping_add(1498u32).wrapping_add(v283).wrapping_sub(v283.wrapping_add(48u32).wrapping_shr(2u32 as u32));
-let v292: u32 = ((((v288 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as i32 as u32;
-let v299: u32 = (((v288.wrapping_sub((v292 & 32767u32).wrapping_mul(1461u32).wrapping_shr(2u32 as u32)) as i32) as f64) / f64::from_bits(4629306380116972641u64)) as i32 as u32;
+let v292: u32 = crt::ops::f64_to_i32((((v288 as i32) as f64) + f64::from_bits(13861664477455738470u64)) / f64::from_bits(4645133162144333824u64)) as u32;
+let v299: u32 = crt::ops::f64_to_i32(((v288.wrapping_sub((v292 & 32767u32).wrapping_mul(1461u32).wrapping_shr(2u32 as u32)) as i32) as f64) / f64::from_bits(4629306380116972641u64)) as u32;
 let v305: u32 = (if ((if (v299 as i32) < (14u32 as i32) { 4294967295u32 } else { 4294967283u32 }).wrapping_add(v299) as i32) > (2u32 as i32) { 4294962580u32 } else { 4294962581u32 }).wrapping_add(v292);
 v306 = v7;
 v307 = v305;
@@ -3128,7 +3128,7 @@ let v8: Ptr = ldh::<Ptr, 144>(mem, a0, 0, 120);
 let v9: u32 = call::u32_Ptr_Ptr(mem, m, v8, a0, v0);
 let v10: f64 = ldo::<f64>(mem, fp, 0);
 let v11: f64 = v10 * f64::from_bits(4725570615333879808u64);
-sto(mem, a1, 0, if v11 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v11 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v11 as i64 as u64 } });
+sto(mem, a1, 0, if v11 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v11 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v11) as u64 } });
 v17 = v9;
 break 'b5;
 }
@@ -3137,7 +3137,7 @@ return v17;
 }
 
 pub fn sqlite3RealToI64(mem: &mut [u8], m: &mut Mem, a0: f64) -> u64 {
-return if a0 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if a0 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { a0 as i64 as u64 } };
+return if a0 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if a0 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(a0) as u64 } };
 }
 
 pub fn sqlite3OsOpenMalloc(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
@@ -7562,7 +7562,7 @@ break 'b47;
 }
 if !((v129 & 8u32) == 0u32) {
 let v135: f64 = ldh::<f64, 22>(mem, v126, 0, 0);
-let v140: u64 = if v135 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v135 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v135 as i64 as u64 } };
+let v140: u64 = if v135 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v135 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v135) as u64 } };
 v147 = v140;
 break 'b47;
 }
@@ -7691,7 +7691,7 @@ break 'b30;
 }
 if !((v187 & 8u32) == 0u32) {
 let v193: f64 = ldh::<f64, 22>(mem, v184, 0, 0);
-let v198: u64 = if v193 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v193 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v193 as i64 as u64 } };
+let v198: u64 = if v193 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v193 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v193) as u64 } };
 v205 = v198;
 break 'b30;
 }
@@ -10520,7 +10520,7 @@ break 'b544;
 }
 if !((v388 & 8u32) == 0u32) {
 let v394: f64 = ldh::<f64, 22>(mem, v385, 0, 0);
-let v398: u64 = if v394 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v394 as i64 as u64 };
+let v398: u64 = if v394 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v394) as u64 };
 if v394 < f64::from_bits(14114281232179134463u64) {
 v440 = v374;
 v441 = v375;
@@ -10660,7 +10660,7 @@ break 'b543;
 }
 if !((v315 & 8u32) == 0u32) {
 let v321: f64 = ldh::<f64, 22>(mem, v312, 0, 0);
-let v325: u64 = if v321 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v321 as i64 as u64 };
+let v325: u64 = if v321 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v321) as u64 };
 if v321 < f64::from_bits(14114281232179134463u64) {
 v432 = v302;
 v433 = v303;

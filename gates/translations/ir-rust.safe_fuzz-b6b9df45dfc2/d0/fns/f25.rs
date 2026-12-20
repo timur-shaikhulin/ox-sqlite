@@ -4329,7 +4329,7 @@ let v419: u16 = (v389.to_bits().wrapping_shr(52u64 as u32) as u16).wrapping_mul(
 v420 = v419;
 break 'b108;
 }
-let v392: u64 = v389 as u64;
+let v392: u64 = crt::ops::f64_to_u64(v389);
 'b106: {
 if !(v392 < 8u64) {
 let v400: u64 = v392.leading_zeros() as u64;
@@ -13081,7 +13081,7 @@ break 'b30;
 }
 if !((v82 & 8u32) == 0u32) {
 let v88: f64 = ldh::<f64, 22>(mem, v20, 0, 0);
-let v93: u64 = if v88 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v88 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v88 as i64 as u64 } };
+let v93: u64 = if v88 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v88 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v88) as u64 } };
 v100 = v93;
 break 'b30;
 }

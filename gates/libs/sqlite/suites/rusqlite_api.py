@@ -424,7 +424,7 @@ def unit_tests(src):
         a, b = toks[lo - 1].b, toks[hi].a
         names = [n for n, _ in modpath] + [it.name]
         u = Unit("src/" + "/".join(names) + ".rs", names, None, "unit")
-        u.origin = os.path.relpath(f, src)
+        u.origin = os.path.relpath(f, src).replace("\\", "/")
         u.cfgs = cfgs + [[y for y in (strip_test_cfg(x) for x in it.attrs) if y]]
         # the module's text, the rewrites applied, offsets moved to the file's
         text = apply(s[a:b], [(x - a, y - a, z) for x, y, z in edits])
@@ -442,7 +442,7 @@ def unit_tests(src):
                 t = re.sub(r"(?<![\w:])super::", grand_pub + "::", t)
                 imports.append("    " + t.replace("\n", "\n    "))
             if imports:
-                text += ("\n// the parent module's imports (rusqlite's " + os.path.relpath(f, src) + ")\nmod __parent {\n"
+                text += ("\n// the parent module's imports (rusqlite's " + os.path.relpath(f, src).replace("\\", "/") + ")\nmod __parent {\n"
                          + "\n".join(imports) + "\n}\nuse self::__parent::*;\n")
         text = HELPERS_USE + text
         u.text = split_uses(text)
@@ -542,7 +542,7 @@ def doc_tests(src):
     files = [os.path.join(src, "README.md")] + sorted(
         os.path.join(d, f) for d, _, fs in os.walk(os.path.join(src, "src")) for f in fs if f.endswith(".rs"))
     for f in files:
-        rel = os.path.relpath(f, src)
+        rel = os.path.relpath(f, src).replace("\\", "/")
         text = open(f, encoding="utf-8").read()
         for line, attrs, lines in doc_blocks(rel, text, f.endswith(".md")):
             name = re.sub(r"\W", "_", re.sub(r"^src/", "", rel)).lower() + f"_{line}"
@@ -605,7 +605,7 @@ def write_crate(d, units, dep, feats, lockfile):
     if os.path.exists(os.path.join(d, "src")):
         shutil.rmtree(os.path.join(d, "src"))
     os.makedirs(os.path.join(d, "src"))
-    with open(os.path.join(d, "Cargo.toml"), "w") as f:
+    with open(os.path.join(d, "Cargo.toml"), "w", encoding="utf-8") as f:
         f.write(f'''[package]
 name = "rusqlite_api"
 version = "0.0.0"
@@ -642,7 +642,7 @@ debug = false
             cf = u.cfgs[x] if x < len(u.cfgs) else []
             node = node.setdefault(n, ({}, cf))[0]
         os.makedirs(os.path.dirname(os.path.join(d, u.path)), exist_ok=True)
-        with open(os.path.join(d, u.path), "w") as f:
+        with open(os.path.join(d, u.path), "w", encoding="utf-8") as f:
             f.write(u.text)
 
     def emit(node, ind):
@@ -658,7 +658,7 @@ debug = false
                 out.append(f"{ind}mod {n};")
         return out
 
-    with open(os.path.join(d, "src", "lib.rs"), "w") as f:
+    with open(os.path.join(d, "src", "lib.rs"), "w", encoding="utf-8") as f:
         f.write("// rusqlite's tests (libs/sqlite/suites/rusqlite_api.py): generated\n#![allow(warnings)]\n" + "\n".join(emit(tree, "")) + "\n"
                 + "mod __helpers {" + HELPERS + "}\n")
 
@@ -672,7 +672,7 @@ def cargo(d, args, timeout=None):
     k = args.index("--") if "--" in args else len(args)
     return subprocess.run(["cargo"] + args[:k] + os.environ.get("CARGO_OFFLINE", "--offline").split() + ["--release", "--manifest-path", os.path.join(d, "Cargo.toml"),
                                                   "--features", ",".join(FEATURES)] + args[k:],
-                          capture_output=True, text=True, timeout=timeout)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
 def first_line(m):
@@ -704,10 +704,10 @@ def prune(d, units, log, gone_names):
             # its place in a generated file: the primary span, through macro expansions
             place = None
             for sp in sorted(msg["spans"], key=lambda x: not x["is_primary"]):
-                while sp is not None and sp["file_name"] not in by_path:
+                while sp is not None and sp["file_name"].replace("\\", "/") not in by_path:
                     sp = (sp.get("expansion") or {}).get("span")
                 if sp is not None:
-                    place = (sp["file_name"], sp["line_start"], sp["column_start"])
+                    place = (sp["file_name"].replace("\\", "/"), sp["line_start"], sp["column_start"])
                     break
             code_ = (msg.get("code") or {}).get("code") or ""
             text = f"{code_} {first_line(msg['message'])}".strip()
@@ -743,7 +743,7 @@ def prune(d, units, log, gone_names):
             changed.add(u)
             log.write(f"   {it.id}: {reason}\n")
         for u in changed:
-            with open(os.path.join(d, u.path), "w") as f:
+            with open(os.path.join(d, u.path), "w", encoding="utf-8") as f:
                 f.write(u.text)
     raise RuntimeError("does not converge")
 
@@ -804,7 +804,7 @@ def run(d, log):
 
 def package_name(crate):
     """The safe crate's package name, from its manifest."""
-    m = re.search(r'^name = "([^"]+)"', open(os.path.join(crate, "Cargo.toml")).read(), re.M)
+    m = re.search(r'^name = "([^"]+)"', open(os.path.join(crate, "Cargo.toml"), encoding="utf-8").read(), re.M)
     return m.group(1)
 
 
@@ -867,16 +867,18 @@ def main():
     lockfile = os.path.join(src, "Cargo.lock")
     feats = feature_table(src)
     import copy
+    src_toml = src.replace("\\", "/")
+    crate_toml = crate.replace("\\", "/")
     builds = {
-        "rusqlite": f'rusqlite = {{ path = "{src}", default-features = false, features = [{", ".join(chr(34) + x + chr(34) for x in BASE_FEATURES)}] }}',
-        "ours": f'rusqlite = {{ package = "{package_name(crate)}", path = "{crate}", features = [{", ".join(chr(34) + x + chr(34) for x in our_features(crate, src))}] }}',
+        "rusqlite": f'rusqlite = {{ path = "{src_toml}", default-features = false, features = [{", ".join(chr(34) + x + chr(34) for x in BASE_FEATURES)}] }}',
+        "ours": f'rusqlite = {{ package = "{package_name(crate)}", path = "{crate_toml}", features = [{", ".join(chr(34) + x + chr(34) for x in our_features(crate, src))}] }}',
     }
 
     def build(name):
         us = copy.deepcopy(units)
         d = os.path.join(out, name)
         write_crate(d, us, builds[name], feats, lockfile)
-        with open(os.path.join(out, name + ".log"), "w") as log:
+        with open(os.path.join(out, name + ".log"), "w", encoding="utf-8") as log:
             removed = prune(d, us, log, copy.deepcopy(gone))
             ran = run(d, log)
         return removed, ran
@@ -930,7 +932,7 @@ def main():
             verdict[name] = ("fail", f"fails: {o_ran[name][1]}")
         else:
             verdict[name] = ("pass", "")
-    with open(os.path.join(out, "lock.txt"), "w") as f:
+    with open(os.path.join(out, "lock.txt"), "w", encoding="utf-8") as f:
         for name, (st, why) in sorted(verdict.items()):
             f.write(f"{name} {st}" + (f": {why}" if why else "") + "\n")
     report(verdict, tests, os.path.join(out, "report.md"))
@@ -985,7 +987,7 @@ def report(verdict, tests, path):
     na = collections.Counter(re.sub(r"[:(].*", "", why).strip() for st, why in verdict.values() if st == "n/a")
     for k, n in sorted(na.items(), key=lambda x: (-x[1], x[0])):
         lines.append(f"| {k} | {n} |")
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 

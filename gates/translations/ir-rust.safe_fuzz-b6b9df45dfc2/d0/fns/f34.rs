@@ -6887,7 +6887,7 @@ break 'b7;
 let v15: Ptr = ldh::<Ptr, 144>(mem, v6, 0, 120);
 let v16: u32 = call::u32_Ptr_Ptr(mem, m, v15, v6, v1);
 let v17: f64 = ldh::<f64, 16>(mem, fp, 0, 8);
-let v19: u64 = (v17 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v19: u64 = crt::ops::f64_to_i64(v17 * f64::from_bits(4725570615333879808u64)) as u64;
 v20 = v19;
 break 'b7;
 }
@@ -6936,7 +6936,7 @@ break 'b7;
 let v15: Ptr = ldh::<Ptr, 144>(mem, v6, 0, 120);
 let v16: u32 = call::u32_Ptr_Ptr(mem, m, v15, v6, v1);
 let v17: f64 = ldh::<f64, 16>(mem, fp, 0, 8);
-let v19: u64 = (v17 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v19: u64 = crt::ops::f64_to_i64(v17 * f64::from_bits(4725570615333879808u64)) as u64;
 v20 = v19;
 break 'b7;
 }
@@ -7827,7 +7827,7 @@ break 'b7;
 let v44: Ptr = ldh::<Ptr, 144>(mem, v35, 0, 120);
 let v45: u32 = call::u32_Ptr_Ptr(mem, m, v44, v35, v15);
 let v46: f64 = ldh::<f64, 232>(mem, fp, 0, 120);
-let v48: u64 = (v46 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v48: u64 = crt::ops::f64_to_i64(v46 * f64::from_bits(4725570615333879808u64)) as u64;
 v49 = v48;
 break 'b7;
 }
@@ -10441,7 +10441,7 @@ break 'b250;
 let v861: Ptr = ldh::<Ptr, 144>(mem, v852, 0, 120);
 let v862: u32 = call::u32_Ptr_Ptr(mem, m, v861, v852, v13);
 let v863: f64 = ldh::<f64, 232>(mem, fp, 0, 104);
-let v865: u64 = (v863 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v865: u64 = crt::ops::f64_to_i64(v863 * f64::from_bits(4725570615333879808u64)) as u64;
 v866 = v865;
 break 'b250;
 }
@@ -10545,7 +10545,7 @@ break 'b270;
 let v902: Ptr = ldh::<Ptr, 144>(mem, v893, 0, 120);
 let v903: u32 = call::u32_Ptr_Ptr(mem, m, v902, v893, v11);
 let v904: f64 = ldh::<f64, 232>(mem, fp, 0, 88);
-let v906: u64 = (v904 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v906: u64 = crt::ops::f64_to_i64(v904 * f64::from_bits(4725570615333879808u64)) as u64;
 v907 = v906;
 break 'b270;
 }
@@ -10632,7 +10632,7 @@ break 'b286;
 let v968: Ptr = ldh::<Ptr, 144>(mem, v959, 0, 120);
 let v969: u32 = call::u32_Ptr_Ptr(mem, m, v968, v959, v9);
 let v970: f64 = ldh::<f64, 232>(mem, fp, 0, 72);
-let v972: u64 = (v970 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v972: u64 = crt::ops::f64_to_i64(v970 * f64::from_bits(4725570615333879808u64)) as u64;
 v973 = v972;
 break 'b286;
 }
@@ -10904,7 +10904,7 @@ break 'b332;
 let v1101: Ptr = ldh::<Ptr, 144>(mem, v1092, 0, 120);
 let v1102: u32 = call::u32_Ptr_Ptr(mem, m, v1101, v1092, v7);
 let v1103: f64 = ldh::<f64, 232>(mem, fp, 0, 56);
-let v1105: u64 = (v1103 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v1105: u64 = crt::ops::f64_to_i64(v1103 * f64::from_bits(4725570615333879808u64)) as u64;
 v1106 = v1105;
 break 'b332;
 }
@@ -11062,7 +11062,7 @@ break 'b353;
 let v1141: Ptr = ldh::<Ptr, 144>(mem, v1132, 0, 120);
 let v1142: u32 = call::u32_Ptr_Ptr(mem, m, v1141, v1132, v5);
 let v1143: f64 = ldh::<f64, 232>(mem, fp, 0, 40);
-let v1145: u64 = (v1143 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v1145: u64 = crt::ops::f64_to_i64(v1143 * f64::from_bits(4725570615333879808u64)) as u64;
 v1146 = v1145;
 break 'b353;
 }
@@ -11215,7 +11215,7 @@ break 'b374;
 let v1211: Ptr = ldh::<Ptr, 144>(mem, v1202, 0, 120);
 let v1212: u32 = call::u32_Ptr_Ptr(mem, m, v1211, v1202, v3);
 let v1213: f64 = ldh::<f64, 232>(mem, fp, 0, 24);
-let v1215: u64 = (v1213 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v1215: u64 = crt::ops::f64_to_i64(v1213 * f64::from_bits(4725570615333879808u64)) as u64;
 v1216 = v1215;
 break 'b374;
 }
@@ -11374,7 +11374,7 @@ break 'b402;
 let v1291: Ptr = ldh::<Ptr, 144>(mem, v1282, 0, 120);
 let v1292: u32 = call::u32_Ptr_Ptr(mem, m, v1291, v1282, v1);
 let v1293: f64 = ldh::<f64, 232>(mem, fp, 0, 8);
-let v1295: u64 = (v1293 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v1295: u64 = crt::ops::f64_to_i64(v1293 * f64::from_bits(4725570615333879808u64)) as u64;
 v1296 = v1295;
 break 'b402;
 }
@@ -12771,7 +12771,7 @@ break 'b12;
 let v33: Ptr = ldh::<Ptr, 144>(mem, v24, 0, 120);
 let v34: u32 = call::u32_Ptr_Ptr(mem, m, v33, v24, v1);
 let v35: f64 = ldh::<f64, 72>(mem, fp, 0, 8);
-let v37: u64 = (v35 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v37: u64 = crt::ops::f64_to_i64(v35 * f64::from_bits(4725570615333879808u64)) as u64;
 v38 = v37;
 break 'b12;
 }
@@ -12867,7 +12867,7 @@ break 'b7;
 let v15: Ptr = ldh::<Ptr, 144>(mem, v6, 0, 120);
 let v16: u32 = call::u32_Ptr_Ptr(mem, m, v15, v6, v1);
 let v17: f64 = ldh::<f64, 16>(mem, fp, 0, 8);
-let v19: u64 = (v17 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v19: u64 = crt::ops::f64_to_i64(v17 * f64::from_bits(4725570615333879808u64)) as u64;
 v20 = v19;
 break 'b7;
 }
@@ -12983,7 +12983,7 @@ break 'b11;
 let v29: Ptr = ldh::<Ptr, 144>(mem, v20, 0, 120);
 let v30: u32 = call::u32_Ptr_Ptr(mem, m, v29, v20, v1);
 let v31: f64 = ldh::<f64, 16>(mem, fp, 0, 8);
-let v33: u64 = (v31 * f64::from_bits(4725570615333879808u64)) as i64 as u64;
+let v33: u64 = crt::ops::f64_to_i64(v31 * f64::from_bits(4725570615333879808u64)) as u64;
 v34 = v33;
 break 'b11;
 }

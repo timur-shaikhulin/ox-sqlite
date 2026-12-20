@@ -3,7 +3,8 @@
 SQLite 3.55.0, translated to safe Rust, with SQLite's own API. The
 database engine and its C API are Rust code, and the crate's root says
 `#![forbid(unsafe_code)]`: no `unsafe` anywhere in it. The operating system
-is reached through `std`, `nix` and `jiff`.
+is reached through `std` and `jiff`, plus `nix` on Unix and `file-guard`
+on Windows.
 
 For rusqlite's API over the same engine, use
 [ox-rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/tree/main/ox-rusqlite), which is built on this
@@ -71,8 +72,9 @@ access outside that memory and a handle used after its object was freed
 stop with a panic; a bug that stays inside the engine's memory can spoil
 the engine's own data, as it would in C, and nothing else.
 There is no `unsafe` code in the crate, the runtime included: files and
-locks go through `std` and `nix`, local time through `jiff`. Those two
-are its only dependencies.
+locks go through `std`, `nix` on Unix (`F_OFD_*` on Linux, OFD `flock` on
+macOS), `file-guard` byte-range locking on Windows, and local time through
+`jiff`. Those are its only dependencies.
 Nothing in the crate is written by hand. A new SQLite release is a new run
 of the translator.
 
@@ -99,7 +101,9 @@ works inside the process.
 ## Tested
 
 The safe engine gives the same results as the C build of the same
-sources on:
+sources on (verified across Linux x86-64, Linux ARM64, macOS ARM64, and
+Windows x86-64 for `sqllogictest`, `safe-ext`, `rusqlite-api`, `crate`,
+and `msrv`):
 
 | Suite | Size |
 | --- | --- |
@@ -112,15 +116,19 @@ an FTS5 tokenizer and a page cache written in safe Rust.
 
 ## Building
 
-- `x86_64-unknown-linux-gnu` only (enforced at compile time with `compile_error!`).
+- `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`,
+  `aarch64-apple-darwin`, `x86_64-pc-windows-msvc` (all CI-verified), and
+  `aarch64-pc-windows-msvc` (same Windows backend, enabled in the target
+  guard). Other targets are refused at compile time with `compile_error!`.
 - Requires Rust 1.93 or newer (`rust-version = "1.93"`).
 - The engine is one large Rust file (about 18 MB). A first release build
   of a project that uses it takes under a minute on 8 cores and about
   2.3 GB of memory (measured 2026-12-20); later builds reuse it. The
   package is about 3 MB.
-- Self-contained: the safe runtime (`crt`) is folded inside `src/crt/`. Only
-  `nix` (the file lock and a few calls `std` lacks) and `jiff` (local time)
-  are required.
+- Self-contained: the safe runtime (`crt`) is folded inside `src/crt/` (with
+  its Linux x86-64 guest ABI mapping in `src/crt/linux_abi.rs`). Only
+  `jiff` (local time, with bundled platform tzdb), `nix` on Unix, and
+  `file-guard` on Windows are required.
 
 ## Configuration
 

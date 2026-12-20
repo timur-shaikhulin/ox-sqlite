@@ -4592,7 +4592,7 @@ break 'b18;
 }
 if !((v15 & 8u32) == 0u32) {
 let v22: f64 = ldh::<f64, 22>(mem, v12, 0, 0);
-let v28: u64 = (if v22 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v22 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v22 as i64 as u64 } }).wrapping_add(v11);
+let v28: u64 = (if v22 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v22 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v22) as u64 } }).wrapping_add(v11);
 v69 = v28;
 break 'b18;
 }

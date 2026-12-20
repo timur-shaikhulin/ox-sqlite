@@ -15,11 +15,6 @@ LIB_DIR=$OXLIFT/libs/$OXLIFT_LIB
 [ -f "$LIB_DIR/lib.sh" ] || { echo "env.sh: no library $OXLIFT_LIB (libs/*/lib.sh)" >&2; return 2 2>/dev/null || exit 2; }
 . "$LIB_DIR/lib.sh"
 export OXLIFT_LIB LIB_DIR
-# which records' views take their whole size (P-BYTES): the library names
-# those never allocated short (LIB_FULL_RECORDS: the translator's
-# --full-records) or those that may be (LIB_SHORT_RECORDS: --short-records,
-# every other record full)
-export OXLIFT_FULL_RECORDS="${LIB_FULL_RECORDS:-}" OXLIFT_SHORT_RECORDS="${LIB_SHORT_RECORDS-unset}"
 # The library's language (lang/LANG: its toolchain's settings, and
 # LANG_TRANSLATOR, LANG_RUNTIME and LANG_TOOLS for the shared tools: the
 # translator, the runtime its translations use, the tools whose builds

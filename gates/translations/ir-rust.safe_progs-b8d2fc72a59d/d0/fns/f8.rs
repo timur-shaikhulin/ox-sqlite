@@ -65,7 +65,7 @@ break 'b8;
 }
 if !((v2 & 8u32) == 0u32) {
 let v8: f64 = ldh::<f64, 22>(mem, a0, 0, 0);
-let v13: u64 = if v8 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v8 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v8 as i64 as u64 } };
+let v13: u64 = if v8 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v8 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v8) as u64 } };
 v21 = v1;
 v22 = v13;
 break 'b8;
@@ -117,7 +117,7 @@ if !((v2 & 32u16) == 0u16) {
 break 'b19;
 }
 let v13: f64 = ldh::<f64, 48>(mem, a0, 0, 0);
-let v18: u64 = if v13 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v13 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v13 as i64 as u64 } };
+let v18: u64 = if v13 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v13 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v13) as u64 } };
 let v19: f64 = (v18 as i64) as f64;
 if !((v18 != 9223372036854775807u64) & (v13 == v19)) {
 break 'b22;
@@ -227,7 +227,7 @@ break 'b17;
 }
 if !((v2 & 8u32) == 0u32) {
 let v18: f64 = ldh::<f64, 56>(mem, a0, 0, 0);
-let v23: u64 = if v18 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v18 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v18 as i64 as u64 } };
+let v23: u64 = if v18 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v18 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v18) as u64 } };
 v31 = v1;
 v32 = v23;
 break 'b17;
@@ -473,7 +473,7 @@ if !(!(v59 >= f64::from_bits(4890909195324358656u64))) {
 v81 = 1u32;
 break 'b33;
 }
-let v64: u64 = v59 as i64 as u64;
+let v64: u64 = crt::ops::f64_to_i64(v59) as u64;
 if (v58 as i64) < (v64 as i64) {
 v81 = 1u32;
 break 'b33;
@@ -512,7 +512,7 @@ if !(!(v34 >= f64::from_bits(4890909195324358656u64))) {
 v81 = 4294967295u32;
 break 'b33;
 }
-let v39: u64 = v34 as i64 as u64;
+let v39: u64 = crt::ops::f64_to_i64(v34) as u64;
 if (v33 as i64) < (v39 as i64) {
 v81 = 4294967295u32;
 break 'b33;
@@ -7770,7 +7770,7 @@ v357 = 7u32;
 v358 = 1u32;
 break 'b87;
 }
-let v86: u64 = v81 as i64 as u64;
+let v86: u64 = crt::ops::f64_to_i64(v81) as u64;
 if (v80 as i64) < (v86 as i64) {
 v357 = 7u32;
 v358 = 1u32;
@@ -7927,7 +7927,7 @@ v357 = v212;
 v358 = 4294967295u32;
 break 'b87;
 }
-let v238: u64 = v233 as i64 as u64;
+let v238: u64 = crt::ops::f64_to_i64(v233) as u64;
 if (v232 as i64) < (v238 as i64) {
 v357 = v212;
 v358 = 4294967295u32;
@@ -12725,7 +12725,7 @@ break 'b18;
 }
 if !((v15 & 8u32) == 0u32) {
 let v22: f64 = ldh::<f64, 22>(mem, v12, 0, 0);
-let v28: u64 = (if v22 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v22 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v22 as i64 as u64 } }).wrapping_add(v11);
+let v28: u64 = (if v22 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v22 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v22) as u64 } }).wrapping_add(v11);
 v69 = v28;
 break 'b18;
 }
@@ -12961,7 +12961,7 @@ v31 = v16;
 break 'b7;
 }
 let v17: f64 = ldh::<f64, 23>(mem, a0, 0, 0);
-let v21: u64 = if v17 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v17 as i64 as u64 };
+let v21: u64 = if v17 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v17) as u64 };
 let v22: u64 = if v17 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { v21 };
 if v17 == f64::from_bits(0u64) {
 v31 = v22;

@@ -6,6 +6,9 @@
 # pure-API pass counts, assertions, and missing testfixture C-hook blockers.
 # Output in TCL_EVAL_OUT (default build/safe_tcl_eval); TCL_EVAL_CRATE: the folder
 # of the safe crates (ox-sqlite, ox-rusqlite; core/crate.sh).
+# Sharded: every script is a job of its own, JOBS at once (default: two
+# for each core, as some scripts wait rather than compute); a script gets
+# TCL_EVAL_CPU seconds of CPU (default 60).
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 . core/env.sh
@@ -45,7 +48,7 @@ one() {
   k=${f%.test}
   wd=$(mktemp -d "$out/results/run.XXXXXX")
   (
-    cd "$wd" && ulimit -t 60 &&
+    cd "$wd" && ulimit -t "${TCL_EVAL_CPU:-60}" &&
       OX_SQLITE_TCL_SO="$so" OX_SQLITE_TEST_SCRIPT="$src/test/$f" \
       exec "$tclsh" - <<TCL
 if {[catch {
@@ -65,7 +68,7 @@ TCL
 }
 export -f one; export out src so shim tclsh
 
-xargs -a "$out/files.txt" -P "${JOBS:-$(nproc)}" -L 1 bash -c 'one "$1"' _
+xargs -a "$out/files.txt" -P "${JOBS:-$((2 * $(nproc)))}" -L 1 bash -c 'one "$1"' _
 
 python3 - "$out/files.txt" "$out/results" "$out/summary.txt" <<'PY'
 import collections, os, re, sys

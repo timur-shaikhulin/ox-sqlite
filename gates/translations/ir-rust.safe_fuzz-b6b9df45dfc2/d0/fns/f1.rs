@@ -2724,7 +2724,7 @@ let v29: u16 = (a0.to_bits().wrapping_shr(52u64 as u32) as u16).wrapping_mul(10u
 v30 = v29;
 break 'b9;
 }
-let v2: u64 = a0 as u64;
+let v2: u64 = crt::ops::f64_to_u64(a0);
 'b7: {
 if !(v2 < 8u64) {
 let v10: u64 = v2.leading_zeros() as u64;
@@ -5493,7 +5493,7 @@ let v50: Ptr = ldh::<Ptr, 144>(mem, v42, 0, 120);
 let v51: u32 = call::u32_Ptr_Ptr(mem, m, v50, v42, v0);
 let v52: f64 = ldo::<f64>(mem, fp, 0);
 let v53: f64 = v52 * f64::from_bits(4725570615333879808u64);
-sth::<_, 256>(mem, a0, 0, 184, if v53 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v53 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v53 as i64 as u64 } });
+sth::<_, 256>(mem, a0, 0, 184, if v53 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v53 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v53) as u64 } });
 break 'b21;
 }
 let v59: u32 = ldh::<u32, 452>(mem, v20, 0, 232);
@@ -5861,7 +5861,7 @@ break 'b15;
 }
 if !((v20 & 8u32) == 0u32) {
 let v26: f64 = ldh::<f64, 22>(mem, v17, 0, 0);
-let v31: u64 = if v26 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v26 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v26 as i64 as u64 } };
+let v31: u64 = if v26 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v26 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v26) as u64 } };
 v38 = v31;
 break 'b15;
 }
@@ -6520,7 +6520,7 @@ break 'b15;
 }
 if !((v20 & 8u32) == 0u32) {
 let v26: f64 = ldh::<f64, 22>(mem, v17, 0, 0);
-let v31: u64 = if v26 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v26 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v26 as i64 as u64 } };
+let v31: u64 = if v26 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v26 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v26) as u64 } };
 v38 = v31;
 break 'b15;
 }

@@ -57,14 +57,6 @@ lib_notice() {
   echo
   sed -n '1,/^\*\*\*\*\*/p' "$LIB_HEADER"
 }
-# The records SQLite allocates shorter than their type (P-BYTES): a reduced
-# Expr (EXPR_REDUCEDSIZE, EXPR_TOKENONLYSIZE), and a WalIndexHdr read over
-# a part of the WAL index. Every other record's views take its whole size
-# (crt's view_full: no range check per field); a record that turned out to
-# be short would fail as a read past its end. Found 2026-12-20 by viewing
-# every record through a crt that wrote each record seen short, over every
-# gate and SQLite's TCL scripts (docs/speed-results-2026-12.md).
-LIB_SHORT_RECORDS="Expr WalIndexHdr"
 # Level 2's features checked to build (rusqlite's names)
 LIB_FEATURES2=bundled-full,session,preupdate_hook,cache
 LIB_HEADER_DOCS=$LIB_DIR/header_docs.py          # its header's documentation (F-DOCGEN)

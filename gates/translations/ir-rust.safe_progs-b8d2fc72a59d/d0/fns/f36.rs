@@ -5813,7 +5813,7 @@ let v2723: f64 = sqlite3_column_double(mem, m, v2722, 0u32);
 if !(v2723 > f64::from_bits(0u64)) {
 break 'b1003;
 }
-let v2726: u32 = (v2723 + f64::from_bits(4602678819172646912u64)) as i32 as u32;
+let v2726: u32 = crt::ops::f64_to_i32(v2723 + f64::from_bits(4602678819172646912u64)) as u32;
 let v2727: Ptr = mem.ld::<Ptr>(crt::c::var(m, "stderr"));
 { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v2726 as u64), Va::P(if (v2726 as i32) > (1u32 as i32) { Ptr::global(g::_str_5_58) } else { Ptr::global(g::_str_4_16) }), ]); let r = cli_printf(mem, m, v2727, Ptr::global(g::_str_1514), va); m.stack_release(mk); r };
 break 'b1003;

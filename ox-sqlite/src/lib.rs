@@ -6,10 +6,16 @@
          unused_variables, unused_assignments, unreachable_code, unused_labels, dead_code,
          clippy::all)]
 
-// Translated for x86_64-unknown-linux-gnu: that target's type sizes, record layouts and
-// calling conventions are in the translation, so it builds for no other.
-#[cfg(not(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu")))]
-compile_error!("this crate is a translation of C made for x86_64-unknown-linux-gnu (that target's type sizes, record layouts and calling conventions are built into it); it cannot be built for another target");
+// Translated for x86_64-unknown-linux-gnu (LP64 little-endian guest ABI);
+// `crt` maps guest constants and syscalls to the tested 64-bit little-endian hosts below.
+#[cfg(not(any(
+    all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"),
+    all(target_arch = "aarch64", target_os = "linux", target_env = "gnu"),
+    all(target_arch = "aarch64", target_os = "macos"),
+    all(target_arch = "x86_64", target_os = "windows"),
+    all(target_arch = "aarch64", target_os = "windows"),
+)))]
+compile_error!("this crate is a translation of C made for x86_64-unknown-linux-gnu (LP64 little-endian guest ABI); it cannot be built for another target");
 
 mod crt;
 
