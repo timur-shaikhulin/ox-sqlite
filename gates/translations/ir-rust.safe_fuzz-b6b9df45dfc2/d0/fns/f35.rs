@@ -6986,7 +6986,7 @@ let v91: f64 = sqlite3_value_double(mem, m, v90);
 if (v91 < f64::from_bits(0u64)) | (v91 > f64::from_bits(4621256167635550208u64)) {
 break 'b24;
 }
-let v96: f64 = ((v91 as i32 as u32) as i32) as f64;
+let v96: f64 = ((crt::ops::f64_to_i32(v91) as u32) as i32) as f64;
 if v91 != v96 {
 break 'b24;
 }
@@ -11506,7 +11506,7 @@ break 'b20;
 let v71: u64 = (v55 as i64).wrapping_div((5u64 as i64)) as u64;
 let v76: f64 = ((v50 as f64) + f64::from_bits(13830554455654793216u64)) / (((v71 as i64) as f64) + f64::from_bits(4607182418800017408u64));
 let v77: f64 = v76.ceil();
-let v78: u64 = v77 as i64 as u64;
+let v78: u64 = crt::ops::f64_to_i64(v77) as u64;
 v79 = v78;
 break 'b20;
 }

@@ -20,7 +20,12 @@ with a panic.
 still change; take them from this repository by git, as below. Today's
 limits:
 
-- x86_64 Linux only. Windows comes next, then macOS and aarch64 Linux.
+- Platforms: Linux x86-64 (`x86_64-unknown-linux-gnu`), Linux ARM64
+  (`aarch64-unknown-linux-gnu`), macOS ARM64 (`aarch64-apple-darwin`), and
+  Windows x86-64 (`x86_64-pc-windows-msvc`) are CI-verified; Windows ARM64
+  (`aarch64-pc-windows-msvc`) uses the same Windows backend and is admitted
+  by the target guard. 32-bit and big-endian targets are rejected at compile
+  time.
 - They take about 1.5 times the time of SQLite's C on its benchmark and
   about 1.35 times on an application, and their first build
   takes about a minute and 2.9 GB of memory.
@@ -80,8 +85,11 @@ For SQLite's own API in safe Rust, see [ox-sqlite](ox-sqlite).
 
 ## Requirements
 
-- x86_64 Linux (`x86_64-unknown-linux-gnu`). The engine enforces this target
-  at compile time with `compile_error!`.
+- Supported 64-bit little-endian targets: `x86_64-unknown-linux-gnu`,
+  `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`,
+  `x86_64-pc-windows-msvc` (all CI-verified), and `aarch64-pc-windows-msvc`
+  (same Windows backend, enabled in the target guard). Other targets are
+  refused at compile time with `compile_error!`.
 - Rust 1.93 or newer (the crates declare `rust-version = "1.93"`
   and are tested with Rust 1.93 and 1.100.0).
 - The first build takes a while: the translated engine is one large source
@@ -101,16 +109,19 @@ is made in oxlift and reaches this repository with the next regeneration.
 
 Every test that oxlift runs on these crates can be run from this
 repository alone, without the translator: [gates/](gates) holds the
-gates, the translations they check and their data, and CI runs all of
-them on every change.
+gates, the translations they check and their data. `gates/run` runs the full
+replay suite on Ubuntu 24.04 x86-64, and `gates/core/platform_gates.py` runs
+the shipped-crate gates (`crate`, `msrv`, `rusqlite-api`, `safe-ext`, `slt`)
+on Linux x86-64, Linux ARM64, macOS ARM64, and Windows x86-64. CI runs them
+on every change.
 
 This version was made from:
 
 | Input | Version |
 | --- | --- |
 | SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| oxlift | `55f3fcd8dccb56740f913805413b448880fcd252` |
-| the translator (oxlift's LLVM branch) | `21390e1d07c48f40db816404e4c2cb8e81c3ddb3`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
+| oxlift | `85cf573f89629adff39c7d5118c9e469121dca2e` |
+| the translator (oxlift's LLVM branch) | `023b2cf63f7a1760b77d29150df8331bffbc7826`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
 | rustc | 1.100.0 |
 
 ## What is where

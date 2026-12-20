@@ -12978,7 +12978,7 @@ let v538: u16 = (v508.to_bits().wrapping_shr(52u64 as u32) as u16).wrapping_mul(
 v539 = v538;
 break 'b139;
 }
-let v511: u64 = v508 as u64;
+let v511: u64 = crt::ops::f64_to_u64(v508);
 'b137: {
 if !(v511 < 8u64) {
 let v519: u64 = v511.leading_zeros() as u64;

@@ -7604,7 +7604,7 @@ if v6 > f64::from_bits(4607182418800017408u64) {
 v10 = 4294967295u32;
 break 'b4;
 }
-let v9: u32 = (v6 * f64::from_bits(4728779608739020800u64)) as i32 as u32;
+let v9: u32 = crt::ops::f64_to_i32(v6 * f64::from_bits(4728779608739020800u64)) as u32;
 v10 = v9;
 break 'b4;
 }

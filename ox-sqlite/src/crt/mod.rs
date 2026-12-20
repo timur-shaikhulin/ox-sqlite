@@ -16,6 +16,7 @@
 // (unsafe_code: forbidden at the crate's root)
 
 pub mod c;
+pub mod linux_abi;
 pub mod posix;
 pub mod objects;
 pub use objects::{call_object, call_object_any, object_is};
@@ -321,177 +322,6 @@ pub trait Record {
     fn view_mut(b: &mut [u8]) -> Self::ViewMut<'_>;
 }
 
-/// Where a C pointer parameter that is only used as a place points
-/// (backlog R-PLACE): checked memory (`Ptr`, the C library's and the heap's
-/// objects), a Rust local (`&mut T`), or a local read as another scalar of
-/// its size (`Pun`). A translated function generic over it is compiled once
-/// per kind its callers pass (monomorphized: no run-time cost); a NULL is
-/// `Ptr::NULL`.
-pub trait Place<T> {
-    type Re<'a>: Place<T>
-    where
-        Self: 'a;
-    fn get(&self, m: &[u8]) -> T;
-    fn set(&mut self, m: &mut [u8], v: T);
-    fn is_null(&self) -> bool;
-    /// The place lent on to a callee (a reborrow; a `Ptr` is copied).
-    fn re(&mut self) -> Self::Re<'_>;
-}
-
-impl<T: Scalar> Place<T> for Ptr {
-    type Re<'a> = Ptr;
-    #[inline(always)]
-    fn get(&self, m: &[u8]) -> T {
-        m.ld(*self)
-    }
-    #[inline(always)]
-    fn set(&mut self, m: &mut [u8], v: T) {
-        m.st(*self, v)
-    }
-    #[inline(always)]
-    fn is_null(&self) -> bool {
-        Ptr::is_null(*self)
-    }
-    #[inline(always)]
-    fn re(&mut self) -> Ptr {
-        *self
-    }
-}
-
-impl<'b, T: Copy> Place<T> for &'b mut T {
-    type Re<'a>
-        = &'a mut T
-    where
-        Self: 'a;
-    #[inline(always)]
-    fn get(&self, _m: &[u8]) -> T {
-        **self
-    }
-    #[inline(always)]
-    fn set(&mut self, _m: &mut [u8], v: T) {
-        **self = v
-    }
-    #[inline(always)]
-    fn is_null(&self) -> bool {
-        false
-    }
-    #[inline(always)]
-    fn re(&mut self) -> &mut T {
-        &mut **self
-    }
-}
-
-/// A local of scalar type A lent where C passes `(B *)&a` (B the same size):
-/// its bytes read and written as a B, as C sees them.
-pub struct Pun<'b, A, B>(&'b mut A, std::marker::PhantomData<B>);
-
-#[inline(always)]
-pub fn pun_mut<A, B>(a: &mut A) -> Pun<'_, A, B> {
-    Pun(a, std::marker::PhantomData)
-}
-
-impl<'b, A: Scalar, B: Scalar> Place<B> for Pun<'b, A, B> {
-    type Re<'a>
-        = Pun<'a, A, B>
-    where
-        Self: 'a;
-    #[inline(always)]
-    fn get(&self, _m: &[u8]) -> B {
-        pun(*self.0)
-    }
-    #[inline(always)]
-    fn set(&mut self, _m: &mut [u8], v: B) {
-        *self.0 = pun(v)
-    }
-    #[inline(always)]
-    fn is_null(&self) -> bool {
-        false
-    }
-    #[inline(always)]
-    fn re(&mut self) -> Pun<'_, A, B> {
-        Pun(&mut *self.0, std::marker::PhantomData)
-    }
-}
-
-/// A record parameter used only as a place: its bytes, where its views and
-/// whole copies read and write them (checked memory, or a record local's
-/// `[u8; N]`). n is the record's size.
-pub trait Bytes {
-    type Re<'a>: Bytes
-    where
-        Self: 'a;
-    fn bytes<'a>(&'a self, m: &'a [u8], n: usize) -> &'a [u8];
-    fn bytes_mut<'a>(&'a mut self, m: &'a mut [u8], n: usize) -> &'a mut [u8];
-    fn is_null(&self) -> bool;
-    fn re(&mut self) -> Self::Re<'_>;
-}
-
-impl Bytes for Ptr {
-    type Re<'a> = Ptr;
-    #[inline(always)]
-    fn bytes<'a>(&'a self, m: &'a [u8], n: usize) -> &'a [u8] {
-        m.rec_bytes(*self, n)          // (one lookup: P-BYTES)
-    }
-    #[inline(always)]
-    fn bytes_mut<'a>(&'a mut self, m: &'a mut [u8], n: usize) -> &'a mut [u8] {
-        m.rec_bytes_mut(*self, n)
-    }
-    #[inline(always)]
-    fn is_null(&self) -> bool {
-        Ptr::is_null(*self)
-    }
-    #[inline(always)]
-    fn re(&mut self) -> Ptr {
-        *self
-    }
-}
-
-impl<'b, const N: usize> Bytes for &'b mut [u8; N] {
-    type Re<'a>
-        = &'a mut [u8; N]
-    where
-        Self: 'a;
-    #[inline(always)]
-    fn bytes<'a>(&'a self, _m: &'a [u8], _n: usize) -> &'a [u8] {
-        &self[..]
-    }
-    #[inline(always)]
-    fn bytes_mut<'a>(&'a mut self, _m: &'a mut [u8], _n: usize) -> &'a mut [u8] {
-        &mut self[..]
-    }
-    #[inline(always)]
-    fn is_null(&self) -> bool {
-        false
-    }
-    #[inline(always)]
-    fn re(&mut self) -> &mut [u8; N] {
-        &mut **self
-    }
-}
-
-/// One scalar's bytes read as another's of the same size (C's `*(T *)&x`,
-/// `memcpy(&y, &x, sizeof y)`): exactly the bytes C sees (backlog R-LOCAL2).
-#[inline(always)]
-pub fn pun<A: Scalar, B: Scalar>(a: A) -> B {
-    let mut b = [0u8; 16];
-    a.write(&mut b);
-    B::read(&b)
-}
-
-/// A scalar's N bytes (N its size).
-#[inline(always)]
-pub fn to_bytes<A: Scalar, const N: usize>(a: A) -> [u8; N] {
-    let mut b = [0u8; N];
-    a.write(&mut b);
-    b
-}
-
-/// A scalar from bytes.
-#[inline(always)]
-pub fn from_bytes<B: Scalar>(b: &[u8]) -> B {
-    B::read(b)
-}
-
 /// A field of a view: the T at offset o of its record's bytes.
 #[inline(always)]
 pub fn get<T: Scalar>(b: &[u8], o: usize) -> T {
@@ -610,9 +440,6 @@ pub struct Core {
     /// bytes allocated by malloc/realloc and not freed (for statistics)
     pub heap_bytes: usize,
     pub(crate) posix: posix::State,
-    /// a counted run (cir-rust --count-locals): how often each
-    /// address-taken local is made, by its id in the locals report
-    pub(crate) local_counts: Vec<u64>,
 }
 
 static NEXT_CORE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -705,50 +532,6 @@ pub trait Memory {
         R::view_mut(self.bytes_mut(p, R::SIZE))
     }
 
-    /// `view` (the translator's --full-records: the same since D65).
-    #[inline(always)]
-    fn view_full<R: Record>(&self, p: Ptr) -> R::View<'_> {
-        R::view(self.bytes(p, R::SIZE))
-    }
-
-    /// `view_mut`.
-    #[inline(always)]
-    fn view_full_mut<R: Record>(&mut self, p: Ptr) -> R::ViewMut<'_> {
-        R::view_mut(self.bytes_mut(p, R::SIZE))
-    }
-
-    /// How many of a record's n bytes at p there are: all (the memory
-    /// reaches past every block).
-    #[inline(always)]
-    fn rec_len(&self, _p: Ptr, n: usize) -> usize {
-        n
-    }
-
-    /// A record's n bytes at p (`bytes`: a view of a record over an object
-    /// C allocated shorter is inside the memory all the same, `SLACK`).
-    #[inline(always)]
-    fn rec_bytes(&self, p: Ptr, n: usize) -> &[u8] {
-        self.bytes(p, n)
-    }
-
-    /// `rec_bytes`, to write.
-    #[inline(always)]
-    fn rec_bytes_mut(&mut self, p: Ptr, n: usize) -> &mut [u8] {
-        self.bytes_mut(p, n)
-    }
-
-    /// A record's n bytes at p (`bytes`; the translator's --full-records).
-    #[inline(always)]
-    fn rec_full(&self, p: Ptr, n: usize) -> &[u8] {
-        self.bytes(p, n)
-    }
-
-    /// `rec_full`, to write.
-    #[inline(always)]
-    fn rec_full_mut(&mut self, p: Ptr, n: usize) -> &mut [u8] {
-        self.bytes_mut(p, n)
-    }
-
     /// Load a value.
     #[inline]
     fn ld<T: Scalar>(&self, p: Ptr) -> T {
@@ -819,25 +602,6 @@ pub trait Memory {
     fn va_copy(&mut self, to: Ptr, from: Ptr) {
         let v = self.ld_rec::<24>(from);
         self.st_rec(to, &v);
-    }
-
-    /// The `bits` bits of a bit-field's storage at p (little-endian).
-    #[inline]
-    fn ld_bits(&self, p: Ptr, bits: u32) -> u128 {
-        let n = bits.div_ceil(8) as usize;
-        let mut v = 0u128;
-        for (i, b) in self.bytes(p, n).iter().enumerate() {
-            v |= (*b as u128) << (8 * i);
-        }
-        v
-    }
-
-    #[inline]
-    fn st_bits(&mut self, p: Ptr, bits: u32, v: u128) {
-        let n = bits.div_ceil(8) as usize;
-        for (i, b) in self.bytes_mut(p, n).iter_mut().enumerate() {
-            *b = (v >> (8 * i)) as u8;
-        }
     }
 
     #[inline]
@@ -1247,23 +1011,6 @@ impl M<'_> {
         Ptr(a as u64)
     }
 
-    /// The local that declaration `id` of the translation makes (`alloca`).
-    #[inline(always)]
-    pub fn alloca_at(&mut self, n: u64, _id: u32) -> Ptr {
-        self.alloca(n)
-    }
-
-    /// `alloca` of address-taken local `id` in a counted run (cir-rust
-    /// --count-locals; written to CRT_COUNT_LOCALS at exit).
-    pub fn alloca_counted(&mut self, n: u64, id: u32) -> Ptr {
-        let i = id as usize;
-        if self.local_counts.len() <= i {
-            self.local_counts.resize(i + 1, 0);
-        }
-        self.local_counts[i] += 1;
-        self.alloca(n)
-    }
-
     /// The variadic arguments of a call, in a stack block: 8 bytes each (a
     /// record: its bytes, rounded up to 8).
     pub fn va(&mut self, args: &[Va]) -> Ptr {
@@ -1315,7 +1062,6 @@ impl Core {
             files: c::Files::default(),
             heap_bytes: 0,
             posix: posix::State::default(),
-            local_counts: Vec::new(),
         }
     }
 
@@ -1359,19 +1105,6 @@ impl Core {
     #[inline(never)]
     fn stack_overflow(&self, n: u64) -> ! {
         panic!("stack overflow: a local of {n} bytes does not fit the stack of {STACK_SIZE} bytes")
-    }
-
-    /// The counts of a counted run, "id count" lines, to CRT_COUNT_LOCALS.
-    pub(crate) fn write_local_counts(&self) {
-        if let Some(path) = std::env::var_os("CRT_COUNT_LOCALS") {
-            let mut s = String::new();
-            for (i, n) in self.local_counts.iter().enumerate() {
-                if *n > 0 {
-                    s += &format!("{i} {n}\n");
-                }
-            }
-            let _ = std::fs::write(path, s);
-        }
     }
 
     /// stacksave: the stack's top (as a pointer-sized value).
@@ -1478,14 +1211,6 @@ impl Core {
     pub fn alloca(&mut self, mem: &mut [u8], n: u64) -> Ptr {
         M { mem, core: self }.alloca(n)
     }
-    /// The local that declaration `id` of the translation makes.
-    #[inline(always)]
-    pub fn alloca_at(&mut self, mem: &mut [u8], n: u64, _id: u32) -> Ptr {
-        M { mem, core: self }.alloca(n)
-    }
-    pub fn alloca_counted(&mut self, mem: &mut [u8], n: u64, id: u32) -> Ptr {
-        M { mem, core: self }.alloca_counted(n, id)
-    }
     /// The variadic arguments of a call (`M::va`).
     pub fn va(&mut self, mem: &mut [u8], args: &[Va]) -> Ptr {
         M { mem, core: self }.va(args)
@@ -1510,51 +1235,11 @@ impl Core {
     }
 }
 
-/// A member of a record value (its bytes): a scalar at off.
-pub fn rec_ld<T: Scalar>(b: &[u8], off: usize) -> T {
-    T::read(&b[off..])
-}
-
-/// An array member of a record value (an array of scalars at off).
-pub fn rec_ld_arr<T: Scalar, const N: usize>(b: &[u8], off: usize) -> [T; N] {
-    std::array::from_fn(|i| T::read(&b[off + i * T::SIZE..]))
-}
-
-/// Sets an array member of a record value.
-pub fn rec_st_arr<T: Scalar, const N: usize>(b: &mut [u8], off: usize, v: &[T; N]) {
-    for (i, x) in v.iter().enumerate() {
-        x.write(&mut b[off + i * T::SIZE..]);
-    }
-}
-
 /// A member of a record value that is itself bytes.
 /// UTF-16 text as the bytes of a C string of it (native byte order, a 0
 /// after it): what the library reads where it takes `const void *` text.
 pub fn utf16_nul(s: &[u16]) -> Vec<u8> {
     s.iter().chain(std::iter::once(&0u16)).flat_map(|c| c.to_ne_bytes()).collect()
-}
-
-pub fn rec_bytes<const N: usize>(b: &[u8], off: usize) -> [u8; N] {
-    b[off..off + N].try_into().unwrap()
-}
-
-/// Sets a member of a record value (a scalar, or bytes: `RecMember`).
-pub fn rec_st<T: RecMember>(b: &mut [u8], off: usize, v: T) {
-    v.put(&mut b[off..]);
-}
-
-pub trait RecMember {
-    fn put(self, b: &mut [u8]);
-}
-impl<T: Scalar> RecMember for T {
-    fn put(self, b: &mut [u8]) {
-        self.write(b)
-    }
-}
-impl<const N: usize> RecMember for [u8; N] {
-    fn put(self, b: &mut [u8]) {
-        b[..N].copy_from_slice(&self)
-    }
 }
 
 /// The memory a program's own run starts with (`Mem::new`): zero pages
@@ -1614,7 +1299,7 @@ pub fn bad_call(p: Ptr) -> ! {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nix::libc;
+    use super::linux_abi as libc;
 
     /// Held by the tests that start processes and by the one that checks
     /// a lock is gone once its descriptors are closed: a process being
@@ -1633,7 +1318,7 @@ mod tests {
         // until its last descriptor of the file is closed
         let path = std::env::temp_dir().join(format!("crt-locks-{}", std::process::id()));
         std::fs::write(&path, b"x").unwrap();
-        let mut name = path.to_str().unwrap().as_bytes().to_vec();
+        let mut name = posix::from_host_path(&path);
         name.push(0);
         let open = |m: &mut M| {
             let p = m.new_bytes(&name);
@@ -1740,10 +1425,11 @@ mod tests {
         })
         .contains("outside the program's memory"));
         let p = m.malloc(10);
-        // a record's view over a shorter object is inside the memory (C's
-        // reduced records); its bytes past the object are other bytes
-        assert_eq!(m.rec_bytes(p, 64).len(), 64);
-        assert_eq!(m.rec_full_mut(p, 64).len(), 64);
+        // a window over a shorter object is inside the memory (C's reduced
+        // records, a shared check's range); its bytes past the object are
+        // other bytes
+        assert_eq!(m.bytes(p, 64).len(), 64);
+        assert_eq!(m.bytes_mut(p, 4096).len(), 4096);
         assert!(panics(|| {
             m.bytes(p, usize::MAX);
         })
@@ -1823,7 +1509,7 @@ mod tests {
         let kept = m.framed(|m| {
             let a = m.alloca(mem, 4);
             mem.st(a, 5i32);
-            let b = m.alloca_at(mem, 24, 7);
+            let b = m.alloca(mem, 24);
             assert_eq!(b.off(), a.off() + 16);
             a
         });
@@ -1901,7 +1587,7 @@ mod tests {
         std::fs::write(&path, [7u8; 8192]).unwrap();
         let (mut mem_, mut state_) = Mem::new(&[]);
         let m = &mut M { mem: &mut mem_, core: &mut state_.core };
-        let name = m.new_cstr(path.to_str().unwrap().as_bytes());
+        let name = m.new_cstr(&posix::from_host_path(&path));
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
         assert!(fd >= 0);
         let rw = libc::PROT_READ | libc::PROT_WRITE;
@@ -1994,7 +1680,7 @@ mod tests {
         let k = m.new_cstr(b"PATH");
         let dir = std::env::temp_dir().join(format!("crt-dir-noleak-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let mut dbytes = dir.to_str().unwrap().as_bytes().to_vec();
+        let mut dbytes = posix::from_host_path(&dir);
         dbytes.push(0);
         let dp = m.new_bytes(&dbytes);
 
@@ -2098,7 +1784,7 @@ mod tests {
 
     /// A path as the C program's NUL-terminated string.
     fn c_path(m: &mut M, p: &std::path::Path) -> Ptr {
-        m.new_cstr(p.to_str().unwrap().as_bytes())
+        m.new_cstr(&posix::from_host_path(p))
     }
 
     fn errno_of(m: &M) -> i32 {
@@ -2120,6 +1806,7 @@ mod tests {
         let rw_new = libc::O_RDWR | libc::O_CREAT | libc::O_EXCL;
         let fd = posix::open(m.mem, m.core, name, rw_new, mode);
         assert!(fd > 2);
+        #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             let md = std::fs::metadata(&path).unwrap();
@@ -2176,53 +1863,90 @@ mod tests {
         assert_eq!(posix::rmdir(m.mem, m.core, sub), 0);
         let cwd = m.malloc(4096);
         assert_eq!(posix::getcwd(m.mem, m.core, cwd, 4096), cwd);
-        assert_eq!(m.cstr(cwd), std::env::current_dir().unwrap().to_str().unwrap().as_bytes());
+        assert_eq!(m.cstr(cwd), posix::from_host_path(&std::env::current_dir().unwrap()).as_slice());
         assert!(posix::getcwd(m.mem, m.core, cwd, 1).is_null());
         assert_eq!(errno_of(&m), libc::ERANGE);
-        assert_eq!(posix::sysconf(m.mem, m.core, libc::_SC_PAGESIZE), 4096);
+        let page_size = posix::sysconf(m.mem, m.core, libc::_SC_PAGESIZE);
+        assert!(page_size >= 4096 && (page_size as u64).is_power_of_two(), "unexpected page size {page_size}");
         assert_eq!(posix::getpid(m.mem, m.core), std::process::id() as i32);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn stat_is_glibc_s_struct() {
-        use std::os::unix::fs::MetadataExt;
         let dir = std::env::temp_dir().join(format!("crt-stat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("f");
         std::fs::write(&path, [1u8; 5000]).unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink(&path, dir.join("l")).unwrap();
         let (mut mem_, mut core_) = Core::new(&[], 0);
         let m = &mut M { mem: &mut mem_, core: &mut core_ };
         let st = m.malloc(posix::STAT_SIZE as u64);
         let name = c_path(m, &path);
         assert_eq!(posix::stat64(m.mem, m.core, name, st), 0);
-        let md = std::fs::metadata(&path).unwrap();
-        assert_eq!(m.ld::<u64>(st), md.dev());
-        assert_eq!(m.ld::<u64>(st.add(8)), md.ino());
-        assert_eq!(m.ld::<u64>(st.add(16)), md.nlink());
-        assert_eq!(m.ld::<u32>(st.add(24)), md.mode());
-        assert_eq!(m.ld::<u32>(st.add(28)), md.uid());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let md = std::fs::metadata(&path).unwrap();
+            assert_eq!(m.ld::<u64>(st), md.dev());
+            assert_eq!(m.ld::<u64>(st.add(8)), md.ino());
+            assert_eq!(m.ld::<u64>(st.add(16)), md.nlink());
+            assert_eq!(m.ld::<u32>(st.add(24)), md.mode());
+            assert_eq!(m.ld::<u32>(st.add(28)), md.uid());
+            assert_eq!(m.ld::<i64>(st.add(64)), md.blocks() as i64);
+            assert_eq!(m.ld::<i64>(st.add(88)), md.mtime());
+            assert_eq!(m.ld::<i64>(st.add(96)), md.mtime_nsec());
+        }
         assert_eq!(m.ld::<i64>(st.add(48)), 5000);
-        assert_eq!(m.ld::<i64>(st.add(64)), md.blocks() as i64);
-        assert_eq!(m.ld::<i64>(st.add(88)), md.mtime());
-        assert_eq!(m.ld::<i64>(st.add(96)), md.mtime_nsec());
-        // fstat of an open file: the same; lstat of a link: the link
+        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
+        // fstat of an open file: the same; lstat of a link: the link (Unix)
         let fd = posix::open(m.mem, m.core, name, libc::O_RDONLY, Ptr::NULL);
         let st2 = m.malloc(posix::STAT_SIZE as u64);
         assert_eq!(posix::fstat64(m.mem, m.core, fd, st2), 0);
         assert_eq!(m.bytes(st, 64), m.bytes(st2, 64));
         posix::close(m.mem, m.core, fd);
-        let link = c_path(m, &dir.join("l"));
-        assert_eq!(posix::lstat64(m.mem, m.core, link, st), 0);
-        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFLNK);
-        assert_eq!(posix::stat64(m.mem, m.core, link, st), 0);
-        assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
-        let buf = m.malloc(4096);
-        let n = posix::readlink(m.mem, m.core, link, buf, 4096);
-        assert_eq!(m.bytes(buf, n as usize), path.to_str().unwrap().as_bytes());
+        #[cfg(unix)]
+        {
+            let link = c_path(m, &dir.join("l"));
+            assert_eq!(posix::lstat64(m.mem, m.core, link, st), 0);
+            assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFLNK);
+            assert_eq!(posix::stat64(m.mem, m.core, link, st), 0);
+            assert_eq!(m.ld::<u32>(st.add(24)) & libc::S_IFMT, libc::S_IFREG);
+            let buf = m.malloc(4096);
+            let n = posix::readlink(m.mem, m.core, link, buf, 4096);
+            assert_eq!(m.bytes(buf, n as usize), path.to_str().unwrap().as_bytes());
+        }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn o_tmpfile_rejected_off_linux() {
+        #[cfg(not(target_os = "linux"))]
+        {
+            let (mut mem_, mut core_) = Core::new(&[], 0);
+            let m = &mut M { mem: &mut mem_, core: &mut core_ };
+            let d = c_path(m, &std::env::temp_dir());
+            assert_eq!(posix::open(m.mem, m.core, d, libc::O_RDWR | libc::O_EXCL | libc::O_TMPFILE, Ptr::NULL), -1);
+            assert_eq!(errno_of(&m), libc::EOPNOTSUPP);
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_path_codec_handles_raw_and_prefixed_paths() {
+        assert!(matches!(posix::to_host_path(b"/dev/urandom"), posix::WinPath::Urandom));
+        assert!(matches!(posix::to_host_path(b"/"), posix::WinPath::VirtualRoot));
+        match posix::to_host_path(br"/D:/cwd/C:\Users\dev\a.db") {
+            posix::WinPath::Host(p) => assert_eq!(p, std::path::PathBuf::from(r"C:\Users\dev\a.db")),
+            _ => panic!("expected Host"),
+        }
+        match posix::to_host_path(b"/D:/cwd/C:/Users/dev/a.db") {
+            posix::WinPath::Host(p) => assert_eq!(p, std::path::PathBuf::from(r"C:\Users\dev\a.db")),
+            _ => panic!("expected Host"),
+        }
+        assert_eq!(posix::from_host_path(std::path::Path::new(r"C:\Users\dev\a.db")), b"/C:/Users/dev/a.db");
     }
 
     /// Run again by `locks_between_processes`: an instance in another
@@ -2232,7 +1956,7 @@ mod tests {
         let Ok(path) = std::env::var("CRT_LOCK_PROBE") else { return };
         let (mut mem_, mut core_) = Core::new(&[], 0);
         let m = &mut M { mem: &mut mem_, core: &mut core_ };
-        let name = m.new_cstr(path.as_bytes());
+        let name = c_path(m, std::path::Path::new(&path));
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
         let fl = m.malloc(posix::FLOCK_SIZE as u64);
         m.st(fl, libc::F_WRLCK as i16);
@@ -2289,6 +2013,7 @@ mod tests {
         std::fs::remove_file(&path).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn localtime_is_c_s() {
         let _p = processes();
@@ -2336,6 +2061,31 @@ mod tests {
                 assert_eq!(mine[9].parse::<i64>().unwrap(), off_c, "{zone} at {secs}: offset");
                 assert_eq!(mine[10], parts[9], "{zone} at {secs}: zone name");
             }
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn localtime_resolves_bundled_iana_zones() {
+        let (mut mem_, mut core_) = Core::new(&[], 0);
+        let m = &mut M { mem: &mut mem_, core: &mut core_ };
+        let t = m.malloc(8);
+        let tm = m.malloc(56);
+        let key = m.new_cstr(b"TZ");
+        for (zone, secs, want_off, want_abbr) in [
+            ("UTC", 0i64, 0i64, "UTC"),
+            ("America/New_York", 1_700_000_000, -18000, "EST"),
+            ("America/New_York", 1_720_000_000, -14400, "EDT"),
+            ("Europe/Berlin", 1_700_000_000, 3600, "CET"),
+            ("Europe/Berlin", 1_720_000_000, 7200, "CEST"),
+        ] {
+            let v = m.new_cstr(zone.as_bytes());
+            assert_eq!(posix::setenv(m.mem, m.core, key, v, 1), 0);
+            m.st(t, secs);
+            assert_eq!(posix::localtime_r(m.mem, m.core, t, tm), tm);
+            assert_eq!(m.ld::<i64>(tm.add(40)), want_off, "{zone} at {secs}");
+            let z: Ptr = m.ld(tm.add(48));
+            assert_eq!(std::str::from_utf8(m.cstr(z)).unwrap(), want_abbr, "{zone} at {secs}");
         }
     }
 }

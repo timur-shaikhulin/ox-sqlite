@@ -11,7 +11,7 @@ SUITES = {"c-tests": "lang/c/test.sh"}
 LIT = ("lang/c/rules", "libs")
 # what its translation reads besides the translator's own commit (the
 # translation store, core/tstore.py: INPUTS)
-INPUTS = ("lang/c/translate.py", "lang/c/modsplit.py", "lang/c/env.sh", "lang/c/rules")
+INPUTS = ("lang/c/translate.py", "lang/c/env.sh", "lang/c/rules")
 
 
 def jobs(J, SMOKE, S, END):

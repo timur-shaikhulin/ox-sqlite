@@ -29,12 +29,11 @@ CLANG_C=${OXLIFT_CLANG_C:-$LLVM_BUILD/bin/clang}
 # the translator (clang/tools/cir-rust); OXLIFT_TRANSLATOR: another build of
 # it (the gates test a snapshot while the build changes)
 export CIR_RUST=${OXLIFT_TRANSLATOR:-$LLVM_BUILD/bin/cir-rust}
-# the translator of the optimized program (clang/tools/ir-rust, L-OPT, D66):
-# the functions are made from clang -O2's LLVM IR with it
-# (docs/opt-ir-2026-12.md; OXLIFT_ENGINE=cir: from ClangIR by cir-rust, as
-# before D66, for the reports on its function bodies). OXLIFT_TRANSLATOR_2:
-# another build of it (the gates' snapshot)
-export IR_RUST=${OXLIFT_TRANSLATOR_2:-${OXLIFT_IR_TRANSLATOR:-$LLVM_BUILD/bin/ir-rust}}
+# the translator of the optimized program (clang/tools/ir-rust, D66): the
+# functions are made from clang -O2's LLVM IR with it
+# (docs/opt-ir-2026-12.md). OXLIFT_TRANSLATOR_2: another build of it (the
+# gates' snapshot)
+export IR_RUST=${OXLIFT_TRANSLATOR_2:-$LLVM_BUILD/bin/ir-rust}
 # what clang is given for it beside -O2: no vector types, no tables of
 # relative addresses, the C library's character tests as calls
 IRFLAGS="-O2 -fno-vectorize -fno-slp-vectorize -fno-pic -D__NO_CTYPE -emit-llvm"
@@ -67,5 +66,5 @@ LANG_SRC=$LLVM_SRC
 LANG_BUILD=$LLVM_BUILD
 # the runtime as a crate holds it: its folder in src/ and its files
 LANG_RUNTIME_IN_CRATE=crt
-LANG_RUNTIME_FILES="mod.rs c.rs fmt.rs objects.rs ops.rs posix.rs"
+LANG_RUNTIME_FILES="mod.rs c.rs fmt.rs linux_abi.rs objects.rs ops.rs posix.rs"
 export LANG_TRANSLATOR LANG_TRANSLATOR_2 LANG_RUNTIME LANG_SRC LANG_BUILD LANG_RUNTIME_IN_CRATE LANG_RUNTIME_FILES

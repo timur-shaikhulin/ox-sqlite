@@ -2561,7 +2561,7 @@ let v97: f64 = v96.trunc();
 if !((v96 < f64::from_bits(4890909195324358656u64)) & ((v96 >= f64::from_bits(14114281232179134464u64)) & (v97 == v96))) {
 break 'b79;
 }
-let v105: u64 = if v96 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { v96 as i64 as u64 };
+let v105: u64 = if v96 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { crt::ops::f64_to_i64(v96) as u64 };
 v176 = v105;
 v177 = v105;
 break 'b52;
@@ -2607,7 +2607,7 @@ if !(!(v120 >= f64::from_bits(4890909195324358656u64))) {
 break 'b79;
 }
 let v123: f64 = v120.ceil();
-let v128: u64 = if v123 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v123 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v123 as i64 as u64 } };
+let v128: u64 = if v123 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v123 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v123) as u64 } };
 if !(((a1 & 512u32) != 0u32) & (v120 == v123)) {
 v140 = v118;
 v141 = v128;
@@ -2658,7 +2658,7 @@ if v154 < f64::from_bits(14114281232179134464u64) {
 break 'b79;
 }
 let v157: f64 = v154.floor();
-let v162: u64 = if v157 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v157 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { v157 as i64 as u64 } };
+let v162: u64 = if v157 < f64::from_bits(14114281232179134463u64) { 9223372036854775808u64 } else { if v157 > f64::from_bits(4890909195324358655u64) { 9223372036854775807u64 } else { crt::ops::f64_to_i64(v157) as u64 } };
 if !(((a1 & 8192u32) != 0u32) & (v154 == v157)) {
 v174 = v162;
 break 'b51;
@@ -4000,7 +4000,7 @@ break 'b21;
 if !(v45 < f64::from_bits(4741671816366391296u64)) {
 break 'b22;
 }
-let v48: u32 = v45 as i32 as u32;
+let v48: u32 = crt::ops::f64_to_i32(v45) as u32;
 let v51: f64 = (v48 as i32) as f64;
 let v55: u32 = ((if (a1 & 8u32) != 0u32 { true } else { v45 > v51 }) as u32).wrapping_add(v48);
 v56 = v55;
@@ -14006,7 +14006,7 @@ break 'b20;
 let v71: u64 = (v55 as i64).wrapping_div((5u64 as i64)) as u64;
 let v76: f64 = ((v50 as f64) + f64::from_bits(13830554455654793216u64)) / (((v71 as i64) as f64) + f64::from_bits(4607182418800017408u64));
 let v77: f64 = v76.ceil();
-let v78: u64 = v77 as i64 as u64;
+let v78: u64 = crt::ops::f64_to_i64(v77) as u64;
 v79 = v78;
 break 'b20;
 }

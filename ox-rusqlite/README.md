@@ -115,7 +115,9 @@ nothing: the engine always has what they turn on.
 
 ## Building
 
-- `x86_64-unknown-linux-gnu` only, as the engine.
+- `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`,
+  `aarch64-apple-darwin`, `x86_64-pc-windows-msvc` (all CI-verified), and
+  `aarch64-pc-windows-msvc` (enabled in the target guard), as the engine.
 - Requires Rust 1.93 or newer (`rust-version = "1.93"`).
 - The engine is one large Rust file (about 18 MB). A first release build
   of a project that uses it takes under a minute on 8 cores and about

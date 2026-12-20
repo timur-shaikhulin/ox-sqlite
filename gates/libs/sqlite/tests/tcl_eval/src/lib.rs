@@ -147,7 +147,7 @@ thread_local! {
     static NEXT_DB_ID: RefCell<u64> = const { RefCell::new(1) };
     static STMTS: RefCell<HashMap<String, StmtEntry>> = RefCell::new(HashMap::new());
     static NEXT_STMT_ID: RefCell<u64> = const { RefCell::new(1) };
-    static GLOBAL_LIB: RefCell<Library> = RefCell::new(Library::new());
+    static GLOBAL_LIB: RefCell<Library<'static>> = RefCell::new(Library::new());
     static ACTIVE_LIB: Cell<Option<(u64, *mut Library)>> = const { Cell::new(None) };
 }
 
@@ -156,7 +156,7 @@ fn find_db_by_name(name: &str) -> Option<Rc<DbEntry>> {
     DBS.with(|m| m.borrow().get(&id).cloned())
 }
 
-struct ActiveLibRestore(Option<(u64, *mut Library)>);
+struct ActiveLibRestore(Option<(u64, *mut Library<'static>)>);
 impl Drop for ActiveLibRestore {
     fn drop(&mut self) {
         ACTIVE_LIB.set(self.0);
@@ -164,7 +164,7 @@ impl Drop for ActiveLibRestore {
 }
 
 fn with_active_lib<R>(db_id: u64, l: &mut Library, f: impl FnOnce() -> R) -> R {
-    let prev = ACTIVE_LIB.replace(Some((db_id, l as *mut Library)));
+    let prev = ACTIVE_LIB.replace(Some((db_id, l as *mut Library<'_> as *mut Library<'static>)));
     let _guard = ActiveLibRestore(prev);
     f()
 }
