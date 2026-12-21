@@ -516,7 +516,7 @@ debug = false
 
 
 def safe_build(e, out, name, cirs, c_objs, a):
-    """The whole program in safe Rust over crt::Mem (docs/safe.md): one
+    """The whole program in safe Rust over crt::Runtime (docs/safe.md): one
     cir-rust run over all units, a Cargo crate depending on lang/c/crt (a
     library: crt inside it), built with cargo."""
     root = os.path.dirname(HERE)

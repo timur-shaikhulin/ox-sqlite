@@ -17,7 +17,7 @@ use crt::Record as _;
 use crt::Memory as _;
 
 /// The program's memory: crt's checked memory.
-pub type Mem = crt::Mem;
+pub type Runtime = crt::Runtime;
 
 // #define constants
 pub const ALLBITS: u64 = 18446744073709551615;
@@ -1715,1860 +1715,1860 @@ pub const tkTEMP: u8 = 5;
 pub const tkTRIGGER: u8 = 6;
 pub const tkWS: u8 = 1;
 
-pub fn sqlite3_status64(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
+pub fn sqlite3_status64(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
     ir::sqlite3_status64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_mutex_enter(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_mutex_enter(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_mutex_enter(mem, m, a0.cv());
 }
 
-pub fn sqlite3_mutex_leave(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_mutex_leave(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_mutex_leave(mem, m, a0.cv());
 }
 
-pub fn sqlite3_status(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
+pub fn sqlite3_status(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
     ir::sqlite3_status(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_db_status64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i32) -> i32 {
+pub fn sqlite3_db_status64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i32) -> i32 {
     ir::sqlite3_db_status64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_msize(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u64 {
+pub fn sqlite3_msize(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> u64 {
     ir::sqlite3_msize(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_db_status(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i32) -> i32 {
+pub fn sqlite3_db_status(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i32) -> i32 {
     ir::sqlite3_db_status(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_vfs_find(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_vfs_find(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_vfs_find(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_initialize(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_initialize(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_initialize(mem, m).cv()
 }
 
-pub fn sqlite3_vfs_register(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_vfs_register(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_vfs_register(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_vfs_unregister(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_vfs_unregister(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_vfs_unregister(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_mutex_alloc(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+pub fn sqlite3_mutex_alloc(mem: &mut [u8], m: &mut Runtime, a0: i32) -> Ptr {
     ir::sqlite3_mutex_alloc(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_mutex_free(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_mutex_free(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_mutex_free(mem, m, a0.cv());
 }
 
-pub fn sqlite3_mutex_try(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_mutex_try(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_mutex_try(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_release_memory(mem: &mut [u8], m: &mut Mem, a0: i32) -> i32 {
+pub fn sqlite3_release_memory(mem: &mut [u8], m: &mut Runtime, a0: i32) -> i32 {
     ir::sqlite3_release_memory(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_memory_alarm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i64) -> i32 {
+pub fn sqlite3_memory_alarm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i64) -> i32 {
     ir::sqlite3_memory_alarm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_soft_heap_limit64(mem: &mut [u8], m: &mut Mem, a0: i64) -> i64 {
+pub fn sqlite3_soft_heap_limit64(mem: &mut [u8], m: &mut Runtime, a0: i64) -> i64 {
     ir::sqlite3_soft_heap_limit64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_memory_used(mem: &mut [u8], m: &mut Mem) -> i64 {
+pub fn sqlite3_memory_used(mem: &mut [u8], m: &mut Runtime) -> i64 {
     ir::sqlite3_memory_used(mem, m).cv()
 }
 
-pub fn sqlite3_soft_heap_limit(mem: &mut [u8], m: &mut Mem, a0: i32) {
+pub fn sqlite3_soft_heap_limit(mem: &mut [u8], m: &mut Runtime, a0: i32) {
     ir::sqlite3_soft_heap_limit(mem, m, a0.cv());
 }
 
-pub fn sqlite3_hard_heap_limit64(mem: &mut [u8], m: &mut Mem, a0: i64) -> i64 {
+pub fn sqlite3_hard_heap_limit64(mem: &mut [u8], m: &mut Runtime, a0: i64) -> i64 {
     ir::sqlite3_hard_heap_limit64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_memory_highwater(mem: &mut [u8], m: &mut Mem, a0: i32) -> i64 {
+pub fn sqlite3_memory_highwater(mem: &mut [u8], m: &mut Runtime, a0: i32) -> i64 {
     ir::sqlite3_memory_highwater(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_malloc(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+pub fn sqlite3_malloc(mem: &mut [u8], m: &mut Runtime, a0: i32) -> Ptr {
     ir::sqlite3_malloc(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_malloc64(mem: &mut [u8], m: &mut Mem, a0: u64) -> Ptr {
+pub fn sqlite3_malloc64(mem: &mut [u8], m: &mut Runtime, a0: u64) -> Ptr {
     ir::sqlite3_malloc64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_free(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_free(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_free(mem, m, a0.cv());
 }
 
-pub fn sqlite3_realloc(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_realloc(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_realloc(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_realloc64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64) -> Ptr {
+pub fn sqlite3_realloc64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u64) -> Ptr {
     ir::sqlite3_realloc64(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_str_vappendf(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) {
+pub fn sqlite3_str_vappendf(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) {
     ir::sqlite3_str_vappendf(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_str_append(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) {
+pub fn sqlite3_str_append(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) {
     ir::sqlite3_str_append(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_str_length(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_str_length(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_str_length(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_str_appendchar(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i8) {
+pub fn sqlite3_str_appendchar(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i8) {
     ir::sqlite3_str_appendchar(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_str_errcode(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_str_errcode(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_str_errcode(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_str_value(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_str_value(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_str_value(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_str_appendall(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) {
+pub fn sqlite3_str_appendall(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) {
     ir::sqlite3_str_appendall(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_str_appendf(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, __va: Ptr) {
+pub fn sqlite3_str_appendf(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, __va: Ptr) {
     ir::sqlite3_str_appendf(mem, m, a0.cv(), a1.cv(), __va);
 }
 
-pub fn sqlite3_str_finish(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_str_finish(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_str_finish(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_str_truncate(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) {
+pub fn sqlite3_str_truncate(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) {
     ir::sqlite3_str_truncate(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_str_reset(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_str_reset(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_str_reset(mem, m, a0.cv());
 }
 
-pub fn sqlite3_str_free(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_str_free(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_str_free(mem, m, a0.cv());
 }
 
-pub fn sqlite3_str_new(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_str_new(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_str_new(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_vmprintf(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_vmprintf(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_vmprintf(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_mprintf(mem: &mut [u8], m: &mut Mem, a0: Ptr, __va: Ptr) -> Ptr {
+pub fn sqlite3_mprintf(mem: &mut [u8], m: &mut Runtime, a0: Ptr, __va: Ptr) -> Ptr {
     ir::sqlite3_mprintf(mem, m, a0.cv(), __va).cv()
 }
 
-pub fn sqlite3_vsnprintf(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr, a3: Ptr) -> Ptr {
+pub fn sqlite3_vsnprintf(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr, a3: Ptr) -> Ptr {
     ir::sqlite3_vsnprintf(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_snprintf(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr, __va: Ptr) -> Ptr {
+pub fn sqlite3_snprintf(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr, __va: Ptr) -> Ptr {
     ir::sqlite3_snprintf(mem, m, a0.cv(), a1.cv(), a2.cv(), __va).cv()
 }
 
-pub fn sqlite3_log(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, __va: Ptr) {
+pub fn sqlite3_log(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, __va: Ptr) {
     ir::sqlite3_log(mem, m, a0.cv(), a1.cv(), __va);
 }
 
-pub fn sqlite3_randomness(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr) {
+pub fn sqlite3_randomness(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr) {
     ir::sqlite3_randomness(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_stricmp(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_stricmp(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_stricmp(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_strnicmp(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
+pub fn sqlite3_strnicmp(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
     ir::sqlite3_strnicmp(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_os_init(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_os_init(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_os_init(mem, m).cv()
 }
 
-pub fn sqlite3_os_end(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_os_end(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_os_end(mem, m).cv()
 }
 
-pub fn sqlite3_serialize(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> Ptr {
+pub fn sqlite3_serialize(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> Ptr {
     ir::sqlite3_serialize(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_prepare_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_prepare_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_prepare_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_step(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_step(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_step(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_column_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i64 {
+pub fn sqlite3_column_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i64 {
     ir::sqlite3_column_int64(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_reset(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_reset(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_reset(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_exec(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_exec(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_exec(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_column_int(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_column_int(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_column_int(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_finalize(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_finalize(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_finalize(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_deserialize(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i64, a4: i64, a5: u32) -> i32 {
+pub fn sqlite3_deserialize(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i64, a4: i64, a5: u32) -> i32 {
     ir::sqlite3_deserialize(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_database_file_object(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_database_file_object(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_database_file_object(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_snapshot_cmp(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_snapshot_cmp(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_snapshot_cmp(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_enable_shared_cache(mem: &mut [u8], m: &mut Mem, a0: i32) -> i32 {
+pub fn sqlite3_enable_shared_cache(mem: &mut [u8], m: &mut Runtime, a0: i32) -> i32 {
     ir::sqlite3_enable_shared_cache(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_backup_init(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> Ptr {
+pub fn sqlite3_backup_init(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> Ptr {
     ir::sqlite3_backup_init(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_backup_step(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_backup_step(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_backup_step(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_backup_finish(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_backup_finish(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_backup_finish(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_backup_remaining(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_backup_remaining(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_backup_remaining(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_backup_pagecount(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_backup_pagecount(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_backup_pagecount(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_expired(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_expired(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_expired(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_clear_bindings(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_clear_bindings(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_clear_bindings(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_blob(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_blob(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_blob(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_text(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_text(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_text(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_bytes(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_bytes(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_bytes(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_bytes16(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_bytes16(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_bytes16(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_double(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> f64 {
+pub fn sqlite3_value_double(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> f64 {
     ir::sqlite3_value_double(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_int(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_int(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_int(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3_value_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3_value_int64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_subtype(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
+pub fn sqlite3_value_subtype(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> u32 {
     ir::sqlite3_value_subtype(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_pointer(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_value_pointer(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_value_pointer(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_value_text16(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_text16(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_text16(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_text16be(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_text16be(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_text16be(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_text16le(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_text16le(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_text16le(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_type(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_type(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_type(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_encoding(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_encoding(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_encoding(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_nochange(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_nochange(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_nochange(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_frombind(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_frombind(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_frombind(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_dup(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_value_dup(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_value_dup(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_value_free(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_value_free(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_value_free(mem, m, a0.cv());
 }
 
-pub fn sqlite3_result_blob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn sqlite3_result_blob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::sqlite3_result_blob(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_blob64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u64, a3: Ptr) {
+pub fn sqlite3_result_blob64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: u64, a3: Ptr) {
     ir::sqlite3_result_blob64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_double(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: f64) {
+pub fn sqlite3_result_double(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: f64) {
     ir::sqlite3_result_double(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_error(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) {
+pub fn sqlite3_result_error(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) {
     ir::sqlite3_result_error(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_result_error16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) {
+pub fn sqlite3_result_error16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) {
     ir::sqlite3_result_error16(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_result_int(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) {
+pub fn sqlite3_result_int(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) {
     ir::sqlite3_result_int(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64) {
+pub fn sqlite3_result_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64) {
     ir::sqlite3_result_int64(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_null(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_result_null(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_result_null(mem, m, a0.cv());
 }
 
-pub fn sqlite3_result_pointer(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
+pub fn sqlite3_result_pointer(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
     ir::sqlite3_result_pointer(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_subtype(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32) {
+pub fn sqlite3_result_subtype(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32) {
     ir::sqlite3_result_subtype(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_text(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn sqlite3_result_text(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::sqlite3_result_text(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_text64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u64, a3: Ptr, a4: u8) {
+pub fn sqlite3_result_text64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: u64, a3: Ptr, a4: u8) {
     ir::sqlite3_result_text64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv());
 }
 
-pub fn sqlite3_result_text16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn sqlite3_result_text16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::sqlite3_result_text16(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_text16be(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn sqlite3_result_text16be(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::sqlite3_result_text16be(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_text16le(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn sqlite3_result_text16le(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::sqlite3_result_text16le(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_result_value(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) {
+pub fn sqlite3_result_value(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) {
     ir::sqlite3_result_value(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_error_toobig(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_result_error_toobig(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_result_error_toobig(mem, m, a0.cv());
 }
 
-pub fn sqlite3_result_zeroblob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) {
+pub fn sqlite3_result_zeroblob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) {
     ir::sqlite3_result_zeroblob(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_zeroblob64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64) -> i32 {
+pub fn sqlite3_result_zeroblob64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u64) -> i32 {
     ir::sqlite3_result_zeroblob64(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_result_error_code(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) {
+pub fn sqlite3_result_error_code(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) {
     ir::sqlite3_result_error_code(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_result_error_nomem(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_result_error_nomem(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_result_error_nomem(mem, m, a0.cv());
 }
 
-pub fn sqlite3_result_str(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) {
+pub fn sqlite3_result_str(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) {
     ir::sqlite3_result_str(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3_user_data(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_user_data(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_user_data(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_context_db_handle(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_context_db_handle(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_context_db_handle(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_vtab_nochange(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_vtab_nochange(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_vtab_nochange(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_vtab_in_first(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_vtab_in_first(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_vtab_in_first(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_vtab_in_next(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_vtab_in_next(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_vtab_in_next(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_aggregate_context(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_aggregate_context(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_aggregate_context(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_get_auxdata(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_get_auxdata(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_get_auxdata(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_set_auxdata(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) {
+pub fn sqlite3_set_auxdata(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) {
     ir::sqlite3_set_auxdata(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_aggregate_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_aggregate_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_aggregate_count(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_column_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_column_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_column_count(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_data_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_data_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_data_count(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_column_blob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_blob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_blob(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_bytes(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_column_bytes(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_column_bytes(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_bytes16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_column_bytes16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_column_bytes16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_double(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> f64 {
+pub fn sqlite3_column_double(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> f64 {
     ir::sqlite3_column_double(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_text(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_text(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_text(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_value(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_value(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_value(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_text16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_text16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_text16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_type(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_column_type(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_column_type(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_name16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_name16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_name16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_decltype(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_decltype(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_decltype(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_decltype16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_decltype16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_decltype16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_database_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_database_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_database_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_database_name16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_database_name16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_database_name16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_table_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_table_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_table_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_table_name16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_table_name16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_table_name16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_origin_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_origin_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_origin_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_column_origin_name16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_column_origin_name16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_column_origin_name16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_bind_blob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn sqlite3_bind_blob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::sqlite3_bind_blob(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_bind_blob64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: u64, a4: Ptr) -> i32 {
+pub fn sqlite3_bind_blob64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: u64, a4: Ptr) -> i32 {
     ir::sqlite3_bind_blob64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_bind_double(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: f64) -> i32 {
+pub fn sqlite3_bind_double(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: f64) -> i32 {
     ir::sqlite3_bind_double(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_int(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_bind_int(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_bind_int(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i64) -> i32 {
+pub fn sqlite3_bind_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i64) -> i32 {
     ir::sqlite3_bind_int64(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_null(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_bind_null(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_bind_null(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_bind_pointer(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_bind_pointer(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_bind_pointer(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_bind_text(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn sqlite3_bind_text(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::sqlite3_bind_text(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_bind_text64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: u64, a4: Ptr, a5: u8) -> i32 {
+pub fn sqlite3_bind_text64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: u64, a4: Ptr, a5: u8) -> i32 {
     ir::sqlite3_bind_text64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_bind_text16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn sqlite3_bind_text16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::sqlite3_bind_text16(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_bind_value(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3_bind_value(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3_bind_value(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_zeroblob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_bind_zeroblob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_bind_zeroblob(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_zeroblob64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: u64) -> i32 {
+pub fn sqlite3_bind_zeroblob64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: u64) -> i32 {
     ir::sqlite3_bind_zeroblob64(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_bind_parameter_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_bind_parameter_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_bind_parameter_count(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_bind_parameter_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_bind_parameter_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_bind_parameter_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_bind_parameter_index(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_bind_parameter_index(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_bind_parameter_index(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_transfer_bindings(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_transfer_bindings(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_transfer_bindings(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_db_handle(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_db_handle(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_db_handle(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_stmt_readonly(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_stmt_readonly(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_stmt_readonly(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_stmt_isexplain(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_stmt_isexplain(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_stmt_isexplain(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_stmt_explain(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_stmt_explain(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_stmt_explain(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_stmt_busy(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_stmt_busy(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_stmt_busy(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_next_stmt(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_next_stmt(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_next_stmt(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_stmt_status(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_stmt_status(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_stmt_status(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_sql(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_sql(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_sql(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_expanded_sql(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_expanded_sql(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_expanded_sql(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_normalized_sql(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_normalized_sql(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_normalized_sql(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_old(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3_preupdate_old(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3_preupdate_old(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_preupdate_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_preupdate_count(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_depth(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_preupdate_depth(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_preupdate_depth(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_blobwrite(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_preupdate_blobwrite(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_preupdate_blobwrite(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_new(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3_preupdate_new(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3_preupdate_new(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_value_numeric_type(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_value_numeric_type(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_value_numeric_type(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_blob_open(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: i64, a5: i32, a6: Ptr) -> i32 {
+pub fn sqlite3_blob_open(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: i64, a5: i32, a6: Ptr) -> i32 {
     ir::sqlite3_blob_open(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv()
 }
 
-pub fn sqlite3_blob_close(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_blob_close(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_blob_close(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_blob_read(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32 {
+pub fn sqlite3_blob_read(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32 {
     ir::sqlite3_blob_read(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_blob_write(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32 {
+pub fn sqlite3_blob_write(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32 {
     ir::sqlite3_blob_write(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_blob_bytes(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_blob_bytes(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_blob_bytes(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_blob_reopen(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64) -> i32 {
+pub fn sqlite3_blob_reopen(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64) -> i32 {
     ir::sqlite3_blob_reopen(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_set_authorizer(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_set_authorizer(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_set_authorizer(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_strglob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_strglob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_strglob(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_strlike(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u32) -> i32 {
+pub fn sqlite3_strlike(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: u32) -> i32 {
     ir::sqlite3_strlike(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_errmsg(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_errmsg(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_errmsg(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_load_extension(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_load_extension(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_load_extension(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_enable_load_extension(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_enable_load_extension(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_enable_load_extension(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_auto_extension(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_auto_extension(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_auto_extension(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_cancel_auto_extension(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_cancel_auto_extension(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_cancel_auto_extension(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_reset_auto_extension(mem: &mut [u8], m: &mut Mem) {
+pub fn sqlite3_reset_auto_extension(mem: &mut [u8], m: &mut Runtime) {
     ir::sqlite3_reset_auto_extension(mem, m);
 }
 
-pub fn sqlite3_prepare(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_prepare(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_prepare(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_prepare_v3(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: u32, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3_prepare_v3(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: u32, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3_prepare_v3(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_prepare16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_prepare16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_prepare16(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_prepare16_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_prepare16_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_prepare16_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_prepare16_v3(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: u32, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3_prepare16_v3(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: u32, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3_prepare16_v3(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_get_table(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3_get_table(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3_get_table(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_free_table(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_free_table(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_free_table(mem, m, a0.cv());
 }
 
-pub fn sqlite3_create_module(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_create_module(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_create_module(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_create_module_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_create_module_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_create_module_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_drop_modules(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_drop_modules(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_drop_modules(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_declare_vtab(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_declare_vtab(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_declare_vtab(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_vtab_on_conflict(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_vtab_on_conflict(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_vtab_on_conflict(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_vtab_config(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, __va: Ptr) -> i32 {
+pub fn sqlite3_vtab_config(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, __va: Ptr) -> i32 {
     ir::sqlite3_vtab_config(mem, m, a0.cv(), a1.cv(), __va).cv()
 }
 
-pub fn sqlite3_vtab_collation(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_vtab_collation(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_vtab_collation(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_vtab_in(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_vtab_in(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_vtab_in(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_vtab_rhs_value(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3_vtab_rhs_value(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3_vtab_rhs_value(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_vtab_distinct(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_vtab_distinct(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_vtab_distinct(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_keyword_name(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_keyword_name(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_keyword_name(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_keyword_count(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_keyword_count(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_keyword_count(mem, m).cv()
 }
 
-pub fn sqlite3_keyword_check(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_keyword_check(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_keyword_check(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_incomplete(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3_incomplete(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3_incomplete(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_complete(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_complete(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_complete(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_complete16(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_complete16(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_complete16(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_libversion(mem: &mut [u8], m: &mut Mem) -> Ptr {
+pub fn sqlite3_libversion(mem: &mut [u8], m: &mut Runtime) -> Ptr {
     ir::sqlite3_libversion(mem, m).cv()
 }
 
-pub fn sqlite3_libversion_number(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_libversion_number(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_libversion_number(mem, m).cv()
 }
 
-pub fn sqlite3_threadsafe(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_threadsafe(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_threadsafe(mem, m).cv()
 }
 
-pub fn sqlite3_shutdown(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_shutdown(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_shutdown(mem, m).cv()
 }
 
-pub fn sqlite3_config(mem: &mut [u8], m: &mut Mem, a0: i32, __va: Ptr) -> i32 {
+pub fn sqlite3_config(mem: &mut [u8], m: &mut Runtime, a0: i32, __va: Ptr) -> i32 {
     ir::sqlite3_config(mem, m, a0.cv(), __va).cv()
 }
 
-pub fn sqlite3_db_mutex(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_db_mutex(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_db_mutex(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_db_release_memory(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_db_release_memory(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_db_release_memory(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_db_cacheflush(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_db_cacheflush(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_db_cacheflush(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_db_config(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, __va: Ptr) -> i32 {
+pub fn sqlite3_db_config(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, __va: Ptr) -> i32 {
     ir::sqlite3_db_config(mem, m, a0.cv(), a1.cv(), __va).cv()
 }
 
-pub fn sqlite3_last_insert_rowid(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3_last_insert_rowid(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3_last_insert_rowid(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_set_last_insert_rowid(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64) {
+pub fn sqlite3_set_last_insert_rowid(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64) {
     ir::sqlite3_set_last_insert_rowid(mem, m, a0.cv(), a1.cv());
 }
 
-pub fn sqlite3_changes64(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3_changes64(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3_changes64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_changes(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_changes(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_changes(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_total_changes64(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3_total_changes64(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3_total_changes64(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_total_changes(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_total_changes(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_total_changes(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_txn_state(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_txn_state(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_txn_state(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_close(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_close(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_close(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_close_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_close_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_close_v2(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_busy_handler(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_busy_handler(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_busy_handler(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_progress_handler(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) {
+pub fn sqlite3_progress_handler(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) {
     ir::sqlite3_progress_handler(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
-pub fn sqlite3_busy_timeout(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_busy_timeout(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_busy_timeout(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_setlk_timeout(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_setlk_timeout(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_setlk_timeout(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_interrupt(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_interrupt(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_interrupt(mem, m, a0.cv());
 }
 
-pub fn sqlite3_is_interrupted(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_is_interrupted(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_is_interrupted(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_create_function(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr) -> i32 {
+pub fn sqlite3_create_function(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr) -> i32 {
     ir::sqlite3_create_function(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv()
 }
 
-pub fn sqlite3_create_function_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr) -> i32 {
+pub fn sqlite3_create_function_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr) -> i32 {
     ir::sqlite3_create_function_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3_create_window_function(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr, a9: Ptr) -> i32 {
+pub fn sqlite3_create_window_function(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr, a9: Ptr) -> i32 {
     ir::sqlite3_create_window_function(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv(), a9.cv()).cv()
 }
 
-pub fn sqlite3_create_function16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr) -> i32 {
+pub fn sqlite3_create_function16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr) -> i32 {
     ir::sqlite3_create_function16(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv()
 }
 
-pub fn sqlite3_overload_function(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
+pub fn sqlite3_overload_function(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
     ir::sqlite3_overload_function(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_trace(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_trace(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_trace(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_trace_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_trace_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_trace_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_profile(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_profile(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_profile(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_commit_hook(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_commit_hook(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_commit_hook(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_update_hook(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_update_hook(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_update_hook(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_rollback_hook(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_rollback_hook(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_rollback_hook(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_preupdate_hook(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_preupdate_hook(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_preupdate_hook(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_autovacuum_pages(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_autovacuum_pages(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_autovacuum_pages(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_wal_autocheckpoint(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_wal_autocheckpoint(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_wal_autocheckpoint(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_wal_hook(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn sqlite3_wal_hook(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::sqlite3_wal_hook(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_wal_checkpoint_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_wal_checkpoint_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_wal_checkpoint_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_wal_checkpoint(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_wal_checkpoint(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_wal_checkpoint(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_set_errmsg(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3_set_errmsg(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3_set_errmsg(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_error_offset(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_error_offset(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_error_offset(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_errmsg16(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_errmsg16(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_errmsg16(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_errcode(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_errcode(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_errcode(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_extended_errcode(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_extended_errcode(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_extended_errcode(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_system_errno(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_system_errno(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_system_errno(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_errstr(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+pub fn sqlite3_errstr(mem: &mut [u8], m: &mut Runtime, a0: i32) -> Ptr {
     ir::sqlite3_errstr(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_limit(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3_limit(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3_limit(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_open(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_open(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_open(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_open_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
+pub fn sqlite3_open_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
     ir::sqlite3_open_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_open16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_open16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_open16(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_create_collation(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_create_collation(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_create_collation(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_create_collation_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3_create_collation_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3_create_collation_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3_create_collation16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_create_collation16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_create_collation16(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_collation_needed(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_collation_needed(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_collation_needed(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_collation_needed16(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_collation_needed16(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_collation_needed16(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_get_clientdata(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_get_clientdata(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_get_clientdata(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_set_clientdata(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_set_clientdata(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_set_clientdata(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_global_recover(mem: &mut [u8], m: &mut Mem) -> i32 {
+pub fn sqlite3_global_recover(mem: &mut [u8], m: &mut Runtime) -> i32 {
     ir::sqlite3_global_recover(mem, m).cv()
 }
 
-pub fn sqlite3_get_autocommit(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_get_autocommit(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_get_autocommit(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_thread_cleanup(mem: &mut [u8], m: &mut Mem) {
+pub fn sqlite3_thread_cleanup(mem: &mut [u8], m: &mut Runtime) {
     ir::sqlite3_thread_cleanup(mem, m);
 }
 
-pub fn sqlite3_table_column_metadata(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr) -> i32 {
+pub fn sqlite3_table_column_metadata(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: Ptr) -> i32 {
     ir::sqlite3_table_column_metadata(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3_sleep(mem: &mut [u8], m: &mut Mem, a0: i32) -> i32 {
+pub fn sqlite3_sleep(mem: &mut [u8], m: &mut Runtime, a0: i32) -> i32 {
     ir::sqlite3_sleep(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_extended_result_codes(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3_extended_result_codes(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3_extended_result_codes(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_file_control(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
+pub fn sqlite3_file_control(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
     ir::sqlite3_file_control(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_test_control(mem: &mut [u8], m: &mut Mem, a0: i32, __va: Ptr) -> i32 {
+pub fn sqlite3_test_control(mem: &mut [u8], m: &mut Runtime, a0: i32, __va: Ptr) -> i32 {
     ir::sqlite3_test_control(mem, m, a0.cv(), __va).cv()
 }
 
-pub fn sqlite3_create_filename(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) -> Ptr {
+pub fn sqlite3_create_filename(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) -> Ptr {
     ir::sqlite3_create_filename(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_free_filename(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_free_filename(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_free_filename(mem, m, a0.cv());
 }
 
-pub fn sqlite3_uri_parameter(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_uri_parameter(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_uri_parameter(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_uri_key(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_uri_key(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_uri_key(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_uri_boolean(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
+pub fn sqlite3_uri_boolean(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
     ir::sqlite3_uri_boolean(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_uri_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i64) -> i64 {
+pub fn sqlite3_uri_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i64) -> i64 {
     ir::sqlite3_uri_int64(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_filename_database(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_filename_database(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_filename_database(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_filename_journal(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_filename_journal(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_filename_journal(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_filename_wal(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> Ptr {
+pub fn sqlite3_filename_wal(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> Ptr {
     ir::sqlite3_filename_wal(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_db_name(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> Ptr {
+pub fn sqlite3_db_name(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> Ptr {
     ir::sqlite3_db_name(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_db_filename(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn sqlite3_db_filename(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> Ptr {
     ir::sqlite3_db_filename(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_db_readonly(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_db_readonly(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_db_readonly(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_snapshot_get(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_snapshot_get(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_snapshot_get(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_snapshot_open(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_snapshot_open(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_snapshot_open(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_snapshot_recover(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3_snapshot_recover(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3_snapshot_recover(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3_snapshot_free(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3_snapshot_free(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3_snapshot_free(mem, m, a0.cv());
 }
 
-pub fn sqlite3_compileoption_used(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3_compileoption_used(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3_compileoption_used(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_compileoption_get(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+pub fn sqlite3_compileoption_get(mem: &mut [u8], m: &mut Runtime, a0: i32) -> Ptr {
     ir::sqlite3_compileoption_get(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3_unlock_notify(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3_unlock_notify(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3_unlock_notify(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_rtree_geometry_callback(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3_rtree_geometry_callback(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3_rtree_geometry_callback(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3_rtree_query_callback(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3_rtree_query_callback(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3_rtree_query_callback(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3_carray_bind_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: Ptr, a6: Ptr) -> i32 {
+pub fn sqlite3_carray_bind_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: Ptr, a6: Ptr) -> i32 {
     ir::sqlite3_carray_bind_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv()
 }
 
-pub fn sqlite3_carray_bind(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: Ptr) -> i32 {
+pub fn sqlite3_carray_bind(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: Ptr) -> i32 {
     ir::sqlite3_carray_bind(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3session_diff(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3session_diff(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3session_diff(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3session_create(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3session_create(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3session_create(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_delete(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3session_delete(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3session_delete(mem, m, a0.cv());
 }
 
-pub fn sqlite3session_table_filter(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) {
+pub fn sqlite3session_table_filter(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) {
     ir::sqlite3session_table_filter(mem, m, a0.cv(), a1.cv(), a2.cv());
 }
 
-pub fn sqlite3session_attach(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3session_attach(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3session_attach(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3session_changeset(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3session_changeset(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3session_changeset(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_changeset_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3session_changeset_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3session_changeset_strm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_patchset_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3session_patchset_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3session_patchset_strm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_patchset(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3session_patchset(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3session_patchset(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_enable(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3session_enable(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3session_enable(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3session_indirect(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32) -> i32 {
+pub fn sqlite3session_indirect(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32) -> i32 {
     ir::sqlite3session_indirect(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3session_isempty(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3session_isempty(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3session_isempty(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3session_memory_used(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3session_memory_used(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3session_memory_used(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3session_object_config(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3session_object_config(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3session_object_config(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3session_changeset_size(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i64 {
+pub fn sqlite3session_changeset_size(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i64 {
     ir::sqlite3session_changeset_size(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3changeset_start(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_start(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changeset_start(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_start_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32) -> i32 {
+pub fn sqlite3changeset_start_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32) -> i32 {
     ir::sqlite3changeset_start_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changeset_start_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_start_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changeset_start_strm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_start_v2_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
+pub fn sqlite3changeset_start_v2_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
     ir::sqlite3changeset_start_v2_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changeset_next(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3changeset_next(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3changeset_next(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3changeset_op(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3changeset_op(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3changeset_op(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3changeset_pk(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_pk(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changeset_pk(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_old(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_old(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changeset_old(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_new(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_new(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changeset_new(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_conflict(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changeset_conflict(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changeset_conflict(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changeset_fk_conflicts(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3changeset_fk_conflicts(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3changeset_fk_conflicts(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3changeset_finalize(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3changeset_finalize(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3changeset_finalize(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3changeset_invert(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3changeset_invert(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3changeset_invert(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changeset_invert_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn sqlite3changeset_invert_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::sqlite3changeset_invert_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply_v2(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
+pub fn sqlite3changeset_apply_v2(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
     ir::sqlite3changeset_apply_v2(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply_v3(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
+pub fn sqlite3changeset_apply_v3(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
     ir::sqlite3changeset_apply_v3(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3changeset_apply(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3changeset_apply(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply_v3_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
+pub fn sqlite3changeset_apply_v3_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
     ir::sqlite3changeset_apply_v3_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply_v2_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
+pub fn sqlite3changeset_apply_v2_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr, a6: Ptr, a7: Ptr, a8: i32) -> i32 {
     ir::sqlite3changeset_apply_v2_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv(), a8.cv()).cv()
 }
 
-pub fn sqlite3changeset_apply_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3changeset_apply_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3changeset_apply_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3changegroup_new(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3changegroup_new(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3changegroup_new(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3changegroup_config(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_config(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_config(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_schema(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_schema(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_schema(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_add(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_add(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_add(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_add_change(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn sqlite3changegroup_add_change(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::sqlite3changegroup_add_change(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3changegroup_output(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_output(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_output(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_add_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_add_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_add_strm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_output_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_output_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_output_strm(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_delete(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3changegroup_delete(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3changegroup_delete(mem, m, a0.cv());
 }
 
-pub fn sqlite3changeset_concat(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3changeset_concat(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3changeset_concat(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3changeset_concat_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn sqlite3changeset_concat_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::sqlite3changeset_concat_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
-pub fn sqlite3rebaser_create(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn sqlite3rebaser_create(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::sqlite3rebaser_create(mem, m, a0.cv()).cv()
 }
 
-pub fn sqlite3rebaser_configure(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3rebaser_configure(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3rebaser_configure(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3rebaser_rebase(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3rebaser_rebase(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3rebaser_rebase(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3rebaser_rebase_strm(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn sqlite3rebaser_rebase_strm(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::sqlite3rebaser_rebase_strm(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3rebaser_delete(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn sqlite3rebaser_delete(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::sqlite3rebaser_delete(mem, m, a0.cv());
 }
 
-pub fn sqlite3session_config(mem: &mut [u8], m: &mut Mem, a0: i32, a1: Ptr) -> i32 {
+pub fn sqlite3session_config(mem: &mut [u8], m: &mut Runtime, a0: i32, a1: Ptr) -> i32 {
     ir::sqlite3session_config(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_begin(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn sqlite3changegroup_change_begin(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::sqlite3changegroup_change_begin(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_int64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: i64) -> i32 {
+pub fn sqlite3changegroup_change_int64(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: i64) -> i32 {
     ir::sqlite3changegroup_change_int64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_null(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn sqlite3changegroup_change_null(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::sqlite3changegroup_change_null(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_double(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: f64) -> i32 {
+pub fn sqlite3changegroup_change_double(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: f64) -> i32 {
     ir::sqlite3changegroup_change_double(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_text(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: i32) -> i32 {
+pub fn sqlite3changegroup_change_text(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: i32) -> i32 {
     ir::sqlite3changegroup_change_text(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_blob(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: i32) -> i32 {
+pub fn sqlite3changegroup_change_blob(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: i32) -> i32 {
     ir::sqlite3changegroup_change_blob(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
-pub fn sqlite3changegroup_change_finish(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn sqlite3changegroup_change_finish(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::sqlite3changegroup_change_finish(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn sqlite3_sourceid(mem: &mut [u8], m: &mut Mem) -> Ptr {
+pub fn sqlite3_sourceid(mem: &mut [u8], m: &mut Runtime) -> Ptr {
     ir::sqlite3_sourceid(mem, m).cv()
 }
 
 /// Calls through a function pointer of type ().
-pub fn call_40(mem: &mut [u8], m: &mut Mem, f: Ptr) {
+pub fn call_40(mem: &mut [u8], m: &mut Runtime, f: Ptr) {
     ir::call::v(mem, m, f);
 }
 
 /// Calls through a function pointer of type () -> i32.
-pub fn call_4(mem: &mut [u8], m: &mut Mem, f: Ptr) -> i32 {
+pub fn call_4(mem: &mut [u8], m: &mut Runtime, f: Ptr) -> i32 {
     ir::call::u32(mem, m, f).cv()
 }
 
 /// Calls through a function pointer of type () -> u32.
-pub fn call_32(mem: &mut [u8], m: &mut Mem, f: Ptr) -> u32 {
+pub fn call_32(mem: &mut [u8], m: &mut Runtime, f: Ptr) -> u32 {
     ir::call::u32(mem, m, f).cv()
 }
 
 /// Calls through a function pointer of type (Ptr).
-pub fn call_0(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) {
+pub fn call_0(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) {
     ir::call::v_Ptr(mem, m, f, a0.cv());
 }
 
 /// Calls through a function pointer of type (Ptr) -> Ptr.
-pub fn call_58(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
+pub fn call_58(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
     ir::call::Ptr_Ptr(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr) -> i32.
-pub fn call_2(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> i32 {
+pub fn call_2(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> i32 {
     ir::call::u32_Ptr(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr) -> i64.
-pub fn call_82(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> i64 {
+pub fn call_82(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> i64 {
     ir::call::u64_Ptr(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr).
-pub fn call_18(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) {
+pub fn call_18(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) {
     ir::call::v_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr) -> Ptr.
-pub fn call_11(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn call_11(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
     ir::call::Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr) -> i32.
-pub fn call_9(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> i32 {
+pub fn call_9(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr) -> u16.
-pub fn call_51(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
+pub fn call_51(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
     ir::call::u16_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr).
-pub fn call_49(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
+pub fn call_49(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
     ir::call::v_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr) -> Ptr.
-pub fn call_59(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn call_59(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     ir::call::Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr) -> i32.
-pub fn call_20(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn call_20(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, Ptr).
-pub fn call_83(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
+pub fn call_83(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
     ir::call::v_Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, Ptr) -> i32.
-pub fn call_79(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn call_79(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, Ptr, Ptr) -> i32.
-pub fn call_69(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn call_69(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32.
-pub fn call_68(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn call_68(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, Ptr, i32).
-pub fn call_74(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: i32) {
+pub fn call_74(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: i32) {
     ir::call::v_Ptr_Ptr_Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, i32).
-pub fn call_73(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) {
+pub fn call_73(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) {
     ir::call::v_Ptr_Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, i32) -> i32.
-pub fn call_54(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
+pub fn call_54(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, i32, Ptr).
-pub fn call_76(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) {
+pub fn call_76(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) {
     ir::call::v_Ptr_Ptr_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, i32, Ptr) -> i32.
-pub fn call_39(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn call_39(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, Ptr, i32, Ptr, i32) -> i32.
-pub fn call_57(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr, a5: i32) -> i32 {
+pub fn call_57(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr, a5: i32) -> i32 {
     ir::call::u32_Ptr_Ptr_Ptr_u32_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32).
-pub fn call_37(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32) {
+pub fn call_37(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32) {
     ir::call::v_Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32) -> i32.
-pub fn call_22(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
+pub fn call_22(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32) -> i32 {
     ir::call::u32_Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr).
-pub fn call_61(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
+pub fn call_61(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) {
     ir::call::v_Ptr_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr) -> i32.
-pub fn call_38(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
+pub fn call_38(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, Ptr) -> i32.
-pub fn call_81(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn call_81(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32.
-pub fn call_60(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn call_60(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, Ptr, i64, i64).
-pub fn call_56(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i64, a6: i64) {
+pub fn call_56(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i64, a6: i64) {
     ir::call::v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32.
-pub fn call_71(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr) -> i32 {
+pub fn call_71(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32.
-pub fn call_77(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: Ptr) -> i32 {
+pub fn call_77(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32.
-pub fn call_72(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr) -> i32 {
+pub fn call_72(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, i32).
-pub fn call_63(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: i32) {
+pub fn call_63(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: i32) {
     ir::call::v_Ptr_Ptr_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, i32, i64) -> i32.
-pub fn call_15(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: i64) -> i32 {
+pub fn call_15(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: i32, a3: i64) -> i32 {
     ir::call::u32_Ptr_Ptr_u32_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, u32, u32).
-pub fn call_50(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
+pub fn call_50(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
     ir::call::v_Ptr_Ptr_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, u32, u32, u32) -> u32.
-pub fn call_48(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
+pub fn call_48(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
     ir::call::u32_Ptr_Ptr_u32_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, u64).
-pub fn call_16(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
+pub fn call_16(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
     ir::call::v_Ptr_Ptr_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr, u64) -> i64.
-pub fn call_35(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> i64 {
+pub fn call_35(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> i64 {
     ir::call::u64_Ptr_Ptr_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32).
-pub fn call_21(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32) {
+pub fn call_21(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32) {
     ir::call::v_Ptr_u32(mem, m, f, a0.cv(), a1.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, i32) -> Ptr.
-pub fn call_5(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32) -> Ptr {
+pub fn call_5(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32) -> Ptr {
     ir::call::Ptr_Ptr_u32(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32) -> i32.
-pub fn call_8(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32) -> i32 {
+pub fn call_8(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32) -> i32 {
     ir::call::u32_Ptr_u32(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr).
-pub fn call_6(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr) {
+pub fn call_6(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr) {
     ir::call::v_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr) -> i32.
-pub fn call_7(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
+pub fn call_7(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, Ptr) -> i32.
-pub fn call_13(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) -> i32 {
+pub fn call_13(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, Ptr, Ptr) -> i32.
-pub fn call_62(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
+pub fn call_62(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32.
-pub fn call_64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
+pub fn call_64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, Ptr, i64).
-pub fn call_52(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i64) {
+pub fn call_52(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i64) {
     ir::call::v_Ptr_u32_Ptr_Ptr_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, i32) -> i32.
-pub fn call_67(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32) -> i32 {
+pub fn call_67(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, i32, Ptr) -> i32.
-pub fn call_53(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
+pub fn call_53(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, Ptr, i32, i32, i32) -> i32.
-pub fn call_78(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32) -> i32 {
+pub fn call_78(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_u32_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, i32) -> i32.
-pub fn call_26(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: i32) -> i32 {
+pub fn call_26(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: i32) -> i32 {
     ir::call::u32_Ptr_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, i32, Ptr, Ptr) -> i32.
-pub fn call_84(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
+pub fn call_84(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, i32, i32) -> i32.
-pub fn call_44(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: i32) -> i32 {
+pub fn call_44(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: i32) -> i32 {
     ir::call::u32_Ptr_u32_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i32, i32, i32, Ptr) -> i32.
-pub fn call_46(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr) -> i32 {
+pub fn call_46(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_u32_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i64) -> i32.
-pub fn call_41(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i64) -> i32 {
+pub fn call_41(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i64) -> i32 {
     ir::call::u32_Ptr_u64(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i64, Ptr) -> i32.
-pub fn call_36(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i64, a2: Ptr) -> i32 {
+pub fn call_36(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i64, a2: Ptr) -> i32 {
     ir::call::u32_Ptr_u64_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i64, i32, Ptr) -> i32.
-pub fn call_45(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i64, a2: i32, a3: Ptr) -> i32 {
+pub fn call_45(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i64, a2: i32, a3: Ptr) -> i32 {
     ir::call::u32_Ptr_u64_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, i64, i64) -> i32.
-pub fn call_80(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: i64, a2: i64) -> i32 {
+pub fn call_80(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: i64, a2: i64) -> i32 {
     ir::call::u32_Ptr_u64_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u32).
-pub fn call_43(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) {
+pub fn call_43(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) {
     ir::call::v_Ptr_u32(mem, m, f, a0.cv(), a1.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, u32) -> i32.
-pub fn call_34(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) -> i32 {
+pub fn call_34(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) -> i32 {
     ir::call::u32_Ptr_u32(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u32, Ptr, i32) -> i32.
-pub fn call_14(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: i32) -> i32 {
+pub fn call_14(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: i32) -> i32 {
     ir::call::u32_Ptr_u32_Ptr_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u32, i32) -> Ptr.
-pub fn call_42(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: i32) -> Ptr {
+pub fn call_42(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: i32) -> Ptr {
     ir::call::Ptr_Ptr_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u32, u32, Ptr) -> i32.
-pub fn call_19(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> i32 {
+pub fn call_19(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> i32 {
     ir::call::u32_Ptr_u32_u32_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u64) -> Ptr.
-pub fn call_10(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
+pub fn call_10(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
     ir::call::Ptr_Ptr_u64(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u64) -> i32.
-pub fn call_28(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> i32 {
+pub fn call_28(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> i32 {
     ir::call::u32_Ptr_u64(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u64, Ptr, Ptr).
-pub fn call_75(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
+pub fn call_75(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
     ir::call::v_Ptr_u64_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv());
 }
 
 /// Calls through a function pointer of type (Ptr, u64, i32, i32, i32, i64) -> Ptr.
-pub fn call_25(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: i32, a3: i32, a4: i32, a5: i64) -> Ptr {
+pub fn call_25(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: i32, a3: i32, a4: i32, a5: i64) -> Ptr {
     ir::call::Ptr_Ptr_u64_u32_u32_u32_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, u64, u64, i32, ...) -> Ptr.
-pub fn call_31(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u64, a3: i32, __va: Ptr) -> Ptr {
+pub fn call_31(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u64, a3: i32, __va: Ptr) -> Ptr {
     ir::call::Ptr_Ptr_u64_u64_u32_va(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv(), __va).cv()
 }
 
 /// Calls through a function pointer of type (f64) -> f64.
-pub fn call_65(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64) -> f64 {
+pub fn call_65(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: f64) -> f64 {
     ir::call::f64_f64(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (f64, f64) -> f64.
-pub fn call_66(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64, a1: f64) -> f64 {
+pub fn call_66(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: f64, a1: f64) -> f64 {
     ir::call::f64_f64_f64(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32) -> Ptr.
-pub fn call_3(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32) -> Ptr {
+pub fn call_3(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32) -> Ptr {
     ir::call::Ptr_u32(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32) -> i32.
-pub fn call_1(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32) -> i32 {
+pub fn call_1(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32) -> i32 {
     ir::call::u32_u32(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, Ptr) -> i32.
-pub fn call_23(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: Ptr) -> i32 {
+pub fn call_23(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: Ptr) -> i32 {
     ir::call::u32_u32_Ptr(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, Ptr, Ptr) -> i32.
-pub fn call_55(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: Ptr, a2: Ptr) -> i32 {
+pub fn call_55(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: Ptr, a2: Ptr) -> i32 {
     ir::call::u32_u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, Ptr, u64) -> i64.
-pub fn call_12(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: Ptr, a2: u64) -> i64 {
+pub fn call_12(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: Ptr, a2: u64) -> i64 {
     ir::call::u64_u32_Ptr_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, Ptr, u64, i64) -> i64.
-pub fn call_29(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: Ptr, a2: u64, a3: i64) -> i64 {
+pub fn call_29(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: Ptr, a2: u64, a3: i64) -> i64 {
     ir::call::u64_u32_Ptr_u64_u64(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, i32, ...) -> i32.
-pub fn call_24(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: i32, __va: Ptr) -> i32 {
+pub fn call_24(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: i32, __va: Ptr) -> i32 {
     ir::call::u32_u32_u32_va(mem, m, f, a0.cv(), a1.cv(), __va).cv()
 }
 
 /// Calls through a function pointer of type (i32, i32, i32) -> Ptr.
-pub fn call_47(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: i32, a2: i32) -> Ptr {
+pub fn call_47(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: i32, a2: i32) -> Ptr {
     ir::call::Ptr_u32_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, i64) -> i32.
-pub fn call_30(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: i64) -> i32 {
+pub fn call_30(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: i64) -> i32 {
     ir::call::u32_u32_u64(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, u32) -> i32.
-pub fn call_27(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: u32) -> i32 {
+pub fn call_27(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: u32) -> i32 {
     ir::call::u32_u32_u32(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
 /// Calls through a function pointer of type (i32, u32, u32) -> i32.
-pub fn call_33(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: i32, a1: u32, a2: u32) -> i32 {
+pub fn call_33(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: i32, a1: u32, a2: u32) -> i32 {
     ir::call::u32_u32_u32_u32(mem, m, f, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
 /// Calls through a function pointer of type (u32, Ptr, Ptr, Ptr) -> i32.
-pub fn call_17(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
+pub fn call_17(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> i32 {
     ir::call::u32_u32_Ptr_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 /// Calls through a function pointer of type (u64) -> Ptr.
-pub fn call_70(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u64) -> Ptr {
+pub fn call_70(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u64) -> Ptr {
     ir::call::Ptr_u64(mem, m, f, a0.cv()).cv()
 }
 
@@ -3578,330 +3578,330 @@ pub mod obj {
     #[allow(unused_imports)]
     use super::*;
     /// ()()
-    pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem) + Send, dyn Fn(&mut [u8], &mut Mem) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m), |mem, m, c| c(mem, m))
+    pub fn v(mem: &mut [u8], m: &mut Runtime, f: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime) + Send, dyn Fn(&mut [u8], &mut Runtime) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m), |mem, m, c| c(mem, m))
     }
     /// ()(Ptr,)
-    pub fn v_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()), |mem, m, c| c(mem, m, a0.cv()))
+    pub fn v_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()), |mem, m, c| c(mem, m, a0.cv()))
     }
     /// ()(Ptr,Ptr,)
-    pub fn v_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()))
+    pub fn v_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()))
     }
     /// ()(Ptr,Ptr,Ptr,)
-    pub fn v_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
+    pub fn v_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
     }
     /// ()(Ptr,Ptr,Ptr,Ptr,)
-    pub fn v_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
+    pub fn v_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
     }
     /// ()(Ptr,Ptr,Ptr,Ptr,u32,)
-    pub fn v_Ptr_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: u32) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
+    pub fn v_Ptr_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: u32) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
     }
     /// ()(Ptr,Ptr,Ptr,u32,)
-    pub fn v_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
+    pub fn v_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
     }
     /// ()(Ptr,Ptr,Ptr,u32,Ptr,)
-    pub fn v_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
+    pub fn v_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
     }
     /// ()(Ptr,Ptr,u32,)
-    pub fn v_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
+    pub fn v_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
     }
     /// ()(Ptr,Ptr,u32,Ptr,)
-    pub fn v_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
+    pub fn v_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
     }
     /// ()(Ptr,Ptr,u32,Ptr,Ptr,u64,u64,)
-    pub fn v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: u64, a6: u64) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()))
+    pub fn v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: u64, a6: u64) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()))
     }
     /// ()(Ptr,Ptr,u32,u32,)
-    pub fn v_Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, i32) + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()));
+    pub fn v_Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i32) + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()));
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
     }
     /// ()(Ptr,Ptr,u64,)
-    pub fn v_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, u64) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
+    pub fn v_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, u64) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
     }
     /// ()(Ptr,u32,)
-    pub fn v_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32) + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()));
+    pub fn v_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()));
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u32) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()))
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u32) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u32) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv()))
     }
     /// ()(Ptr,u32,Ptr,)
-    pub fn v_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
+    pub fn v_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()))
     }
     /// ()(Ptr,u32,Ptr,Ptr,u64,)
-    pub fn v_Ptr_u32_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: u64) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, i64) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, i64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
+    pub fn v_Ptr_u32_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: u64) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, i64) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, i64) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()))
     }
     /// ()(Ptr,u64,Ptr,Ptr,)
-    pub fn v_Ptr_u64_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u64, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u64, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
+    pub fn v_Ptr_u64_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u64, Ptr, Ptr) + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u64, Ptr, Ptr) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()))
     }
     /// Ptr(Ptr,)
-    pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// Ptr(Ptr,Ptr,)
-    pub fn Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// Ptr(Ptr,Ptr,Ptr,)
-    pub fn Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// Ptr(Ptr,u32,)
-    pub fn Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// Ptr(Ptr,u32,u32,)
-    pub fn Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u32, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u32, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u32, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u32, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// Ptr(Ptr,u64,)
-    pub fn Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn Ptr_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// Ptr(Ptr,u64,u32,u32,u32,u64,)
-    pub fn Ptr_Ptr_u64_u32_u32_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u64, i32, i32, i32, i64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u64, i32, i32, i32, i64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn Ptr_Ptr_u64_u32_u32_u32_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u64, i32, i32, i32, i64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u64, i32, i32, i32, i64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// Ptr(u32,)
-    pub fn Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// Ptr(u32,u32,u32,)
-    pub fn Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32, a2: u32) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, i32, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, i32, i32, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: u32, a2: u32) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, i32, i32) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, i32, i32, i32) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// Ptr(u64,)
-    pub fn Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u64) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, u64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, u64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u64) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, u64) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, u64) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// f64(f64,)
-    pub fn f64_f64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64) -> f64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, f64) -> f64 + Send, dyn Fn(&mut [u8], &mut Mem, f64) -> f64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn f64_f64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: f64) -> f64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, f64) -> f64 + Send, dyn Fn(&mut [u8], &mut Runtime, f64) -> f64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// f64(f64,f64,)
-    pub fn f64_f64_f64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64, a1: f64) -> f64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, f64, f64) -> f64 + Send, dyn Fn(&mut [u8], &mut Mem, f64, f64) -> f64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn f64_f64_f64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: f64, a1: f64) -> f64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, f64, f64) -> f64 + Send, dyn Fn(&mut [u8], &mut Runtime, f64, f64) -> f64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u16(Ptr,Ptr,)
-    pub fn u16_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr) -> u16 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> u16 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u16_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr) -> u16 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> u16 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32()
-    pub fn u32(mem: &mut [u8], m: &mut Mem, f: Ptr) -> u32 {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem) -> i32 + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m).cv(), |mem, m, c| c(mem, m).cv());
+    pub fn u32(mem: &mut [u8], m: &mut Runtime, f: Ptr) -> u32 {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime) -> i32 + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m).cv(), |mem, m, c| c(mem, m).cv());
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem) -> u32 + Send, dyn Fn(&mut [u8], &mut Mem) -> u32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m).cv(), |mem, m, c| c(mem, m).cv())
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime) -> u32 + Send, dyn Fn(&mut [u8], &mut Runtime) -> u32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m).cv(), |mem, m, c| c(mem, m).cv())
     }
     /// u32(Ptr,)
-    pub fn u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// u32(Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,u32,)
-    pub fn u32_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,u32,Ptr,)
-    pub fn u32_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,Ptr,Ptr,u32,Ptr,u32,)
-    pub fn u32_Ptr_Ptr_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr, a5: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_Ptr_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr, a5: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,)
-    pub fn u32_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,u32,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,u32,Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,Ptr,u32,Ptr,u32,Ptr,)
-    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: u32, a7: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: u32, a7: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv(), a6.cv(), a7.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,u32,u32,)
-    pub fn u32_Ptr_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32, u32) -> u32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32, u32) -> u32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32, u32) -> u32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32, u32) -> u32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,Ptr,u32,u64,)
-    pub fn u32_Ptr_Ptr_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u64) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, i32, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_Ptr_u32_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u64) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u32,)
-    pub fn u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) -> u32 {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv());
+    pub fn u32_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) -> u32 {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv());
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,)
-    pub fn u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,Ptr,)
-    pub fn u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,Ptr,Ptr,Ptr,)
-    pub fn u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,u32,)
-    pub fn u32_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32) -> u32 {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32) -> i32 + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv());
+    pub fn u32_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32) -> u32 {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32) -> i32 + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv());
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u32, Ptr, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,u32,Ptr,)
-    pub fn u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,u32,Ptr,u32,u32,u32,)
-    pub fn u32_Ptr_u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: u32, a5: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
+    pub fn u32_Ptr_u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: u32, a5: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv())
     }
     /// u32(Ptr,u32,u32,)
-    pub fn u32_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(Ptr,u32,u32,Ptr,)
-    pub fn u32_Ptr_u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u32, u32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u32, u32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_u32_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u32, u32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u32, u32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u32,u32,Ptr,Ptr,)
-    pub fn u32_Ptr_u32_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_u32_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,u32,u32,u32,)
-    pub fn u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, i32, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u32,u32,u32,Ptr,)
-    pub fn u32_Ptr_u32_u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32, a4: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i32, i32, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
+    pub fn u32_Ptr_u32_u32_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32, a4: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i32, i32, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv()).cv())
     }
     /// u32(Ptr,u64,)
-    pub fn u32_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> u32 {
-        if crt::object_is::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i64) -> i32 + Send + Sync>(m, f) {
-            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv());
+    pub fn u32_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> u32 {
+        if crt::object_is::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send + Sync>(m, f) {
+            return crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv());
         }
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, u64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, u64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, u64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, u64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32(Ptr,u64,Ptr,)
-    pub fn u32_Ptr_u64_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i64, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i64, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_u64_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i64, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(Ptr,u64,u32,Ptr,)
-    pub fn u32_Ptr_u64_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i64, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i64, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_Ptr_u64_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i64, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(Ptr,u64,u64,)
-    pub fn u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u64) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, i64, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, i64, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u64) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, i64, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(u32,)
-    pub fn u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// u32(u32,Ptr,)
-    pub fn u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u32_u32_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32(u32,Ptr,Ptr,)
-    pub fn u32_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(u32,Ptr,Ptr,Ptr,)
-    pub fn u32_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, u32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, u32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u32_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, u32, Ptr, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, u32, Ptr, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
     /// u32(u32,u32,)
-    pub fn u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u32(u32,u32,u32,)
-    pub fn u32_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32, a2: u32) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, u32, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32, u32, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u32_u32_u32_u32(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: u32, a2: u32) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, u32, u32) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, u32, u32) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u32(u32,u64,)
-    pub fn u32_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u64) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, i32, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u32_u32_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: u64) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, i64) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, i64) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
     /// u64(Ptr,)
-    pub fn u64_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> u64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr) -> i64 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn u64_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> u64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr) -> i64 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// u64(Ptr,Ptr,u64,)
-    pub fn u64_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr, u64) -> i64 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u64_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr, u64) -> i64 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u64(u32,Ptr,u64,)
-    pub fn u64_u32_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: u64) -> u64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, Ptr, u64) -> i64 + Send, dyn Fn(&mut [u8], &mut Mem, i32, Ptr, u64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
+    pub fn u64_u32_Ptr_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: u64) -> u64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, Ptr, u64) -> i64 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, Ptr, u64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv()).cv())
     }
     /// u64(u32,Ptr,u64,u64,)
-    pub fn u64_u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, i32, Ptr, u64, i64) -> i64 + Send, dyn Fn(&mut [u8], &mut Mem, i32, Ptr, u64, i64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
+    pub fn u64_u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, i32, Ptr, u64, i64) -> i64 + Send, dyn Fn(&mut [u8], &mut Runtime, i32, Ptr, u64, i64) -> i64 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv())
     }
 }
 
@@ -5691,7 +5691,7 @@ impl sqlite3_vtab_cursor_view_mut<'_> {
 /// `Library`, which owns the library's memory, with C's names.
 #[forbid(unsafe_code)]
 mod capi {
-    use crate::engine::{self, Mem};
+    use crate::engine::{self, Runtime};
     use crate::Ptr;
     #[allow(unused_imports)]
     use crt::Memory as _;
@@ -5789,7 +5789,7 @@ mod capi {
 
     /// The arguments in the library's memory: 8 bytes each (text and the
     /// places written are copies, `va_done` frees them).
-    fn va_area(mem: &mut [u8], m: &mut Mem, args: &mut [Arg<'_>]) -> Ptr {
+    fn va_area(mem: &mut [u8], m: &mut Runtime, args: &mut [Arg<'_>]) -> Ptr {
         let area = m.malloc(mem, 8 * args.len().max(1) as u64);
         for (i, a) in args.iter().enumerate() {
             let at = area.add(8 * i as i64);
@@ -5807,7 +5807,7 @@ mod capi {
     }
 
     /// After the call: the places written read back, the copies freed.
-    fn va_done(mem: &mut [u8], m: &mut Mem, area: Ptr, args: &mut [Arg<'_>], keep_text: bool) {
+    fn va_done(mem: &mut [u8], m: &mut Runtime, area: Ptr, args: &mut [Arg<'_>], keep_text: bool) {
         for (i, a) in args.iter_mut().enumerate() {
             let p: Ptr = mem.ld(area.add(8 * i as i64));
             match a {
@@ -5877,7 +5877,7 @@ mod capi {
 
     /// The error of `code`: the message, extended code and offset of the
     /// connection `db` when they are this error's, else the code's text.
-    fn error_at(mem: &mut [u8], m: &mut Mem, code: i32, db: Ptr, message: Option<String>) -> Error {
+    fn error_at(mem: &mut [u8], m: &mut Runtime, code: i32, db: Ptr, message: Option<String>) -> Error {
         let text = |mem: &[u8], p: Ptr| if p.is_null() { None } else { Some(mem.c_str(p).to_string_lossy().into_owned()) };
         let (extended_code, from_db, offset) = if db.is_null() {
             (code, None, None)
@@ -8620,7 +8620,7 @@ mod capi {
     impl Table for Fts5ExtensionApi {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let id_xColumnCount = v.xColumnCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xPhraseCount = v.xPhraseCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnText = v.xColumnText.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xQueryToken = v.xQueryToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xInstToken = v.xInstToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnLocale = v.xColumnLocale.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xColumnCount = Ptr::NULL; let mut o_xColumnText = Ptr::NULL; let mut o_xQueryToken = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 192); mem.bytes_mut(p, 192).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::Fts5ExtensionApi>(p).set_iVersion(v.iVersion); if let Some(c) = v.xColumnCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnCount = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnCount(o); } if let Some(c) = v.xRowCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowCount(o); } if let Some(c) = v.xColumnTotalSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i64 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnTotalSize(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, _a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize(o); } if let Some(c) = v.xPhraseCount { let o = if id_xPhraseCount.is_some() && id_xPhraseCount == id_xColumnCount { o_xColumnCount } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseCount(o); } if let Some(c) = v.xPhraseSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseSize(o); } if let Some(c) = v.xInstCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstCount(o); } if let Some(c) = v.xInst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2, &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInst(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i64 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i64 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowid(o); } if let Some(c) = v.xColumnText { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnText = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnText(o); } if let Some(c) = v.xColumnSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnSize(o); } if let Some(c) = v.xQueryPhrase { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, _a2: Ptr, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryPhrase(o); } if let Some(c) = v.xSetAuxdata { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, _a1: Ptr, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xSetAuxdata(o); } if let Some(c) = v.xPhraseFirst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirst(o); } if let Some(c) = v.xPhraseNext { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNext(o); } if let Some(c) = v.xPhraseFirstColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirstColumn(o); } if let Some(c) = v.xPhraseNextColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNextColumn(o); } if let Some(c) = v.xQueryToken { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xQueryToken = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryToken(o); } if let Some(c) = v.xInstToken { let o = if id_xInstToken.is_some() && id_xInstToken == id_xQueryToken { o_xQueryToken } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstToken(o); } if let Some(c) = v.xColumnLocale { let o = if id_xColumnLocale.is_some() && id_xColumnLocale == id_xColumnText { o_xColumnText } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnLocale(o); } if let Some(c) = v.xTokenize_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, _a5: Ptr, a6: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, &s3, Handle::of(a6)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize_v2(o); } (p, objs) }
+            { let v = self; let id_xColumnCount = v.xColumnCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xPhraseCount = v.xPhraseCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnText = v.xColumnText.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xQueryToken = v.xQueryToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xInstToken = v.xInstToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnLocale = v.xColumnLocale.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xColumnCount = Ptr::NULL; let mut o_xColumnText = Ptr::NULL; let mut o_xQueryToken = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 192); mem.bytes_mut(p, 192).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::Fts5ExtensionApi>(p).set_iVersion(v.iVersion); if let Some(c) = v.xColumnCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnCount = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnCount(o); } if let Some(c) = v.xRowCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowCount(o); } if let Some(c) = v.xColumnTotalSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i64 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnTotalSize(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, _a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize(o); } if let Some(c) = v.xPhraseCount { let o = if id_xPhraseCount.is_some() && id_xPhraseCount == id_xColumnCount { o_xColumnCount } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseCount(o); } if let Some(c) = v.xPhraseSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseSize(o); } if let Some(c) = v.xInstCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstCount(o); } if let Some(c) = v.xInst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2, &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInst(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i64 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i64 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowid(o); } if let Some(c) = v.xColumnText { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnText = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnText(o); } if let Some(c) = v.xColumnSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnSize(o); } if let Some(c) = v.xQueryPhrase { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, _a2: Ptr, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryPhrase(o); } if let Some(c) = v.xSetAuxdata { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xSetAuxdata(o); } if let Some(c) = v.xPhraseFirst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirst(o); } if let Some(c) = v.xPhraseNext { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNext(o); } if let Some(c) = v.xPhraseFirstColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirstColumn(o); } if let Some(c) = v.xPhraseNextColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNextColumn(o); } if let Some(c) = v.xQueryToken { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xQueryToken = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryToken(o); } if let Some(c) = v.xInstToken { let o = if id_xInstToken.is_some() && id_xInstToken == id_xQueryToken { o_xQueryToken } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstToken(o); } if let Some(c) = v.xColumnLocale { let o = if id_xColumnLocale.is_some() && id_xColumnLocale == id_xColumnText { o_xColumnText } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnLocale(o); } if let Some(c) = v.xTokenize_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, _a5: Ptr, a6: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, &s3, Handle::of(a6)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize_v2(o); } (p, objs) }
         }
     }
     /// C's `fts5_api` (a method table, F-OBJ): its functions are closures the
@@ -8696,7 +8696,7 @@ mod capi {
     impl Table for fts5_api {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 48); mem.bytes_mut(p, 48).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_api>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreateTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer(o); } if let Some(c) = v.xFindTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer(o); } if let Some(c) = v.xCreateFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateFunction(o); } if let Some(c) = v.xCreateTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer_v2(o); } if let Some(c) = v.xFindTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut h3: Option<Handle<fts5_tokenizer_v2>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer_v2(o); } (p, objs) }
+            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 48); mem.bytes_mut(p, 48).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_api>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreateTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer(o); } if let Some(c) = v.xFindTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer(o); } if let Some(c) = v.xCreateFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateFunction(o); } if let Some(c) = v.xCreateTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer_v2(o); } if let Some(c) = v.xFindTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut h3: Option<Handle<fts5_tokenizer_v2>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer_v2(o); } (p, objs) }
         }
     }
     /// C's `fts5_tokenizer` (a method table, F-OBJ): its functions are closures the
@@ -8752,7 +8752,7 @@ mod capi {
     impl Table for fts5_tokenizer {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 24); mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) }
+            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 24); mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) }
         }
     }
     /// C's `fts5_tokenizer_v2` (a method table, F-OBJ): its functions are closures the
@@ -8814,7 +8814,7 @@ mod capi {
     impl Table for fts5_tokenizer_v2 {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 32); mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) }
+            { let v = self; let p = engine::sqlite3_malloc64(mem, m, 32); mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) }
         }
     }
     /// C's `sqlite3_io_methods` (a method table, F-OBJ): its functions are closures the
@@ -8981,7 +8981,7 @@ mod capi {
     impl Table for sqlite3_io_methods {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xLock = v.xLock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xUnlock = v.xUnlock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSectorSize = v.xSectorSize.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDeviceCharacteristics = v.xDeviceCharacteristics.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShmUnmap = v.xShmUnmap.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xClose = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xLock = Ptr::NULL; let mut o_xUnlock = Ptr::NULL; let mut o_xSectorSize = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 152); mem.bytes_mut(p, 152).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_io_methods>(p).set_iVersion(v.iVersion); if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xClose(o); } if let Some(c) = v.xRead { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1[..], a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xRead(o); } if let Some(c) = v.xWrite { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xWrite(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xTruncate(o); } if let Some(c) = v.xSync { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSync(o); } if let Some(c) = v.xFileSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileSize(o); } if let Some(c) = v.xLock { let o = if id_xLock.is_some() && id_xLock == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xLock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xLock(o); } if let Some(c) = v.xUnlock { let o = if id_xUnlock.is_some() && id_xUnlock == id_xSync { o_xSync } else if id_xUnlock.is_some() && id_xUnlock == id_xLock { o_xLock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xUnlock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnlock(o); } if let Some(c) = v.xCheckReservedLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xCheckReservedLock(o); } if let Some(c) = v.xFileControl { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileControl(o); } if let Some(c) = v.xSectorSize { let o = if id_xSectorSize.is_some() && id_xSectorSize == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSectorSize = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSectorSize(o); } if let Some(c) = v.xDeviceCharacteristics { let o = if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xClose { o_xClose } else if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xSectorSize { o_xSectorSize } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xDeviceCharacteristics(o); } if let Some(c) = v.xShmMap { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmMap(o); } if let Some(c) = v.xShmLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: i32, a3: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, i32, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmLock(o); } if let Some(c) = v.xShmBarrier { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmBarrier(o); } if let Some(c) = v.xShmUnmap { let o = if id_xShmUnmap.is_some() && id_xShmUnmap == id_xSync { o_xSync } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xLock { o_xLock } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xUnlock { o_xUnlock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmUnmap(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64, a2: i32, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i64, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFetch(o); } if let Some(c) = v.xUnfetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i64, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i64, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnfetch(o); } (p, objs) }
+            { let v = self; let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xLock = v.xLock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xUnlock = v.xUnlock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSectorSize = v.xSectorSize.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDeviceCharacteristics = v.xDeviceCharacteristics.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShmUnmap = v.xShmUnmap.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xClose = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xLock = Ptr::NULL; let mut o_xUnlock = Ptr::NULL; let mut o_xSectorSize = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 152); mem.bytes_mut(p, 152).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_io_methods>(p).set_iVersion(v.iVersion); if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xClose(o); } if let Some(c) = v.xRead { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1[..], a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xRead(o); } if let Some(c) = v.xWrite { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xWrite(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xTruncate(o); } if let Some(c) = v.xSync { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSync(o); } if let Some(c) = v.xFileSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileSize(o); } if let Some(c) = v.xLock { let o = if id_xLock.is_some() && id_xLock == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xLock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xLock(o); } if let Some(c) = v.xUnlock { let o = if id_xUnlock.is_some() && id_xUnlock == id_xSync { o_xSync } else if id_xUnlock.is_some() && id_xUnlock == id_xLock { o_xLock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xUnlock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnlock(o); } if let Some(c) = v.xCheckReservedLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xCheckReservedLock(o); } if let Some(c) = v.xFileControl { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileControl(o); } if let Some(c) = v.xSectorSize { let o = if id_xSectorSize.is_some() && id_xSectorSize == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSectorSize = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSectorSize(o); } if let Some(c) = v.xDeviceCharacteristics { let o = if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xClose { o_xClose } else if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xSectorSize { o_xSectorSize } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xDeviceCharacteristics(o); } if let Some(c) = v.xShmMap { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmMap(o); } if let Some(c) = v.xShmLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmLock(o); } if let Some(c) = v.xShmBarrier { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmBarrier(o); } if let Some(c) = v.xShmUnmap { let o = if id_xShmUnmap.is_some() && id_xShmUnmap == id_xSync { o_xSync } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xLock { o_xLock } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xUnlock { o_xUnlock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmUnmap(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64, a2: i32, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFetch(o); } if let Some(c) = v.xUnfetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnfetch(o); } (p, objs) }
         }
     }
     /// C's `sqlite3_module` (a method table, F-OBJ): its functions are closures the
@@ -9190,7 +9190,7 @@ mod capi {
     impl Table for sqlite3_module {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) }
+            { let v = self; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) }
         }
     }
     /// C's `sqlite3_pcache_methods2` (a method table, F-OBJ): its functions are closures the
@@ -9313,7 +9313,7 @@ mod capi {
     impl Table for sqlite3_pcache_methods2 {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShrink = v.xShrink.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xDestroy = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 104); mem.bytes_mut(p, 104).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xInit { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xInit(o); } if let Some(c) = v.xShutdown { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShutdown(o); } if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: i32, a1: i32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a0, a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Mem, i32, i32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCreate(o); } if let Some(c) = v.xCachesize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCachesize(o); } if let Some(c) = v.xPagecount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xPagecount(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, u32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xFetch(o); } if let Some(c) = v.xUnpin { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xUnpin(o); } if let Some(c) = v.xRekey { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u32, a3: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xRekey(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xTruncate(o); } if let Some(c) = v.xDestroy { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xDestroy(o); } if let Some(c) = v.xShrink { let o = if id_xShrink.is_some() && id_xShrink == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShrink(o); } (p, objs) }
+            { let v = self; let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShrink = v.xShrink.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xDestroy = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 104); mem.bytes_mut(p, 104).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xInit { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xInit(o); } if let Some(c) = v.xShutdown { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShutdown(o); } if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: i32, a1: i32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a0, a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Runtime, i32, i32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCreate(o); } if let Some(c) = v.xCachesize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCachesize(o); } if let Some(c) = v.xPagecount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xPagecount(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, u32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xFetch(o); } if let Some(c) = v.xUnpin { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xUnpin(o); } if let Some(c) = v.xRekey { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: u32, a3: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xRekey(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xTruncate(o); } if let Some(c) = v.xDestroy { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xDestroy(o); } if let Some(c) = v.xShrink { let o = if id_xShrink.is_some() && id_xShrink == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShrink(o); } (p, objs) }
         }
     }
     /// C's `sqlite3_vfs` (a method table, F-OBJ): its functions are closures the
@@ -9481,7 +9481,7 @@ mod capi {
     impl Table for sqlite3_vfs {
         fn build(self, l: &mut Library) -> (Ptr, Vec<Ptr>) {
             let (mem, m) = l.parts();
-            { let v = self; let id_xRandomness = v.xRandomness.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xGetLastError = v.xGetLastError.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xRandomness = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 168); mem.bytes_mut(p, 168).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_vfs>(p).set_iVersion(v.iVersion); mem.view_mut::<engine::sqlite3_vfs>(p).set_szOsFile(v.szOsFile); mem.view_mut::<engine::sqlite3_vfs>(p).set_mxPathname(v.mxPathname); if let Some(s) = &v.zName { let b = s.as_bytes_with_nul(); let q = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(q, b.len()).copy_from_slice(b); mem.view_mut::<engine::sqlite3_vfs>(p).set_zName(q); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), a3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xOpen(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDelete(o); } if let Some(c) = v.xAccess { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xAccess(o); } if let Some(c) = v.xFullPathname { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), &mut s3[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.bytes_mut(a3, s3.len()).copy_from_slice(&s3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xFullPathname(o); } if let Some(c) = v.xDlError { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlError(o); } if let Some(c) = v.xDlClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlClose(o); } if let Some(c) = v.xRandomness { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRandomness = o; mem.view_mut::<engine::sqlite3_vfs>(p).set_xRandomness(o); } if let Some(c) = v.xSleep { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSleep(o); } if let Some(c) = v.xCurrentTime { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: f64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTime(o); } if let Some(c) = v.xGetLastError { let o = if id_xGetLastError.is_some() && id_xGetLastError == id_xRandomness { o_xRandomness } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xGetLastError(o); } if let Some(c) = v.xCurrentTimeInt64 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTimeInt64(o); } if let Some(c) = v.xSetSystemCall { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSetSystemCall(o); } (p, objs) }
+            { let v = self; let id_xRandomness = v.xRandomness.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xGetLastError = v.xGetLastError.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xRandomness = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 168); mem.bytes_mut(p, 168).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_vfs>(p).set_iVersion(v.iVersion); mem.view_mut::<engine::sqlite3_vfs>(p).set_szOsFile(v.szOsFile); mem.view_mut::<engine::sqlite3_vfs>(p).set_mxPathname(v.mxPathname); if let Some(s) = &v.zName { let b = s.as_bytes_with_nul(); let q = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(q, b.len()).copy_from_slice(b); mem.view_mut::<engine::sqlite3_vfs>(p).set_zName(q); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), a3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xOpen(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDelete(o); } if let Some(c) = v.xAccess { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xAccess(o); } if let Some(c) = v.xFullPathname { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), &mut s3[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.bytes_mut(a3, s3.len()).copy_from_slice(&s3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xFullPathname(o); } if let Some(c) = v.xDlError { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlError(o); } if let Some(c) = v.xDlClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlClose(o); } if let Some(c) = v.xRandomness { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRandomness = o; mem.view_mut::<engine::sqlite3_vfs>(p).set_xRandomness(o); } if let Some(c) = v.xSleep { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSleep(o); } if let Some(c) = v.xCurrentTime { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: f64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTime(o); } if let Some(c) = v.xGetLastError { let o = if id_xGetLastError.is_some() && id_xGetLastError == id_xRandomness { o_xRandomness } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xGetLastError(o); } if let Some(c) = v.xCurrentTimeInt64 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTimeInt64(o); } if let Some(c) = v.xSetSystemCall { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSetSystemCall(o); } (p, objs) }
         }
     }
     /// A method table (F-OBJ2): a struct of closures `Library::table` builds into
@@ -9501,10 +9501,10 @@ mod capi {
     /// The library: its memory, its globals and the C library's state. (Its
     /// lifetime is `'static` for one a program makes; a closure the library
     /// calls is given one that borrows.)
-    pub struct Library<'m> { pub(crate) buf: Buf<'m>, pub(crate) m: Mem }
+    pub struct Library<'m> { pub(crate) buf: Buf<'m>, pub(crate) m: Runtime }
 
     /// A library lent on (`Library::relend`).
-    pub struct Relent<'a> { lib: Library<'a>, home: &'a mut Mem }
+    pub struct Relent<'a> { lib: Library<'a>, home: &'a mut Runtime }
     impl<'a> std::ops::Deref for Relent<'a> { type Target = Library<'a>; fn deref(&self) -> &Library<'a> { &self.lib } }
     impl<'a> std::ops::DerefMut for Relent<'a> { fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
     impl Drop for Relent<'_> { fn drop(&mut self) { std::mem::swap(self.home, &mut self.lib.m); } }
@@ -9521,7 +9521,7 @@ mod capi {
         /// memory is grown first when more than half of it is in use: it cannot
         /// grow during a call.
         #[inline]
-        pub(crate) fn parts(&mut self) -> (&mut [u8], &mut Mem) {
+        pub(crate) fn parts(&mut self) -> (&mut [u8], &mut Runtime) {
             match &mut self.buf {
                 Buf::Own(v) => { self.m.grown(v); (&mut v[..], &mut self.m) }
                 Buf::Fixed(v) => (&mut v[..], &mut self.m),
@@ -9535,16 +9535,16 @@ mod capi {
 
         /// The library over the memory and state a closure of it is called with
         /// (the state is taken, and given back by `given_back`).
-        pub(crate) fn lent(mem: &'m mut [u8], m: &mut Mem) -> Library<'m> { Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Mem::empty()) } }
+        pub(crate) fn lent(mem: &'m mut [u8], m: &mut Runtime) -> Library<'m> { Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Runtime::empty()) } }
 
-        pub(crate) fn given_back(self, m: &mut Mem) { *m = self.m; }
+        pub(crate) fn given_back(self, m: &mut Runtime) { *m = self.m; }
 
         /// A library of its own with this one's memory copied and its state taken:
         /// what stands for this one where a library that owns its memory is
         /// needed while this one is lent. Its memory does not grow; `rejoin`
         /// brings it back.
         pub fn detach(&mut self) -> Library<'static> {
-            Library { buf: Buf::Fixed(self.mem().to_vec()), m: std::mem::replace(&mut self.m, Mem::empty()) }
+            Library { buf: Buf::Fixed(self.mem().to_vec()), m: std::mem::replace(&mut self.m, Runtime::empty()) }
         }
 
         /// The memory and the state of `d`, which `detach` gave, back in this library.
@@ -9564,7 +9564,7 @@ mod capi {
         pub fn relend(&mut self) -> Relent<'_> {
             let Library { buf, m } = self;
             let mem: &mut [u8] = match buf { Buf::Own(v) | Buf::Fixed(v) => &mut v[..], Buf::Lent(s) => &mut **s };
-            Relent { lib: Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Mem::empty()) }, home: m }
+            Relent { lib: Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Runtime::empty()) }, home: m }
         }
 
         /// The zero-terminated text a pointer of the library points to.
@@ -9715,7 +9715,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_auto_extension(&mut self, xInit: Option<fn(&mut Library, Option<Handle<sqlite3>>, &mut Option<CString>) -> i32>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a0 = match xInit { Some(c) => m.interned_shared(format!("fn {:#x}", c as usize), || std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let mut s1: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s1 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a1, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a0 = match xInit { Some(c) => m.interned_shared(format!("fn {:#x}", c as usize), || std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let mut s1: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s1 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a1, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_auto_extension(mem, m, a0))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_auto_extension", e) };
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -9759,8 +9759,8 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_autovacuum_pages(&mut self, db: Handle<sqlite3>, xCallback: Option<Box<dyn Fn(&mut Library, Option<&CStr>, u32, u32, u32) -> u32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32| -> u32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref(), a2, a3, a4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32, u32) -> u32 + Send + Sync>)), None => Ptr::NULL };
-        let a3 = { let objs: Vec<Ptr> = [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32| -> u32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref(), a2, a3, a4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32, u32) -> u32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = { let objs: Vec<Ptr> = [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_autovacuum_pages(mem, m, db.ptr, a1, Ptr::NULL, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_autovacuum_pages", e) };
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -10663,7 +10663,7 @@ mod capi {
         let (mem, m) = self.parts();
         let (a2, mem2) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a3 = { let b: &[u8] = &AsText::text_bytes(&zPTtype); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } p };
-        let a4 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a4 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); engine::sqlite3_bind_pointer(mem, m, pStmt.ptr, i, a2, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_pointer", e) };
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -11297,7 +11297,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_busy_handler {:?}", db.ptr);
-        let a1 = match xBusy { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xBusy { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_busy_handler(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_busy_handler", e) };
         if r == 0 { m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -11341,7 +11341,7 @@ mod capi {
     /// * `xInit` is a Rust `fn` the library calls (as sqlite3AutoLoadExtensions calls it): the same `fn` is the same C function pointer, held by the `Library`.
     pub fn sqlite3_cancel_auto_extension(&mut self, xInit: Option<fn(&mut Library, Option<Handle<sqlite3>>, &mut Option<CString>) -> i32>) -> i32 {
         let (mem, m) = self.parts();
-        let a0 = match xInit { Some(c) => m.interned_shared(format!("fn {:#x}", c as usize), || std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let mut s1: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s1 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a1, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a0 = match xInit { Some(c) => m.interned_shared(format!("fn {:#x}", c as usize), || std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let mut s1: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s1 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a1, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_cancel_auto_extension(mem, m, a0))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_cancel_auto_extension", e) };
         r
     }
@@ -11396,7 +11396,7 @@ mod capi {
         let (mem, m) = self.parts();
         let a2 = { let b: &[u8] = aData; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } p };
         let (a6, mem6) = match pDestroy { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a5 = if a6.is_null() || mem6 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a5 = if a6.is_null() || mem6 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); engine::sqlite3_carray_bind_v2(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, a5, a6) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_carray_bind_v2", e) };
         if r == 0 && m.is_live(mem, a2) { aData.copy_from_slice(mem.bytes(a2, aData.len())); }
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
@@ -11570,7 +11570,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_collation_needed {:?}", db.ptr);
-        let a2 = match xCollNeeded { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| { let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xCollNeeded { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| { let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_collation_needed(mem, m, db.ptr, Ptr::NULL, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_collation_needed", e) };
         if r == 0 { m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -11600,7 +11600,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_collation_needed16 {:?}", db.ptr);
-        let a2 = match xCollNeeded16 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| { let s3 = if a3.is_null() { None } else { Some(mem.cstr16(a3)) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xCollNeeded16 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| { let s3 = if a3.is_null() { None } else { Some(mem.cstr16(a3)) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_collation_needed16(mem, m, db.ptr, Ptr::NULL, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_collation_needed16", e) };
         if r == 0 { m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13127,7 +13127,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_commit_hook {:?}", db.ptr);
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_commit_hook(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_commit_hook", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -13335,7 +13335,7 @@ mod capi {
         let __own = db.ptr;
         let key = format!("sqlite3_create_collation {:?} {:?} {:?}", db.ptr, AsText::text_bytes(&zName), enc.0);
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zName));
-        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_collation(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
@@ -13398,7 +13398,7 @@ mod capi {
         let __own = db.ptr;
         let key = format!("sqlite3_create_collation16 {:?} {:?} {:?}", db.ptr, zName, enc.0);
         let a1 = match zName { Some(s) => m.new_bytes(mem, &crt::utf16_nul(s)), None => Ptr::NULL };
-        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_collation16(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation16", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
@@ -13459,8 +13459,8 @@ mod capi {
     pub fn sqlite3_create_collation_v2(&mut self, db: Handle<sqlite3>, zName: impl AsText, enc: TextEncoding, xCompare: Option<Box<dyn Fn(&mut Library, &[u8], &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zName));
-        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a5 = { let objs: Vec<Ptr> = [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a5 = { let objs: Vec<Ptr> = [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_collation_v2(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4, a5) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13564,9 +13564,9 @@ mod capi {
         let __own = db.ptr;
         let key = format!("sqlite3_create_function {:?} {:?} {:?} {:?}", db.ptr, AsText::text_bytes(&zFunc), nArg, enc.0);
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zFunc));
-        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
@@ -13623,9 +13623,9 @@ mod capi {
         let __own = db.ptr;
         let key = format!("sqlite3_create_function16 {:?} {:?} {:?} {:?}", db.ptr, zFunctionName, nArg, eTextRep.0);
         let a1 = match zFunctionName { Some(s) => m.new_bytes(mem, &crt::utf16_nul(s)), None => Ptr::NULL };
-        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_function16(mem, m, db.ptr, a1, nArg, eTextRep.0 as i32, Ptr::NULL, a5, a6, a7) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function16", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
@@ -13711,10 +13711,10 @@ mod capi {
     pub fn sqlite3_create_function_v2(&mut self, db: Handle<sqlite3>, zFunc: impl AsText, nArg: i32, enc: FunctionFlags, xSFunc: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>, &[Handle<sqlite3_value>]) + Send + Sync>>, xStep: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>, &[Handle<sqlite3_value>]) + Send + Sync>>, xFinal: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>) + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zFunc));
-        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a8 = { let objs: Vec<Ptr> = [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a8 = { let objs: Vec<Ptr> = [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_function_v2(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13775,8 +13775,8 @@ mod capi {
     pub fn sqlite3_create_module_v2(&mut self, db: Handle<sqlite3>, zName: impl AsText, pModule: sqlite3_module) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zName));
-        let (a2, t2) = { let v = pModule; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) };
-        let a4 = { let blocks: Vec<Ptr> = vec![a2]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t2.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let (a2, t2) = { let v = pModule; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) };
+        let a4 = { let blocks: Vec<Ptr> = vec![a2]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t2.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_module_v2(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_module_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13831,11 +13831,11 @@ mod capi {
     pub fn sqlite3_create_window_function(&mut self, db: Handle<sqlite3>, zFunc: impl AsText, nArg: i32, enc: FunctionFlags, xStep: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>, &[Handle<sqlite3_value>]) + Send + Sync>>, xFinal: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>) + Send + Sync>>, xValue: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>) + Send + Sync>>, xInverse: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_context>>, &[Handle<sqlite3_value>]) + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zFunc));
-        let a5 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a6 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a7 = match xValue { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a8 = match xInverse { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a9 = { let objs: Vec<Ptr> = [a5, a6, a7, a8].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a5 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a6 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a7 = match xValue { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a8 = match xInverse { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a9 = { let objs: Vec<Ptr> = [a5, a6, a7, a8].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_create_window_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8, a9) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_window_function", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -14522,7 +14522,7 @@ mod capi {
         let mut pzErrMsg_v: Option<CString> = Default::default();
         let pzErrMsg = Some(&mut pzErrMsg_v);
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zSql));
-        let a2 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Option<CString>> = if a2.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a2.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w2: Vec<Option<&CStr>> = v2.iter().map(|x| x.as_deref()).collect(); let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w2, &w3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Option<CString>> = if a2.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a2.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w2: Vec<Option<&CStr>> = v2.iter().map(|x| x.as_deref()).collect(); let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w2, &w3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = if pzErrMsg.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_exec(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_exec", e) };
         m.free(mem, a1);
@@ -15602,7 +15602,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_memory_alarm(&mut self, xCallback: Option<Box<dyn Fn(&mut Library, i64, i32) + Send + Sync>>, iThreshold: i64) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a0 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i64, a2: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i64, i32) + Send + Sync>)), None => Ptr::NULL };
+        let a0 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i64, a2: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, i32) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_memory_alarm(mem, m, a0, Ptr::NULL, iThreshold))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_memory_alarm", e) };
         for o in [a0].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -17108,7 +17108,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_preupdate_hook {:?}", db.ptr);
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i64, a6: i64| { let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let s4 = if a4.is_null() { None } else { Some(mem.c_str(a4).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref(), s4.as_deref(), a5, a6))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i64, a6: i64| { let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let s4 = if a4.is_null() { None } else { Some(mem.c_str(a4).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), a2, s3.as_deref(), s4.as_deref(), a5, a6))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, i64, i64) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_preupdate_hook(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_preupdate_hook", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -17237,7 +17237,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_profile {:?}", db.ptr);
-        let a1 = match xProfile { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: u64| { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref(), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, u64) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xProfile { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: u64| { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref(), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u64) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_profile(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_profile", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -17269,7 +17269,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_progress_handler {:?}", db.ptr);
-        let a2 = match xProgress { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xProgress { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_progress_handler(mem, m, db.ptr, nOps, a2, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_progress_handler", e) };
         m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -17982,7 +17982,7 @@ mod capi {
         let (mem, m) = self.parts();
         let (a1, mem1) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a2 = { let b: &[u8] = &AsText::text_bytes(&zPType); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } p };
-        let a3 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a3 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); engine::sqlite3_result_pointer(mem, m, pCtx.ptr, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_pointer", e) };
         let _ = r;
     }
@@ -18448,7 +18448,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_rollback_hook {:?}", db.ptr);
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_rollback_hook(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rollback_hook", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -18472,7 +18472,7 @@ mod capi {
         let __own = db.ptr;
         let key = format!("sqlite3_rtree_geometry_callback {:?} {:?}", db.ptr, AsText::text_bytes(&zGeom));
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zGeom));
-        let a2 = match xGeom { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<f64> = (0..(a1 as i64).max(0)).map(|x| mem.ld(a2.add(8 * x))).collect(); let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xGeom { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<f64> = (0..(a1 as i64).max(0)).map(|x| mem.ld(a2.add(8 * x))).collect(); let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_rtree_geometry_callback(mem, m, db.ptr, a1, a2, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_geometry_callback", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
@@ -18497,8 +18497,8 @@ mod capi {
     pub fn sqlite3_rtree_query_callback(&mut self, db: Handle<sqlite3>, zQueryFunc: impl AsText, xQueryFunc: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_rtree_query_info>>) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zQueryFunc));
-        let a2 = match xQueryFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = { let objs: Vec<Ptr> = [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a2 = match xQueryFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = { let objs: Vec<Ptr> = [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_rtree_query_callback(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_query_callback", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -18598,7 +18598,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_set_authorizer {:?}", db.ptr);
-        let a1 = match xAuth { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let s4 = if a4.is_null() { None } else { Some(mem.c_str(a4).to_owned()) }; let s5 = if a5.is_null() { None } else { Some(mem.c_str(a5).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, s2.as_deref(), s3.as_deref(), s4.as_deref(), s5.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xAuth { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let s4 = if a4.is_null() { None } else { Some(mem.c_str(a4).to_owned()) }; let s5 = if a5.is_null() { None } else { Some(mem.c_str(a5).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, s2.as_deref(), s3.as_deref(), s4.as_deref(), s5.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_set_authorizer(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_authorizer", e) };
         if r == 0 { m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -18644,7 +18644,7 @@ mod capi {
     pub fn sqlite3_set_auxdata(&mut self, pCtx: Handle<sqlite3_context>, iArg: i32, pAux: Option<Box<dyn std::any::Any + Send>>) {
         let (mem, m) = self.parts();
         let (a2, mem2) = match pAux { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a3 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a3 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); engine::sqlite3_set_auxdata(mem, m, pCtx.ptr, iArg, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_auxdata", e) };
         let _ = r;
     }
@@ -18686,7 +18686,7 @@ mod capi {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zName));
         let (a2, mem2) = match pData { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a3 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a3 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_set_clientdata(mem, m, db.ptr, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_clientdata", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -19985,7 +19985,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_trace {:?}", db.ptr);
-        let a1 = match xTrace { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xTrace { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_trace(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_trace", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -20016,7 +20016,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_trace_v2 {:?}", db.ptr);
-        let a2 = match xTrace { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: u32, _a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let ev = match a0 as i64 { x if x == SQLITE_TRACE_STMT as i64 => TraceEvent::Stmt { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle"), sql: if a3.is_null() { CString::default() } else { mem.c_str(a3).to_owned() } }, x if x == SQLITE_TRACE_PROFILE as i64 => TraceEvent::Profile { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle"), nanoseconds: if a3.is_null() { 0 } else { mem.ld::<i64>(a3) } }, x if x == SQLITE_TRACE_ROW as i64 => TraceEvent::Row { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle") }, x if x == SQLITE_TRACE_CLOSE as i64 => TraceEvent::Close { db: Handle::of(a2).expect("sqlite3_trace_v2: a handle") }, x => TraceEvent::Other(x) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, ev))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) } }) as Box<dyn Fn(&mut [u8], &mut Mem, u32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xTrace { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: u32, _a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let ev = match a0 as i64 { x if x == SQLITE_TRACE_STMT as i64 => TraceEvent::Stmt { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle"), sql: if a3.is_null() { CString::default() } else { mem.c_str(a3).to_owned() } }, x if x == SQLITE_TRACE_PROFILE as i64 => TraceEvent::Profile { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle"), nanoseconds: if a3.is_null() { 0 } else { mem.ld::<i64>(a3) } }, x if x == SQLITE_TRACE_ROW as i64 => TraceEvent::Row { stmt: Handle::of(a2).expect("sqlite3_trace_v2: a handle") }, x if x == SQLITE_TRACE_CLOSE as i64 => TraceEvent::Close { db: Handle::of(a2).expect("sqlite3_trace_v2: a handle") }, x => TraceEvent::Other(x) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, ev))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) } }) as Box<dyn Fn(&mut [u8], &mut Runtime, u32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_trace_v2(mem, m, db.ptr, mTrace.0 as u32, a2, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_trace_v2", e) };
         if r == 0 { m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -20112,7 +20112,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_unlock_notify {:?}", db.ptr);
-        let a1 = match xNotify { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xNotify { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_unlock_notify(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_unlock_notify", e) };
         if r == 0 { m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -20150,7 +20150,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_update_hook {:?}", db.ptr);
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i64| { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, s2.as_deref(), s3.as_deref(), a4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, Ptr, i64) + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: i64| { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let s3 = if a3.is_null() { None } else { Some(mem.c_str(a3).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, s2.as_deref(), s3.as_deref(), a4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, i64) + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_update_hook(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_update_hook", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -22011,7 +22011,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = db.ptr;
         let key = format!("sqlite3_wal_hook {:?}", db.ptr);
-        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr, a3: i32| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), s2.as_deref(), a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr, a3: i32| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1), s2.as_deref(), a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_wal_hook(mem, m, db.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_wal_hook", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -22132,7 +22132,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3changegroup_add_strm(&mut self, pGrp: Handle<sqlite3_changegroup>, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); engine::sqlite3changegroup_add_strm(mem, m, pGrp.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_add_strm", e) };
         for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -22502,7 +22502,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3changegroup_output_strm(&mut self, pGrp: Handle<sqlite3_changegroup>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); engine::sqlite3changegroup_output_strm(mem, m, pGrp.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_output_strm", e) };
         for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -22611,8 +22611,8 @@ mod capi {
         let (mem, m) = self.parts();
         let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
         let a2 = m.new_bytes(mem, pChangeset);
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply", e) };
         pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len()));
         m.free(mem, a2);
@@ -22679,9 +22679,9 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3changeset_apply_strm(&mut self, db: Handle<sqlite3>, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xFilter: Option<Box<dyn Fn(&mut Library, Option<&CStr>) -> i32 + Send + Sync>>, xConflict: Option<Box<dyn Fn(&mut Library, i32, Option<Handle<sqlite3_changeset_iter>>) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_strm", e) };
         for o in [a1, a3, a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -22765,8 +22765,8 @@ mod capi {
         let ppRebase = Some(&mut ppRebase_v);
         let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
         let a2 = m.new_bytes(mem, pChangeset);
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
         let a7 = m.malloc(mem, 4);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v2(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2", e) };
@@ -22846,9 +22846,9 @@ mod capi {
         let (mem, m) = self.parts();
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
         let a7 = m.malloc(mem, 4);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v2_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2_strm", e) };
@@ -22940,8 +22940,8 @@ mod capi {
         let ppRebase = Some(&mut ppRebase_v);
         let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
         let a2 = m.new_bytes(mem, pChangeset);
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
         let a7 = m.malloc(mem, 4);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v3(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3", e) };
@@ -23021,9 +23021,9 @@ mod capi {
         let (mem, m) = self.parts();
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
         let a7 = m.malloc(mem, 4);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v3_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3_strm", e) };
@@ -23157,9 +23157,9 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3changeset_concat_strm(&mut self, xInputA: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xInputB: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a0 = match xInputA { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a2 = match xInputB { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a0 = match xInputA { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xInputB { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_concat_strm(mem, m, a0, Ptr::NULL, a2, Ptr::NULL, a4, Ptr::NULL))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_concat_strm", e) };
         for o in [a0, a2, a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23364,8 +23364,8 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3changeset_invert_strm(&mut self, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a0 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a2 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a0 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a2 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_invert_strm(mem, m, a0, Ptr::NULL, a2, Ptr::NULL))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_invert_strm", e) };
         for o in [a0, a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23663,7 +23663,7 @@ mod capi {
         let pp = &mut pp_v;
         let a0 = m.malloc(mem, 8);
         mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_start_strm(mem, m, a0, a1, Ptr::NULL))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_strm", e) };
         *pp = Handle::of(mem.ld(a0));
         m.free(mem, a0);
@@ -23781,7 +23781,7 @@ mod capi {
         let pp = &mut pp_v;
         let a0 = m.malloc(mem, 8);
         mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_start_v2_strm(mem, m, a0, a1, Ptr::NULL, flags.0 as i32))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_v2_strm", e) };
         *pp = Handle::of(mem.ld(a0));
         m.free(mem, a0);
@@ -23945,8 +23945,8 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3rebaser_rebase_strm(&mut self, p: Handle<sqlite3_rebaser>, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a3 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); engine::sqlite3rebaser_rebase_strm(mem, m, p.ptr, a1, Ptr::NULL, a3, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3rebaser_rebase_strm", e) };
         for o in [a1, a3].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -24138,7 +24138,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3session_changeset_strm(&mut self, pSession: Handle<sqlite3_session>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_changeset_strm(mem, m, pSession.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_changeset_strm", e) };
         for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -24472,7 +24472,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3session_patchset_strm(&mut self, pSession: Handle<sqlite3_session>, xOutput: Option<Box<dyn Fn(&mut Library, &[u8]) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xOutput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_patchset_strm(mem, m, pSession.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_patchset_strm", e) };
         for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -24495,7 +24495,7 @@ mod capi {
         let (mem, m) = self.parts();
         let __own = pSession.ptr;
         let key = format!("sqlite3session_table_filter {:?}", pSession.ptr);
-        let a1 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a1 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_table_filter(mem, m, pSession.ptr, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_table_filter", e) };
         m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>());
         let _ = r;
@@ -24571,7 +24571,7 @@ mod capi {
         assert!(!f.is_null(), "Fts5ExtensionApi_xTokenize: NULL");
         let a1 = m.new_bytes(mem, p1);
         let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
-        let a4 = match p4 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a4 = match p4 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_81(mem, m, f, p0.ptr, a1, a2, Ptr::NULL, a4) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize", e) };
         m.free(mem, a1);
         for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
@@ -24719,7 +24719,7 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xQueryPhrase();
         assert!(!f.is_null(), "Fts5ExtensionApi_xQueryPhrase: NULL");
-        let a3 = match p3 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a3 = match p3 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_13(mem, m, f, p0.ptr, p1, Ptr::NULL, a3) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xQueryPhrase", e) };
         for o in [a3].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         r
@@ -24749,7 +24749,7 @@ mod capi {
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xSetAuxdata();
         assert!(!f.is_null(), "Fts5ExtensionApi_xSetAuxdata: NULL");
         let (a1, mem1) = match p1 { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a2 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d };
+        let a2 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_20(mem, m, f, p0.ptr, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xSetAuxdata", e) };
         r
     }
@@ -24920,7 +24920,7 @@ mod capi {
         let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
         let a3 = m.new_bytes(mem, p3);
         let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
-        let a6 = match p6 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a6 = match p6 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_77(mem, m, f, p0.ptr, a1, a2, a3, a4, Ptr::NULL, a6) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_v2", e) };
         m.free(mem, a1);
         m.free(mem, a3);
@@ -24957,8 +24957,8 @@ mod capi {
         let f: Ptr = mem.view::<engine::fts5_api>(tbl.ptr).xCreateTokenizer();
         assert!(!f.is_null(), "fts5_api_xCreateTokenizer: NULL");
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&p1));
-        let (a3, t3) = { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 24); mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) };
-        let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let (a3, t3) = { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 24); mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) };
+        let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer", e) };
         m.free(mem, a1);
         r
@@ -24988,8 +24988,8 @@ mod capi {
         let f: Ptr = mem.view::<engine::fts5_api>(tbl.ptr).xCreateFunction();
         assert!(!f.is_null(), "fts5_api_xCreateFunction: NULL");
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&p1));
-        let a3 = match p3 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| { let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let a4 = { let objs: Vec<Ptr> = [a3].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let a3 = match p3 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| { let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
+        let a4 = { let objs: Vec<Ptr> = [a3].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateFunction", e) };
         m.free(mem, a1);
         r
@@ -25017,8 +25017,8 @@ mod capi {
         let f: Ptr = mem.view::<engine::fts5_api>(tbl.ptr).xCreateTokenizer_v2();
         assert!(!f.is_null(), "fts5_api_xCreateTokenizer_v2: NULL");
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&p1));
-        let (a3, t3) = { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 32); mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) };
-        let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Mem, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Mem, Ptr) + Send>)); d } };
+        let (a3, t3) = { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 32); mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) };
+        let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer_v2", e) };
         m.free(mem, a1);
         r
@@ -25090,7 +25090,7 @@ mod capi {
         assert!(!f.is_null(), "fts5_tokenizer_xTokenize: NULL");
         let a3 = m.new_bytes(mem, p3);
         let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
-        let a5 = match p5 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a5 = match p5 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_71(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xTokenize", e) };
         m.free(mem, a3);
         for o in [a5].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
@@ -25163,7 +25163,7 @@ mod capi {
         let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
         let a5 = m.new_bytes(mem, p5);
         let a6 = i32::try_from(p5.len()).expect("a length C's type holds");
-        let a7 = match p7 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Mem, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
+        let a7 = match p7 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_72(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5, a6, a7) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xTokenize", e) };
         m.free(mem, a3);
         m.free(mem, a5);

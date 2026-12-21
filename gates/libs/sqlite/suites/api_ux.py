@@ -17,7 +17,7 @@ The categories:
                docs-source  a function documented otherwise than by
                             SQLite's header (a line number of sqlite3.c)
                internal     a public item or signature naming the engine's
-                            or the runtime's types (Ptr, Mem, Record)
+                            or the runtime's types (Ptr, Runtime, Record)
                root         the crate's root is not Level 1 (Level 1 under
                             the module `capi`, or no `Library` at the root)
                code         a function returning `i32` whose block in
@@ -47,7 +47,7 @@ import os
 import re
 import sys
 
-INTERNAL = {"Ptr", "Mem", "Record"}
+INTERNAL = {"Ptr", "Runtime", "Record"}
 # the names the header gives a parameter that takes a group of its
 # constants (an op, flags, a mode, an encoding, a limit's id)
 CONST_PARAMS = {"op", "flags", "mFlags", "prepFlags", "eMode", "eOp", "mTrace", "uMask", "enc", "eTextRep", "limitId",

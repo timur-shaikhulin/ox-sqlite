@@ -2,131 +2,126 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 48);
-let v0: Ptr = fp;
-let mut v7: u64 = 0u64;
-let mut v8: u32 = 0u32;
-let mut v47: u64 = 0u64;
-let mut v48: u32 = 0u32;
-let v1: Ptr = crt::c::calloc(mem, m, 1u64.cv(), 48u64.cv()).cv();
-sth::<_, 48>(mem, v1, 0, 0, 7u32);
-let v2: Ptr = o(v1, 4i64);
-sth::<_, 48>(mem, v1, 0, 4, 65533u16);
-let v3: Ptr = o(v1, 6i64);
-{ let t = mem.ld_rec::<6>(Ptr::global(g::_str)); mem.st_rec(v3, &t); }
-let v4: Ptr = o(v1, 20i64);
-sth::<_, 48>(mem, v1, 0, 20, 10u32);
-sth::<_, 48>(mem, v1, 0, 24, 20u32);
-let v6: Ptr = o(v1, 32i64);
-sth::<_, 48>(mem, v1, 0, 32, f64::from_bits(4612811918334230528u64));
-v7 = 0u64;
-v8 = 2166136261u32;
-'l2: loop {
-let v10: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 0);
-let v16: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 1);
-let v22: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 2);
-let v28: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 3);
-let v34: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 4);
-let v40: u8 = ldo::<u8>(mem, o(v1, (v7 as i64) as i64), 5);
-let v43: u32 = ((((((v8 ^ (v10 as u32)).wrapping_mul(16777619u32) ^ (v16 as u32)).wrapping_mul(16777619u32) ^ (v22 as u32)).wrapping_mul(16777619u32) ^ (v28 as u32)).wrapping_mul(16777619u32) ^ (v34 as u32)).wrapping_mul(16777619u32) ^ (v40 as u32)).wrapping_mul(16777619u32);
-let v44: u64 = v7.wrapping_add(6u64);
-if !(v44 == 48u64) {
-v7 = v44;
-v8 = v43;
-continue 'l2;
-}
-let v46: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v43 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-sth::<_, 48>(mem, v1, 0, 0, 8u32);
-v47 = 0u64;
-v48 = 2166136261u32;
-'l4: loop {
-let v50: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 0);
-let v56: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 1);
-let v62: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 2);
-let v68: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 3);
-let v74: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 4);
-let v80: u8 = ldo::<u8>(mem, o(v1, (v47 as i64) as i64), 5);
-let v83: u32 = ((((((v48 ^ (v50 as u32)).wrapping_mul(16777619u32) ^ (v56 as u32)).wrapping_mul(16777619u32) ^ (v62 as u32)).wrapping_mul(16777619u32) ^ (v68 as u32)).wrapping_mul(16777619u32) ^ (v74 as u32)).wrapping_mul(16777619u32) ^ (v80 as u32)).wrapping_mul(16777619u32);
-let v84: u64 = v47.wrapping_add(6u64);
-if !(v84 == 48u64) {
-v47 = v84;
-v48 = v83;
-continue 'l4;
-}
-let v86: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v83 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-sth::<_, 48>(mem, v1, 0, 20, 0u64);
-let v87: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(0u32 as u64), Va::U(0u32 as u64), Va::U(8u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-sth::<_, 48>(mem, v1, 0, 0, 42u8);
-let v88: u32 = ldh::<u32, 48>(mem, v1, 0, 0);
-let v89: u64 = crt::c::strlen(mem, m, v3.cv()).cv();
-let v90: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v88 as u64), Va::P(v3), Va::U(v89 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_4).cv(), va).cv(); m.stack_release(mk); r };
-sth::<_, 48>(mem, v1, 0, 32, f64::from_bits(4621396905123905536u64));
-let v91: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(f64::from_bits(4621396905123905536u64)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_5).cv(), va).cv(); m.stack_release(mk); r };
-let v92: u32 = ldh::<u32, 48>(mem, v1, 0, 0);
-let v93: u32 = v92.wrapping_add(5u32);
-sth::<_, 48>(mem, v1, 0, 0, v93);
-sth::<_, 48>(mem, v1, 0, 4, 100u16);
-let v94: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v93 as u64), Va::U(100u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_6).cv(), va).cv(); m.stack_release(mk); r };
-let v95: u64 = ldh::<u64, 48>(mem, v1, 0, 20);
-let v97: u64 = v95.wrapping_add(3u64);
-sth::<_, 48>(mem, v1, 0, 20, (v97 & 4294967295u64) | (v95 & 18446744069414584320u64));
-{ let t = mem.ld_rec::<48>(v1); mem.st_rec(v0, &t); }
-let v100: u32 = ldh::<u32, 28>(mem, fp, 0, 0);
-let v105: u32 = ldh::<u32, 48>(mem, v1, 0, 0);
-let v106: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U((v97 as u32) as u64), Va::U((v95.wrapping_shr(32u64 as u32) as u32) as u64), Va::U(v100.wrapping_add(1000u32) as u64), Va::U(v105 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_7).cv(), va).cv(); m.stack_release(mk); r };
-let v108: u64 = ldh::<u64, 28>(mem, fp, 0, 20);
-let v109: u64 = ldh::<u64, 48>(mem, v1, 0, 20);
-let v114: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((((v108 != v109) as u32) == 0u32) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_8).cv(), va).cv(); m.stack_release(mk); r };
-let v115: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(4u32 as u64), Va::U(3u32 as u64), Va::U(2u32 as u64), Va::U(1u32 as u64), Va::U(255u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_9).cv(), va).cv(); m.stack_release(mk); r };
-let v116: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(16973572u32 as u64), Va::U(4294967295u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_10).cv(), va).cv(); m.stack_release(mk); r };
-let v117: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(f64::from_bits(4609434218613702656u64)), Va::U(1u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_11).cv(), va).cv(); m.stack_release(mk); r };
-let v118: u32 = ldh::<u32, 48>(mem, v1, 0, 0);
-let v119: u32 = v118.wrapping_add(1u32);
-sth::<_, 48>(mem, v1, 0, 0, v119);
-let v120: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v119 as u64), Va::F(f64::from_bits(4613937818241073152u64)), Va::U(9u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_12).cv(), va).cv(); m.stack_release(mk); r };
-let v121: Ptr = crt::c::malloc(mem, m, 40u64.cv()).cv();
-{ let t = mem.ld_rec::<40>(Ptr::global(g::__const_main_arr)); mem.st_rec(v121, &t); }
-sth::<_, 40>(mem, v121, 0, 20, 99u32);
-crt::c::qsort(mem, m, v121.cv(), 5u64.cv(), 8u64.cv(), Ptr::func(f::by_x).cv());
-let v123: u32 = ldh::<u32, 40>(mem, v121, 0, 0);
-let v125: u32 = ldh::<u32, 40>(mem, v121, 0, 4);
-let v126: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v123 as u64), Va::U(v125 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_13).cv(), va).cv(); m.stack_release(mk); r };
-let v128: u32 = ldh::<u32, 40>(mem, v121, 0, 8);
-let v130: u32 = ldh::<u32, 40>(mem, v121, 0, 12);
-let v131: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v128 as u64), Va::U(v130 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_13).cv(), va).cv(); m.stack_release(mk); r };
-let v133: u32 = ldh::<u32, 40>(mem, v121, 0, 16);
-let v135: u32 = ldh::<u32, 40>(mem, v121, 0, 20);
-let v136: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v133 as u64), Va::U(v135 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_13).cv(), va).cv(); m.stack_release(mk); r };
-let v138: u32 = ldh::<u32, 40>(mem, v121, 0, 24);
-let v140: u32 = ldh::<u32, 40>(mem, v121, 0, 28);
-let v141: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v138 as u64), Va::U(v140 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_13).cv(), va).cv(); m.stack_release(mk); r };
-let v143: u32 = ldh::<u32, 40>(mem, v121, 0, 32);
-let v145: u32 = ldh::<u32, 40>(mem, v121, 0, 36);
-let v146: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v143 as u64), Va::U(v145 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_13).cv(), va).cv(); m.stack_release(mk); r };
-let v147: u32 = crt::c::putchar(mem, m, 10u32.cv()).cv();
-let v148: Ptr = crt::c::malloc(mem, m, 48u64.cv()).cv();
-let v149: Ptr = o(v1, 40i64);
-sth::<_, 48>(mem, v1, 0, 40, v148);
-{ let t = mem.ld_rec::<40>(v1); mem.st_rec(v148, &t); }
-sth::<_, 48>(mem, v148, 0, 0, 4294967295u32);
-sth::<_, 48>(mem, v148, 0, 40, Ptr::NULL);
-let v151: u32 = ldh::<u32, 48>(mem, v1, 0, 0);
-let v153: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v151 as u64), Va::U(4294967295u32 as u64), Va::P(o(v148, 6i64)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_15).cv(), va).cv(); m.stack_release(mk); r };
-let v154: Ptr = ldh::<Ptr, 48>(mem, v1, 0, 40);
-crt::c::free(mem, m, v154.cv());
-crt::c::free(mem, m, v1.cv());
-crt::c::free(mem, m, v121.cv());
-return 0u32;
-}
-}
-})
+/// byte_views.c:65
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const copy: usize = 0;
+        }
+        let fp = rt.alloca(mem, 48);
+        let copy_addr: Ptr = fp;
+        let mut i_2: u64;
+        let mut h_2: u32;
+        let r: Ptr = crt::c::calloc(mem, rt, 1, 48);
+        mem.write(r, rec::n, 7u32);
+        mem.write(r, rec::s, 65533u16);
+        let name: Ptr = r + 6;
+        { let t__ = mem.ld_rec::<6>(Ptr::global(g::_str)); mem.st_rec(name, &t__); }
+        mem.write(r, rec::at_x, 10u32);
+        mem.write(r, rec::at_y, 20u32);
+        mem.write(r, rec::d, 2.5f64);
+        let mut i: u64 = 0;
+        let mut h: u32 = 2166136261;
+        loop {
+            let v: u8 = mem.read(r + (i as i64), 0);
+            let v_2: u8 = mem.read(r + (i as i64), 1);
+            let v_3: u8 = mem.read(r + (i as i64), 2);
+            let v_4: u8 = mem.read(r + (i as i64), 3);
+            let v_5: u8 = mem.read(r + (i as i64), 4);
+            let v_6: u8 = mem.read(r + (i as i64), 5);
+            h = ((((((h ^ (v as u32)).wrapping_mul(16777619) ^ (v_2 as u32)).wrapping_mul(16777619) ^ (v_3 as u32)).wrapping_mul(16777619) ^ (v_4 as u32)).wrapping_mul(16777619) ^ (v_5 as u32)).wrapping_mul(16777619) ^ (v_6 as u32)).wrapping_mul(16777619);
+            i = i.wrapping_add(6);
+            if i != 48 {
+                continue;
+            }
+            va_call(mem, rt, &[Va::U(h as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            mem.write(r, rec::n, 8u32);
+            i_2 = 0;
+            h_2 = 2166136261;
+            loop {
+                let v_7: u8 = mem.read(r + (i_2 as i64), 0);
+                let v_8: u8 = mem.read(r + (i_2 as i64), 1);
+                let v_9: u8 = mem.read(r + (i_2 as i64), 2);
+                let v_10: u8 = mem.read(r + (i_2 as i64), 3);
+                let v_11: u8 = mem.read(r + (i_2 as i64), 4);
+                let v_12: u8 = mem.read(r + (i_2 as i64), 5);
+                h_2 = ((((((h_2 ^ (v_7 as u32)).wrapping_mul(16777619) ^ (v_8 as u32)).wrapping_mul(16777619) ^ (v_9 as u32)).wrapping_mul(16777619) ^ (v_10 as u32)).wrapping_mul(16777619) ^ (v_11 as u32)).wrapping_mul(16777619) ^ (v_12 as u32)).wrapping_mul(16777619);
+                i_2 = i_2.wrapping_add(6);
+                if i_2 != 48 {
+                    continue;
+                }
+                va_call(mem, rt, &[Va::U(h_2 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+                mem.write(r, 20, 0u64);
+                va_call(mem, rt, &[Va::U(0), Va::U(0), Va::U(8)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+                mem.write(r, 0, 42u8);
+                let n: u32 = mem.read(r, rec::n);
+                let call_4: u64 = crt::c::strlen(mem, rt, name).cv();
+                va_call(mem, rt, &[Va::U(n as u64), Va::P(name), Va::U(call_4 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_4), va__));
+                mem.write(r, 32, 9.25f64);
+                va_call(mem, rt, &[Va::F(9.25f64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_5), va__));
+                let v_13: u32 = mem.read(r, 0);
+                let add: u32 = v_13.wrapping_add(5);
+                mem.write(r, 0, add);
+                mem.write(r, 4, 100u16);
+                va_call(mem, rt, &[Va::U(add as u64), Va::U(100)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_6), va__));
+                let p: u64 = mem.read(r, 20);
+                let add_2: u64 = p.wrapping_add(3);
+                mem.write(r, 20, (add_2 & 4294967295) | (p & 18446744069414584320));
+                { let t__ = mem.ld_rec::<48>(r); mem.st_rec(copy_addr, &t__); }
+                let n_2: u32 = mem.read(fp, frame::copy + rec::n);
+                let n_3: u32 = mem.read(r, rec::n);
+                va_call(mem, rt, &[Va::U((add_2 as u32) as u64), Va::U((p.wrapping_shr(32) as u32) as u64), Va::U(n_2.wrapping_add(1000) as u64), Va::U(n_3 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_7), va__));
+                let v_14: u64 = mem.read(fp, frame::copy + 20);
+                let v_15: u64 = mem.read(r, 20);
+                va_call(mem, rt, &[Va::U(((((v_14 != v_15) as u32) == 0) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_8), va__));
+                va_call(mem, rt, &[Va::U(4), Va::U(3), Va::U(2), Va::U(1), Va::U(255)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_9), va__));
+                va_call(mem, rt, &[Va::U(16973572), Va::U(4294967295)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_10), va__));
+                va_call(mem, rt, &[Va::F(1.5f64), Va::U(1)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_11), va__));
+                let n_4: u32 = mem.read(r, rec::n);
+                let inc: u32 = n_4.wrapping_add(1);
+                mem.write(r, rec::n, inc);
+                va_call(mem, rt, &[Va::U(inc as u64), Va::F(3.0f64), Va::U(9)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_12), va__));
+                let heap: Ptr = crt::c::malloc(mem, rt, 40);
+                { let t__ = mem.ld_rec::<40>(Ptr::global(g::__const_main_arr)); mem.st_rec(heap, &t__); }
+                mem.write(heap, 20, 99u32);
+                crt::c::qsort(mem, rt, heap, 5, 8, Ptr::func(f::by_x));
+                let x: u32 = mem.read(heap, pt::x);
+                let y: u32 = mem.read(heap, pt::y);
+                va_call(mem, rt, &[Va::U(x as u64), Va::U(y as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_13), va__));
+                let v_16: u32 = mem.read(heap, 8);
+                let v_17: u32 = mem.read(heap, 12);
+                va_call(mem, rt, &[Va::U(v_16 as u64), Va::U(v_17 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_13), va__));
+                let v_18: u32 = mem.read(heap, 16);
+                let v_19: u32 = mem.read(heap, 20);
+                va_call(mem, rt, &[Va::U(v_18 as u64), Va::U(v_19 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_13), va__));
+                let v_20: u32 = mem.read(heap, 24);
+                let v_21: u32 = mem.read(heap, 28);
+                va_call(mem, rt, &[Va::U(v_20 as u64), Va::U(v_21 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_13), va__));
+                let v_22: u32 = mem.read(heap, 32);
+                let v_23: u32 = mem.read(heap, 36);
+                va_call(mem, rt, &[Va::U(v_22 as u64), Va::U(v_23 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_13), va__));
+                crt::c::putchar(mem, rt, 10);
+                let call_19: Ptr = crt::c::malloc(mem, rt, 48);
+                mem.write(r, rec::next, call_19);
+                { let t__ = mem.ld_rec::<40>(r); mem.st_rec(call_19, &t__); }
+                mem.write(call_19, rec::n, 4294967295u32);
+                mem.write(call_19, rec::next, Ptr::NULL);
+                let n_5: u32 = mem.read(r, rec::n);
+                va_call(mem, rt, &[Va::U(n_5 as u64), Va::U(4294967295), Va::P(call_19 + 6)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_15), va__));
+                let next: Ptr = mem.read(r, rec::next);
+                crt::c::free(mem, rt, next);
+                crt::c::free(mem, rt, r);
+                crt::c::free(mem, rt, heap);
+                return 0;
+            }
+        }
+    })
 }
 
-pub fn by_x(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> u32 {
-let v0: u32 = ldo::<u32>(mem, a0, 0);
-let v1: u32 = ldo::<u32>(mem, a1, 0);
-return v0.wrapping_sub(v1);
+/// byte_views.c:55
+pub fn by_x(mem: &mut [u8], rt: &mut Runtime, a: Ptr, b: Ptr) -> u32 {
+    let x: u32 = mem.read(a, pt::x);
+    let x_2: u32 = mem.read(b, pt::x);
+    return x.wrapping_sub(x_2);
 }
 

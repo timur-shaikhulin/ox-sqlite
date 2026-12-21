@@ -2,149 +2,139 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 48);
-let v0: Ptr = fp;
-let mut v12: Ptr = Ptr::NULL;
-let mut v13: u64 = 0u64;
-let mut v14: Ptr = Ptr::NULL;
-let mut v15: Ptr = Ptr::NULL;
-let mut v25: Ptr = Ptr::NULL;
-let mut v26: Ptr = Ptr::NULL;
-let mut v78: u64 = 0u64;
-let v1: Ptr = mem.ld::<Ptr>(Ptr::global(g::free_slots));
-mem.st(o(Ptr::global(g::pool), 192i64), v1);
-let v2: u64 = mem.ld::<u64>(Ptr::global(g::used));
-mem.st_rec(Ptr::global(g::pool), &[0u8; 40]);
-mem.st(o(Ptr::global(g::pool), 16i64), Ptr::global(g::_str_1));
-sth::<_, 48>(mem, fp, 0, 0, Ptr::global(g::pool));
-mem.st_rec(o(Ptr::global(g::pool), 64i64), &[0u8; 40]);
-mem.st(o(Ptr::global(g::pool), 64i64), 1u32);
-mem.st(o(Ptr::global(g::pool), 80i64), Ptr::global(g::_str));
-mem.st(o(Ptr::global(g::pool), 72i64), f64::from_bits(4609434218613702656u64));
-sth::<_, 48>(mem, fp, 0, 8, o(Ptr::global(g::pool), 64i64));
-mem.st(o(Ptr::global(g::pool), 92i64), 1u32);
-mem.st(Ptr::global(g::free_slots), o(Ptr::global(g::pool), 192i64));
-mem.st_rec(o(Ptr::global(g::pool), 128i64), &[0u8; 40]);
-mem.st(o(Ptr::global(g::pool), 128i64), 2u32);
-mem.st(o(Ptr::global(g::pool), 144i64), Ptr::global(g::_str_1));
-mem.st(o(Ptr::global(g::pool), 136i64), f64::from_bits(4613937818241073152u64));
-sth::<_, 48>(mem, fp, 0, 16, o(Ptr::global(g::pool), 128i64));
-mem.st(o(Ptr::global(g::pool), 160i64), 2u32);
-let v5: Ptr = mem.ld::<Ptr>(o(Ptr::global(g::pool), 192i64));
-mem.st(Ptr::global(g::free_slots), v5);
-mem.st_rec(o(Ptr::global(g::pool), 192i64), &[0u8; 40]);
-mem.st(o(Ptr::global(g::pool), 192i64), 3u32);
-mem.st(o(Ptr::global(g::pool), 208i64), Ptr::global(g::_str));
-mem.st(o(Ptr::global(g::pool), 200i64), f64::from_bits(4616752568008179712u64));
-sth::<_, 48>(mem, fp, 0, 24, o(Ptr::global(g::pool), 192i64));
-mem.st(o(Ptr::global(g::pool), 216i64), 3u32);
-'b4: {
-if v5 == Ptr::NULL {
-let v9: Ptr = crt::c::malloc(mem, m, 48u64.cv()).cv();
-sto(mem, v9, 0, 40u64);
-let v10: u64 = v2.wrapping_add(40u64);
-mem.st(Ptr::global(g::used), v10);
-let v11: Ptr = o(v9, 8i64);
-v12 = v5;
-v13 = v10;
-v14 = Ptr::NULL;
-v15 = v11;
-break 'b4;
-}
-let v8: Ptr = ldo::<Ptr>(mem, v5, 0);
-mem.st(Ptr::global(g::free_slots), v8);
-v12 = v8;
-v13 = v2;
-v14 = v8;
-v15 = v5;
-break 'b4;
-}
-mem.st_rec(v15, &[0u8; 40]);
-sth::<_, 36>(mem, v15, 0, 0, 4u32);
-sth::<_, 36>(mem, v15, 0, 16, Ptr::global(g::_str_1));
-sth::<_, 36>(mem, v15, 0, 8, f64::from_bits(4618441417868443648u64));
-sth::<_, 48>(mem, fp, 0, 32, v15);
-sth::<_, 36>(mem, v15, 0, 28, 4u32);
-'b7: {
-if v14 == Ptr::NULL {
-let v22: Ptr = crt::c::malloc(mem, m, 48u64.cv()).cv();
-sto(mem, v22, 0, 40u64);
-mem.st(Ptr::global(g::used), v13.wrapping_add(40u64));
-let v24: Ptr = o(v22, 8i64);
-v25 = v12;
-v26 = v24;
-break 'b7;
-}
-let v21: Ptr = ldo::<Ptr>(mem, v14, 0);
-mem.st(Ptr::global(g::free_slots), v21);
-v25 = v21;
-v26 = v14;
-break 'b7;
-}
-mem.st_rec(v26, &[0u8; 40]);
-sth::<_, 36>(mem, v26, 0, 0, 5u32);
-sth::<_, 36>(mem, v26, 0, 16, Ptr::global(g::_str));
-sth::<_, 36>(mem, v26, 0, 8, f64::from_bits(4620130267728707584u64));
-sth::<_, 48>(mem, fp, 0, 40, v26);
-sth::<_, 36>(mem, v26, 0, 32, 5u32);
-mem.st(o(Ptr::global(g::pool), 64i64), v25);
-mem.st(Ptr::global(g::free_slots), o(Ptr::global(g::pool), 64i64));
-let v32: Ptr = mem.ld::<Ptr>(o(Ptr::global(g::pool), 64i64));
-mem.st(Ptr::global(g::free_slots), v32);
-mem.st_rec(o(Ptr::global(g::pool), 64i64), &[0u8; 40]);
-mem.st(o(Ptr::global(g::pool), 64i64), 7u32);
-mem.st(o(Ptr::global(g::pool), 80i64), Ptr::global(g::_str_2));
-mem.st(o(Ptr::global(g::pool), 72i64), f64::from_bits(4622100592565682176u64));
-sth::<_, 48>(mem, fp, 0, 8, o(Ptr::global(g::pool), 64i64));
-let v33: u32 = ldh::<u32, 36>(mem, v15, 0, 0);
-let v35: f64 = ldh::<f64, 36>(mem, v15, 0, 8);
-let v37: u32 = ldh::<u32, 36>(mem, v15, 0, 24);
-let v39: u32 = ldh::<u32, 36>(mem, v15, 0, 28);
-let v41: u32 = ldh::<u32, 36>(mem, v15, 0, 32);
-let v42: Ptr = crt::c::calloc(mem, m, 3u64.cv(), 40u64.cv()).cv();
-let v43: Ptr = o(v42, 80i64);
-{ let t = mem.ld_rec::<40>(v26); mem.st_rec(v43, &t); }
-let v45: f64 = ldh::<f64, 36>(mem, v42, 80, 8);
-let v46: u32 = ldh::<u32, 36>(mem, v42, 80, 0);
-let v48: u32 = ldh::<u32, 36>(mem, v42, 80, 24);
-let v50: u32 = ldh::<u32, 36>(mem, v42, 80, 28);
-let v52: u32 = ldh::<u32, 36>(mem, v42, 80, 32);
-v78 = 0u64;
-'l8: loop {
-let v80: Ptr = ldo::<Ptr>(mem, o(v0, ((v78 as i64) as i64).wrapping_mul(8i64)), 0);
-let v81: u32 = ldh::<u32, 44>(mem, v80, -8, 8);
-let v83: Ptr = ldh::<Ptr, 44>(mem, v80, -8, 24);
-let v85: f64 = ldh::<f64, 44>(mem, v80, -8, 16);
-let v87: u32 = ldh::<u32, 44>(mem, v80, -8, 32);
-let v89: u32 = ldh::<u32, 44>(mem, v80, -8, 36);
-let v91: u32 = ldh::<u32, 44>(mem, v80, -8, 40);
-let v92: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v81 as u64), Va::P(v83), Va::F(v85), Va::U(v87 as u64), Va::U(v89 as u64), Va::U(v91 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-'b11: {
-if if v80.addr() >= Ptr::global(g::pool).addr() { v80.addr() < o(Ptr::global(g::pool), 256i64).addr() } else { false } {
-let v96: Ptr = mem.ld::<Ptr>(Ptr::global(g::free_slots));
-sth::<_, 44>(mem, v80, -8, 8, v96);
-mem.st(Ptr::global(g::free_slots), v80);
-break 'b11;
-}
-let v97: Ptr = o(v80, -8i64);
-let v98: u64 = ldh::<u64, 44>(mem, v80, -8, 0);
-let v99: u64 = mem.ld::<u64>(Ptr::global(g::used));
-mem.st(Ptr::global(g::used), v99.wrapping_sub(v98));
-crt::c::free(mem, m, v97.cv());
-break 'b11;
-}
-let v101: u64 = v78.wrapping_add(1u64);
-if !(v101 == 6u64) {
-v78 = v101;
-continue 'l8;
-}
-let v76: u64 = mem.ld::<u64>(Ptr::global(g::used));
-let v77: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(((((((v35 + ((v33.wrapping_mul(10u32).wrapping_add(1000u32) as i32) as f64)) + ((v37 as i32) as f64)) + ((v39 as i32) as f64)) + ((v41 as i32) as f64)) + f64::from_bits(4625337554797854720u64)) + f64::from_bits(4633148485401575424u64)) + (((((v45 * f64::from_bits(4611686018427387904u64)) + ((v46.wrapping_mul(10u32) as i32) as f64)) + ((v48 as i32) as f64)) + ((v50 as i32) as f64)) + ((v52 as i32) as f64))), Va::U(v76 as u64), Va::U(9u64 as u64), Va::P(Ptr::global(g::_str_5)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_4).cv(), va).cv(); m.stack_release(mk); r };
-crt::c::free(mem, m, v42.cv());
-return 0u32;
-}
-})
+/// allocator.c:67
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const a: usize = 0;
+        }
+        let fp = rt.alloca(mem, 48);
+        let a_addr: Ptr = fp;
+        let mut next: Ptr;
+        let mut it_2: Ptr;
+        let free_slots: Ptr = mem.read(Ptr::global(g::free_slots), 0);
+        mem.write(Ptr::global(g::pool), 192, free_slots);
+        let mut add: u64 = mem.read(Ptr::global(g::used), 0);
+        mem.st_rec(Ptr::global(g::pool), &[0u8; 40]);
+        mem.write(Ptr::global(g::pool), item::name, Ptr::global(g::_str_1));
+        mem.write(fp, frame::a, Ptr::global(g::pool));
+        mem.st_rec(Ptr::global(g::pool) + 64, &[0u8; 40]);
+        mem.write(Ptr::global(g::pool), 64, 1u32);
+        mem.write(Ptr::global(g::pool), 80, Ptr::global(g::_str));
+        mem.write(Ptr::global(g::pool), 72, 1.5f64);
+        mem.write(fp, frame::a + 8, Ptr::global(g::pool) + 64);
+        mem.write(Ptr::global(g::pool), 92, 1u32);
+        mem.write(Ptr::global(g::free_slots), 0, Ptr::global(g::pool) + 192);
+        mem.st_rec(Ptr::global(g::pool) + 128, &[0u8; 40]);
+        mem.write(Ptr::global(g::pool), 128, 2u32);
+        mem.write(Ptr::global(g::pool), 144, Ptr::global(g::_str_1));
+        mem.write(Ptr::global(g::pool), 136, 3.0f64);
+        mem.write(fp, frame::a + 16, Ptr::global(g::pool) + 128);
+        mem.write(Ptr::global(g::pool), 160, 2u32);
+        let mut it: Ptr = mem.read(Ptr::global(g::pool), 192);
+        mem.write(Ptr::global(g::free_slots), 0, it);
+        mem.st_rec(Ptr::global(g::pool) + 192, &[0u8; 40]);
+        mem.write(Ptr::global(g::pool), 192, 3u32);
+        mem.write(Ptr::global(g::pool), 208, Ptr::global(g::_str));
+        mem.write(Ptr::global(g::pool), 200, 4.5f64);
+        mem.write(fp, frame::a + 24, Ptr::global(g::pool) + 192);
+        mem.write(Ptr::global(g::pool), 216, 3u32);
+        'new_item_exit138_1: {
+            if it.is_null() {
+                let h: Ptr = crt::c::malloc(mem, rt, 48);
+                mem.write(h, 0, 40u64);
+                add = add.wrapping_add(40);
+                mem.write(Ptr::global(g::used), 0, add);
+                let add_2: Ptr = h + 8;
+                let t__0 = it;
+                let t__1 = Ptr::NULL;
+                let t__2 = add_2;
+                next = t__0;
+                it_2 = t__1;
+                it = t__2;
+                break 'new_item_exit138_1;
+            }
+            next = mem.read(it, slot::next);
+            mem.write(Ptr::global(g::free_slots), 0, next);
+            it_2 = next;
+        }
+        mem.st_rec(it, &[0u8; 40]);
+        mem.write(it, item::id, 4u32);
+        mem.write(it, item::name, Ptr::global(g::_str_1));
+        mem.write(it, item::weight, 6.0f64);
+        mem.write(fp, frame::a + 32, it);
+        mem.write(it, 28, 4u32);
+        'new_item_exit138_2: {
+            if it_2.is_null() {
+                let h_2: Ptr = crt::c::malloc(mem, rt, 48);
+                mem.write(h_2, 0, 40u64);
+                mem.write(Ptr::global(g::used), 0, add.wrapping_add(40));
+                it_2 = h_2 + 8;
+                break 'new_item_exit138_2;
+            }
+            next = mem.read(it_2, slot::next);
+            mem.write(Ptr::global(g::free_slots), 0, next);
+        }
+        mem.st_rec(it_2, &[0u8; 40]);
+        mem.write(it_2, item::id, 5u32);
+        mem.write(it_2, item::name, Ptr::global(g::_str));
+        mem.write(it_2, item::weight, 7.5f64);
+        mem.write(fp, frame::a + 40, it_2);
+        mem.write(it_2, 32, 5u32);
+        mem.write(Ptr::global(g::pool), 64, next);
+        mem.write(Ptr::global(g::free_slots), 0, Ptr::global(g::pool) + 64);
+        let v: Ptr = mem.read(Ptr::global(g::pool), 64);
+        mem.write(Ptr::global(g::free_slots), 0, v);
+        mem.st_rec(Ptr::global(g::pool) + 64, &[0u8; 40]);
+        mem.write(Ptr::global(g::pool), 64, 7u32);
+        mem.write(Ptr::global(g::pool), 80, Ptr::global(g::_str_2));
+        mem.write(Ptr::global(g::pool), 72, 10.5f64);
+        mem.write(fp, frame::a + 8, Ptr::global(g::pool) + 64);
+        let copy: u32 = mem.read(it, 0);
+        let copy_2: f64 = mem.read(it, 8);
+        let copy_3: u32 = mem.read(it, 24);
+        let copy_4: u32 = mem.read(it, 28);
+        let copy_5: u32 = mem.read(it, 32);
+        let arr: Ptr = crt::c::calloc(mem, rt, 3, 40);
+        let it_3: Ptr = arr + 80;
+        { let t__ = mem.ld_rec::<40>(it_2); mem.st_rec(it_3, &t__); }
+        let v_2: f64 = mem.read(arr, 88);
+        let v_3: u32 = mem.read(arr, 80);
+        let v_4: u32 = mem.read(arr, 104);
+        let v_5: u32 = mem.read(arr, 108);
+        let v_6: u32 = mem.read(arr, 112);
+        let mut i: u64 = 0;
+        loop {
+            let p: Ptr = mem.read(a_addr + (i as i64).wrapping_mul(8), 0);
+            let id: u32 = mem.read(p, item::id);
+            let name: Ptr = mem.read(p, item::name);
+            let weight: f64 = mem.read(p, item::weight);
+            let v_7: u32 = mem.read(p, 24);
+            let v_8: u32 = mem.read(p, 28);
+            let v_9: u32 = mem.read(p, 32);
+            va_call(mem, rt, &[Va::U(id as u64), Va::P(name), Va::F(weight), Va::U(v_7 as u64), Va::U(v_8 as u64), Va::U(v_9 as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+            'xfree_exit146: {
+                if if p.addr() >= Ptr::global(g::pool).addr() { p.addr() < (Ptr::global(g::pool) + 256).addr() } else { false } {
+                    let v_12: Ptr = mem.read(Ptr::global(g::free_slots), 0);
+                    mem.write(p, slot::next, v_12);
+                    mem.write(Ptr::global(g::free_slots), 0, p);
+                    break 'xfree_exit146;
+                }
+                let h_3: Ptr = p - 8;
+                let v_10: u64 = mem.read_far(p, -4096, 4088);
+                let v_11: u64 = mem.read(Ptr::global(g::used), 0);
+                mem.write(Ptr::global(g::used), 0, v_11.wrapping_sub(v_10));
+                crt::c::free(mem, rt, h_3);
+            }
+            i = i.wrapping_add(1);
+            if i != 6 {
+                continue;
+            }
+            let v_13: u64 = mem.read(Ptr::global(g::used), 0);
+            va_call(mem, rt, &[Va::F(((((((copy_2 + ((copy.wrapping_mul(10).wrapping_add(1000) as i32) as f64)) + ((copy_3 as i32) as f64)) + ((copy_4 as i32) as f64)) + ((copy_5 as i32) as f64)) + 16.5f64) + 56.5f64) + (((((v_2 * 2.0f64) + ((v_3.wrapping_mul(10) as i32) as f64)) + ((v_4 as i32) as f64)) + ((v_5 as i32) as f64)) + ((v_6 as i32) as f64))), Va::U(v_13 as u64), Va::U(9), Va::P(Ptr::global(g::_str_5))], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_4), va__));
+            crt::c::free(mem, rt, arr);
+            return 0;
+        }
+    })
 }
 

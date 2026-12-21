@@ -7,8 +7,8 @@ repository, and its CI runs exactly that before a pull request is merged
 repository's gates (`./oxlift test`, core/gates.py) as of the commit that made the version:
 SQLite's suites (sqllogictest, fuzzcheck, speedtest1, the shell's
 scripts), the external suite (processes, threads, crashes, faults,
-fuzzing), rusqlite's suite and the crates' checks, on the translated code. Two gates test the translator
-itself and stay here (`lit`, `det`).
+fuzzing), rusqlite's suite and the crates' checks, on the translated code. Three gates test the translator
+itself and stay here (`lit`, `det`, `examples`).
 
 ## The translator's work, recorded
 
@@ -38,7 +38,7 @@ the C each gate compares with is built by the machine's clang
 store) with a store of its own, which starts with `STORE.json`: the
 commits of this repository and of the translator it was made from, and
 whether either had uncommitted changes. `./oxlift test --replay DIR` runs
-every gate of the store's library but `lit` and `det` from it.
+every gate of the store's library but `lit`, `det` and `examples` from it.
 
 ## gates/
 

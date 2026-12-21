@@ -2,26 +2,26 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let v0: Ptr = crt::c::calloc(mem, m, 2u64.cv(), 40u64.cv()).cv();
-sth::<_, 56>(mem, v0, 0, 0, 1u32);
-let v2: Ptr = o(v0, 16i64);
-sth::<_, 56>(mem, v0, 0, 16, 155u8);
-sth::<_, 56>(mem, v0, 0, 28, 9u16);
-let v4: Ptr = o(v0, 40i64);
-sth::<_, 56>(mem, v0, 0, 32, v4);
-sth::<_, 56>(mem, v0, 0, 40, 3u32);
-sth::<_, 56>(mem, v0, 0, 48, Ptr::global(g::_str));
-sth::<_, 56>(mem, v0, 0, 8, 43u64);
-let v7: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(1u32 as u64), Va::U(43u64 as u64), Va::U(1u32 as u64), Va::U(77u32 as u64), Va::U(9u32 as u64), Va::P(Ptr::global(g::_str)), Va::U(6u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v8: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(2u32 as u64), Va::F(f64::from_bits(4613937818241073152u64)), Va::U(1u32 as u64), Va::U(9u32 as u64), Va::U(2u32 as u64), Va::U(4u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-let v9: u8 = ldh::<u8, 56>(mem, v0, 0, 16);
-let v11: u8 = (v9 & 254u8).wrapping_add(2u8);
-sth::<_, 56>(mem, v0, 0, 16, v11);
-let v14: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U((v11.wrapping_shr(1u8 as u32) as u32) as u64), Va::U(0u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-crt::c::free(mem, m, v0.cv());
-return 0u32;
-})
+/// unions.c:16
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        let n: Ptr = crt::c::calloc(mem, rt, 2, 40);
+        mem.write(n, node::kind, 1u32);
+        mem.write(n, 16, 155u8);
+        mem.write(n, 28, 9u16);
+        let arrayidx: Ptr = n + 40;
+        mem.write(n, node::next, arrayidx);
+        mem.write(n, 40, 3u32);
+        mem.write(n, 48, Ptr::global(g::_str));
+        mem.write(n, 8, 43u64);
+        va_call(mem, rt, &[Va::U(1), Va::U(43), Va::U(1), Va::U(77), Va::U(9), Va::P(Ptr::global(g::_str)), Va::U(6)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::U(2), Va::F(3.0f64), Va::U(1), Va::U(9), Va::U(2), Va::U(4)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+        let bf: u8 = mem.read(n, 16);
+        let bf_2: u8 = (bf & 254).wrapping_add(2);
+        mem.write(n, 16, bf_2);
+        va_call(mem, rt, &[Va::U((bf_2.wrapping_shr(1) as u32) as u64), Va::U(0)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+        crt::c::free(mem, rt, n);
+        return 0;
+    })
 }
 

@@ -2,89 +2,74 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 32);
-let v0: Ptr = fp;
-{ let t = mem.ld_rec::<5>(Ptr::global(g::_str_6)); mem.st_rec(v0, &t); }
-let v1: u64 = crt::c::strlen(mem, m, v0.cv()).cv();
-sto(mem, o(v0, (v1 as i64) as i64), 0, 33u16);
-let v3: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(10u32 as u64), Va::U(20u32 as u64), Va::U(30u32 as u64), ]); let r = sum(mem, m, 0u32, va); m.stack_release(mk); r };
-let v4: u64 = crt::c::strlen(mem, m, v0.cv()).cv();
-let v7: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::P(Ptr::global(g::_str_4)), Va::U(3u32 as u64), Va::U(4u32 as u64), Va::U(0u32 as u64), Va::U(1u32 as u64), Va::U(4u32 as u64), Va::U(9u32 as u64), Va::U(8u32 as u64), Va::U(v3 as u64), Va::P(v0), Va::U(v4 as u64), Va::U((((a0 as i32) > (0u32 as i32)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v8: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(f64::from_bits(4614256650576692846u64)), Va::P(Ptr::global(g::_str_3)), Va::U(255u32 as u64), Va::F(f64::from_bits(4668012722585352536u64)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-})
+/// basic.c:30
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime, argc: u32, argv: Ptr) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const buf: usize = 0;
+        }
+        let fp = rt.alloca(mem, 32);
+        let buf_addr: Ptr = fp;
+        { let t__ = mem.ld_rec::<5>(Ptr::global(g::_str_6)); mem.st_rec(buf_addr, &t__); }
+        let strlen_: u64 = crt::c::strlen(mem, rt, buf_addr).cv();
+        mem.write(buf_addr + (strlen_ as i64), 0, 33u16);
+        let call_: u32 = va_call(mem, rt, &[Va::U(10), Va::U(20), Va::U(30)], |mem, rt, va__| sum(mem, rt, 0, va__));
+        let call_2: u64 = crt::c::strlen(mem, rt, buf_addr).cv();
+        va_call(mem, rt, &[Va::P(Ptr::global(g::_str_4)), Va::U(3), Va::U(4), Va::U(0), Va::U(1), Va::U(4), Va::U(9), Va::U(8), Va::U(call_ as u64), Va::P(buf_addr), Va::U(call_2 as u64), Va::U((((argc as i32) > 0) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::F(f64::from_bits(4614256650576692846u64)), Va::P(Ptr::global(g::_str_3)), Va::U(255), Va::F(f64::from_bits(4668012722585352536u64))], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+        return 0;
+    })
 }
 
-pub fn sum(mem: &mut [u8], m: &mut Mem, a0: u32, __va: Ptr) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 24);
-let v0: Ptr = fp;
-let mut v14: u32 = 0u32;
-let mut v15: Ptr = Ptr::NULL;
-let mut v23: u32 = 0u32;
-let mut v24: Ptr = Ptr::NULL;
-let mut v25: u32 = 0u32;
-let mut v30: u32 = 0u32;
-let mut v31: u32 = 0u32;
-let mut v32: Ptr = Ptr::NULL;
-mem.va_start(v0, __va);
-let v1: u32 = ldh::<u32, 24>(mem, fp, 0, 0);
-let v2: Ptr = o(v0, 8i64);
-let v4: Ptr = ldh::<Ptr, 24>(mem, fp, 0, 16);
-let v5: Ptr = ldh::<Ptr, 24>(mem, fp, 0, 8);
-'b8: {
-'b6: {
-'b4: {
-if !(v1 < 41u32) {
-let v7: Ptr = o(v5, 8i64);
-sth::<_, 24>(mem, fp, 0, 8, v7);
-let v8: u32 = ldo::<u32>(mem, v5, 0);
-v14 = v8;
-v15 = v7;
-break 'b4;
-}
-let v11: u32 = v1.wrapping_add(8u32);
-sth::<_, 24>(mem, fp, 0, 0, v11);
-let v12: u32 = ldo::<u32>(mem, o(v4, ((v1 as u64) as i64) as i64), 0);
-if !(v1 < 33u32) {
-v14 = v12;
-v15 = v5;
-break 'b4;
-}
-let v20: u32 = v1.wrapping_add(16u32);
-sth::<_, 24>(mem, fp, 0, 0, v20);
-let v21: u32 = ldo::<u32>(mem, o(v4, ((v11 as u64) as i64) as i64), 0);
-if !(v1 < 25u32) {
-v23 = v21;
-v24 = v5;
-v25 = v12;
-break 'b6;
-}
-let v28: Ptr = o(v4, ((v20 as u64) as i64) as i64);
-sth::<_, 24>(mem, fp, 0, 0, v1.wrapping_add(24u32));
-v30 = v21;
-v31 = v12;
-v32 = v28;
-break 'b8;
-}
-let v16: Ptr = o(v15, 8i64);
-sth::<_, 24>(mem, fp, 0, 8, v16);
-let v17: u32 = ldo::<u32>(mem, v15, 0);
-v23 = v17;
-v24 = v16;
-v25 = v14;
-break 'b6;
-}
-sth::<_, 24>(mem, fp, 0, 8, o(v24, 8i64));
-v30 = v23;
-v31 = v25;
-v32 = v24;
-break 'b8;
-}
-let v34: u32 = ldo::<u32>(mem, v32, 0);
-return v34.wrapping_add(v30.wrapping_add(v31));
-})
+/// basic.c:12
+pub fn sum(mem: &mut [u8], rt: &mut Runtime, n: u32, __va: Ptr) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const ap: usize = 0;
+        }
+        let fp = rt.alloca(mem, 24);
+        let ap_addr: Ptr = fp;
+        let mut overflow_arg_area: Ptr;
+        let mut s: u32;
+        let mut v: u32;
+        mem.va_start(ap_addr, __va);
+        let ap: u32 = mem.read(fp, frame::ap);
+        let reg_save_area: Ptr = mem.read(fp, frame::ap + 16);
+        let mut vaarg: Ptr = mem.read(fp, frame::ap + 8);
+        'vaarg_end_2: {
+            'vaarg_in_mem_2: {
+                'vaarg_end_1_thread: {
+                    if ap >= 41 {
+                        overflow_arg_area = vaarg + 8;
+                        mem.write(fp, frame::ap + 8, overflow_arg_area);
+                        s = mem.read(vaarg, 0);
+                        break 'vaarg_end_1_thread;
+                    }
+                    let v_2: u32 = ap.wrapping_add(8);
+                    mem.write(fp, frame::ap, v_2);
+                    s = mem.read(reg_save_area + (ap as i64), 0);
+                    if ap >= 33 {
+                        overflow_arg_area = vaarg;
+                        break 'vaarg_end_1_thread;
+                    }
+                    let v_3: u32 = ap.wrapping_add(16);
+                    mem.write(fp, frame::ap, v_3);
+                    v = mem.read(reg_save_area + (v_2 as i64), 0);
+                    if ap >= 25 {
+                        break 'vaarg_in_mem_2;
+                    }
+                    vaarg = reg_save_area + (v_3 as i64);
+                    mem.write(fp, frame::ap, ap.wrapping_add(24));
+                    break 'vaarg_end_2;
+                }
+                vaarg = overflow_arg_area + 8;
+                mem.write(fp, frame::ap + 8, vaarg);
+                v = mem.read(overflow_arg_area, 0);
+            }
+            mem.write(fp, frame::ap + 8, vaarg + 8);
+        }
+        let v_4: u32 = mem.read(vaarg, 0);
+        return v_4.wrapping_add(v.wrapping_add(s));
+    })
 }
 

@@ -2,16 +2,17 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let v0: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(33818120u32 as u64), Va::U(4u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str).cv(), va).cv(); m.stack_release(mk); r };
-let v1: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(18446744073709551493u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v2: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(f64::from_bits(4609434218613702656u64)), Va::U(13835621005235585024u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-let v3: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(1144201745u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-let v4: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(4u32 as u64), Va::U(3u32 as u64), Va::U(2u32 as u64), Va::U(1u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_4).cv(), va).cv(); m.stack_release(mk); r };
-let v5: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(225u32 as u64), Va::U(239u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_5).cv(), va).cv(); m.stack_release(mk); r };
-let v6: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(6u32 as u64), Va::U(6u32 as u64), Va::U(25769803782u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_6).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-})
+/// local_bytes.c:88
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        va_call(mem, rt, &[Va::U(33818120), Va::U(4)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str), va__));
+        va_call(mem, rt, &[Va::U(18446744073709551493)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::F(1.5f64), Va::U(13835621005235585024)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+        va_call(mem, rt, &[Va::U(1144201745)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+        va_call(mem, rt, &[Va::U(4), Va::U(3), Va::U(2), Va::U(1)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_4), va__));
+        va_call(mem, rt, &[Va::U(225), Va::U(239)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_5), va__));
+        va_call(mem, rt, &[Va::U(6), Va::U(6), Va::U(25769803782)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_6), va__));
+        return 0;
+    })
 }
 

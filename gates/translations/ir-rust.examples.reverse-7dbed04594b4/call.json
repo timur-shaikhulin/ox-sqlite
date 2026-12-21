@@ -1,0 +1,13 @@
+{
+ "call": [
+  "ir-rust",
+  [
+   "@G/examples/reverse/tu0.bc",
+   "-o",
+   "@G/examples/reverse/src"
+  ]
+ ],
+ "result": null,
+ "tuple": false,
+ "files": 2
+}

@@ -9,13 +9,19 @@ use crt::{Global, Ptr, Reloc, Target, Va};
 #[allow(unused_imports)]
 use crt::Memory as _;
 
-/// The program's memory: crt's.
-pub type Mem = crt::Mem;
+/// The program's state beside its memory (where its stack and heap are,
+/// its open files): crt's.
+pub type Runtime = crt::Runtime;
 
-/// p + n bytes.
+/// A call with variadic arguments: they are an area of crt's stack, which
+/// the callee reads as C's va_list and which is freed after the call.
 #[inline(always)]
-fn o(p: Ptr, n: i64) -> Ptr {
-    Ptr::from_addr(p.addr().wrapping_add(n as u64))
+fn va_call<R>(mem: &mut [u8], rt: &mut Runtime, args: &[Va], f: impl FnOnce(&mut [u8], &mut Runtime, Ptr) -> R) -> R {
+    let mark = rt.stack_mark();
+    let va = rt.va(mem, args);
+    let r = f(mem, rt, va);
+    rt.stack_release(mark);
+    r
 }
 /// An integer of N bytes at p (a width Rust has no type for).
 #[inline(always)]
@@ -42,39 +48,43 @@ fn ix(p: Ptr, c: i64) -> usize {
 fn outside(p: Ptr, c: i64, n: usize) -> ! {
     panic!("access of {n} bytes at {p:?} + {c}: outside the memory")
 }
-/// A value at p + c.
-#[inline(always)]
-fn ldo<T: crt::Scalar>(mem: &[u8], p: Ptr, c: i64) -> T {
-    let i = ix(p, c);
-    match mem.get(i..i.wrapping_add(T::SIZE)) {
-        Some(b) => T::read(b),
-        None => outside(p, c, T::SIZE),
-    }
+/// The program's loads and stores. `mem.read(p, c)` is the value at p + c
+/// and `mem.write(p, c, v)` puts one there, c below 4096. What is checked
+/// is that the 4096 bytes at p are inside the memory: crt keeps more than
+/// that free around its objects, so a pointer to an object passes, and
+/// every access through one pointer makes the same check, which the
+/// compiled code then makes once. `read_far` and `write_far` are the same
+/// for the 4096 bytes at p + lo.
+pub trait Access {
+    fn read<T: crt::Scalar>(&self, p: Ptr, c: usize) -> T;
+    fn write<T: crt::Scalar>(&mut self, p: Ptr, c: usize, v: T);
+    fn read_far<T: crt::Scalar>(&self, p: Ptr, lo: i64, c: usize) -> T;
+    fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T);
 }
-#[inline(always)]
-fn sto<T: crt::Scalar>(mem: &mut [u8], p: Ptr, c: i64, v: T) {
-    let i = ix(p, c);
-    match mem.get_mut(i..i.wrapping_add(T::SIZE)) {
-        Some(b) => v.write(b),
-        None => outside(p, c, T::SIZE),
+impl Access for [u8] {
+    #[inline(always)]
+    fn read<T: crt::Scalar>(&self, p: Ptr, c: usize) -> T {
+        self.read_far(p, 0, c)
     }
-}
-/// A value at p + lo + c, checked as part of the N bytes at p + lo (the
-/// accesses at constant offsets from one pointer share the check).
-#[inline(always)]
-fn ldh<T: crt::Scalar, const N: usize>(mem: &[u8], p: Ptr, lo: i64, c: usize) -> T {
-    let i = ix(p, lo);
-    match mem.get(i..i.wrapping_add(N)) {
-        Some(b) => T::read(&b[c..]),
-        None => outside(p, lo, N),
+    #[inline(always)]
+    fn write<T: crt::Scalar>(&mut self, p: Ptr, c: usize, v: T) {
+        self.write_far(p, 0, c, v)
     }
-}
-#[inline(always)]
-fn sth<T: crt::Scalar, const N: usize>(mem: &mut [u8], p: Ptr, lo: i64, c: usize, v: T) {
-    let i = ix(p, lo);
-    match mem.get_mut(i..i.wrapping_add(N)) {
-        Some(b) => v.write(&mut b[c..]),
-        None => outside(p, lo, N),
+    #[inline(always)]
+    fn read_far<T: crt::Scalar>(&self, p: Ptr, lo: i64, c: usize) -> T {
+        let i = ix(p, lo);
+        match self.get(i..i.wrapping_add(4096)) {
+            Some(b) => T::read(&b[c..]),
+            None => outside(p, lo, 4096),
+        }
+    }
+    #[inline(always)]
+    fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T) {
+        let i = ix(p, lo);
+        match self.get_mut(i..i.wrapping_add(4096)) {
+            Some(b) => v.write(&mut b[c..]),
+            None => outside(p, lo, 4096),
+        }
     }
 }
 /// llvm.is.fpclass: whether x is of one of the classes in `mask`.
@@ -130,6 +140,12 @@ pub mod g {
 pub mod f {
 }
 
+/// C's `node`: its fields' offsets.
+pub mod node {
+    pub const kind: usize = 0;
+    pub const next: usize = 32;
+}
+
 /// Calls through a function pointer, one function for each signature.
 pub mod call {
 #[allow(unused_imports)]
@@ -138,7 +154,7 @@ use super::*;
 
 // ()()
 #[inline]
-pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
+pub fn v(mem: &mut [u8], rt: &mut Runtime, f: Ptr) {
     if let Some(i) = f.func_index() {
     }
     crt::bad_call(f)
@@ -146,7 +162,7 @@ pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
 
 // Ptr(Ptr,)
 #[inline]
-pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
+pub fn Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
     if let Some(i) = f.func_index() {
     }
     crt::bad_call(f)
@@ -154,7 +170,7 @@ pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
 
 // u32(Ptr,Ptr,)
 #[inline]
-pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
     }
     crt::bad_call(f)
@@ -162,8 +178,8 @@ pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u32
 
 }
 
-fn hook_cmp(mem: &mut [u8], m: &mut Mem, f: Ptr, a: Ptr, b: Ptr) -> i32 {
-    call::u32_Ptr_Ptr(mem, m, f, a, b) as i32
+fn hook_cmp(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a: Ptr, b: Ptr) -> i32 {
+    call::u32_Ptr_Ptr(mem, rt, f, a, b) as i32
 }
 
 pub static GLOBALS: [Global; 4] = [
@@ -177,21 +193,21 @@ pub static GLOBALS: [Global; 4] = [
     Global { addr: 65616, size: 7, init: &[37, 117, 32, 37, 117, 10], relocs: &[] },
 ];
 
-pub fn new_mem() -> (Vec<u8>, Mem) {
-    let (mem, mut m) = Mem::new(&GLOBALS);
-    m.hooks.cmp = Some(hook_cmp);
-    m.hooks.void0 = Some(call::v);
-    m.hooks.thread = Some(call::Ptr_Ptr);
-    (mem, m)
+pub fn new_mem() -> (Vec<u8>, Runtime) {
+    let (mem, mut rt) = Runtime::new(&GLOBALS);
+    rt.hooks.cmp = Some(hook_cmp);
+    rt.hooks.void0 = Some(call::v);
+    rt.hooks.thread = Some(call::Ptr_Ptr);
+    (mem, rt)
 }
 
 fn main() {
-    let (mut mem, mut m) = new_mem();
+    let (mut mem, mut rt) = new_mem();
     let mem = &mut mem[..];
-    let (argc, argv, envp) = crt::c::args(mem, &mut m);
+    let (argc, argv, envp) = crt::c::args(mem, &mut rt);
     let _ = (argc, argv, envp);
-    let r = c_main(mem, &mut m);
-    crt::c::exit(mem, &mut m, r as i32)
+    let r = c_main(mem, &mut rt);
+    crt::c::exit(mem, &mut rt, r as i32)
 }
 
 // (the functions, in parts)

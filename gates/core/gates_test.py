@@ -174,7 +174,7 @@ class Registry(unittest.TestCase):
         names = {t: {j.name for j in gates.registry(t)} for t in ("smoke", "full")}
         # (a library without gates.py: its crate job, in both tiers; the
         # generated repository's gates/ has the run's library only)
-        both = {"lit", "gates_test", "crt", "safe"} | {f"{n}_crate" for n in gates.libraries() if not gates.lib_gates(n)}
+        both = {"lit", "gates_test", "crt", "safe", "examples"} | {f"{n}_crate" for n in gates.libraries() if not gates.lib_gates(n)}
         smoke_only = {"safe_check", "crate_check", "api_ux_check"}
         self.assertEqual(names["smoke"], both | smoke_only)
         self.assertTrue(both < names["full"])

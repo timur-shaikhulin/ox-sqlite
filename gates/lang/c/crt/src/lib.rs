@@ -1,5 +1,5 @@
 //! crt: the runtime of oxlift's translations (docs/safe.md). A translated C
-//! program keeps every object whose address it uses in its `Mem`: one
+//! program keeps every object whose address it uses in its `Runtime`: one
 //! linear memory of bytes (backlog D65), in which a C pointer (`Ptr`) is
 //! an address, as in the C program; a record is reached through its
 //! generated view (`Record`; backlog D29). The memory is the instance's
@@ -129,6 +129,24 @@ impl Ptr {
     #[inline]
     pub fn from_addr(a: u64) -> Ptr {
         Ptr(a)
+    }
+}
+
+/// p + n and p - n bytes, as C's pointer arithmetic on bytes: the whole
+/// value moves (an address out of range is caught at the access).
+impl std::ops::Add<i64> for Ptr {
+    type Output = Ptr;
+    #[inline(always)]
+    fn add(self, n: i64) -> Ptr {
+        Ptr(self.0.wrapping_add(n as u64))
+    }
+}
+
+impl std::ops::Sub<i64> for Ptr {
+    type Output = Ptr;
+    #[inline(always)]
+    fn sub(self, n: i64) -> Ptr {
+        Ptr(self.0.wrapping_sub(n as u64))
     }
 }
 
@@ -449,11 +467,11 @@ static NEXT_CORE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64
 /// Calls into the translated program through a function pointer.
 pub struct Hooks {
     /// int (*)(const void *, const void *): f, a, b
-    pub cmp: Option<fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> i32>,
+    pub cmp: Option<fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32>,
     /// void (*)(void)
-    pub void0: Option<fn(&mut [u8], &mut Mem, Ptr)>,
+    pub void0: Option<fn(&mut [u8], &mut Runtime, Ptr)>,
     /// void *(*)(void *)
-    pub thread: Option<fn(&mut [u8], &mut Mem, Ptr, Ptr) -> Ptr>,
+    pub thread: Option<fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> Ptr>,
 }
 
 impl Default for Hooks {
@@ -464,7 +482,7 @@ impl Default for Hooks {
 
 /// The program's state: its memory's and the C library's (Core,
 /// which it derefs to) and the program's callbacks.
-pub struct Mem {
+pub struct Runtime {
     pub core: Core,
     /// the program's dispatch functions, for C library functions that call
     /// back (qsort, atexit, pthread_create); set by the translated main
@@ -473,7 +491,7 @@ pub struct Mem {
     pub objects: objects::Objects,
 }
 
-impl std::ops::Deref for Mem {
+impl std::ops::Deref for Runtime {
     type Target = Core;
     #[inline(always)]
     fn deref(&self) -> &Core {
@@ -481,7 +499,7 @@ impl std::ops::Deref for Mem {
     }
 }
 
-impl std::ops::DerefMut for Mem {
+impl std::ops::DerefMut for Runtime {
     #[inline(always)]
     fn deref_mut(&mut self) -> &mut Core {
         &mut self.core
@@ -1046,7 +1064,7 @@ impl M<'_> {
 }
 
 impl Core {
-    /// No state of a memory (Mem::empty): nothing can be allocated.
+    /// No state of a memory (Runtime::empty): nothing can be allocated.
     fn empty() -> Core {
         Core {
             id: 0,
@@ -1067,7 +1085,7 @@ impl Core {
         }
     }
 
-    /// Unique non-zero instance id (`0` for `Mem::empty`).
+    /// Unique non-zero instance id (`0` for `Runtime::empty`).
     #[inline(always)]
     pub fn id(&self) -> u64 {
         self.id
@@ -1244,43 +1262,43 @@ pub fn utf16_nul(s: &[u16]) -> Vec<u8> {
     s.iter().chain(std::iter::once(&0u16)).flat_map(|c| c.to_ne_bytes()).collect()
 }
 
-/// The memory a program's own run starts with (`Mem::new`): zero pages
+/// The memory a program's own run starts with (`Runtime::new`): zero pages
 /// until used. A program runs as one call, so its memory is not grown.
 const PROGRAM_MEMORY: usize = 1 << 31;
 
-/// The memory a library's instance starts with (`Mem::for_library`).
+/// The memory a library's instance starts with (`Runtime::for_library`).
 const LIBRARY_MEMORY: usize = 64 << 20;
 
-impl Mem {
+impl Runtime {
     /// A program's memory and state, with its globals at their addresses.
     pub fn new(globals: &[Global]) -> (Vec<u8>, Self) {
-        Mem::with_memory(globals, PROGRAM_MEMORY)
+        Runtime::with_memory(globals, PROGRAM_MEMORY)
     }
 
     /// A library instance's memory and state: `LIBRARY_MEMORY` to start
     /// with, grown by its owner between calls (`Core::grown`).
     pub fn for_library(globals: &[Global]) -> (Vec<u8>, Self) {
-        Mem::with_memory(globals, LIBRARY_MEMORY)
+        Runtime::with_memory(globals, LIBRARY_MEMORY)
     }
 
     /// A memory of `size` bytes at least, and its state.
     pub fn with_memory(globals: &[Global], size: usize) -> (Vec<u8>, Self) {
         let (mem, core) = Core::new(globals, size);
-        (mem, Mem { core, hooks: Hooks::default(), objects: Default::default() })
+        (mem, Runtime { core, hooks: Hooks::default(), objects: Default::default() })
     }
 
     /// The state of no memory (nothing can be allocated): what a state
     /// leaves behind while it is lent by value (`std::mem::replace`), as
     /// while a closure the library calls has it.
     pub fn empty() -> Self {
-        Mem { core: Core::empty(), hooks: Hooks::default(), objects: Default::default() }
+        Runtime { core: Core::empty(), hooks: Hooks::default(), objects: Default::default() }
     }
 
     /// Runs a function body whose locals live in memory: they are freed on
     /// every return from it (including panics via Drop guard).
     #[inline]
     pub fn framed<R>(&mut self, body: impl FnOnce(&mut Self) -> R) -> R {
-        struct Guard<'a>(&'a mut Mem, u32);
+        struct Guard<'a>(&'a mut Runtime, u32);
         impl Drop for Guard<'_> {
             #[inline(always)]
             fn drop(&mut self) {
@@ -1506,7 +1524,7 @@ mod tests {
 
     #[test]
     fn frames_free_locals() {
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let (mem, m) = (&mut mem_[..], &mut state_);
         let kept = m.framed(|m| {
             let a = m.alloca(mem, 4);
@@ -1550,7 +1568,7 @@ mod tests {
                 RViewMut(b)
             }
         }
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let m = &mut M { mem: &mut mem_, core: &mut state_.core };
         let p = m.malloc(24);
         let v = m.view_mut::<R>(p);
@@ -1587,7 +1605,7 @@ mod tests {
     fn maps_are_private_and_shared_ones_are_refused() {
         let path = std::env::temp_dir().join(format!("crt-map-{}", std::process::id()));
         std::fs::write(&path, [7u8; 8192]).unwrap();
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let m = &mut M { mem: &mut mem_, core: &mut state_.core };
         let name = m.new_cstr(&posix::from_host_path(&path));
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
@@ -1650,10 +1668,10 @@ mod tests {
 
     #[test]
     fn call_object_and_framed_recover_after_panic() {
-        type F = dyn FnMut(&mut [u8], &mut Mem, i32) -> i32 + Send;
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        type F = dyn FnMut(&mut [u8], &mut Runtime, i32) -> i32 + Send;
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let (mem, m) = (&mut mem_[..], &mut state_);
-        let f = m.new_object(Box::new(Box::new(|mem: &mut [u8], m: &mut Mem, x: i32| {
+        let f = m.new_object(Box::new(Box::new(|mem: &mut [u8], m: &mut Runtime, x: i32| {
             m.framed(|m| {
                 let _s = m.alloca(mem, 16);
                 if x == 0 {

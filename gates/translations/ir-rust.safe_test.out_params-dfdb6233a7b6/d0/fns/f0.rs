@@ -2,24 +2,28 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 4);
-let v0: Ptr = fp;
-let v1: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(1u32 as u64), Va::U(1234u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v2: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(0u32 as u64), Va::U(1234u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v3: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(20u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-let v4: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(2u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_4).cv(), va).cv(); m.stack_release(mk); r };
-let v5: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(5u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_5).cv(), va).cv(); m.stack_release(mk); r };
-let v6: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(104u32 as u64), Va::F(f64::from_bits(4612811918334230528u64)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_7).cv(), va).cv(); m.stack_release(mk); r };
-let v7: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(1u32 as u64), Va::U(2u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_8).cv(), va).cv(); m.stack_release(mk); r };
-mem.st(Ptr::global(g::kept), v0);
-sto(mem, fp, 0, 4u32);
-let v8: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(4u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_9).cv(), va).cv(); m.stack_release(mk); r };
-let v9: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(7u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_10).cv(), va).cv(); m.stack_release(mk); r };
-let v10: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(10u32 as u64), Va::U(10u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_11).cv(), va).cv(); m.stack_release(mk); r };
-let v11: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(4u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_12).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-})
+/// out_params.c:69
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const p: usize = 0;
+        }
+        let fp = rt.alloca(mem, 4);
+        let p_addr: Ptr = fp;
+        va_call(mem, rt, &[Va::U(1), Va::U(1234)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::U(0), Va::U(1234)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::U(20)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+        va_call(mem, rt, &[Va::U(2)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_4), va__));
+        va_call(mem, rt, &[Va::U(5)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_5), va__));
+        va_call(mem, rt, &[Va::U(104), Va::F(2.5f64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_7), va__));
+        va_call(mem, rt, &[Va::U(1), Va::U(2)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_8), va__));
+        mem.write(Ptr::global(g::kept), 0, p_addr);
+        mem.write(fp, frame::p, 4u32);
+        va_call(mem, rt, &[Va::U(4)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_9), va__));
+        va_call(mem, rt, &[Va::U(7)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_10), va__));
+        va_call(mem, rt, &[Va::U(10), Va::U(10)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_11), va__));
+        va_call(mem, rt, &[Va::U(4)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_12), va__));
+        return 0;
+    })
 }
 
