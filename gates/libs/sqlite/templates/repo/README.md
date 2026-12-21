@@ -4,7 +4,11 @@ translation: core/repo.sh fills the @NAME@ fields
 measurement lists). It is the first page a visitor sees: keep it plain.
 -->
 
-# ox-sqlite
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ox-sqlite-lockup-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ox-sqlite-lockup-light.svg">
+  <img alt="ox-sqlite" src="assets/ox-sqlite-lockup-light.svg" width="260">
+</picture>
 
 [SQLite](https://sqlite.org) @SQLITE_VERSION@, translated to safe Rust. This
 repository holds two crates made from the same C source:
@@ -109,7 +113,8 @@ produced by oxlift, a
 translator from C to Rust, from SQLite's released source. The repository
 changes only when SQLite or the translator changes, and each commit names
 the versions it was made from. Even [CHANGELOG.md](CHANGELOG.md) is
-computed, by comparing each version with the one before. oxlift's source is not public yet. To
+computed, by comparing each version with the one before. oxlift is at
+[github.com/timur-shaikhulin/oxlift](https://github.com/timur-shaikhulin/oxlift). To
 report a problem, open an issue in [this repository](@REPO_URL@/issues); its fix
 is made in oxlift and reaches this repository with the next regeneration.
 

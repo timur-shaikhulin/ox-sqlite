@@ -31,7 +31,7 @@ CLANG_C=${OXLIFT_CLANG_C:-$LLVM_BUILD/bin/clang}
 export CIR_RUST=${OXLIFT_TRANSLATOR:-$LLVM_BUILD/bin/cir-rust}
 # the translator of the optimized program (clang/tools/ir-rust, D66): the
 # functions are made from clang -O2's LLVM IR with it
-# (docs/history/opt-ir-2026-12.md). OXLIFT_TRANSLATOR_2: another build of it (the
+# (docs/safe.md). OXLIFT_TRANSLATOR_2: another build of it (the
 # gates' snapshot)
 export IR_RUST=${OXLIFT_TRANSLATOR_2:-$LLVM_BUILD/bin/ir-rust}
 # what clang is given for it beside -O2: no vector types, no tables of
@@ -40,7 +40,7 @@ export IR_RUST=${OXLIFT_TRANSLATOR_2:-$LLVM_BUILD/bin/ir-rust}
 # -fno-discard-value-names: the compiler's own for temporaries), which
 # ir-rust writes its Rust with. They change nothing in the optimized
 # program (SQLite's IR with and without them is the same once the debug
-# records are stripped: docs/history/readability-2026-12.md).
+# records are stripped).
 IRFLAGS="-O2 -fno-vectorize -fno-slp-vectorize -fno-pic -D__NO_CTYPE -g -fno-discard-value-names -emit-llvm"
 # bindgen (lang/c/setup.sh) with the pinned LLVM's libclang: a packaged
 # library's declarations from its public header (oxlift c --lib)

@@ -26,8 +26,8 @@ against the repository's shipped crates.
 | `oxlift`, `core/`, `libs/sqlite/`, `lang/c/` | the gates: their command and scheduler (`./oxlift test`, `core/gates.py`), the scripts that build and run each suite and the tests written for the crates (`libs/sqlite/`), the runtime the test programs use and the small C tests (`lang/c/`) |
 
 The gates are oxlift's, the translator's project (its source is not
-public yet), as of the commit that made this version (`cb6d745d3c9bd959622714f935abdaeafe9317e1`,
-the translator `3302f141b5b4a400ad4ae43b36ee6dd0f8ce389c`). There they run with the translator;
+public yet), as of the commit that made this version (`fcec7b59938f50cd406a8d4a3d5755b70f0a9b5f`,
+the translator `d4df301efee296f20e601666481e313b4cb641aa`). There they run with the translator;
 here `translations/` answers each call of it (`core/tstore.py`), and
 everything else runs as it is: every build of the translated code, every C
 build it is compared with, every test. Two gates test the translator itself

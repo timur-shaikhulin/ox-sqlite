@@ -33,7 +33,7 @@ export SOURCE_DATE_EPOCH=0
 export CARGO_OFFLINE=${OXLIFT_CARGO_OFFLINE---offline}
 # every rustc under one memory budget the user's processes share: tests use
 # the whole machine at once, a large build waits until its memory fits
-# (core/rustc_mem.py; CLAUDE.md "Shard everything")
+# (core/rustc_mem.py; docs/gates-design.md)
 export RUSTC_WRAPPER=$OXLIFT/core/rustc_mem.py
 export PYTHONHASHSEED=0
 # rustc's allocator (jemalloc) returns freed pages to the OS after a delay;
