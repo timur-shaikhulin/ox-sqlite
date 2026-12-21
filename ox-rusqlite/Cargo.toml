@@ -9,6 +9,7 @@ description = "rusqlite's API over SQLite 3.55.0 translated to safe Rust by oxli
 repository = "https://github.com/timur-shaikhulin/ox-sqlite"
 keywords = ["sqlite", "database", "sql", "safe", "rusqlite"]
 categories = ["database"]
+authors = ["Timur Shaikhulin and oxlift contributors"]
 
 [dependencies]
 ox-sqlite = { version = "=0.1.0", path = "../ox-sqlite" }
