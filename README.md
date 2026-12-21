@@ -4,139 +4,140 @@
   <img alt="ox-sqlite" src="assets/ox-sqlite-lockup-light.svg" width="260">
 </picture>
 
-[SQLite](https://sqlite.org) 3.55.0, translated to safe Rust. This
-repository holds two crates made from the same C source:
+[SQLite](https://sqlite.org), translated to safe Rust. SQLite's own code,
+translated to Rust by a program; not a rewrite. This repository holds two
+crates made from the same C source:
 
 | Crate | What it is |
 | --- | --- |
-| [ox-rusqlite](ox-rusqlite) | the API of [rusqlite](https://crates.io/crates/rusqlite) over ox-sqlite: a program written for rusqlite switches by one line in its `Cargo.toml` |
-| [ox-sqlite](ox-sqlite) | the whole engine in safe Rust, with SQLite's own API, function by function |
+| [ox-rusqlite](docs/ox-rusqlite.md) | the API of [rusqlite](https://crates.io/crates/rusqlite) over ox-sqlite: a program written for rusqlite switches by one line in its `Cargo.toml` |
+| ox-sqlite (this page) | the whole engine in safe Rust, with SQLite's own API, function by function |
 
 Neither has any `unsafe` code, the runtime under the engine included: each
-crate's root says `#![forbid(unsafe_code)]`. The engine works in a
-memory of its own, one array of bytes for each instance, and nothing it
-does reaches outside it: a bug that would corrupt your program's memory
-in C can spoil at most the engine's own data. A null pointer, an access
-outside that memory and a handle used after its object was freed stop
-with a panic.
+crate's root says `#![forbid(unsafe_code)]`. The engine works in a memory
+of its own, one array of bytes for each instance, and nothing it does
+reaches outside it: a bug that would corrupt your program's memory in C
+can spoil at most the engine's own data. A null pointer, an access outside
+that memory and a handle used after its object was freed stop with a
+panic.
 
-**Not released yet.** The crates are not on crates.io, and their APIs may
-still change; take them from this repository by git, as below. Today's
-limits:
+Both are unofficial translations. They are not made, affiliated with or
+endorsed by the SQLite developers, nor by rusqlite's. They are not on
+crates.io yet, and their APIs may still change.
 
-- Platforms: Linux x86-64 (`x86_64-unknown-linux-gnu`), Linux ARM64
-  (`aarch64-unknown-linux-gnu`), macOS ARM64 (`aarch64-apple-darwin`), and
-  Windows x86-64 (`x86_64-pc-windows-msvc`) are CI-verified; Windows ARM64
-  (`aarch64-pc-windows-msvc`) uses the same Windows backend and is admitted
-  by the target guard. 32-bit and big-endian targets are rejected at compile
-  time.
-- They take about 1.5 times the time of SQLite's C on its benchmark and
-  about 1.35 times on an application, and their first build
-  takes about a minute and 2.9 GB of memory.
+**Today's limits** (the measured state of this version is in
+[reports/STATUS.md](reports/STATUS.md): speed, size, platforms):
+
+- The safety costs speed: the engine is slower than SQLite's C.
 - One process uses a database file at a time, and the connections of one
   file take turns, one call at a time.
-
-Both are unofficial translations. They are not affiliated with or endorsed
-by the SQLite developers.
+- A single call cannot use more memory than the instance has left when it
+  starts (an instance starts at 64 MiB and grows between calls).
+- 64-bit little-endian targets only; the others are refused at compile
+  time.
 
 ## SQLite is the source of truth
 
-Everything in these crates comes from SQLite's own source code, as the
-SQLite developers release it on [sqlite.org](https://sqlite.org). The
-translation adds no features and fixes no bugs of its own: how SQL
-behaves, what each function does and how it is documented are SQLite's,
-and [SQLite's documentation](https://sqlite.org/docs.html) applies as
-written. Where the translation behaves differently from SQLite, the
-translation is wrong; please report it in [this repository's issues](https://github.com/timur-shaikhulin/ox-sqlite/issues).
-
-What changed between versions is in [CHANGELOG.md](CHANGELOG.md).
+Everything in the crates comes from SQLite's own source code, as the
+SQLite developers release it. The translation adds no features and fixes
+no bugs of its own: how SQL behaves, what each function does and how it is
+documented are SQLite's, and [SQLite's documentation](https://sqlite.org/docs.html)
+applies as written. Where the translation behaves differently from SQLite,
+the translation is wrong: please report it in this repository's issues.
 
 ## Getting started
 
-Add the crate you want from this repository:
+With rusqlite's API:
 
-```toml
-[dependencies]
-ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite" }
+```sh
+cargo add ox-rusqlite --git https://github.com/timur-shaikhulin/ox-sqlite
 ```
 
 ```rust
 use ox_rusqlite::{params, Connection, Result};
 
 fn main() -> Result<()> {
-    let db = Connection::open("fruit.db")?;
-    db.execute_batch("CREATE TABLE IF NOT EXISTS fruit(name TEXT, n INTEGER)")?;
+    let db = Connection::open_in_memory()?;
+    db.execute_batch("CREATE TABLE fruit(name TEXT, n INTEGER)")?;
     db.execute("INSERT INTO fruit VALUES (?1, ?2)", params!["apple", 3])?;
+    db.execute("INSERT INTO fruit VALUES (?1, ?2)", params!["pear", 4])?;
     let total: i64 = db.query_row("SELECT sum(n) FROM fruit", [], |row| row.get(0))?;
-    println!("{total} fruit");
+    assert_eq!(total, 7);
     Ok(())
 }
 ```
 
-If your project already uses rusqlite, you can try the safe translation
-without changing your code:
+If your project already uses rusqlite, it can try the safe translation
+without changing its code:
 
 ```toml
 [dependencies]
 rusqlite = { package = "ox-rusqlite", git = "https://github.com/timur-shaikhulin/ox-sqlite" }
 ```
 
-rusqlite's own test suite (version 0.43.0) passes 312 of its 312
-applicable tests against ox-rusqlite. The [crate's README](ox-rusqlite)
-lists the differences.
+With SQLite's own API:
 
-For SQLite's own API in safe Rust, see [ox-sqlite](ox-sqlite).
+```sh
+cargo add ox-sqlite --git https://github.com/timur-shaikhulin/ox-sqlite
+```
 
-## Requirements
+```rust
+use ox_sqlite::*;
 
-- Supported 64-bit little-endian targets: `x86_64-unknown-linux-gnu`,
-  `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`,
-  `x86_64-pc-windows-msvc` (all CI-verified), and `aarch64-pc-windows-msvc`
-  (same Windows backend, enabled in the target guard). Other targets are
-  refused at compile time with `compile_error!`.
-- Rust 1.93 or newer (the crates declare `rust-version = "1.93"`
-  and are tested with Rust 1.93 and 1.100.0).
-- The first build takes a while: the translated engine is one large source
-  file. For ox-sqlite (and so ox-rusqlite), expect under a minute on
-  8 cores and about 2.3 GB of memory.
+fn main() -> Result<()> {
+    let mut lib = Library::new();
+    let db = lib.sqlite3_open(":memory:")?;
+    let (stmt, _rest) = lib.sqlite3_prepare_v2(db, Some(b"SELECT 6 * 7"))?;
+    let stmt = stmt.expect("a statement");
+    assert_eq!(lib.sqlite3_step(stmt)?, Step::Row);
+    assert_eq!(lib.sqlite3_column_int(stmt, 0), 42);
+    lib.sqlite3_finalize(stmt)?;
+    lib.sqlite3_close(db)?;
+    Ok(())
+}
+```
+
+More in [examples/](examples/README.md): the common tasks through both
+APIs.
+
+## ox-sqlite: SQLite's own API
+
+The crate's root is SQLite's C API, function by function, with the same
+names and arguments but safe types: handles instead of pointers, slices
+instead of buffers, closures instead of function pointers. A `Library` is
+one instance of SQLite, with its own memory; its functions are its
+methods. It covers every function of `sqlite3.h` that this configuration
+builds, and each one is called by a test. Use it when you are porting C
+code, or need what rusqlite's API does not offer.
+
+SQLite is translated once with a fixed set of options: rusqlite's bundled
+options plus FTS5, R-Tree, sessions, the pre-update hook, snapshots,
+`carray`, normalized SQL and the math functions. Cargo features cannot
+change them, because they would need a new translation.
+
+## How it is checked
+
+The crates give the same results as the C build of the same sources on
+SQLite's own tests: sqllogictest (millions of queries), the fuzzcheck
+corpus, the shell's test scripts and speedtest1; rusqlite's own test suite
+passes against ox-rusqlite; and each crate's tests cover its API,
+including a virtual table, a VFS, an FTS5 tokenizer and a page cache
+written in safe Rust. All of it runs on Linux x86-64; on Linux ARM64,
+macOS ARM64 and Windows x86-64 the crates' own tests, rusqlite's suite and
+a part of sqllogictest run. What ran on this version, with its numbers, is
+in [reports/STATUS.md](reports/STATUS.md).
 
 ## How this repository is made
 
-Nothing here is written by hand. Every file, this README included, is
-produced by oxlift, a
-translator from C to Rust, from SQLite's released source. The repository
-changes only when SQLite or the translator changes, and each commit names
-the versions it was made from. Even [CHANGELOG.md](CHANGELOG.md) is
-computed, by comparing each version with the one before. oxlift is at
-[github.com/timur-shaikhulin/oxlift](https://github.com/timur-shaikhulin/oxlift). To
-report a problem, open an issue in [this repository](https://github.com/timur-shaikhulin/ox-sqlite/issues); its fix
-is made in oxlift and reaches this repository with the next regeneration.
-
-Every test that oxlift runs on these crates can be run from this
-repository alone, without the translator: [gates/](gates) holds the
-gates, the translations they check and their data. `gates/run` runs the full
-replay suite on Ubuntu 24.04 x86-64, and `gates/core/platform_gates.py` runs
-the shipped-crate gates (`crate`, `msrv`, `rusqlite-api`, `safe-ext`, `slt`)
-on Linux x86-64, Linux ARM64, macOS ARM64, and Windows x86-64. CI runs them
-on every change.
-
-This version was made from:
-
-| Input | Version |
-| --- | --- |
-| SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| oxlift | `11d4c4870a842ae030e408e88d88d57f7eb381a6` |
-| the translator (oxlift's LLVM branch) | `d4df301efee296f20e601666481e313b4cb641aa`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
-| rustc | 1.100.0 |
-
-## What is where
-
-| Path | Contents |
-| --- | --- |
-| `ox-rusqlite/` | rusqlite's API (`src/lib.rs`, generated from one pattern bound to SQLite's API) over ox-sqlite, and its tests |
-| `ox-sqlite/` | the translated engine and SQLite's API (`src/lib.rs`), its bundled runtime (`src/crt/`), and their tests |
-| `gates/` | every gate, runnable without the translator (`gates/run`; its README) |
-| `NOTICE`, `CITATION.cff` | who made this and from what, and how to cite it |
+`crates/` and `platform/` are not written by hand: they are produced by
+[oxlift](https://github.com/timur-shaikhulin/oxlift), a translator from C
+to Rust, from the SQLite release that [oxlift.toml](oxlift.toml) names,
+and CI fails if they differ from that translation by one byte. `reports/`
+is written by the same pipeline. This page, `docs/` and `examples/` are
+written by hand. A problem of the crates is fixed in oxlift and reaches
+this repository with the next translation, so please report it in this
+repository's issues rather than editing the code here. What changed between versions is in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Attribution
 
@@ -147,8 +148,7 @@ ask:
 - keep [NOTICE](NOTICE) and the first line of each generated file
   (`@generated by oxlift ...`) where you copy the code;
 - say "Translated with oxlift" where you name what your work is built on;
-- in a publication, cite the project by the repository's
-  [CITATION.cff](CITATION.cff).
+- in a publication, cite the project by [CITATION.cff](CITATION.cff).
 
 ## Licence
 

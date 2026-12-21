@@ -1,0 +1,14 @@
+# The READMEs' code, built and run: this crate's documentation is the
+# READMEs, so `cargo test` compiles and runs every Rust block in them.
+[package]
+name = "readme-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ox-sqlite = { path = "../../crates/ox-sqlite" }
+ox-rusqlite = { path = "../../crates/ox-rusqlite" }
+
+[profile.release]
+debug = false

@@ -1,0 +1,26 @@
+# Releases: merging into main is not a release. After each merge, oxlift's
+# shared workflow keeps the pull request "Release X.Y.Z" (the branch
+# release/next) up to date; merging it is the release, and the
+# publication then waits for the owner's approval in the environment
+# `release`. By hand: the part of the version the next release raises.
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "the part of the crates' version to raise"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+  actions: write
+jobs:
+  release:
+    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@38340131061b08b851617a7d0f1de7a2825abe30
+    with:
+      bump: ${{ inputs.bump || 'patch' }}

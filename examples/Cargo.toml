@@ -1,0 +1,88 @@
+# The examples of ox-sqlite and ox-rusqlite: the common tasks, once through
+# SQLite's own API and once through rusqlite's. Written by hand; the
+# repository's CI builds and runs each on the crates in ../crates.
+#   cargo run --release --example ox-rusqlite-transaction
+[package]
+name = "ox-sqlite-examples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ox-sqlite = { path = "../crates/ox-sqlite" }
+ox-rusqlite = { path = "../crates/ox-rusqlite" }
+
+[profile.release]
+debug = false
+
+[[example]]
+name = "ox-sqlite-backup"
+path = "ox-sqlite/backup.rs"
+
+[[example]]
+name = "ox-sqlite-blob"
+path = "ox-sqlite/blob.rs"
+
+[[example]]
+name = "ox-sqlite-parameters"
+path = "ox-sqlite/parameters.rs"
+
+[[example]]
+name = "ox-sqlite-rows-into-structs"
+path = "ox-sqlite/rows_into_structs.rs"
+
+[[example]]
+name = "ox-sqlite-serialize"
+path = "ox-sqlite/serialize.rs"
+
+[[example]]
+name = "ox-sqlite-threads"
+path = "ox-sqlite/threads.rs"
+
+[[example]]
+name = "ox-sqlite-transaction"
+path = "ox-sqlite/transaction.rs"
+
+[[example]]
+name = "ox-sqlite-user-function"
+path = "ox-sqlite/user_function.rs"
+
+[[example]]
+name = "ox-sqlite-wal-busy-timeout"
+path = "ox-sqlite/wal_busy_timeout.rs"
+
+[[example]]
+name = "ox-rusqlite-backup"
+path = "ox-rusqlite/backup.rs"
+
+[[example]]
+name = "ox-rusqlite-blob"
+path = "ox-rusqlite/blob.rs"
+
+[[example]]
+name = "ox-rusqlite-parameters"
+path = "ox-rusqlite/parameters.rs"
+
+[[example]]
+name = "ox-rusqlite-rows-into-structs"
+path = "ox-rusqlite/rows_into_structs.rs"
+
+[[example]]
+name = "ox-rusqlite-serialize"
+path = "ox-rusqlite/serialize.rs"
+
+[[example]]
+name = "ox-rusqlite-threads"
+path = "ox-rusqlite/threads.rs"
+
+[[example]]
+name = "ox-rusqlite-transaction"
+path = "ox-rusqlite/transaction.rs"
+
+[[example]]
+name = "ox-rusqlite-user-function"
+path = "ox-rusqlite/user_function.rs"
+
+[[example]]
+name = "ox-rusqlite-wal-busy-timeout"
+path = "ox-rusqlite/wal_busy_timeout.rs"

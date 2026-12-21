@@ -1,0 +1,4 @@
+sqlite-amalgamation https://sqlite.org/2026/sqlite-amalgamation-3550000.zip sha3-256:d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214
+sqlite-src https://sqlite.org/2026/sqlite-src-3550000.zip sha3-256:1f452f4ec87773effe57e6cb21a437383b90837d4ad68873de3cecca3c193f0f
+rusqlite https://static.crates.io/crates/rusqlite/rusqlite-0.43.0.crate sha256:f172c4812a19b26d1c23cdb0070e69db335503dfa378b910eb857386e5b8beba
+sqllogictest https://github.com/timur-shaikhulin/oxlift/releases/download/data-sqllogictest-ab599cbdd0/sqllogictest-ab599cbdd0.tar.xz sha256:bf6a3f90d2890aff942884a9126036a74d8f24a7b3e74d7d62bcaf95f938ffb6
