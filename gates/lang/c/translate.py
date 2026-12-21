@@ -330,7 +330,7 @@ def main():
                     help="also build the C program (pinned clang, -O0) as OUT/<name>.c, to compare")
     ap.add_argument("--header-docs", metavar="SCRIPT",
                     help="with --lib: the library's parser of its header's documentation (a Python file whose "
-                         "docs(text, functions, constants) gives each name its Markdown lines; F-DOCGEN)")
+                         "docs(text, functions, constants) gives each name its Markdown lines)")
     ap.add_argument("--api-header", action="append", default=[], metavar="H",
                     help="with --lib: the functions this public header declares are the API in safe Rust, "
                          "the records it leaves opaque its handles")
@@ -440,7 +440,7 @@ def readme(path, out, code, opt):
     if not os.path.isfile(path):
         sys.exit(f"oxlift: {opt}: no file '{path}'")
     shutil.copy(path, os.path.join(out, "README.md"))
-    # (F-DOCGEN) every public item documented: the compiler holds it
+    # every public item documented: the compiler holds it
     return re.sub(r'^#!\s*\[\s*(deny|forbid)\(unsafe_code\)\s*\]',
                   r'#![doc = include_str!("../README.md")]\n#![\1(unsafe_code)]\n#![deny(missing_docs)]', code, count=1, flags=re.M)
 
@@ -473,7 +473,7 @@ all-features = true
 
 
 def level2_package(a, l2, engine_out, engine_pkg, engine_meta, target):
-    """Level 2's package in l2 (L2-SPLIT): its root as cir-rust wrote it,
+    """Level 2's package in l2: its root as cir-rust wrote it,
     its README, tests and files, and a manifest depending on the engine
     package (engine_out, named engine_pkg) by path and exact version (its
     build metadata left out: Cargo ignores it in a requirement)."""
@@ -491,7 +491,7 @@ def level2_package(a, l2, engine_out, engine_pkg, engine_meta, target):
         n, _, path = x.partition("=")
         shutil.copy(path, os.path.join(l2, n))
     if a.level2_examples:
-        # (U-COOK) the cookbook: run by the crate's checks, linked from its README
+        # the cookbook: run by the crate's checks, linked from its README
         shutil.copytree(a.level2_examples, os.path.join(l2, "examples"), dirs_exist_ok=True)
     if a.level2_tests:
         shutil.copytree(a.level2_tests, os.path.join(l2, "tests"), dirs_exist_ok=True,
@@ -550,10 +550,10 @@ def safe_build(e, out, name, cirs, c_objs, a):
             cfile = "api_consts.rs" if k == 0 else f"api_consts{k}.rs"
             constants(e, h, a.extra_flags, os.path.join(src, cfile))
             includes.append(cfile)
-            # (U-TYPES) their names and types: the typed groups the rules make
+            # their names and types: the typed groups the rules make
             for m in re.finditer(r"^pub const (\w+): (\w+) = ", open(os.path.join(src, cfile)).read(), re.M):
                 consts.append(f"const {m.group(1)} {m.group(2)}")
-        # (F-DOCGEN) the first header's documentation: its functions' in the
+        # the first header's documentation: its functions' in the
         # export (with an example a crate test directory gives), its
         # constants' in their file
         doc_lines = []
@@ -584,13 +584,13 @@ def safe_build(e, out, name, cirs, c_objs, a):
                     "".join(f"global {x}\n" for x in sorted(variables)) + "".join(f"include {x}\n" for x in includes) +
                     "".join(f"{x}\n" for x in consts) + "".join(f"{x}\n" for x in doc_lines))
         args.append(f"--api-export={table}")
-        # the API's pointer facts (F-PFACTS), with the library's rules
+        # the API's pointer facts, with the library's rules
         args.append(f"--api-facts={os.path.join(out, 'api.json')}")
         if a.rules:
             args.append(f"--rules={a.rules}")
     l2 = None
     if a.level2_out:
-        # Level 2, a crate of its own over this one's capi (L2-SPLIT)
+        # Level 2, a crate of its own over this one's capi
         if not (a.lib and a.api_header and a.name):
             sys.exit("oxlift: --level2-out needs --lib, --name and the API (--api-header or --rules)")
         l2 = os.path.abspath(a.level2_out)
@@ -604,7 +604,7 @@ def safe_build(e, out, name, cirs, c_objs, a):
             sys.exit(r.returncode)
     tstore.memo("cir-rust-safe", args[1:], [out] + ([l2] if l2 else []), cir_rust_safe)
     if a.lib and a.api_header:
-        # (F-DOCGEN) a constant's doc links only functions Level 1 has
+        # a constant's doc links only functions Level 1 has
         have = set(re.findall(r"^\s*pub fn (\w+)", open(rs).read(), re.M))
         cpath = os.path.join(src, "api_consts.rs")
         ctext = open(cpath).read()
@@ -637,7 +637,7 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
         for src_name, dst_name in (("lib.rs", "mod.rs"), ("c.rs", "c.rs"), ("fmt.rs", "fmt.rs"),
                                    ("linux_abi.rs", "linux_abi.rs"), ("objects.rs", "objects.rs"),
                                    ("ops.rs", "ops.rs"), ("posix.rs", "posix.rs")):
-            # (not host.rs: what only the programs call, with unsafe; backlog F-OS)
+            # (not host.rs: what only the programs call, with unsafe)
             dst_p = os.path.join(crt_dst, dst_name)
             with open(os.path.join(crt_src, "src", src_name)) as f:
                 code = f.read()
@@ -646,7 +646,7 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
             code = re.sub(r'^#\[cfg\(feature = "host"\)\]\n[^\n]*\n', "", code, flags=re.M)
             if dst_name == "mod.rs":
                 # (crt's own root denies unsafe_code for host's sake; in the
-                # crate the root forbids it, F-NOUNSAFE: no level of its own)
+                # crate the root forbids it: no level of its own)
                 code = re.sub(r'^#!\[deny\(unsafe_code\)\]\n', "// (unsafe_code: forbidden at the crate's root)\n",
                               code, count=1, flags=re.M)
                 code = re.sub(r"; what only the programs call, with `unsafe`,\s*(?://!\s*)?in `host`\.", ".", code, count=1)
@@ -654,7 +654,7 @@ def cargo(e, out, name, src, rs, c_objs, a, l2):
                 f.write(code)
             os.chmod(dst_p, 0o644)
     if a.lib and a.crate_examples:
-        # (U-COOK) the cookbook
+        # the cookbook
         shutil.copytree(a.crate_examples, os.path.join(out, "examples"), dirs_exist_ok=True)
     if a.lib and a.crate_tests:
         # (the Rust tests and their data: not the measurement lists kept beside them)

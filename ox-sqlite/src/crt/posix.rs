@@ -5,7 +5,7 @@
 //! thread: mutexes always succeed, pthread_create declines so callers run
 //! the task themselves), dynamic loading (not supported), math, sscanf.
 //! The operating system through `std`, `jiff`, and (on Unix) `nix`, with no
-//! `unsafe` (backlog F-OS). Guest arguments and return values use Linux
+//! `unsafe`. Guest arguments and return values use Linux
 //! x86-64 ABI constants (`linux_abi`) on every host platform.
 
 use super::linux_abi as abi;
@@ -195,7 +195,7 @@ pub struct State {
 /// region's bytes. Writes the program makes through the file (pwrite,
 /// write) are copied into it; its own changes stay its own, as POSIX has
 /// them. A `MAP_SHARED` map is refused: no memory is shared with another
-/// process (backlog D50).
+/// process (D50).
 struct MapEntry {
     at: Ptr,
     len: usize,

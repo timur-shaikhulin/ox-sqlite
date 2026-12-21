@@ -1,4 +1,4 @@
-// Locals read and written as bytes (backlog R-LOCAL2): a scalar read or
+// Locals read and written as bytes: a scalar read or
 // written as another type of its size (SQLite's `*(i64*)&iKey`), whole
 // memcpy / memset of a local, and struct or union locals reached only
 // through their members and whole copies are Rust locals (a scalar; a

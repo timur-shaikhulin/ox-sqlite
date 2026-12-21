@@ -29,12 +29,12 @@ EXPORT = ("SLT_CHECKIN", "SQLITE_VERSION")
 # the benchmark (D53): the build that makes its programs, and where they are
 BENCH_BUILD = "safe_progs_build"
 BENCH_PROGS = "safe_progs/speed"
-# the application benchmark (P-APP): its script and the build it reads (the
+# the application benchmark: its script and the build it reads (the
 # crates, under the run's folder)
 BENCH_APP = "libs/sqlite/suites/app.sh"
 BENCH_APP_BUILD = "crate_translate"
 BENCH_APP_CRATE = "crate"
-# speedtest1 with profile-guided optimization on both sides (P-PGO; bench --pgo)
+# speedtest1 with profile-guided optimization on both sides (bench --pgo)
 BENCH_PGO = "libs/sqlite/suites/pgo.sh"
 
 
@@ -69,7 +69,7 @@ def jobs(J, SMOKE, S, END):
         J("api_ux_check", "UX_CRATE=$G/crate_check UX_OUT=$G/api_ux_check ./oxlift report api-ux --check", 2, 4, 60, tiers=S,
           deps=("crate_check",), verdict=END, inputs=("libs/sqlite/tests/crate",)),
         # one translation of SQLite for the shell, speedtest1 and sqllogictest
-        # (G-ENGINE: ./oxlift run progs); their tests after it
+        # (./oxlift run progs); their tests after it
         J("safe_progs_build", "PROGS_OUT=$G/safe_progs ./oxlift run progs", 1, 4, 420, verdict=END,
           inputs=("libs/sqlite/tests/progs",), out="safe_progs", keep=PROGS),
         J("safe_shell", "SQLITE_OUT=$G/safe_progs/shell ./oxlift run shell", 1, 1, 10, jobs=2,
@@ -85,7 +85,7 @@ def jobs(J, SMOKE, S, END):
           "./oxlift run speed", 1, 1, 30, jobs=2, deps=("safe_progs_build",)),
         J("det", "env -u OXLIFT_TSTORE DET_OUT=$G/det ./oxlift det", 4, 8, 250, tiers=("full",), inputs=CRATE_IN + ("libs/sqlite/tests/progs",)),
     ]
-    # the long suites in shards with fixed names, `suite:k/N` (G-SHARD): every
+    # the long suites in shards with fixed names, `suite:k/N`: every
     # N-th file of the list largest first, so shards of about equal time, the
     # same on every machine and core count; each a job of its own of about 2
     # minutes on 2 cores, so the scheduler spreads them over what is free

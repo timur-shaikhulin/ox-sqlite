@@ -811,8 +811,8 @@ pub fn strstr(mem: &mut [u8], m: &mut Core, h: Ptr, n: Ptr) -> Ptr {
     }
 }
 
-/// The bytes of a C string as a set: a bit for each byte value (P-SMALL:
-/// no copy of the string on the heap).
+/// The bytes of a C string as a set: a bit for each byte value (no
+/// copy of the string on the heap).
 struct ByteSet([u64; 4]);
 impl ByteSet {
     fn of(bytes: &[u8]) -> ByteSet {
@@ -1255,7 +1255,7 @@ mod tests {
         assert!(strcasecmp(m.mem, m.core, e, f) < 0);
     }
 
-    /// P-SMALL: memcmp eight bytes at a time and the span functions by a
+    /// memcmp eight bytes at a time and the span functions by a
     /// table give what one byte at a time gives.
     #[test]
     fn memcmp_and_spans_as_byte_by_byte() {

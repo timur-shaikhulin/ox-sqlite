@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gates (docs/gates-design.md; backlog step G, G-DRIVER): one scheduler
+"""The gates (docs/gates-design.md): one scheduler
 owns the machine and runs every gate's job from one queue.
 
   core/gates.py [--tier smoke|full] [gate ...]            run (default: full)
@@ -35,7 +35,7 @@ start, as the old gates script did, so they can be rebuilt while the gates run.
 Results: build/gates/STAMP/NAME.log, NAME.result (the line the summary
 shows), NAME.json (status, seconds, cores, memory); summary.txt.
 
-The cache (G-CACHE): each job's key is the hash of what it reads (the run's
+The cache: each job's key is the hash of what it reads (the run's
 snapshot of the translator and its runtime; oxlift, core/, lang/, toolchain.lock,
 libs/sqlite/options; the toolchain's versions; the files it declares, its tests
 above all; its dependencies' keys). A job whose key passed before is not
@@ -45,7 +45,7 @@ run: its result is taken again ("[cached: RUN]"), and a build's outputs
 last 2 keys per job, and the last 3 runs keep their builds (older runs keep
 their logs, results and summaries).
 
-Benchmarks are not gates (D53, G-BENCH): the speed gates check that
+Benchmarks are not gates (D53): the speed gates check that
 speedtest1's results equal C's; its times are `core/gates.py bench`'s, a
 command of its own, alone on a quiet machine (the lock held, the load
 checked, pinned to one core, repeated, the spread reported), on the
@@ -77,8 +77,8 @@ CACHE_BASE = ("oxlift", "core", "lang", "toolchain.lock")
 KEEP_RUNS = 3        # the last runs keep their builds; older ones their logs and results
 KEEP_ENTRIES = 2     # the cache keeps this many keys per job
 BENCH = os.path.join(ROOT, "build", "benches")
-# the benchmark against C -O2, the median of the runs: reported (the
-# backlog's phase 4 sets the bar)
+# the benchmark against C -O2, the median of the runs: reported (no bar
+# is set: the aim is docs/decisions.md D65's)
 BENCH_MAX = None
 # the gates of the translator itself: a replayed run has none to run
 REPLAY_SKIP = ("lit", "det", "examples")
@@ -821,7 +821,7 @@ def bench(args):
         verdict = "INFO" if bar is None else ("PASS" if ratio <= bar else "FAIL")
         line = (f"{verdict} bench_{mode}  speedtest1 --size {args.size} --memdb, cpu {args.cpu}, median of {args.runs}: "
                 f"C -O2 {mc:.3f}s (spread {spread(c):.0f}%), Rust {mr:.3f}s (spread {spread(r):.0f}%), "
-                f"ratio {ratio:.2f} " + ("(reported; phase 4 sets the bar)" if bar is None else f"(at most {bar})")
+                f"ratio {ratio:.2f} " + ("(reported; no bar is set)" if bar is None else f"(at most {bar})")
                 + f"; other load {max(0.0, other):.1f} cores, {time.time() - t0:.0f}s")
         print(line, flush=True)
         lines.append(line)
@@ -829,7 +829,7 @@ def bench(args):
                                  "max": bar, "verdict": verdict.lower(), "other_load": round(max(0.0, other), 2)}
     pgo = getattr(LG, "BENCH_PGO", None) if args.pgo else None
     if pgo:
-        # with profile-guided optimization on both sides (P-PGO)
+        # with profile-guided optimization on both sides
         b, ok = settle(args.max_busy, args.wait)
         if ok:
             env_pgo = dict(os.environ, PGO_PROGS=os.path.join(G, LG.BENCH_PROGS.split("/")[0]), PGO_OUT=os.path.join(G, "pgo"),
@@ -842,7 +842,7 @@ def bench(args):
             lines.append(line)
             report["pgo"] = {"text": r.stdout, "verdict": "info" if r.returncode == 0 else "fail"}
     if app:
-        # the application (P-APP): its phases on the library's crate and on C,
+        # the application: its phases on the library's crate and on C,
         # alone like the rest, in turns
         b, ok = settle(args.max_busy, args.wait)
         if ok:
@@ -942,8 +942,8 @@ def main():
     ap.add_argument("--runs", type=int, default=11, help="bench: runs of each program (the median counts)")
     ap.add_argument("--cpu", type=int, default=2, help="bench: the core the runs are pinned to")
     ap.add_argument("--size", type=int, default=10, help="bench: speedtest1's --size")
-    ap.add_argument("--no-app", action="store_true", help="bench: speedtest1 only, not the application (P-APP)")
-    ap.add_argument("--pgo", action="store_true", help="bench: also speedtest1 with profile-guided optimization on both sides (P-PGO)")
+    ap.add_argument("--no-app", action="store_true", help="bench: speedtest1 only, not the application")
+    ap.add_argument("--pgo", action="store_true", help="bench: also speedtest1 with profile-guided optimization on both sides")
     ap.add_argument("--max-busy", type=float, default=1.0,
                     help="bench: the most cores other work may use (it waits for that, then refuses)")
     ap.add_argument("--wait", type=int, default=180, help="bench: seconds to wait for a quiet machine")

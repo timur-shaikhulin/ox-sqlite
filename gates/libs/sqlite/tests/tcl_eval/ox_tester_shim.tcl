@@ -15,7 +15,7 @@ if {![info exists ::argv] || [llength $::argv] == 0} {
 
 # Helper stubs solely for tester.tcl startup/teardown (actual C-testfixture hooks
 # like testvfs, do_malloc_test, faultsim, crashsql remain undefined intentionally
-# so S-TCL-S reports honest missing-hook blockers per test file).
+# so the harness reports honest missing-hook blockers per test file).
 proc sqlite3_test_control_pending_byte {args} { return 0 }
 proc sqlite3_memdebug_log {args} {}
 proc sqlite3_memdebug_backtrace {args} {}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rusqlite's own tests against Level 2 (backlog L2-TESTS, D30, D33).
+"""rusqlite's own tests against Level 2 (D30, D33).
 
 Every test of rusqlite's source is extracted: the unit tests (its `mod test`
 modules), the integration tests (tests/*.rs) and the doc tests (code blocks of
@@ -25,7 +25,7 @@ Writes OUT/lock.txt (one line per test: NAME STATUS[: reason]) and
 OUT/report.md."""
 import collections, concurrent.futures, json, os, re, shutil, subprocess, sys
 
-# (D41, L2-FULL) tests that cannot be written in safe Rust: not applicable
+# (D41) tests that cannot be written in safe Rust: not applicable
 # by name, with the reason, in the open
 BY_DESIGN = {
     "row::tests::test_pointer": "needs `unsafe` by design: the library writes through a raw pointer the test passes",

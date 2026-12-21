@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""How much of SQLite's C API the safe crate covers (docs/api-coverage.md;
-backlog F-COV). The measure of milestone 4's goal: every item sqlite3.h
+"""How much of SQLite's C API the safe crate covers (docs/api-coverage.md).
+The measure of the API's coverage (D20): every item sqlite3.h
 declares is in the safe API with Rust types, or listed as not applicable.
 
 Inputs (libs/sqlite/suites/api_coverage.sh makes them): AST, clang's JSON AST of
 sqlite3.h with the crates' options; FACTS, the crate's api.json (the
-pointer facts, F-PFACTS); LIB, the safe crate's src/lib.rs (its
+pointer facts); LIB, the safe crate's src/lib.rs (its
 `mod capi`, Level 1, re-exported at the root); CONSTS, the header's constants (bindgen's: the
 crate's src/api_consts.rs); TESTS, the folder of the crate's tests.
 
@@ -15,7 +15,7 @@ A function's status:
                address in the library's memory: nothing says what it holds)
   missing      not in `capi` (the generator says why)
   not built    declared by the header, not compiled with these options
-"Needs": the backlog item that completes it. "Tested": a test calls it.
+"Needs": the kind of work that completes it. "Tested": a test calls it.
 Output: Markdown on stdout; with LOCK, also the lock: one line per item
 of the header, `KIND NAME STATUS` (and `tested` for a function a test
 calls), sorted, which libs/sqlite/tests/crate/sqlite3/api-coverage.txt holds.
@@ -36,7 +36,7 @@ lib = open(sys.argv[2]).read()
 consts = sorted(set(re.findall(r"^pub const (\w+)", open(sys.argv[3]).read(), re.M)))
 tests = "".join(open(f).read() for f in glob.glob(os.path.join(sys.argv[4], "**", "*.rs"), recursive=True))
 
-api = lib[re.search(r"\n(?:pub )?mod capi \{", lib).start():]   # (private since U-HIDE: re-exported at the root)
+api = lib[re.search(r"\n(?:pub )?mod capi \{", lib).start():]   # (private: re-exported at the root)
 # (files the API includes: its constants)
 for inc in re.findall(r'^\s*include!\("([^"]+)"\);', api, re.M):
     api += open(os.path.join(os.path.dirname(sys.argv[2]), inc)).read()
@@ -67,7 +67,7 @@ for d in ast["inner"]:
 # destructor among it, are data structs)
 TABLES = {r for r, fs in records.items()
           if sum("(*)" in t for t in fs) > sum("(*)" not in t and n != "iVersion" for t, n in zip(fs, field_names[r]))}
-# method tables not applicable (owner, 2026-12-11, F-OBJ3):
+# method tables not applicable (owner, 2026-12-11):
 # the library's memory is crt's and an instance is used by one thread at
 # a time; SQLITE_CONFIG_PCACHE (the first page cache's methods) is ignored
 TABLES_NA = {
@@ -79,7 +79,7 @@ OBJ = re.compile(r"\b(" + "|".join(sorted(records)) + r")\b")
 MEMORY = {"sqlite3_malloc", "sqlite3_malloc64", "sqlite3_realloc", "sqlite3_realloc64", "sqlite3_free", "sqlite3_msize"}
 OTHER_PLATFORM = {n for n in fns if n.startswith("sqlite3_win32_")}
 DEBUG_ONLY = {"sqlite3_mutex_held", "sqlite3_mutex_notheld"}
-# off by choice (docs/backlog.md D21): their option costs every user speed
+# off by choice (D21): their option costs every user speed
 OFF_BY_CHOICE = {"sqlite3_stmt_scanstatus", "sqlite3_stmt_scanstatus_v2", "sqlite3_stmt_scanstatus_reset"}
 
 
@@ -90,31 +90,31 @@ def is_fn(t):
 
 def needs(n):
     """The kinds of parameter that keep a function from being typed, and
-    the backlog items that deal with them."""
+    the kinds of work that deal with them."""
     ret, ps, va = fns[n]
     kinds, items = [], set()
     if va:
-        kinds.append("variadic"); items.add("F-VA")
+        kinds.append("variadic"); items.add("variadic arguments")
     fk = {p["kind"]["value"] for p in facts[n] if "kind" in p}
     if "userdata" in fk:
-        kinds.append("user data"); items.add("F-CB")
+        kinds.append("user data"); items.add("closures")
     if any("length" in p.get("missing", []) for p in facts[n]):
-        kinds.append("an argument its op gives a type"); items.add("F-VA")
+        kinds.append("an argument its op gives a type"); items.add("variadic arguments")
     for t in ps:
         if is_fn(t):
             if t == "sqlite3_destructor_type" or re.fullmatch(r"void \(\*\)\(void \*\)", t):
                 kinds.append("destructor")
-                items.add("F-CB" if "userdata" in fk or n.endswith("_hook") else "F-VA" if "F-VA" in items else "F-BUF")
+                items.add("closures" if "userdata" in fk or n.endswith("_hook") else "variadic arguments" if "variadic arguments" in items else "typed buffers")
             else:
-                kinds.append("callback"); items.add("F-CB")
+                kinds.append("callback"); items.add("closures")
         elif "va_list" in t:
-            kinds.append("va_list"); items.add("F-VA")
+            kinds.append("va_list"); items.add("variadic arguments")
         elif OBJ.search(t):
-            kinds.append("struct"); items.add("F-OBJ")
+            kinds.append("struct"); items.add("struct views")
     if OBJ.search(ret):
-        kinds.append("struct"); items.add("F-OBJ")
+        kinds.append("struct"); items.add("struct views")
     if n in MEMORY:
-        kinds.append("library memory"); items.add("F-BUF")
+        kinds.append("library memory"); items.add("typed buffers")
     return sorted(set(kinds)), items
 
 
@@ -122,14 +122,14 @@ rows, stat = [], collections.Counter()
 for n in sorted(fns):
     kinds, items = needs(n)
     if n in sigs:
-        # (an untyped pointer: `Ptr`, or since U-HIDE `Handle<Void>`; one an op
+        # (an untyped pointer: `Ptr`, or `Handle<Void>`; one an op
         # decides the type of, by a rule, is typed by design)
         ops = sum(1 for p in facts[n] if p.get("kind", {}).get("value") == "op")
         status = "raw pointer" if len(re.findall(r"\bPtr\b|Handle<Void>", sigs[n])) > ops else "typed"
         if status == "typed":
             kinds, items = [], set()
         elif not items:
-            kinds.append("buffer, string or out-parameter"); items.add("F-BUF")
+            kinds.append("buffer, string or out-parameter"); items.add("typed buffers")
     elif n in missing:
         status = "missing"
     else:
@@ -141,7 +141,7 @@ for n in sorted(fns):
         elif n in OFF_BY_CHOICE:
             kinds, items = ["its option makes SQLite 70% slower (D21)"], {"not applicable"}
         else:
-            items.add("F-OPT")
+            items.add("its option")
     stat[status] += 1
     rows.append((n, status, ", ".join(kinds), ", ".join(sorted(items)), "yes" if n in called else ""))
 
@@ -171,11 +171,11 @@ print("| --- | ---: | ---: |")
 print(f"| Constants | {len(consts)} | 0 as API ({len(set(consts) & root_consts)} exist at the crate's root, where the translation uses them) |")
 in_api0 = lambda kind, n: re.search(r"^\s*pub (?:" + kind + r") " + re.escape(n) + r"\b", api, re.M) is not None
 print(f"| Method tables (structs of function pointers: {', '.join(sorted(TABLES))}) | {len(TABLES)}, {members} methods | "
-      f"{sum(1 for t in TABLES if in_api0('struct|trait', t))} (a struct of closures: F-OBJ); "
+      f"{sum(1 for t in TABLES if in_api0('struct|trait', t))} (a struct of closures); "
       f"not applicable: {', '.join(f'{t} ({w})' for t, w in sorted(TABLES_NA.items()))} |")
 print(f"| Data structs ({', '.join(sorted(set(records) - TABLES))}) | {len(records) - len(TABLES)} | "
       f"{sum(1 for t in set(records) - TABLES if in_api0('struct', t) or re.search(r'^\s*pub use crate::engine::\{' + re.escape(t) + ',', api, re.M))} "
-      f"(fields through views: F-OBJ) |")
+      f"(fields through views) |")
 print(f"| Callback types ({', '.join(sorted(t for t, q in typedefs.items() if '(*)' in q))}) | {sum(1 for q in typedefs.values() if '(*)' in q)} | 0 |")
 print(f"| Global variables ({', '.join(variables)}) | {len(variables)} | 0 |")
 print()
@@ -183,7 +183,7 @@ print()
 in_api = lambda kind, n: re.search(r"^\s*pub (?:" + kind + r") " + re.escape(n) + r"\b", api, re.M) is not None
 lock = [f"function {r[0]} {r[1].replace(' ', '-')}" + (" tested" if r[4] else "") for r in rows]
 lock += [f"constant {c} {'present' if in_api('const', c) else 'absent'}" for c in consts]
-# a method table: Level 1's struct of closures (F-OBJ); a data struct: the
+# a method table: Level 1's struct of closures; a data struct: the
 # engine's record and views, re-exported (its fields by name)
 table_in = lambda t: in_api('struct|trait', t)
 struct_in = lambda t: in_api('struct', t) or re.search(r"^\s*pub use crate::engine::(?:\{" + re.escape(t) + r",|" + re.escape(t) + r";)", api, re.M) is not None

@@ -2,8 +2,8 @@
 """The safe translations of a gates run, fingerprinted: one line per file
 the translator wrote (Rust, its JSON reports), its SHA-256 and its path
 relative to the run. Two fingerprints are compared with `diff`: the guard
-of a change that must not change the output (phase 1, docs/backlog.md:
-removing the other mode changed nothing the crates and programs are made of).
+of a change that must not change the output (as when the other mode was
+removed: it changed nothing the crates and programs are made of).
 
   lang/c/fingerprint.py [RUN]     RUN: a gates run (default build/gates/latest)
 

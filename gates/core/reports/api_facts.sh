@@ -1,5 +1,5 @@
 #!/bin/bash
-# The API's pointer facts (backlog F-PFACTS; core/reports/api_facts.py).
+# The API's pointer facts (core/reports/api_facts.py).
 #   core/reports/api_facts.sh           the report: FACTS_OUT/report.md, lock.txt
 #   core/reports/api_facts.sh --check   also: the lock equals the committed one
 #                                (LIB_LOCKS/api-facts.txt;

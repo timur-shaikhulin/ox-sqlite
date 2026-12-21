@@ -1,4 +1,4 @@
-//! Pure-Rust `sqllogictest` runner driving `ox-sqlite` via its public Level 2 API (`S-SLT-S`).
+//! Pure-Rust `sqllogictest` runner driving `ox-sqlite` via its public Level 2 API.
 //! Implements the protocol of SQLite's `sqllogictest.c` + `slt_sqlite.c` with zero `unsafe`
 //! and zero external crate dependencies beyond `ox-sqlite`.
 #![forbid(unsafe_code)]

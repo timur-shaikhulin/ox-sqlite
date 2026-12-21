@@ -1,4 +1,4 @@
-//! SQLite's variadic functions in Level 1 (`capi`, F-VA): C's `...` and
+//! SQLite's variadic functions in Level 1 (`capi`): C's `...` and
 //! `va_list` are `&mut [Arg]` (integers, doubles, text copied in, pointers,
 //! places the function writes). Safe code only.
 #![forbid(unsafe_code)]

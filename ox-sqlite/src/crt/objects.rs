@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-//! Rust objects the program holds as pointers (backlog F-CB): a closure the
+//! Rust objects the program holds as pointers: a closure the
 //! library calls through a function pointer, or a value it keeps for its
 //! caller (user data, `sqlite3_bind_pointer`'s object). The program sees
 //! `Ptr::object(k)`: never dereferenced, compared and passed on as C passes

@@ -1,4 +1,4 @@
-//! A library instance moves between threads (backlog F-SEND, D31): a
+//! A library instance moves between threads (D31): a
 //! `capi::Library` and a `Connection` (with the closures they hold) are
 //! `Send`; one thread at a time uses an instance. The connections of one
 //! database file share its instance and take turns (D46), on any thread;
@@ -155,7 +155,7 @@ fn pragma_mmap_reads_safely() -> Result<()> {
 
     let db = Connection::open(&path)?;
     // the pragma answers as C's; the safe engine maps no file (its runtime
-    // refuses MAP_SHARED, backlog D50), so SQLite reads through the file
+    // refuses MAP_SHARED, D50), so SQLite reads through the file
     let mmap_sz: i64 = db.query_row("PRAGMA mmap_size = 10485760", [], |r| r.get(0))?;
     assert_eq!(mmap_sz, 10485760);
     let (txt, bin): (String, Vec<u8>) = db.query_row("SELECT txt, bin FROM m WHERE id = 1", [], |r| Ok((r.get(0)?, r.get(1)?)))?;

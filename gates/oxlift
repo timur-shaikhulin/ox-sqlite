@@ -73,7 +73,7 @@ HELP = """usage: oxlift SUBCOMMAND [ARGS]
   det                            the translation twice, byte-identical
   report NAME [--check|--write]  a measured report: {reports}
   run SUITE [ARGS]               one of the library's suites: {suites}
-  update                         a new upstream release of the library (C-UPG: not yet)
+  update                         a new upstream release of the library (not yet)
   setup                          the machine set up and the inputs fetched (fetch: the inputs alone)
   doctor                         the machine checked against toolchain.lock
 
@@ -147,7 +147,7 @@ def main(argv):
             die(f"run: one of {', '.join(SUITES)}")
         return run(SUITES[args[0]], args[1:])
     if sub == "update":
-        die("update: no script yet (backlog C-UPG); docs/development.md, Updating SQLite", 1)
+        die("update: no script yet; docs/development.md, Updating SQLite", 1)
     die(f"no subcommand {sub!r} (oxlift --help)")
 
 

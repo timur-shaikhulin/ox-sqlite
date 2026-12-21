@@ -1,5 +1,5 @@
 #!/bin/bash
-# The programs that share one translation of SQLite (backlog G-ENGINE): the
+# The programs that share one translation of SQLite: the
 # shell, speedtest1 and sqllogictest's driver translated together with
 # sqlite3.c once, as one program (libs/sqlite/tests/progs/progs.c runs the one named by
 # the name it was started under), instead of SQLite translated with each.

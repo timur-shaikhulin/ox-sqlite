@@ -1,4 +1,4 @@
-//! Test-only external Tcl 8.6 extension (`libox_sqlite_tcl.so`, SAFE-2E / S-TCL-S)
+//! Test-only external Tcl 8.6 extension (`libox_sqlite_tcl.so`)
 //! driving `ox-sqlite` strictly through its public API (`Connection` + `capi`) so
 //! `ox-sqlite` itself stays 100% `#![forbid(unsafe_code)]`.
 #![allow(non_camel_case_types, non_snake_case, dead_code)]

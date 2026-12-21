@@ -1,8 +1,8 @@
 //! crt: the runtime of oxlift's translations (docs/safe.md). A translated C
 //! program keeps every object whose address it uses in its `Runtime`: one
-//! linear memory of bytes (backlog D65), in which a C pointer (`Ptr`) is
+//! linear memory of bytes (D65), in which a C pointer (`Ptr`) is
 //! an address, as in the C program; a record is reached through its
-//! generated view (`Record`; backlog D29). The memory is the instance's
+//! generated view (`Record`; D29). The memory is the instance's
 //! own, and no access of the program reaches outside it: a bug of the C
 //! program can spoil the C program's own data and nothing else. An access
 //! through null or outside the memory, a `free` or `realloc` of what is
@@ -37,8 +37,8 @@ use std::fmt as sfmt;
 ///
 /// Pointers order and subtract as these values: within one object by
 /// address, as in C (a pointer a few bytes before an object is below its
-/// start: SQLite's `accessPayload` tests `&pBuf[-4] >= pBufStart`;
-/// S-PTRORD); across objects by serial number, then address:
+/// start: SQLite's `accessPayload` tests `&pBuf[-4] >= pBufStart`);
+/// across objects by serial number, then address:
 /// deterministic, where C leaves it undefined.
 ///
 /// A function pointer and an object's pointer (`objects`) carry a tag and
@@ -327,7 +327,7 @@ impl Scalar for Ptr {
     }
 }
 
-/// A record of the program: its size and its views (generated; backlog
+/// A record of the program: its size and its views (generated;
 /// D29: records are named views over C's bytes). A view holds the
 /// record's bytes, as far as its block has them (C allocates a record
 /// shorter than its type, SQLite's reduced Expr: the fields it reaches
@@ -527,7 +527,7 @@ fn fail(p: Ptr, n: usize, what: &str) -> ! {
 /// (`[u8]`, whose first byte is address `BASE`) that every translated
 /// function is handed beside the program's state, so its address and
 /// length are values of the function and a test of an address once made
-/// holds after stores and calls (backlog L-CHECK). An access is inside
+/// holds after stores and calls. An access is inside
 /// the slice: one compare (`bytes`).
 pub trait Memory {
     /// The n bytes at p: inside the memory, or a panic.
@@ -1159,7 +1159,7 @@ impl Core {
     }
 
     /// Memory barrier (an instance's memory is its own: no other process
-    /// maps it, backlog D50).
+    /// maps it, D50).
     #[inline]
     pub fn fence(&mut self, ord: std::sync::atomic::Ordering) {
         std::sync::atomic::fence(ord);
@@ -1609,7 +1609,7 @@ mod tests {
         let fd = posix::open(m.mem, m.core, name, libc::O_RDWR, Ptr::NULL);
         assert!(fd >= 0);
         let rw = libc::PROT_READ | libc::PROT_WRITE;
-        // MAP_SHARED: refused (backlog D50), as a system without shared memory would
+        // MAP_SHARED: refused (D50), as a system without shared memory would
         for prot in [libc::PROT_READ, rw] {
             let p = posix::mmap64(m.mem, m.core, Ptr::NULL, 4096, prot, libc::MAP_SHARED, fd, 0);
             assert_eq!(p.addr(), u64::MAX);
@@ -1750,7 +1750,7 @@ mod tests {
         assert_eq!(m.ld::<f32>(e), 1.25f32);
     }
 
-    /// S-PTRORD: a pointer before an object's start is below it, as in C
+    /// A pointer before an object's start is below it, as in C
     /// (SQLite's `accessPayload` tests `&pBuf[-4] >= pBufStart`).
     #[test]
     fn pointer_order_before_at_and_past_an_object() {
@@ -1811,7 +1811,7 @@ mod tests {
 
     #[test]
     fn open_flags_and_descriptors() {
-        // the OS through std (backlog F-OS): C's flags, counts and errno
+        // the OS through std: C's flags, counts and errno
         let dir = std::env::temp_dir().join(format!("crt-open-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();

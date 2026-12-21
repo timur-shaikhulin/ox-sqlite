@@ -1,4 +1,4 @@
-// Address-taken locals that become Rust locals (backlog R-LOCAL1): a local
+// Address-taken locals that become Rust locals: a local
 // whose address only goes to parameters that read and write through it is
 // `let mut x`, passed as `&mut x`; a parameter NULL can reach is an Option.
 // Next to them the cases that stay in memory: arithmetic, a stored address,

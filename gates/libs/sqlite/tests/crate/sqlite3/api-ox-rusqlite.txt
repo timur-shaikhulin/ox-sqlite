@@ -1,4 +1,4 @@
-# The public API of ox-rusqlite (F-APILOCK; libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.
+# The public API of ox-rusqlite (libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.
 constant ox_rusqlite::DEFAULT_NAME: Option<&str>
 constant ox_rusqlite::MAIN_DB: &CStr
 constant ox_rusqlite::TEMP_DB: &CStr

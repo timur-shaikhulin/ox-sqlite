@@ -1,6 +1,6 @@
-//! SQLite's Level 2 API (the crate ox-rusqlite, rusqlite's shape: D30, L2-CORE, L2-SPLIT)
+//! SQLite's Level 2 API (the crate ox-rusqlite, rusqlite's shape: D30)
 //! from the safe translation: written as a rusqlite user writes it. The
-//! measure of Level 2 is rusqlite's own suite (L2-TESTS); these check the
+//! measure of Level 2 is rusqlite's own suite; these check the
 //! core on their own.
 #![forbid(unsafe_code)]
 
@@ -140,7 +140,7 @@ fn transactions() -> Result<()> {
     Ok(())
 }
 
-/// S-PTRORD: a blob on overflow pages, read at every offset from a file
+/// A blob on overflow pages, read at every offset from a file
 /// (SQLite then reads a whole overflow page straight into the caller's
 /// buffer when `&pBuf[-4] >= pBufStart`: C's pointer order, which crt's
 /// `Ptr` keeps). Before the fix 4 of 4,092 offsets panicked.
@@ -233,7 +233,7 @@ fn level1_is_reachable() {
     assert_eq!(lib.sqlite3_db_name(handle, 0), Some(c"main"));
 }
 
-// ---- callbacks (L2-CB)
+// ---- callbacks
 
 #[test]
 fn scalar_aggregate_and_window_functions() -> Result<()> {
@@ -331,7 +331,7 @@ fn options_and_limits() -> Result<()> {
     Ok(())
 }
 
-// ---- the core, completed (L2-ITER)
+// ---- the core, completed
 
 #[test]
 fn iterators_cache_pragmas_batches() -> Result<()> {
@@ -386,7 +386,7 @@ fn iterators_cache_pragmas_batches() -> Result<()> {
     Ok(())
 }
 
-// ---- objects (L2-OBJ)
+// ---- objects
 
 #[test]
 fn blobs_backups_serialized_sessions() -> std::result::Result<(), Box<dyn std::error::Error>> {
@@ -449,7 +449,7 @@ fn blobs_backups_serialized_sessions() -> std::result::Result<(), Box<dyn std::e
     Ok(())
 }
 
-// ---- conversions (L2-TYPES): std's here; other crates' behind features,
+// ---- conversions: std's here; other crates' behind features,
 // measured by rusqlite's own tests
 
 #[test]
@@ -465,7 +465,7 @@ fn non_zero_and_wide_tuples() -> Result<()> {
     Ok(())
 }
 
-// ---- virtual tables (L2-VTAB): rusqlite's traits, safe
+// ---- virtual tables: rusqlite's traits, safe
 
 #[test]
 fn a_virtual_table_with_the_traits() -> Result<()> {
@@ -531,7 +531,7 @@ fn a_virtual_table_with_the_traits() -> Result<()> {
     Ok(())
 }
 
-// ---- rusqlite's whole vtab (L2-VTAB): writable tables, transactions, the
+// ---- rusqlite's whole vtab: writable tables, transactions, the
 // plan's questions, IN constraints taken whole, subtypes
 
 #[test]
@@ -740,7 +740,7 @@ fn a_writable_virtual_table_with_transactions() -> Result<()> {
     Ok(())
 }
 
-// ---- the rest of rusqlite's items (L2-REST)
+// ---- the rest of rusqlite's items
 
 #[test]
 fn an_eponymous_virtual_table() -> Result<()> {
@@ -838,7 +838,7 @@ fn errors_conversions_serialize_and_checkpoints() -> std::result::Result<(), Box
     Ok(())
 }
 
-// ---- errors that read as rusqlite's (U-ERR)
+// ---- errors that read as rusqlite's
 
 #[test]
 fn errors_display_as_rusqlites() {
@@ -851,7 +851,7 @@ fn errors_display_as_rusqlites() {
     assert_eq!(Error::QueryReturnedNoRows.to_string(), "Query returned no rows");
 }
 
-// ---- control (L2-CTL): an interrupt from another thread, file control
+// ---- control: an interrupt from another thread, file control
 
 #[test]
 fn interrupted_from_another_thread() -> Result<()> {
@@ -923,7 +923,7 @@ fn wal_backup_to_memory_and_restore_readonly() -> std::result::Result<(), Box<dy
     set_readonly(true)?;
 
     // A file it cannot write is opened truly read-only, and in WAL mode that
-    // needs the shared memory the safe engine does not have (backlog D50):
+    // needs the shared memory the safe engine does not have (D50):
     // an error, not a crash. Once the file leaves WAL mode it is read.
     let mut restored = Connection::open_in_memory()?;
     let e = restored.restore(::ox_rusqlite::MAIN_DB, &wal_path, None::<fn(Progress)>).unwrap_err();

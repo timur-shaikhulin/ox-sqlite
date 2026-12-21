@@ -1,13 +1,13 @@
 //! SQLite's Level 1 API (`capi`, D30) from the safe translation
 //! (./oxlift c --lib): safe code only, the library owning its memory.
 //! Each test checks what the functions return, not only that they run
-//! (backlog F-APITEST); text and blobs come back as the library's bytes.
+//!; text and blobs come back as the library's bytes.
 #![forbid(unsafe_code)]
 
 use ::ox_sqlite::*;
 use std::ffi::CStr;
 
-// SQLite's own constants, from the API (backlog F-CONST)
+// SQLite's own constants, from the API
 const OK: i32 = SQLITE_OK;
 
 fn open(l: &mut Library) -> Handle<sqlite3> {
@@ -238,7 +238,7 @@ fn incremental_blobs() {
     assert_eq!(l.sqlite3_blob_close(blob), Ok(()));
 }
 
-// ---- stale handles (S-STALE): a handle used after its object was freed
+// ---- stale handles: a handle used after its object was freed
 // panics (Handle: "checked: a stale one panics"), crt's check naming a
 // dangling pointer. The engine is
 // translated without lookaside, so every statement and blob is a block of
@@ -395,7 +395,7 @@ fn globals_are_readable() {
     assert_eq!(l.sqlite3_data_directory(), None);
 }
 
-// ---- Level 1 complete (F-API): ops' arguments as bytes, get_table,
+// ---- Level 1 complete: ops' arguments as bytes, get_table,
 // carray, R-Tree's callbacks
 
 #[test]
@@ -665,7 +665,7 @@ fn utf16_endianness_deser_dbconfig_and_concurrent_changeset_iters() {
     assert_eq!(d2.load(Ordering::SeqCst), 1);
 }
 
-// ---- errors and panics that read well (U-ERR)
+// ---- errors and panics that read well
 
 #[test]
 fn errors_show_sqlites_name_number_message_and_offset() {

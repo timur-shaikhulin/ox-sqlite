@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A C header's API documentation as Markdown (backlog F-DOCGEN): each
+"""A C header's API documentation as Markdown: each
 CAPI3REF block of sqlite3.h (sqlite3session.h and fts5.h are in it) is
 its title, its text with SQLite's markup converted (`^` markers dropped,
 `[name]` links to the items they name, HTML to Markdown) and, for a

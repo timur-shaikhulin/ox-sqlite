@@ -22,6 +22,32 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `cb6d745d3c`, translator `3302f141b5` (the previous version: oxlift `28cb9e08f2`, translator `db625c29c2`).
+- Changes in oxlift:
+  - Add Shift logo assets, ox-sqlite template wiring, and sync LLVM patch
+  - The old plan's item codes and the word "backlog" are out of the code, tests, reports and documents
+  - The patch is the LLVM branch's diff again (6d71fa0123)
+  - The release design, as the owner decided it (2026-12-21)
+  - Revert "Add Shift logo assets, ox-sqlite template wiring, and sync LLVM patch"
+- Changes in the translator:
+  - oxlift: add Shift logo assets and theme-aware README header
+  - The old plan's item codes are out of the translators' text and of what they write
+  - Revert "oxlift: add Shift logo assets and theme-aware README header"
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `28cb9e08f2`, translator `db625c29c2` (the previous version: oxlift `ec70a9e156`, translator `3b2e830e67`).
 - Changes in oxlift:
   - backlog: D67's state is published (ox-sqlite pull request 8, merged)

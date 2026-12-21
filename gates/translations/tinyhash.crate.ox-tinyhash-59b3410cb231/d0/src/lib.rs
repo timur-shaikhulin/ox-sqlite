@@ -150,7 +150,7 @@ mod capi {
     }
     number!(u8, i8, u16, i16, u32, i32, u64, i64, f32, f64);
 
-    /// A data struct of the header (F-OBJ): its size, and its fields through
+    /// A data struct of the header: its size, and its fields through
     /// `Library::view` / `view_mut`.
     pub trait Struct: Sized {
         /// Its size in bytes, C's `sizeof`.
@@ -165,7 +165,7 @@ mod capi {
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_>;
     }
 
-    /// An argument of C's `...` or `va_list` (F-VA): what the function's
+    /// An argument of C's `...` or `va_list`: what the function's
     /// format or op says it reads.
     pub enum Arg<'a> {
         /// An integer (`int`, `long`, `sqlite3_int64`, `char`: C promotes them).
@@ -227,7 +227,7 @@ mod capi {
     /// A panic of a closure the caller gave, on its way through the engine.
     struct CallerPanic(Box<dyn std::any::Any + Send>);
 
-    /// (U-ERR) The engine stopped on a checked access in function `f`: a
+    /// The engine stopped on a checked access in function `f`: a
     /// panic that says so, or the caller's own panic, given back unchanged.
     #[cold]
     fn engine_fault(f: &str, e: Box<dyn std::any::Any + Send>) -> ! {
@@ -348,7 +348,7 @@ mod capi {
             let p = m.malloc(mem, n.max(1) as u64); mem.bytes_mut(p, n.max(1)).fill(0); Handle::of(p).expect("memory")
         }
 
-        /// A new object of an opaque type the caller makes (F-OBJ3: a
+        /// A new object of an opaque type the caller makes (a
         /// tokenizer's `Fts5Tokenizer`, a page cache's `sqlite3_pcache`): its
         /// identity only (a block of the library's memory; keep its state
         /// by the handle). Freed by `free_opaque`.
@@ -440,5 +440,5 @@ mod capi {
 
     }
 }
-// (U-HIDE) Level 1 is the crate's root
+// Level 1 is the crate's root
 pub use capi::*;

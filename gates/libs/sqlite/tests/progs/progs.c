@@ -1,4 +1,4 @@
-/* The programs that share one translation of SQLite (backlog G-ENGINE):
+/* The programs that share one translation of SQLite:
 ** the shell, speedtest1 and sqllogictest, each with its main renamed
 ** (libs/sqlite/suites/progs.sh makes a unit per program that includes its source
 ** with `#define main oxlift_NAME_main`), and this main, which runs the one

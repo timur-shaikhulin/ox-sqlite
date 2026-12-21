@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""core/gates.py's own tests (backlog G-DRIVER): the registry of each
+"""core/gates.py's own tests: the registry of each
 tier, the queue's order, and the scheduler on fake jobs (short shell
 commands): cores never oversubscribed, dependencies, reservation and
 backfilling, timeouts and stopping that leave no process behind.

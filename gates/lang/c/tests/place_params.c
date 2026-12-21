@@ -1,4 +1,4 @@
-// Place parameters (backlog R-PLACE): a pointer parameter only used as a
+// Place parameters: a pointer parameter only used as a
 // place is generic over where it points, so callers lend Rust locals and
 // pass checked memory alike: a scalar (`impl crt::Place<T>`, also a local
 // read as another scalar of its size), a struct (`impl crt::Bytes`, its

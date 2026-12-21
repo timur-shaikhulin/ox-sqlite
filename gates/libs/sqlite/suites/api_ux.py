@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The friendliness report (backlog U-REPORT, D56): what a user of the two
+"""The friendliness report (D56): what a user of the two
 safe crates meets that is not yet friendly, each entry named.
 
   api_ux.py OUT SQLITE_H API_JSON OX_SQLITE_JSON OX_RUSQLITE_JSON
@@ -171,7 +171,7 @@ class Api:
                 vi = self.get(var)
                 if vi:
                     self.add(p + [vi["name"]], vi, "variant")
-                    # (F-DOCGEN) a struct-like variant's fields, as missing_docs counts them
+                    # a struct-like variant's fields, as missing_docs counts them
                     vk = vi["inner"]["variant"]["kind"]
                     for f in (vk.get("struct", {}).get("fields", []) if isinstance(vk, dict) else []):
                         fi = self.get(f)
@@ -221,7 +221,7 @@ def documented(it):
 
 
 def api_text(api):
-    """(F-APILOCK) A crate's public API as text, one item a line, sorted: its
+    """ A crate's public API as text, one item a line, sorted: its
     kind, its path and, for a function, its signature; for a constant, a
     field or a static, its type."""
     out = []
@@ -256,7 +256,7 @@ def internal(it):
     if k in ("module", "use"):
         return set()
     ns = names_in(v, set())
-    # (Level 1's own views are `R_view`, `R_view_mut` since U-HIDE: the
+    # (Level 1's own views are `R_view`, `R_view_mut`: the
     # engine's names are the runtime's types)
     return {n for n in ns if n in INTERNAL}
 
@@ -304,19 +304,19 @@ def main():
                 t = ty(pt)
                 if t.startswith("Option<Handle<"):
                     entries.append(("ox-sqlite", "option", f"{it['name']}.{pname}"))
-                # (U-TYPES) a parameter of a group of the header's constants
+                # a parameter of a group of the header's constants
                 # still an integer; text still only C's
                 if t in ("i32", "u32", "u8") and pname in CONST_PARAMS:
                     entries.append(("ox-sqlite", "consts", f"{it['name']}.{pname}"))
                 if t in ("&CStr", "Option<&CStr>"):
                     entries.append(("ox-sqlite", "text", f"{it['name']}.{pname}"))
-    # (Level 1 at the root, U-HIDE: `use ox_sqlite::*`; the engine's types
+    # (Level 1 at the root: `use ox_sqlite::*`; the engine's types
     # anywhere are `internal`'s)
     if f"{root}::capi" in ox.items:
         entries.append(("ox-sqlite", "root", "capi (Level 1 is a module, not the root)"))
     if f"{root}::Library" not in ox.items:
         entries.append(("ox-sqlite", "root", "Library (not at the root)"))
-    # (U-RESULT) an out-parameter still a parameter of Level 1's function
+    # an out-parameter still a parameter of Level 1's function
     # (a table's function called through Level 1 has its parameters by
     # position: p0, p1, ...; the closures a table holds, which the library
     # calls, write theirs as C's do: not counted)
@@ -391,7 +391,7 @@ def main():
     open(os.path.join(out, "lock.txt"), "w").write("\n".join(lock) + "\n")
     for name, api in (("ox-sqlite", ox), ("ox-rusqlite", oxr)):
         open(os.path.join(out, f"api-{name}.txt"), "w").write(
-            f"# The public API of {name} (F-APILOCK; libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.\n" +
+            f"# The public API of {name} (libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.\n" +
             "\n".join(api_text(api)) + "\n")
 
     # ---- the report

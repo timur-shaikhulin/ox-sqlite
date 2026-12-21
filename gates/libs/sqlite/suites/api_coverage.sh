@@ -1,5 +1,5 @@
 #!/bin/bash
-# How much of the library's C API its safe crate covers (backlog F-COV, D20): the
+# How much of the library's C API its safe crate covers (D20): the
 # header's functions, constants, method tables, structs, callback types and
 # globals against the safe crate's Level 1, `capi` (libs/sqlite/suites/api_coverage.py).
 #   libs/sqlite/suites/api_coverage.sh           the report: COV_OUT/report.md, lock.txt

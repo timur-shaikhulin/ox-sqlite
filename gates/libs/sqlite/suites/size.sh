@@ -1,5 +1,5 @@
 #!/bin/bash
-# The crates' weight (backlog P-SIZE): each package's size as crates.io
+# The crates' weight: each package's size as crates.io
 # gets it (the files `cargo package --list` names, gzip-packed as a .crate
 # is; crates.io's limit is 10 MB) and unpacked, and the time and peak
 # memory of a cold release build of each (`cargo build --release` in a target folder of its own, the machine's

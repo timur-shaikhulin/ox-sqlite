@@ -1,4 +1,4 @@
-# SQLite's compile-time options for the crates (docs/backlog.md, D7): one
+# SQLite's compile-time options for the crates (D7): one
 # configuration, every script that translates SQLite for a crate reads it
 # (core/env.sh: SQLITE_CRATE_OPTIONS); the last section is what the
 # checked engine needs on top (SQLITE_SAFE_OPTIONS). One
@@ -31,7 +31,7 @@
 -DSQLITE_ENABLE_UNLOCK_NOTIFY
 -DSQLITE_ENABLE_PREUPDATE_HOOK
 -DSQLITE_ENABLE_SESSION
-# beyond libsqlite3-sys (docs/backlog.md D21): options that build API
+# beyond libsqlite3-sys (D21): options that build API
 # functions sqlite3.h declares (snapshots, carray, normalized SQL), and
 # SQL's math functions: exactly these in PRAGMA
 # compile_options beyond the bundled build's. Not SQLITE_ENABLE_STMT_SCANSTATUS
@@ -41,7 +41,7 @@
 -DSQLITE_ENABLE_CARRAY
 -DSQLITE_ENABLE_NORMALIZE
 -DSQLITE_ENABLE_MATH_FUNCTIONS
-# safe engine only (docs/backlog.md D50): what the checked engine needs, in
+# safe engine only (D50): what the checked engine needs, in
 # the crates, the test programs and the C builds they are compared with;
 # read by core/env.sh as SQLITE_SAFE_OPTIONS and always part of
 # SQLITE_CRATE_OPTIONS. One process per database file (D40): SQLite's
@@ -49,12 +49,12 @@
 # until it is closed. (No file is mapped: the runtime refuses MAP_SHARED
 # and SQLite reads through the file instead.)
 -DSQLITE_DEFAULT_UNIX_VFS="unix-excl"
-# No lookaside (S-STALE): SQLite's pool of small objects is one block to
+# No lookaside: SQLite's pool of small objects is one block to
 # crt, so a freed statement's or blob's slot kept its generation and an
 # old handle reached the next object made there. Without it, every object
 # is a block of its own and an old pointer fails crt's check.
 -DSQLITE_OMIT_LOOKASIDE
-# The GCC version SQLite reads (L-CHECK): clang says 4.2.1, and SQLite then
+# The GCC version SQLite reads: clang says 4.2.1, and SQLite then
 # reads big-endian numbers a byte at a time and adds with overflow by
 # comparisons. From 5.4 it uses the builtins, which clang has
 # (__builtin_bswap32, __builtin_add_overflow): one load and a byte swap

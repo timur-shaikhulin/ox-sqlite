@@ -1,5 +1,5 @@
 //! A Rust application's SQLite work through rusqlite, timed per phase
-//! (backlog P-APP): the same program on rusqlite's bundled C build and on
+//!: the same program on rusqlite's bundled C build and on
 //! ox-rusqlite. Data are
 //! generated deterministically; each phase prints a checksum of its results,
 //! so both builds are seen to do the same work. Output, one line a phase:

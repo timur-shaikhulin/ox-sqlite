@@ -120,8 +120,8 @@ This version was made from:
 | Input | Version |
 | --- | --- |
 | SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| oxlift | `28cb9e08f2436f0e192e9794e4685fe91f4f476e` |
-| the translator (oxlift's LLVM branch) | `db625c29c29d33837cb5ee5bef7b4e943483edf9`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
+| oxlift | `cb6d745d3c9bd959622714f935abdaeafe9317e1` |
+| the translator (oxlift's LLVM branch) | `3302f141b5b4a400ad4ae43b36ee6dd0f8ce389c`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
 | rustc | 1.100.0 |
 
 ## What is where

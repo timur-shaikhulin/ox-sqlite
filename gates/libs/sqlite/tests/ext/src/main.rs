@@ -1,6 +1,6 @@
 //! Safe-mode external/stress test suite (`safe_ext`, SAFE-2D):
 //! exercises several processes on one WAL file (one at a time: the safe
-//! engine keeps a database file to one process, backlog D40, D50), threads
+//! engine keeps a database file to one process, D40, D50), threads
 //! on one WAL file (its connections share one instance, D46), real
 //! SIGKILL crash recovery, two-way C<->ox-sqlite WAL handover (C refused
 //! while ox-sqlite holds the file), PRAGMA mmap_size + VACUUM shrink,
@@ -365,7 +365,7 @@ fn cmd_c_interop(dir: &Path, c_shell: &Path) {
     drop(r_conn);
 
     // 3. PRAGMA mmap_size (answered as C's; the safe engine maps no file and
-    //    reads through it, backlog D50) + VACUUM shrink + C cross-check.
+    //    reads through it, D50) + VACUUM shrink + C cross-check.
     let mmap_db = dir.join("mmap_vacuum.db");
     {
         let conn = Connection::open(&mmap_db).unwrap();

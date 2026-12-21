@@ -1,4 +1,4 @@
-//! SQLite's Level 1 callbacks (`capi`, F-CB) from the safe translation:
+//! SQLite's Level 1 callbacks (`capi`) from the safe translation:
 //! closures the library calls, given the `Library` and what C passes,
 //! dropped when the library drops them (a destructor), when replaced, or
 //! after the call they were lent to. Safe code only.
@@ -573,7 +573,7 @@ fn held_callbacks_released_on_replace_and_close() {
 
 #[test]
 fn reentrant_callbacks_and_self_unregister() {
-    // S-REENT-1 (tkt3718-4.1): a scalar UDF executing nested SQL that
+    // (SQLite's tkt3718-4.1) a scalar UDF executing nested SQL that
     // invokes the same UDF 3 levels deep, plus deferred drop on self-removal
     // and unwind recovery of the active recursion depth.
     let mut l = Library::new();

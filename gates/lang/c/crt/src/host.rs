@@ -3,7 +3,7 @@
 //! process's resources, `strftime`, the working directory, `chmod`,
 //! `symlink`, `realpath`. Behind crt's feature `host` (on by default): the
 //! safe crate is made without this module, so it may call glibc through
-//! `nix::libc` with `unsafe` (backlog F-OS); the programs are not shipped.
+//! `nix::libc` with `unsafe`; the programs are not shipped.
 //! Re-exported in `c` with `posix`.
 
 #![allow(unsafe_code)]
