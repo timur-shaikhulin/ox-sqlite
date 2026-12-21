@@ -12,10 +12,10 @@ REPO_URL = "https://github.com/timur-shaikhulin/ox-sqlite"
 TEMPLATES = os.path.join(HERE, "templates", "repo")
 # the upstream's notice each crate carries (lib.sh: lib_notice)
 NOTICE = "NOTICE-SQLITE"
-# The safe crates' only dependencies (F-NOUNSAFE, D39), the first ones
+# The safe crates' only dependencies (D39), the first ones
 # required, the engine first: ox-sqlite, the operating system (nix, jiff);
-# ox-rusqlite (L2-SPLIT), the engine, rusqlite's iterators and flag sets
-# (bitflags, L2-FLAGS) and the optional conversions of D34. Gate `crate`
+# ox-rusqlite, the engine, rusqlite's iterators and flag sets
+# (bitflags) and the optional conversions of D34. Gate `crate`
 # (core/crate.sh) and the assembly (core/repo.py) check them.
 SAFE_DEPS = {
     "ox-sqlite": (("jiff", "nix", "file-guard"), ()),

@@ -59,7 +59,7 @@ lib_notice() {
 }
 # Level 2's features checked to build (rusqlite's names)
 LIB_FEATURES2=bundled-full,session,preupdate_hook,cache
-LIB_HEADER_DOCS=$LIB_DIR/header_docs.py          # its header's documentation (F-DOCGEN)
+LIB_HEADER_DOCS=$LIB_DIR/header_docs.py          # its header's documentation
 # the system packages its suites need (core/bootstrap.sh): TCL for its TCL
 # tests over the safe API (suites/tcl_eval.sh), fossil for sqllogictest's
 # repository (fetch.sh)

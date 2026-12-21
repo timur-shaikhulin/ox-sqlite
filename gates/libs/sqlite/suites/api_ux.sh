@@ -1,5 +1,5 @@
 #!/bin/bash
-# The friendliness report (backlog U-REPORT, D56): what a user of ox-sqlite
+# The friendliness report (D56): what a user of ox-sqlite
 # and ox-rusqlite meets that is not yet friendly, each entry named
 # (libs/sqlite/suites/api_ux.py says the categories). Made from rustdoc's JSON of the two
 # generated packages and of rusqlite (RUSQLITE_VERSION, its features but the
@@ -59,7 +59,7 @@ case "${1:-}" in
     { sed -n '1,/^## Summary$/p' "$doc" | sed '$d'; cat "$out/report.md"; } > "$out/doc.md" && cp "$out/doc.md" "$doc"
     echo "== wrote $lock and $doc" ;;
   --check)
-    # (F-APILOCK) the public API, as committed
+    # the public API, as committed
     for c in ox-sqlite ox-rusqlite; do
       if ! diff -u "$(dirname "$lock")/api-$c.txt" "$out/api-$c.txt" > "$out/api-$c.diff"; then
         echo "== FAIL: $c's public API differs from $(dirname "$lock")/api-$c.txt (libs/sqlite/suites/api_ux.sh --write commits a change that is meant):"

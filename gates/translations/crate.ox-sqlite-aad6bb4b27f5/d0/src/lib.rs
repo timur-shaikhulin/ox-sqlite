@@ -5746,7 +5746,7 @@ mod capi {
     }
     number!(u8, i8, u16, i16, u32, i32, u64, i64, f32, f64);
 
-    /// A data struct of the header (F-OBJ): its size, and its fields through
+    /// A data struct of the header: its size, and its fields through
     /// `Library::view` / `view_mut`.
     pub trait Struct: Sized {
         /// Its size in bytes, C's `sizeof`.
@@ -5761,7 +5761,7 @@ mod capi {
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_>;
     }
 
-    /// An argument of C's `...` or `va_list` (F-VA): what the function's
+    /// An argument of C's `...` or `va_list`: what the function's
     /// format or op says it reads.
     pub enum Arg<'a> {
         /// An integer (`int`, `long`, `sqlite3_int64`, `char`: C promotes them).
@@ -5823,7 +5823,7 @@ mod capi {
     /// A panic of a closure the caller gave, on its way through the engine.
     struct CallerPanic(Box<dyn std::any::Any + Send>);
 
-    /// (U-ERR) The engine stopped on a checked access in function `f`: a
+    /// The engine stopped on a checked access in function `f`: a
     /// panic that says so, or the caller's own panic, given back unchanged.
     #[cold]
     fn engine_fault(f: &str, e: Box<dyn std::any::Any + Send>) -> ! {
@@ -5841,7 +5841,7 @@ mod capi {
                 not of your program: please report it at {repo}/issues with this message.")
     }
 
-    /// An error of the library (U-RESULT): the result code a function returned,
+    /// An error of the library: the result code a function returned,
     /// its extended code and the library's message, read at the failing call.
     #[derive(Clone, Debug, PartialEq, Eq)]
     pub struct Error {
@@ -5851,12 +5851,12 @@ mod capi {
         pub extended_code: i32,
         /// The library's message.
         pub message: Option<String>,
-        /// Where in the SQL the error is, when the library says (U-ERR).
+        /// Where in the SQL the error is, when the library says.
         pub offset: Option<i32>,
     }
 
     impl std::fmt::Display for Error {
-        /// (U-ERR) SQLite's name and number, its message, the SQL's offset:
+        /// SQLite's name and number, its message, the SQL's offset:
         /// `SQLITE_CONSTRAINT_UNIQUE (2067): UNIQUE constraint failed: t.x`.
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             write!(f, "{} ({})", ResultCode(self.extended_code), self.extended_code)?;
@@ -5895,7 +5895,7 @@ mod capi {
         Error { code, extended_code, message, offset }
     }
 
-    /// The codes of success of a function (U-RESULT), as its result.
+    /// The codes of success of a function, as its result.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub enum BackupStep {
         /// `SQLITE_OK`
@@ -5904,7 +5904,7 @@ mod capi {
         Done,
     }
 
-    /// The codes of success of a function (U-RESULT), as its result.
+    /// The codes of success of a function, as its result.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub enum Step {
         /// `SQLITE_ROW`
@@ -5913,7 +5913,7 @@ mod capi {
         Done,
     }
 
-    /// The header's `SQLITE_CARRAY_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CARRAY_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `CarrayType(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct CarrayType(pub i32);
@@ -5949,7 +5949,7 @@ mod capi {
         fn from(v: CarrayType) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_INSERT`, `SQLITE_UPDATE`, `SQLITE_DELETE` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_INSERT`, `SQLITE_UPDATE`, `SQLITE_DELETE`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ChangeOp(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ChangeOp(pub i32);
@@ -5981,7 +5981,7 @@ mod capi {
         fn from(v: ChangeOp) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_CHANGEGROUP_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CHANGEGROUP_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ChangegroupConfig(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ChangegroupConfig(pub i32);
@@ -6009,7 +6009,7 @@ mod capi {
         fn from(v: ChangegroupConfig) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_CHANGESETAPPLY_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CHANGESETAPPLY_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ChangesetApplyFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ChangesetApplyFlags(pub i32);
@@ -6084,7 +6084,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: ChangesetApplyFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_CHANGESETSTART_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CHANGESETSTART_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ChangesetStartFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ChangesetStartFlags(pub i32);
@@ -6151,7 +6151,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: ChangesetStartFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_CHECKPOINT_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CHECKPOINT_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `CheckpointMode(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct CheckpointMode(pub i32);
@@ -6187,7 +6187,7 @@ mod capi {
         fn from(v: CheckpointMode) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_CONFIG_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_CONFIG_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `Config(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct Config(pub i32);
@@ -6271,7 +6271,7 @@ mod capi {
         fn from(v: Config) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_ROLLBACK`, `SQLITE_IGNORE`, `SQLITE_FAIL`, `SQLITE_ABORT`, `SQLITE_REPLACE` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_ROLLBACK`, `SQLITE_IGNORE`, `SQLITE_FAIL`, `SQLITE_ABORT`, `SQLITE_REPLACE`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ConflictMode(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ConflictMode(pub i32);
@@ -6307,7 +6307,7 @@ mod capi {
         fn from(v: ConflictMode) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_INTEGER`, `SQLITE_FLOAT`, `SQLITE_TEXT`, `SQLITE_BLOB`, `SQLITE_NULL` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_INTEGER`, `SQLITE_FLOAT`, `SQLITE_TEXT`, `SQLITE_BLOB`, `SQLITE_NULL`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `Datatype(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct Datatype(pub i32);
@@ -6343,7 +6343,7 @@ mod capi {
         fn from(v: Datatype) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_DBCONFIG_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_DBCONFIG_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `DbConfig(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct DbConfig(pub i32);
@@ -6421,7 +6421,7 @@ mod capi {
         fn from(v: DbConfig) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_DBSTATUS_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_DBSTATUS_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `DbStatus(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct DbStatus(pub i32);
@@ -6477,7 +6477,7 @@ mod capi {
         fn from(v: DbStatus) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_DESERIALIZE_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_DESERIALIZE_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `u32`, `DeserializeFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct DeserializeFlags(pub u32);
@@ -6548,7 +6548,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: DeserializeFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_FCNTL_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_FCNTL_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `FileControl(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct FileControl(pub i32);
@@ -6662,7 +6662,7 @@ mod capi {
         fn from(v: FileControl) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_UTF8`, `SQLITE_UTF16LE`, `SQLITE_UTF16BE`, `SQLITE_UTF16`, `SQLITE_ANY`, `SQLITE_DETERMINISTIC`, `SQLITE_DIRECTONLY`, `SQLITE_SUBTYPE`, `SQLITE_INNOCUOUS`, `SQLITE_RESULT_SUBTYPE`, `SQLITE_SELFORDER1` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_UTF8`, `SQLITE_UTF16LE`, `SQLITE_UTF16BE`, `SQLITE_UTF16`, `SQLITE_ANY`, `SQLITE_DETERMINISTIC`, `SQLITE_DIRECTONLY`, `SQLITE_SUBTYPE`, `SQLITE_INNOCUOUS`, `SQLITE_RESULT_SUBTYPE`, `SQLITE_SELFORDER1` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `FunctionFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct FunctionFlags(pub i32);
@@ -6749,7 +6749,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: FunctionFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_LIMIT_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_LIMIT_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `Limit(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct Limit(pub i32);
@@ -6807,7 +6807,7 @@ mod capi {
         fn from(v: Limit) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_MUTEX_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_MUTEX_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `MutexType(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct MutexType(pub i32);
@@ -6867,7 +6867,7 @@ mod capi {
         fn from(v: MutexType) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_OPEN_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_OPEN_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `OpenFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct OpenFlags(pub i32);
@@ -6978,7 +6978,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: OpenFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_PREPARE_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_PREPARE_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `u32`, `PrepareFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct PrepareFlags(pub u32);
@@ -7053,7 +7053,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: PrepareFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_OK`, `SQLITE_ERROR`, `SQLITE_INTERNAL`, `SQLITE_PERM`, `SQLITE_ABORT`, `SQLITE_BUSY`, `SQLITE_LOCKED`, `SQLITE_NOMEM`, `SQLITE_READONLY`, `SQLITE_INTERRUPT`, `SQLITE_IOERR`, `SQLITE_CORRUPT`, `SQLITE_NOTFOUND`, `SQLITE_FULL`, `SQLITE_CANTOPEN`, `SQLITE_PROTOCOL`, `SQLITE_EMPTY`, `SQLITE_SCHEMA`, `SQLITE_TOOBIG`, `SQLITE_CONSTRAINT`, `SQLITE_MISMATCH`, `SQLITE_MISUSE`, `SQLITE_NOLFS`, `SQLITE_AUTH`, `SQLITE_FORMAT`, `SQLITE_RANGE`, `SQLITE_NOTADB`, `SQLITE_NOTICE`, `SQLITE_WARNING`, `SQLITE_ROW`, `SQLITE_DONE`, `SQLITE_ERROR_*`, `SQLITE_IOERR_*`, `SQLITE_LOCKED_*`, `SQLITE_BUSY_*`, `SQLITE_CANTOPEN_*`, `SQLITE_CORRUPT_*`, `SQLITE_READONLY_*`, `SQLITE_ABORT_*`, `SQLITE_CONSTRAINT_*`, `SQLITE_NOTICE_*`, `SQLITE_WARNING_*`, `SQLITE_AUTH_*`, `SQLITE_OK_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_OK`, `SQLITE_ERROR`, `SQLITE_INTERNAL`, `SQLITE_PERM`, `SQLITE_ABORT`, `SQLITE_BUSY`, `SQLITE_LOCKED`, `SQLITE_NOMEM`, `SQLITE_READONLY`, `SQLITE_INTERRUPT`, `SQLITE_IOERR`, `SQLITE_CORRUPT`, `SQLITE_NOTFOUND`, `SQLITE_FULL`, `SQLITE_CANTOPEN`, `SQLITE_PROTOCOL`, `SQLITE_EMPTY`, `SQLITE_SCHEMA`, `SQLITE_TOOBIG`, `SQLITE_CONSTRAINT`, `SQLITE_MISMATCH`, `SQLITE_MISUSE`, `SQLITE_NOLFS`, `SQLITE_AUTH`, `SQLITE_FORMAT`, `SQLITE_RANGE`, `SQLITE_NOTADB`, `SQLITE_NOTICE`, `SQLITE_WARNING`, `SQLITE_ROW`, `SQLITE_DONE`, `SQLITE_ERROR_*`, `SQLITE_IOERR_*`, `SQLITE_LOCKED_*`, `SQLITE_BUSY_*`, `SQLITE_CANTOPEN_*`, `SQLITE_CORRUPT_*`, `SQLITE_READONLY_*`, `SQLITE_ABORT_*`, `SQLITE_CONSTRAINT_*`, `SQLITE_NOTICE_*`, `SQLITE_WARNING_*`, `SQLITE_AUTH_*`, `SQLITE_OK_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `ResultCode(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct ResultCode(pub i32);
@@ -7305,7 +7305,7 @@ mod capi {
         fn from(v: ResultCode) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_SERIALIZE_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_SERIALIZE_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `u32`, `SerializeFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct SerializeFlags(pub u32);
@@ -7372,7 +7372,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: SerializeFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_SESSION_CONFIG_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_SESSION_CONFIG_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `SessionConfig(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct SessionConfig(pub i32);
@@ -7400,7 +7400,7 @@ mod capi {
         fn from(v: SessionConfig) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_SESSION_OBJCONFIG_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_SESSION_OBJCONFIG_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `SessionObjectConfig(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct SessionObjectConfig(pub i32);
@@ -7430,7 +7430,7 @@ mod capi {
         fn from(v: SessionObjectConfig) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_SETLK_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_SETLK_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `SetlkFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct SetlkFlags(pub i32);
@@ -7497,7 +7497,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: SetlkFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_STATUS_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_STATUS_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `Status(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct Status(pub i32);
@@ -7543,7 +7543,7 @@ mod capi {
         fn from(v: Status) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_STMTSTATUS_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_STMTSTATUS_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `StmtStatus(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct StmtStatus(pub i32);
@@ -7587,7 +7587,7 @@ mod capi {
         fn from(v: StmtStatus) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_COPY`, `SQLITE_XFER`, `SQLITE_FINISH` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_COPY`, `SQLITE_XFER`, `SQLITE_FINISH`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `StrResult(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct StrResult(pub i32);
@@ -7619,7 +7619,7 @@ mod capi {
         fn from(v: StrResult) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_TESTCTRL_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_TESTCTRL_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `TestControl(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct TestControl(pub i32);
@@ -7725,7 +7725,7 @@ mod capi {
         fn from(v: TestControl) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_UTF8`, `SQLITE_UTF8_ZT`, `SQLITE_UTF16LE`, `SQLITE_UTF16BE`, `SQLITE_UTF16`, `SQLITE_UTF16_ALIGNED` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_UTF8`, `SQLITE_UTF8_ZT`, `SQLITE_UTF16LE`, `SQLITE_UTF16BE`, `SQLITE_UTF16`, `SQLITE_UTF16_ALIGNED`: a type of its own, its
     /// constants C's names and values; `.0` is C's `u8`, `TextEncoding(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct TextEncoding(pub u8);
@@ -7763,7 +7763,7 @@ mod capi {
         fn from(v: TextEncoding) -> u8 { v.0 }
     }
 
-    /// The header's `SQLITE_TRACE_*` flags, a set of them (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_TRACE_*` flags, a set of them: a type of its own, its
     /// constants C's names and values; `.0` is C's `u32`, `TraceFlags(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct TraceFlags(pub u32);
@@ -7836,7 +7836,7 @@ mod capi {
         fn bitxor_assign(&mut self, o: TraceFlags) { self.0 = self.0 ^ o.0; }
     }
 
-    /// The header's `SQLITE_TXN_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_TXN_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `TxnState(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct TxnState(pub i32);
@@ -7868,7 +7868,7 @@ mod capi {
         fn from(v: TxnState) -> i32 { v.0 }
     }
 
-    /// The header's `SQLITE_VTAB_*` (U-TYPES): a type of its own, its
+    /// The header's `SQLITE_VTAB_*`: a type of its own, its
     /// constants C's names and values; `.0` is C's `i32`, `VtabConfig(x)` any other value.
     #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
     pub struct VtabConfig(pub i32);
@@ -7902,7 +7902,7 @@ mod capi {
         fn from(v: VtabConfig) -> i32 { v.0 }
     }
 
-    /// What `sqlite3_trace_v2`'s `xTrace` is given (U-TYPES): its arguments, typed by
+    /// What `sqlite3_trace_v2`'s `xTrace` is given: its arguments, typed by
     /// the code of the event.
     #[derive(Clone, Debug, PartialEq, Eq)]
     pub enum TraceEvent {
@@ -7934,7 +7934,7 @@ mod capi {
         Other(i64),
     }
 
-    /// Text the library is given (U-TYPES): `&str`, `String`, `&CStr`, `CString` or
+    /// Text the library is given: `&str`, `String`, `&CStr`, `CString` or
     /// bytes, copied in with a terminator (C reads it to its first NUL).
     pub trait AsText {
         /// The text's bytes, and a NUL after them.
@@ -7984,7 +7984,7 @@ mod capi {
 
     /// The library's `Fts5Context` (a handle: only the library looks inside).
     pub enum Fts5Context {}
-    /// C's `Fts5PhraseIter` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `Fts5PhraseIter` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::Fts5PhraseIter;
     /// The fields of a `Fts5PhraseIter`, read (`Library::view`).
     pub struct Fts5PhraseIter_view<'a>(engine::Fts5PhraseIter_view<'a>);
@@ -8023,7 +8023,7 @@ mod capi {
     pub enum sqlite3_changeset_iter {}
     /// The library's `sqlite3_context` (a handle: only the library looks inside).
     pub enum sqlite3_context {}
-    /// C's `sqlite3_file` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_file` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_file;
     /// The fields of a `sqlite3_file`, read (`Library::view`).
     pub struct sqlite3_file_view<'a>(engine::sqlite3_file_view<'a>);
@@ -8048,7 +8048,7 @@ mod capi {
     /// buffer, which the `sqlite3_uri_*` and `sqlite3_filename_*` functions walk);
     /// its text is `Library::filename_text`.
     pub enum sqlite3_filename {}
-    /// C's `sqlite3_index_constraint` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_index_constraint` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_index_constraint;
     /// The fields of a `sqlite3_index_constraint`, read (`Library::view`).
     pub struct sqlite3_index_constraint_view<'a>(engine::sqlite3_index_constraint_view<'a>);
@@ -8081,7 +8081,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_index_constraint_view(mem.view::<engine::sqlite3_index_constraint>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_index_constraint_view_mut(mem.view_mut::<engine::sqlite3_index_constraint>(p)) }
     }
-    /// C's `sqlite3_index_constraint_usage` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_index_constraint_usage` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_index_constraint_usage;
     /// The fields of a `sqlite3_index_constraint_usage`, read (`Library::view`).
     pub struct sqlite3_index_constraint_usage_view<'a>(engine::sqlite3_index_constraint_usage_view<'a>);
@@ -8106,7 +8106,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_index_constraint_usage_view(mem.view::<engine::sqlite3_index_constraint_usage>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_index_constraint_usage_view_mut(mem.view_mut::<engine::sqlite3_index_constraint_usage>(p)) }
     }
-    /// C's `sqlite3_index_info` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_index_info` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_index_info;
     /// The fields of a `sqlite3_index_info`, read (`Library::view`).
     pub struct sqlite3_index_info_view<'a>(engine::sqlite3_index_info_view<'a>);
@@ -8175,7 +8175,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_index_info_view(mem.view::<engine::sqlite3_index_info>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_index_info_view_mut(mem.view_mut::<engine::sqlite3_index_info>(p)) }
     }
-    /// C's `sqlite3_index_orderby` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_index_orderby` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_index_orderby;
     /// The fields of a `sqlite3_index_orderby`, read (`Library::view`).
     pub struct sqlite3_index_orderby_view<'a>(engine::sqlite3_index_orderby_view<'a>);
@@ -8204,7 +8204,7 @@ mod capi {
     pub enum sqlite3_mutex {}
     /// The library's `sqlite3_pcache` (a handle: only the library looks inside).
     pub enum sqlite3_pcache {}
-    /// C's `sqlite3_pcache_page` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_pcache_page` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_pcache_page;
     /// The fields of a `sqlite3_pcache_page`, read (`Library::view`).
     pub struct sqlite3_pcache_page_view<'a>(engine::sqlite3_pcache_page_view<'a>);
@@ -8231,7 +8231,7 @@ mod capi {
     }
     /// The library's `sqlite3_rebaser` (a handle: only the library looks inside).
     pub enum sqlite3_rebaser {}
-    /// C's `sqlite3_rtree_geometry` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_rtree_geometry` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_rtree_geometry;
     /// The fields of a `sqlite3_rtree_geometry`, read (`Library::view`).
     pub struct sqlite3_rtree_geometry_view<'a>(engine::sqlite3_rtree_geometry_view<'a>);
@@ -8268,7 +8268,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_rtree_geometry_view(mem.view::<engine::sqlite3_rtree_geometry>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_rtree_geometry_view_mut(mem.view_mut::<engine::sqlite3_rtree_geometry>(p)) }
     }
-    /// C's `sqlite3_rtree_query_info` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_rtree_query_info` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_rtree_query_info;
     /// The fields of a `sqlite3_rtree_query_info`, read (`Library::view`).
     pub struct sqlite3_rtree_query_info_view<'a>(engine::sqlite3_rtree_query_info_view<'a>);
@@ -8351,7 +8351,7 @@ mod capi {
     }
     /// The library's `sqlite3_session` (a handle: only the library looks inside).
     pub enum sqlite3_session {}
-    /// C's `sqlite3_snapshot` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_snapshot` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_snapshot;
     /// The fields of a `sqlite3_snapshot`, read (`Library::view`).
     pub struct sqlite3_snapshot_view<'a>(engine::sqlite3_snapshot_view<'a>);
@@ -8376,7 +8376,7 @@ mod capi {
     pub enum sqlite3_str {}
     /// The library's `sqlite3_value` (a handle: only the library looks inside).
     pub enum sqlite3_value {}
-    /// C's `sqlite3_vtab` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_vtab` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_vtab;
     /// The fields of a `sqlite3_vtab`, read (`Library::view`).
     pub struct sqlite3_vtab_view<'a>(engine::sqlite3_vtab_view<'a>);
@@ -8405,7 +8405,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_vtab_view(mem.view::<engine::sqlite3_vtab>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_vtab_view_mut(mem.view_mut::<engine::sqlite3_vtab>(p)) }
     }
-    /// C's `sqlite3_vtab_cursor` (a data struct, F-OBJ): a handle; its fields through `Library::view` / `view_mut`.
+    /// C's `sqlite3_vtab_cursor` (a data struct): a handle; its fields through `Library::view` / `view_mut`.
     pub use crate::engine::sqlite3_vtab_cursor;
     /// The fields of a `sqlite3_vtab_cursor`, read (`Library::view`).
     pub struct sqlite3_vtab_cursor_view<'a>(engine::sqlite3_vtab_cursor_view<'a>);
@@ -8426,7 +8426,7 @@ mod capi {
         fn view_in(mem: &mut [u8], p: Ptr) -> Self::View<'_> { sqlite3_vtab_cursor_view(mem.view::<engine::sqlite3_vtab_cursor>(p)) }
         fn view_mut_in(mem: &mut [u8], p: Ptr) -> Self::ViewMut<'_> { sqlite3_vtab_cursor_view_mut(mem.view_mut::<engine::sqlite3_vtab_cursor>(p)) }
     }
-    /// C's `Fts5ExtensionApi` (a method table, F-OBJ): its functions are closures the
+    /// C's `Fts5ExtensionApi` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -8623,7 +8623,7 @@ mod capi {
             { let v = self; let id_xColumnCount = v.xColumnCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xPhraseCount = v.xPhraseCount.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnText = v.xColumnText.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xQueryToken = v.xQueryToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xInstToken = v.xInstToken.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xColumnLocale = v.xColumnLocale.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xColumnCount = Ptr::NULL; let mut o_xColumnText = Ptr::NULL; let mut o_xQueryToken = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 192); mem.bytes_mut(p, 192).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::Fts5ExtensionApi>(p).set_iVersion(v.iVersion); if let Some(c) = v.xColumnCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnCount = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnCount(o); } if let Some(c) = v.xRowCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowCount(o); } if let Some(c) = v.xColumnTotalSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i64 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnTotalSize(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, _a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize(o); } if let Some(c) = v.xPhraseCount { let o = if id_xPhraseCount.is_some() && id_xPhraseCount == id_xColumnCount { o_xColumnCount } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseCount(o); } if let Some(c) = v.xPhraseSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseSize(o); } if let Some(c) = v.xInstCount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstCount(o); } if let Some(c) = v.xInst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2, &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInst(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i64 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i64 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xRowid(o); } if let Some(c) = v.xColumnText { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xColumnText = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnText(o); } if let Some(c) = v.xColumnSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnSize(o); } if let Some(c) = v.xQueryPhrase { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, _a2: Ptr, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryPhrase(o); } if let Some(c) = v.xSetAuxdata { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xSetAuxdata(o); } if let Some(c) = v.xPhraseFirst { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirst(o); } if let Some(c) = v.xPhraseNext { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNext(o); } if let Some(c) = v.xPhraseFirstColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseFirstColumn(o); } if let Some(c) = v.xPhraseNextColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr| { let mut x2: i32 = if a2.is_null() { Default::default() } else { mem.ld(a2) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), &mut x2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.st(a2, x2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xPhraseNextColumn(o); } if let Some(c) = v.xQueryToken { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xQueryToken = o; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xQueryToken(o); } if let Some(c) = v.xInstToken { let o = if id_xInstToken.is_some() && id_xInstToken == id_xQueryToken { o_xQueryToken } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3), &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xInstToken(o); } if let Some(c) = v.xColumnLocale { let o = if id_xColumnLocale.is_some() && id_xColumnLocale == id_xColumnText { o_xColumnText } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2), &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xColumnLocale(o); } if let Some(c) = v.xTokenize_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, _a5: Ptr, a6: Ptr| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, &s3, Handle::of(a6)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::Fts5ExtensionApi>(p).set_xTokenize_v2(o); } (p, objs) }
         }
     }
-    /// C's `fts5_api` (a method table, F-OBJ): its functions are closures the
+    /// C's `fts5_api` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -8699,7 +8699,7 @@ mod capi {
             { let v = self; let p = engine::sqlite3_malloc64(mem, m, 48); mem.bytes_mut(p, 48).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_api>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreateTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer(o); } if let Some(c) = v.xFindTokenizer { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer(o); } if let Some(c) = v.xCreateFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateFunction(o); } if let Some(c) = v.xCreateTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, _a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xCreateTokenizer_v2(o); } if let Some(c) = v.xFindTokenizer_v2 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut h3: Option<Handle<fts5_tokenizer_v2>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2), &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_api>(p).set_xFindTokenizer_v2(o); } (p, objs) }
         }
     }
-    /// C's `fts5_tokenizer` (a method table, F-OBJ): its functions are closures the
+    /// C's `fts5_tokenizer` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -8755,7 +8755,7 @@ mod capi {
             { let v = self; let p = engine::sqlite3_malloc64(mem, m, 24); mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) }
         }
     }
-    /// C's `fts5_tokenizer_v2` (a method table, F-OBJ): its functions are closures the
+    /// C's `fts5_tokenizer_v2` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -8817,7 +8817,7 @@ mod capi {
             { let v = self; let p = engine::sqlite3_malloc64(mem, m, 32); mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) }
         }
     }
-    /// C's `sqlite3_io_methods` (a method table, F-OBJ): its functions are closures the
+    /// C's `sqlite3_io_methods` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -8984,7 +8984,7 @@ mod capi {
             { let v = self; let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xLock = v.xLock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xUnlock = v.xUnlock.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSectorSize = v.xSectorSize.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDeviceCharacteristics = v.xDeviceCharacteristics.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShmUnmap = v.xShmUnmap.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xClose = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xLock = Ptr::NULL; let mut o_xUnlock = Ptr::NULL; let mut o_xSectorSize = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 152); mem.bytes_mut(p, 152).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_io_methods>(p).set_iVersion(v.iVersion); if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xClose(o); } if let Some(c) = v.xRead { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s1[..], a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xRead(o); } if let Some(c) = v.xWrite { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: i64| -> i32 { let s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &s1, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xWrite(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xTruncate(o); } if let Some(c) = v.xSync { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSync(o); } if let Some(c) = v.xFileSize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileSize(o); } if let Some(c) = v.xLock { let o = if id_xLock.is_some() && id_xLock == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xLock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xLock(o); } if let Some(c) = v.xUnlock { let o = if id_xUnlock.is_some() && id_xUnlock == id_xSync { o_xSync } else if id_xUnlock.is_some() && id_xUnlock == id_xLock { o_xLock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xUnlock = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnlock(o); } if let Some(c) = v.xCheckReservedLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i32 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xCheckReservedLock(o); } if let Some(c) = v.xFileControl { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFileControl(o); } if let Some(c) = v.xSectorSize { let o = if id_xSectorSize.is_some() && id_xSectorSize == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSectorSize = o; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xSectorSize(o); } if let Some(c) = v.xDeviceCharacteristics { let o = if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xClose { o_xClose } else if id_xDeviceCharacteristics.is_some() && id_xDeviceCharacteristics == id_xSectorSize { o_xSectorSize } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xDeviceCharacteristics(o); } if let Some(c) = v.xShmMap { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3, Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmMap(o); } if let Some(c) = v.xShmLock { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: i32, a3: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, i32, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmLock(o); } if let Some(c) = v.xShmBarrier { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmBarrier(o); } if let Some(c) = v.xShmUnmap { let o = if id_xShmUnmap.is_some() && id_xShmUnmap == id_xSync { o_xSync } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xLock { o_xLock } else if id_xShmUnmap.is_some() && id_xShmUnmap == id_xUnlock { o_xUnlock } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xShmUnmap(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64, a2: i32, a3: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2, Handle::of(a3)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xFetch(o); } if let Some(c) = v.xUnfetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i64, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i64, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_io_methods>(p).set_xUnfetch(o); } (p, objs) }
         }
     }
-    /// C's `sqlite3_module` (a method table, F-OBJ): its functions are closures the
+    /// C's `sqlite3_module` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -9193,7 +9193,7 @@ mod capi {
             { let v = self; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) }
         }
     }
-    /// C's `sqlite3_pcache_methods2` (a method table, F-OBJ): its functions are closures the
+    /// C's `sqlite3_pcache_methods2` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -9316,7 +9316,7 @@ mod capi {
             { let v = self; let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xShrink = v.xShrink.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xDestroy = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 104); mem.bytes_mut(p, 104).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xInit { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xInit(o); } if let Some(c) = v.xShutdown { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShutdown(o); } if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: i32, a1: i32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a0, a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Runtime, i32, i32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCreate(o); } if let Some(c) = v.xCachesize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xCachesize(o); } if let Some(c) = v.xPagecount { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xPagecount(o); } if let Some(c) = v.xFetch { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32, a2: i32| -> Ptr { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r.map_or(Ptr::NULL, |h| h.ptr) }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, u32, i32) -> Ptr + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xFetch(o); } if let Some(c) = v.xUnpin { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xUnpin(o); } if let Some(c) = v.xRekey { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: u32, a3: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, a3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xRekey(o); } if let Some(c) = v.xTruncate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: u32| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, u32) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xTruncate(o); } if let Some(c) = v.xDestroy { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xDestroy(o); } if let Some(c) = v.xShrink { let o = if id_xShrink.is_some() && id_xShrink == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_pcache_methods2>(p).set_xShrink(o); } (p, objs) }
         }
     }
-    /// C's `sqlite3_vfs` (a method table, F-OBJ): its functions are closures the
+    /// C's `sqlite3_vfs` (a method table): its functions are closures the
     /// library calls with the `Library` and what C passes; given by value to a
     /// function with a destructor (dropped with what it registers), or built by
     /// `Library::table` (a handle, held until the `Library` is dropped).
@@ -9484,7 +9484,7 @@ mod capi {
             { let v = self; let id_xRandomness = v.xRandomness.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xGetLastError = v.xGetLastError.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xRandomness = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 168); mem.bytes_mut(p, 168).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_vfs>(p).set_iVersion(v.iVersion); mem.view_mut::<engine::sqlite3_vfs>(p).set_szOsFile(v.szOsFile); mem.view_mut::<engine::sqlite3_vfs>(p).set_mxPathname(v.mxPathname); if let Some(s) = &v.zName { let b = s.as_bytes_with_nul(); let q = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(q, b.len()).copy_from_slice(b); mem.view_mut::<engine::sqlite3_vfs>(p).set_zName(q); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let mut x4: i32 = if a4.is_null() { Default::default() } else { mem.ld(a4) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), a3, &mut x4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a4.is_null() { mem.st(a4, x4); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xOpen(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDelete(o); } if let Some(c) = v.xAccess { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), a2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xAccess(o); } if let Some(c) = v.xFullPathname { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let mut s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), &mut s3[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.bytes_mut(a3, s3.len()).copy_from_slice(&s3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xFullPathname(o); } if let Some(c) = v.xDlError { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlError(o); } if let Some(c) = v.xDlClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xDlClose(o); } if let Some(c) = v.xRandomness { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRandomness = o; mem.view_mut::<engine::sqlite3_vfs>(p).set_xRandomness(o); } if let Some(c) = v.xSleep { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSleep(o); } if let Some(c) = v.xCurrentTime { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: f64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTime(o); } if let Some(c) = v.xGetLastError { let o = if id_xGetLastError.is_some() && id_xGetLastError == id_xRandomness { o_xRandomness } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| -> i32 { let mut s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut s2[..]))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a2.is_null() { mem.bytes_mut(a2, s2.len()).copy_from_slice(&s2); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xGetLastError(o); } if let Some(c) = v.xCurrentTimeInt64 { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xCurrentTimeInt64(o); } if let Some(c) = v.xSetSystemCall { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_vfs>(p).set_xSetSystemCall(o); } (p, objs) }
         }
     }
-    /// A method table (F-OBJ2): a struct of closures `Library::table` builds into
+    /// A method table: a struct of closures `Library::table` builds into
     /// the library's memory.
     pub trait Table: Sized {
         #[doc(hidden)]
@@ -9594,7 +9594,7 @@ mod capi {
             let p = m.malloc(mem, n.max(1) as u64); mem.bytes_mut(p, n.max(1)).fill(0); Handle::of(p).expect("memory")
         }
 
-        /// Method table `t` built into the library's memory (F-OBJ2): its
+        /// Method table `t` built into the library's memory: its
         /// closures held until the `Library` is dropped; to register
         /// (`sqlite3_vfs_register`), or to set in a field (a file's `pMethods`).
         pub fn table<T: Table>(&mut self, t: T) -> Handle<T> {
@@ -9603,7 +9603,7 @@ mod capi {
             Handle::of(p).expect("a table")
         }
 
-        /// A new object of an opaque type the caller makes (F-OBJ3: a
+        /// A new object of an opaque type the caller makes (a
         /// tokenizer's `Fts5Tokenizer`, a page cache's `sqlite3_pcache`): its
         /// identity only (a block of the library's memory; keep its state
         /// by the handle). Freed by `free_opaque`.
@@ -14940,7 +14940,7 @@ mod capi {
     /// ```
     ///
     /// In Rust:
-    /// * The result is the Rust value the library keeps (F-CB), borrowed.
+    /// * The result is the Rust value the library keeps, borrowed.
     pub fn sqlite3_get_auxdata(&mut self, pCtx: Handle<sqlite3_context>, iArg: i32) -> Option<&mut (dyn std::any::Any + Send)> {
         let (mem, m) = self.parts();
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); engine::sqlite3_get_auxdata(mem, m, pCtx.ptr, iArg) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_get_auxdata", e) };
@@ -14977,7 +14977,7 @@ mod capi {
     /// ```
     ///
     /// In Rust:
-    /// * The result is the Rust value the library keeps (F-CB), borrowed.
+    /// * The result is the Rust value the library keeps, borrowed.
     pub fn sqlite3_get_clientdata(&mut self, db: Handle<sqlite3>, zName: impl AsText) -> Option<&mut (dyn std::any::Any + Send)> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zName));
@@ -20334,7 +20334,7 @@ mod capi {
     /// ```
     ///
     /// In Rust:
-    /// * The result is the Rust value the library keeps (F-CB), borrowed.
+    /// * The result is the Rust value the library keeps, borrowed.
     pub fn sqlite3_user_data(&mut self, p: Handle<sqlite3_context>) -> Option<&mut (dyn std::any::Any + Send)> {
         let (mem, m) = self.parts();
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); engine::sqlite3_user_data(mem, m, p.ptr) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_user_data", e) };
@@ -21070,7 +21070,7 @@ mod capi {
     /// ```
     ///
     /// In Rust:
-    /// * The result is the Rust value the library keeps (F-CB), borrowed.
+    /// * The result is the Rust value the library keeps, borrowed.
     pub fn sqlite3_value_pointer(&mut self, pVal: Handle<sqlite3_value>, zPType: impl AsText) -> Option<&mut (dyn std::any::Any + Send)> {
         let (mem, m) = self.parts();
         let a1 = m.new_bytes(mem, &AsText::text_bytes(&zPType));
@@ -24501,7 +24501,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `Fts5ExtensionApi`'s `xUserData` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xUserData`: the function the table `tbl` holds, called as
     /// C's `tbl->xUserData(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xUserData(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>) -> Option<Handle<Void>> {
         let (mem, m) = self.parts();
@@ -24511,7 +24511,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `Fts5ExtensionApi`'s `xColumnCount` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xColumnCount`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumnCount(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xColumnCount(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>) -> i32 {
         let (mem, m) = self.parts();
@@ -24521,7 +24521,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xRowCount` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xRowCount`: the function the table `tbl` holds, called as
     /// C's `tbl->xRowCount(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24539,7 +24539,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xColumnTotalSize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xColumnTotalSize`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumnTotalSize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24557,7 +24557,7 @@ mod capi {
         (r, p2_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xTokenize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xTokenize`: the function the table `tbl` holds, called as
     /// C's `tbl->xTokenize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24578,7 +24578,7 @@ mod capi {
         r
     }
 
-    /// The function `Fts5ExtensionApi.xTokenize` is given as its parameter 4 (F-OBJ3): `f`, called
+    /// The function `Fts5ExtensionApi.xTokenize` is given as its parameter 4: `f`, called
     /// as C calls a function pointer (its parameters positional).
     ///
     /// In Rust:
@@ -24595,7 +24595,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseCount` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseCount`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseCount(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xPhraseCount(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>) -> i32 {
         let (mem, m) = self.parts();
@@ -24605,7 +24605,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseSize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseSize`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseSize(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xPhraseSize(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -24615,7 +24615,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xInstCount` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xInstCount`: the function the table `tbl` holds, called as
     /// C's `tbl->xInstCount(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24633,7 +24633,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xInst` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xInst`: the function the table `tbl` holds, called as
     /// C's `tbl->xInst(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24663,7 +24663,7 @@ mod capi {
         (r, p2_v, p3_v, p4_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xRowid` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xRowid`: the function the table `tbl` holds, called as
     /// C's `tbl->xRowid(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xRowid(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>) -> i64 {
         let (mem, m) = self.parts();
@@ -24673,7 +24673,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xColumnText` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xColumnText`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumnText(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24691,7 +24691,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xColumnSize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xColumnSize`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumnSize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24709,7 +24709,7 @@ mod capi {
         (r, p2_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xQueryPhrase` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xQueryPhrase`: the function the table `tbl` holds, called as
     /// C's `tbl->xQueryPhrase(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24725,7 +24725,7 @@ mod capi {
         r
     }
 
-    /// The function `Fts5ExtensionApi.xQueryPhrase` is given as its parameter 3 (F-OBJ3): `f`, called
+    /// The function `Fts5ExtensionApi.xQueryPhrase` is given as its parameter 3: `f`, called
     /// as C calls a function pointer (its parameters positional).
     ///
     /// In Rust:
@@ -24738,7 +24738,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xSetAuxdata` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xSetAuxdata`: the function the table `tbl` holds, called as
     /// C's `tbl->xSetAuxdata(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24754,7 +24754,7 @@ mod capi {
         r
     }
 
-    /// `Fts5ExtensionApi`'s `xGetAuxdata` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xGetAuxdata`: the function the table `tbl` holds, called as
     /// C's `tbl->xGetAuxdata(...)` (its parameters positional: a C function type has no names).
     pub fn Fts5ExtensionApi_xGetAuxdata(&mut self, tbl: Handle<Fts5ExtensionApi>, p0: Handle<Fts5Context>, p1: i32) -> Option<Handle<Void>> {
         let (mem, m) = self.parts();
@@ -24764,7 +24764,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseFirst` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseFirst`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseFirst(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24788,7 +24788,7 @@ mod capi {
         (r, p3_v, p4_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseNext` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseNext`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseNext(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24812,7 +24812,7 @@ mod capi {
         (p2_v, p3_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseFirstColumn` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseFirstColumn`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseFirstColumn(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24830,7 +24830,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xPhraseNextColumn` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xPhraseNextColumn`: the function the table `tbl` holds, called as
     /// C's `tbl->xPhraseNextColumn(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24848,7 +24848,7 @@ mod capi {
         p2_v
     }
 
-    /// `Fts5ExtensionApi`'s `xQueryToken` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xQueryToken`: the function the table `tbl` holds, called as
     /// C's `tbl->xQueryToken(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24866,7 +24866,7 @@ mod capi {
         (r, p4_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xInstToken` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xInstToken`: the function the table `tbl` holds, called as
     /// C's `tbl->xInstToken(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24884,7 +24884,7 @@ mod capi {
         (r, p4_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xColumnLocale` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xColumnLocale`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumnLocale(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24902,7 +24902,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `Fts5ExtensionApi`'s `xTokenize_v2` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `Fts5ExtensionApi`'s `xTokenize_v2`: the function the table `tbl` holds, called as
     /// C's `tbl->xTokenize_v2(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24928,7 +24928,7 @@ mod capi {
         r
     }
 
-    /// The function `Fts5ExtensionApi.xTokenize_v2` is given as its parameter 6 (F-OBJ3): `f`, called
+    /// The function `Fts5ExtensionApi.xTokenize_v2` is given as its parameter 6: `f`, called
     /// as C calls a function pointer (its parameters positional).
     ///
     /// In Rust:
@@ -24945,7 +24945,7 @@ mod capi {
         r
     }
 
-    /// `fts5_api`'s `xCreateTokenizer` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_api`'s `xCreateTokenizer`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreateTokenizer(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24964,7 +24964,7 @@ mod capi {
         r
     }
 
-    /// `fts5_api`'s `xFindTokenizer` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_api`'s `xFindTokenizer`: the function the table `tbl` holds, called as
     /// C's `tbl->xFindTokenizer(...)` (its parameters positional: a C function type has no names).
     pub fn fts5_api_xFindTokenizer(&mut self, tbl: Handle<fts5_api>, p0: Handle<fts5_api>, p1: impl AsText, p2: Option<Handle<Handle<Void>>>, p3: Handle<fts5_tokenizer>) -> i32 {
         let (mem, m) = self.parts();
@@ -24976,7 +24976,7 @@ mod capi {
         r
     }
 
-    /// `fts5_api`'s `xCreateFunction` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_api`'s `xCreateFunction`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreateFunction(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -24995,7 +24995,7 @@ mod capi {
         r
     }
 
-    /// The function `fts5_api.xCreateFunction` is given as its parameter 3 (F-OBJ3): `f`, called
+    /// The function `fts5_api.xCreateFunction` is given as its parameter 3: `f`, called
     /// as C calls a function pointer (its parameters positional).
     pub fn fts5_api_xCreateFunction_3(&mut self, f: Handle<Func>, p0: Handle<Fts5ExtensionApi>, p1: Handle<Fts5Context>, p2: Handle<sqlite3_context>, p3: i32, p4: Option<Handle<Handle<sqlite3_value>>>) {
         let (mem, m) = self.parts();
@@ -25005,7 +25005,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `fts5_api`'s `xCreateTokenizer_v2` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_api`'s `xCreateTokenizer_v2`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreateTokenizer_v2(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25024,7 +25024,7 @@ mod capi {
         r
     }
 
-    /// `fts5_api`'s `xFindTokenizer_v2` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_api`'s `xFindTokenizer_v2`: the function the table `tbl` holds, called as
     /// C's `tbl->xFindTokenizer_v2(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25045,7 +25045,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `fts5_tokenizer`'s `xCreate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer`'s `xCreate`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreate(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25067,7 +25067,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `fts5_tokenizer`'s `xDelete` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer`'s `xDelete`: the function the table `tbl` holds, called as
     /// C's `tbl->xDelete(...)` (its parameters positional: a C function type has no names).
     pub fn fts5_tokenizer_xDelete(&mut self, tbl: Handle<fts5_tokenizer>, p0: Handle<Fts5Tokenizer>) {
         let (mem, m) = self.parts();
@@ -25077,7 +25077,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `fts5_tokenizer`'s `xTokenize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer`'s `xTokenize`: the function the table `tbl` holds, called as
     /// C's `tbl->xTokenize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25097,7 +25097,7 @@ mod capi {
         r
     }
 
-    /// The function `fts5_tokenizer.xTokenize` is given as its parameter 5 (F-OBJ3): `f`, called
+    /// The function `fts5_tokenizer.xTokenize` is given as its parameter 5: `f`, called
     /// as C calls a function pointer (its parameters positional).
     ///
     /// In Rust:
@@ -25114,7 +25114,7 @@ mod capi {
         r
     }
 
-    /// `fts5_tokenizer_v2`'s `xCreate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer_v2`'s `xCreate`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreate(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25136,7 +25136,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `fts5_tokenizer_v2`'s `xDelete` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer_v2`'s `xDelete`: the function the table `tbl` holds, called as
     /// C's `tbl->xDelete(...)` (its parameters positional: a C function type has no names).
     pub fn fts5_tokenizer_v2_xDelete(&mut self, tbl: Handle<fts5_tokenizer_v2>, p0: Handle<Fts5Tokenizer>) {
         let (mem, m) = self.parts();
@@ -25146,7 +25146,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `fts5_tokenizer_v2`'s `xTokenize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `fts5_tokenizer_v2`'s `xTokenize`: the function the table `tbl` holds, called as
     /// C's `tbl->xTokenize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25171,7 +25171,7 @@ mod capi {
         r
     }
 
-    /// The function `fts5_tokenizer_v2.xTokenize` is given as its parameter 7 (F-OBJ3): `f`, called
+    /// The function `fts5_tokenizer_v2.xTokenize` is given as its parameter 7: `f`, called
     /// as C calls a function pointer (its parameters positional).
     ///
     /// In Rust:
@@ -25188,7 +25188,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xClose` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xClose`: the function the table `tbl` holds, called as
     /// C's `tbl->xClose(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xClose(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>) -> i32 {
         let (mem, m) = self.parts();
@@ -25198,7 +25198,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xRead` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xRead`: the function the table `tbl` holds, called as
     /// C's `tbl->xRead(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25216,7 +25216,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xWrite` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xWrite`: the function the table `tbl` holds, called as
     /// C's `tbl->xWrite(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25233,7 +25233,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xTruncate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xTruncate`: the function the table `tbl` holds, called as
     /// C's `tbl->xTruncate(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xTruncate(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i64) -> i32 {
         let (mem, m) = self.parts();
@@ -25243,7 +25243,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xSync` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xSync`: the function the table `tbl` holds, called as
     /// C's `tbl->xSync(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xSync(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25253,7 +25253,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xFileSize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xFileSize`: the function the table `tbl` holds, called as
     /// C's `tbl->xFileSize(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25271,7 +25271,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_io_methods`'s `xLock` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xLock`: the function the table `tbl` holds, called as
     /// C's `tbl->xLock(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xLock(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25281,7 +25281,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xUnlock` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xUnlock`: the function the table `tbl` holds, called as
     /// C's `tbl->xUnlock(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xUnlock(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25291,7 +25291,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xCheckReservedLock` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xCheckReservedLock`: the function the table `tbl` holds, called as
     /// C's `tbl->xCheckReservedLock(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25309,7 +25309,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_io_methods`'s `xFileControl` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xFileControl`: the function the table `tbl` holds, called as
     /// C's `tbl->xFileControl(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xFileControl(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32, p2: Option<Handle<Void>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25319,7 +25319,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xSectorSize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xSectorSize`: the function the table `tbl` holds, called as
     /// C's `tbl->xSectorSize(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xSectorSize(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>) -> i32 {
         let (mem, m) = self.parts();
@@ -25329,7 +25329,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xDeviceCharacteristics` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xDeviceCharacteristics`: the function the table `tbl` holds, called as
     /// C's `tbl->xDeviceCharacteristics(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xDeviceCharacteristics(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>) -> i32 {
         let (mem, m) = self.parts();
@@ -25339,7 +25339,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xShmMap` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xShmMap`: the function the table `tbl` holds, called as
     /// C's `tbl->xShmMap(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xShmMap(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32, p2: i32, p3: i32, p4: Option<Handle<Handle<Void>>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25349,7 +25349,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xShmLock` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xShmLock`: the function the table `tbl` holds, called as
     /// C's `tbl->xShmLock(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xShmLock(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32, p2: i32, p3: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25359,7 +25359,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xShmBarrier` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xShmBarrier`: the function the table `tbl` holds, called as
     /// C's `tbl->xShmBarrier(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xShmBarrier(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>) {
         let (mem, m) = self.parts();
@@ -25369,7 +25369,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_io_methods`'s `xShmUnmap` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xShmUnmap`: the function the table `tbl` holds, called as
     /// C's `tbl->xShmUnmap(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xShmUnmap(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25379,7 +25379,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xFetch` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xFetch`: the function the table `tbl` holds, called as
     /// C's `tbl->xFetch(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xFetch(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i64, p2: i32, p3: Option<Handle<Handle<Void>>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25389,7 +25389,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_io_methods`'s `xUnfetch` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_io_methods`'s `xUnfetch`: the function the table `tbl` holds, called as
     /// C's `tbl->xUnfetch(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_io_methods_xUnfetch(&mut self, tbl: Handle<sqlite3_io_methods>, p0: Handle<sqlite3_file>, p1: i64, p2: Option<Handle<Void>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25399,7 +25399,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xCreate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xCreate`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreate(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25421,7 +25421,7 @@ mod capi {
         (r, p4_v)
     }
 
-    /// `sqlite3_module`'s `xConnect` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xConnect`: the function the table `tbl` holds, called as
     /// C's `tbl->xConnect(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25443,7 +25443,7 @@ mod capi {
         (r, p4_v)
     }
 
-    /// `sqlite3_module`'s `xBestIndex` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xBestIndex`: the function the table `tbl` holds, called as
     /// C's `tbl->xBestIndex(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xBestIndex(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: Handle<sqlite3_index_info>) -> i32 {
         let (mem, m) = self.parts();
@@ -25453,7 +25453,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xDisconnect` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xDisconnect`: the function the table `tbl` holds, called as
     /// C's `tbl->xDisconnect(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xDisconnect(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25463,7 +25463,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xDestroy` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xDestroy`: the function the table `tbl` holds, called as
     /// C's `tbl->xDestroy(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xDestroy(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25473,7 +25473,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xOpen` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xOpen`: the function the table `tbl` holds, called as
     /// C's `tbl->xOpen(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25492,7 +25492,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_module`'s `xClose` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xClose`: the function the table `tbl` holds, called as
     /// C's `tbl->xClose(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xClose(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab_cursor>) -> i32 {
         let (mem, m) = self.parts();
@@ -25502,7 +25502,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xFilter` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xFilter`: the function the table `tbl` holds, called as
     /// C's `tbl->xFilter(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xFilter(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab_cursor>, p1: i32, p2: impl AsText, p3: i32, p4: Option<Handle<Handle<sqlite3_value>>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25514,7 +25514,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xNext` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xNext`: the function the table `tbl` holds, called as
     /// C's `tbl->xNext(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xNext(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab_cursor>) -> i32 {
         let (mem, m) = self.parts();
@@ -25524,7 +25524,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xEof` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xEof`: the function the table `tbl` holds, called as
     /// C's `tbl->xEof(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xEof(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab_cursor>) -> i32 {
         let (mem, m) = self.parts();
@@ -25534,7 +25534,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xColumn` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xColumn`: the function the table `tbl` holds, called as
     /// C's `tbl->xColumn(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xColumn(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab_cursor>, p1: Handle<sqlite3_context>, p2: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25544,7 +25544,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xRowid` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xRowid`: the function the table `tbl` holds, called as
     /// C's `tbl->xRowid(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25562,7 +25562,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_module`'s `xUpdate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xUpdate`: the function the table `tbl` holds, called as
     /// C's `tbl->xUpdate(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25580,7 +25580,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `sqlite3_module`'s `xBegin` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xBegin`: the function the table `tbl` holds, called as
     /// C's `tbl->xBegin(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xBegin(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25590,7 +25590,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xSync` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xSync`: the function the table `tbl` holds, called as
     /// C's `tbl->xSync(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xSync(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25600,7 +25600,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xCommit` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xCommit`: the function the table `tbl` holds, called as
     /// C's `tbl->xCommit(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xCommit(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25610,7 +25610,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xRollback` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xRollback`: the function the table `tbl` holds, called as
     /// C's `tbl->xRollback(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xRollback(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>) -> i32 {
         let (mem, m) = self.parts();
@@ -25620,7 +25620,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xFindFunction` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xFindFunction`: the function the table `tbl` holds, called as
     /// C's `tbl->xFindFunction(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xFindFunction(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: i32, p2: impl AsText, p3: Option<Handle<Handle<Func>>>, p4: Option<Handle<Handle<Void>>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25632,7 +25632,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xRename` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xRename`: the function the table `tbl` holds, called as
     /// C's `tbl->xRename(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xRename(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: impl AsText) -> i32 {
         let (mem, m) = self.parts();
@@ -25644,7 +25644,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xSavepoint` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xSavepoint`: the function the table `tbl` holds, called as
     /// C's `tbl->xSavepoint(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xSavepoint(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25654,7 +25654,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xRelease` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xRelease`: the function the table `tbl` holds, called as
     /// C's `tbl->xRelease(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xRelease(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25664,7 +25664,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xRollbackTo` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xRollbackTo`: the function the table `tbl` holds, called as
     /// C's `tbl->xRollbackTo(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xRollbackTo(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25674,7 +25674,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xShadowName` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xShadowName`: the function the table `tbl` holds, called as
     /// C's `tbl->xShadowName(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xShadowName(&mut self, tbl: Handle<sqlite3_module>, p0: impl AsText) -> i32 {
         let (mem, m) = self.parts();
@@ -25686,7 +25686,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_module`'s `xIntegrity` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_module`'s `xIntegrity`: the function the table `tbl` holds, called as
     /// C's `tbl->xIntegrity(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_module_xIntegrity(&mut self, tbl: Handle<sqlite3_module>, p0: Handle<sqlite3_vtab>, p1: impl AsText, p2: impl AsText, p3: i32, p4: Option<Handle<Handle<Text>>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25700,7 +25700,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_pcache_methods2`'s `xInit` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xInit`: the function the table `tbl` holds, called as
     /// C's `tbl->xInit(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xInit(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Option<Handle<Void>>) -> i32 {
         let (mem, m) = self.parts();
@@ -25710,7 +25710,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_pcache_methods2`'s `xShutdown` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xShutdown`: the function the table `tbl` holds, called as
     /// C's `tbl->xShutdown(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xShutdown(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Option<Handle<Void>>) {
         let (mem, m) = self.parts();
@@ -25720,7 +25720,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xCreate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xCreate`: the function the table `tbl` holds, called as
     /// C's `tbl->xCreate(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xCreate(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: i32, p1: i32, p2: i32) -> Option<Handle<sqlite3_pcache>> {
         let (mem, m) = self.parts();
@@ -25730,7 +25730,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `sqlite3_pcache_methods2`'s `xCachesize` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xCachesize`: the function the table `tbl` holds, called as
     /// C's `tbl->xCachesize(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xCachesize(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>, p1: i32) {
         let (mem, m) = self.parts();
@@ -25740,7 +25740,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xPagecount` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xPagecount`: the function the table `tbl` holds, called as
     /// C's `tbl->xPagecount(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xPagecount(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>) -> i32 {
         let (mem, m) = self.parts();
@@ -25750,7 +25750,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_pcache_methods2`'s `xFetch` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xFetch`: the function the table `tbl` holds, called as
     /// C's `tbl->xFetch(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xFetch(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>, p1: u32, p2: i32) -> Option<Handle<sqlite3_pcache_page>> {
         let (mem, m) = self.parts();
@@ -25760,7 +25760,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `sqlite3_pcache_methods2`'s `xUnpin` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xUnpin`: the function the table `tbl` holds, called as
     /// C's `tbl->xUnpin(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xUnpin(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>, p1: Handle<sqlite3_pcache_page>, p2: i32) {
         let (mem, m) = self.parts();
@@ -25770,7 +25770,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xRekey` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xRekey`: the function the table `tbl` holds, called as
     /// C's `tbl->xRekey(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xRekey(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>, p1: Handle<sqlite3_pcache_page>, p2: u32, p3: u32) {
         let (mem, m) = self.parts();
@@ -25780,7 +25780,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xTruncate` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xTruncate`: the function the table `tbl` holds, called as
     /// C's `tbl->xTruncate(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xTruncate(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>, p1: u32) {
         let (mem, m) = self.parts();
@@ -25790,7 +25790,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xDestroy` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xDestroy`: the function the table `tbl` holds, called as
     /// C's `tbl->xDestroy(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xDestroy(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>) {
         let (mem, m) = self.parts();
@@ -25800,7 +25800,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_pcache_methods2`'s `xShrink` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_pcache_methods2`'s `xShrink`: the function the table `tbl` holds, called as
     /// C's `tbl->xShrink(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_pcache_methods2_xShrink(&mut self, tbl: Handle<sqlite3_pcache_methods2>, p0: Handle<sqlite3_pcache>) {
         let (mem, m) = self.parts();
@@ -25810,7 +25810,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_vfs`'s `xOpen` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xOpen`: the function the table `tbl` holds, called as
     /// C's `tbl->xOpen(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25828,7 +25828,7 @@ mod capi {
         (r, p4_v)
     }
 
-    /// `sqlite3_vfs`'s `xDelete` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xDelete`: the function the table `tbl` holds, called as
     /// C's `tbl->xDelete(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xDelete(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: impl AsText, p2: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25840,7 +25840,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xAccess` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xAccess`: the function the table `tbl` holds, called as
     /// C's `tbl->xAccess(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25860,7 +25860,7 @@ mod capi {
         (r, p3_v)
     }
 
-    /// `sqlite3_vfs`'s `xFullPathname` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xFullPathname`: the function the table `tbl` holds, called as
     /// C's `tbl->xFullPathname(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25880,7 +25880,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xDlOpen` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xDlOpen`: the function the table `tbl` holds, called as
     /// C's `tbl->xDlOpen(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xDlOpen(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: impl AsText) -> Option<Handle<Void>> {
         let (mem, m) = self.parts();
@@ -25892,7 +25892,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `sqlite3_vfs`'s `xDlError` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xDlError`: the function the table `tbl` holds, called as
     /// C's `tbl->xDlError(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25910,7 +25910,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_vfs`'s `xDlSym` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xDlSym`: the function the table `tbl` holds, called as
     /// C's `tbl->xDlSym(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xDlSym(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: Option<Handle<Void>>, p2: impl AsText) -> Option<Handle<Func>> {
         let (mem, m) = self.parts();
@@ -25922,7 +25922,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `sqlite3_vfs`'s `xDlClose` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xDlClose`: the function the table `tbl` holds, called as
     /// C's `tbl->xDlClose(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xDlClose(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: Option<Handle<Void>>) {
         let (mem, m) = self.parts();
@@ -25932,7 +25932,7 @@ mod capi {
         let _ = r;
     }
 
-    /// `sqlite3_vfs`'s `xRandomness` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xRandomness`: the function the table `tbl` holds, called as
     /// C's `tbl->xRandomness(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25950,7 +25950,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xSleep` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xSleep`: the function the table `tbl` holds, called as
     /// C's `tbl->xSleep(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xSleep(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: i32) -> i32 {
         let (mem, m) = self.parts();
@@ -25960,7 +25960,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xCurrentTime` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xCurrentTime`: the function the table `tbl` holds, called as
     /// C's `tbl->xCurrentTime(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25978,7 +25978,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_vfs`'s `xGetLastError` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xGetLastError`: the function the table `tbl` holds, called as
     /// C's `tbl->xGetLastError(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -25996,7 +25996,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xCurrentTimeInt64` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xCurrentTimeInt64`: the function the table `tbl` holds, called as
     /// C's `tbl->xCurrentTimeInt64(...)` (its parameters positional: a C function type has no names).
     ///
     /// In Rust:
@@ -26014,7 +26014,7 @@ mod capi {
         (r, p1_v)
     }
 
-    /// `sqlite3_vfs`'s `xSetSystemCall` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xSetSystemCall`: the function the table `tbl` holds, called as
     /// C's `tbl->xSetSystemCall(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xSetSystemCall(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: impl AsText, p2: Option<Handle<Func>>) -> i32 {
         let (mem, m) = self.parts();
@@ -26026,7 +26026,7 @@ mod capi {
         r
     }
 
-    /// `sqlite3_vfs`'s `xGetSystemCall` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xGetSystemCall`: the function the table `tbl` holds, called as
     /// C's `tbl->xGetSystemCall(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xGetSystemCall(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: impl AsText) -> Option<Handle<Func>> {
         let (mem, m) = self.parts();
@@ -26038,7 +26038,7 @@ mod capi {
         Handle::of(r)
     }
 
-    /// `sqlite3_vfs`'s `xNextSystemCall` (F-OBJ3): the function the table `tbl` holds, called as
+    /// `sqlite3_vfs`'s `xNextSystemCall`: the function the table `tbl` holds, called as
     /// C's `tbl->xNextSystemCall(...)` (its parameters positional: a C function type has no names).
     pub fn sqlite3_vfs_xNextSystemCall(&mut self, tbl: Handle<sqlite3_vfs>, p0: Handle<sqlite3_vfs>, p1: impl AsText) -> Option<Handle<Text>> {
         let (mem, m) = self.parts();
@@ -26073,5 +26073,5 @@ mod capi {
 
     }
 }
-// (U-HIDE) Level 1 is the crate's root
+// Level 1 is the crate's root
 pub use capi::*;

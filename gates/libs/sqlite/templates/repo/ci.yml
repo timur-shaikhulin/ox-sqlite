@@ -1,4 +1,4 @@
-<!-- The ox-sqlite repository's CI (S-CRATECI, D43), generated into its
+<!-- The ox-sqlite repository's CI (D43), generated into its
 .github/workflows/ci.yml by core/repo.py assemble, which fills the
 @NAME@ fields: full Linux x86-64 replay gates (gates/run, one group a
 runner) plus cross-platform shipped-crate gates (gates/core/platform_gates.py)

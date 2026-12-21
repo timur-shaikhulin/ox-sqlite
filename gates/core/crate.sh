@@ -5,12 +5,12 @@
 #   LIB_CRATE    the library in safe Rust, its API from LIB_HEADER as
 #                methods of Library (Level 1; it owns the library's memory)
 #   LIB_CRATE2   (if the library has one) Level 2 over LIB_CRATE, a crate of
-#                its own (L2-SPLIT), depending on LIB_CRATE by path and
+#                its own, depending on LIB_CRATE by path and
 #                exact version
 # Each package checked, sequentially:
 # 1. no C sources, no cc build-dep, no path dependencies but LIB_CRATE2's
 #    on LIB_CRATE (CC=/bin/false)
-# 2. no unsafe (F-NOUNSAFE): the root forbids unsafe_code, no Rust file of
+# 2. no unsafe: the root forbids unsafe_code, no Rust file of
 #    the package (src, tests) has the keyword, the dependencies are its
 #    allowed list (libs/LIB/lib.py SAFE_DEPS; none listed: the runtime's own)
 # 3. cargo test --release (LIB_CRATE: the runtime's + LIB_TESTS; LIB_CRATE2:
@@ -146,7 +146,7 @@ def strip_comments_and_strings(s):
             i += 1
     return "".join(res)
 
-# no unsafe anywhere (F-NOUNSAFE, D39): the root forbids it, so nothing in
+# no unsafe anywhere (D39): the root forbids it, so nothing in
 # the crate can allow it again; no Rust file of the package has the keyword
 lib = open(os.path.join(src, "lib.rs")).read()
 if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.M):
@@ -176,14 +176,14 @@ for rel in files:
 print(f"{len(files)} Rust files without unsafe")
 
 # the dependencies: the package's allowed list only (libs/LIB/lib.py,
-# SAFE_DEPS; the first crate: the operating system, F-OS)
+# SAFE_DEPS; the first crate: the operating system)
 sys.path.insert(0, "core")
 from repo import check_deps
 err = check_deps(pkg, open(os.path.join(out, "Cargo.toml")).read())
 if err:
     sys.exit(f"Cargo.toml: {err}")
 
-# the runtime's OS layer is posix.rs over std, nix and jiff (F-OS): no
+# the runtime's OS layer is posix.rs over std, nix and jiff: no
 # module of the programs' (host.rs) or of the old OS calls (sys.rs)
 if crt_files:
     extra = sorted(set(os.listdir(os.path.join(src, rt))) - {f[len(rt) + 1:] for f in crt_files})
@@ -219,7 +219,7 @@ for p in "${pkgs[@]}"; do
   rm -f "$out/$p/Cargo.lock"
 done
 
-# 3b. the cookbook (U-COOK): every example runs
+# 3b. the cookbook: every example runs
 for p in "${pkgs[@]}"; do
   ok=0 bad=""
   compgen -G "$out/$p/examples/*.rs" > /dev/null || continue     # (a crate without examples)

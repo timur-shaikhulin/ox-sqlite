@@ -1,6 +1,6 @@
 #!/bin/bash
-# rusqlite's own tests against Level 2 of the safe crate (backlog L2-TESTS,
-# D30): its unit, integration and doc tests, extracted and built against
+# rusqlite's own tests against Level 2 of the safe crate
+# (D30): its unit, integration and doc tests, extracted and built against
 # rusqlite itself (bundled) and against the safe crate renamed `rusqlite`;
 # each test pass, fail or n/a with the reason (libs/sqlite/suites/rusqlite_api.py).
 #   libs/sqlite/suites/rusqlite_api.sh           the report: RAPI_OUT/report.md, lock.txt

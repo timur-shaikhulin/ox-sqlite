@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pure-API SQLite TCL evaluation harness (S-TCL-S, SAFE-2E):
+# Pure-API SQLite TCL evaluation harness:
 # Builds libox_sqlite_tcl.so against ox-sqlite's public API (keeping ox-sqlite
 # 100% #![forbid(unsafe_code)]), then drives SQLite's official test/*.test
 # suite via /usr/bin/tclsh8.6 + ox_tester_shim.tcl to collect factual
@@ -113,7 +113,7 @@ for f in files:
         failed_other.append((f, rc, n_err, n_tests, " | ".join(tail)))
 
 lines = [
-    f"S-TCL-S evaluation summary ({total_scripts} official .test files):",
+    f"TCL evaluation summary ({total_scripts} official .test files):",
     f"  Passed (0 errors): {len(passed_scripts)} scripts ({total_assertions_passed} total assertions passed)",
     f"  Blocked by missing testfixture-private Tcl commands: {len(failed_missing_scripts)} scripts",
     f"  Other/partial failures: {len(failed_other)} scripts",

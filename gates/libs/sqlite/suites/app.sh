@@ -1,7 +1,7 @@
 #!/bin/bash
 # A Rust application's SQLite work (tests/bench/rusqlite: insert, index,
 # lookup, aggregate, json, update, fts, integrity, on a file in WAL mode),
-# timed on ox-rusqlite and on rusqlite over SQLite's C (backlog P-APP).
+# timed on ox-rusqlite and on rusqlite over SQLite's C.
 # The C is this SQLite release built by the pinned clang at -O2 with the
 # crates' options (options), linked statically under rusqlite
 # RUSQLITE_VERSION; both programs are the same source. Each phase prints a

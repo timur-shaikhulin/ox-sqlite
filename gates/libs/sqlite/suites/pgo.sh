@@ -1,5 +1,5 @@
 #!/bin/bash
-# speedtest1 with profile-guided optimization (backlog P-PGO), on both
+# speedtest1 with profile-guided optimization, on both
 # sides, beside the plain builds: the translation (the programs the gates
 # built, PGO_PROGS: their src/ and manifest, built again by cargo with
 # rustc's -Cprofile-generate, trained, then -Cprofile-use) and C (SQLite and

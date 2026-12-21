@@ -8,7 +8,7 @@
 #   2. Speed: speedtest1's default test sets (mix1), translation against C
 #      at -O2, the best of SPEED_RUNS runs each, taken in turns (so a load
 #      on the machine slows both alike). Written to OUT/speed.txt,
-#      reported, not judged (the targets are the backlog's, phase 4).
+#      reported, not judged (no bar is set: docs/bench.md).
 # Needs core/fetch.sh to have fetched the sources.
 # SPEED_OUT: another output folder (default build/speed).
 # SPEED_SIZE (default 10): speedtest1's --size. SPEED_REUSE=1: run the

@@ -1,4 +1,4 @@
-//! One process per database file (backlog D40, D50) and one instance per
+//! One process per database file (D40, D50) and one instance per
 //! file in a process (D46): another process is refused while a file is
 //! open here; the connections of one file share its instance and take
 //! turns; a memory database has an instance of its own; a read-only
@@ -265,7 +265,7 @@ fn a_waiting_connection_lets_the_holder_go_on() -> Result<()> {
     // One connection holds a write transaction across calls on one thread;
     // another of the same file writes on another thread with a busy
     // timeout: it waits with the instance free, so the first commits and
-    // the second finishes then, not at its timeout (D46, F-BUSY).
+    // the second finishes then, not at its timeout (D46).
     let d = dir("busy");
     let path = d.join("busy.db");
     let a = Connection::open(&path)?;

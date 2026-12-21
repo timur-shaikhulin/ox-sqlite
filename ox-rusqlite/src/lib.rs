@@ -22,7 +22,7 @@ use ox_sqlite as capi;
 // how its rows are iterated), read by the crate's maker:
 // oxlift:dependency fallible-iterator = "0.3"
 // oxlift:dependency fallible-streaming-iterator = "0.1"
-// (its flag sets, L2-FLAGS)
+// (its flag sets)
 // oxlift:dependency bitflags = "2.6"
 //
 // rusqlite feature aliases, of what the engine always has:
@@ -47,10 +47,10 @@ use ox_sqlite as capi;
 // oxlift:feature vtab = []
 // oxlift:feature wal = []
 // oxlift:feature window = ["functions"]
-// (L2-FULL) rusqlite's `array` table and its unlock-notify wait
+// rusqlite's `array` table and its unlock-notify wait
 // oxlift:feature array = ["vtab"]
 // oxlift:feature series = ["vtab"]
-// (L2-REST) accepted: u64, usize and their NonZero convert always (fallibly)
+// accepted: u64, usize and their NonZero convert always (fallibly)
 // oxlift:feature fallible_uint = []
 // oxlift:feature unlock_notify = []
 pub use fallible_iterator;
@@ -2384,7 +2384,7 @@ pub mod types {
         /// The argument of this index of the SQL function giving the result
         /// (`functions::SqlFnArg`).
         Arg(usize),
-        /// (L2-FULL) An `array::Array` parameter: the statement binds a copy
+        /// An `array::Array` parameter: the statement binds a copy
         /// of its values (rusqlite passes a pointer to its `Rc`).
         #[cfg(feature = "array")]
         #[doc(hidden)]
@@ -2456,7 +2456,7 @@ pub mod types {
         }
     }
 
-    // ---- more of rusqlite's conversions (L2-TYPES): std's NonZero; i128
+    // ---- more of rusqlite's conversions: std's NonZero; i128
     // and uuid as 16-byte blobs; other crates' types behind rusqlite's
     // feature names (D34: the crate's optional dependencies)
 
@@ -2484,7 +2484,7 @@ pub mod types {
         std::num::NonZeroI32, i32; std::num::NonZeroI64, i64; std::num::NonZeroU8, u8; std::num::NonZeroU16, u16;
         std::num::NonZeroU32, u32);
 
-    // (L2-REST) rusqlite's `fallible_uint`: in, as u64 or usize; out,
+    // rusqlite's `fallible_uint`: in, as u64 or usize; out,
     // an error past i64
     macro_rules! non_zero_fallible {
         ($($nz:ty, $z:ty);*) => {$(
@@ -2935,7 +2935,7 @@ pub mod types {
         }
     }
 
-    /// (L2-VTAB) The lent library, shared by the call's arguments; a trait
+    /// The lent library, shared by the call's arguments; a trait
     /// object, so a value borrowed for less than the call can name it
     /// (`vtab::Filters::in_values`).
     pub(crate) type LentLib<'a> = Rc<dyn Lend<'a> + 'a>;
@@ -3142,7 +3142,7 @@ pub const TEMP_DB: &CStr = l1::TEMP_DB;
 pub const DEFAULT_NAME: Option<&'static str> = None;
 
 macro_rules! flag_set {
-    // (L2-FLAGS) rusqlite's flag sets are the `bitflags` crate's: the same
+    // rusqlite's flag sets are the `bitflags` crate's: the same
     // crate, so the same API (`iter`, `from_name`, the formatting traits)
     // (attributes passed on as tokens: bitflags! takes no `meta` fragment)
     ($(#[$($m:tt)*])* $name:ident: $t:ty { $($(#[$($fm:tt)*])* const $f:ident = $v:expr;)* }) => {
@@ -3378,7 +3378,7 @@ pub struct Connection {
     /// most recently used last
     cache: RefCell<std::collections::VecDeque<(String, l1::Stmt)>>,
     cache_capacity: Cell<usize>,
-    /// the interrupt handles' flag, once one is taken (L2-CTL)
+    /// the interrupt handles' flag, once one is taken
     interrupt: RefCell<Option<Arc<std::sync::atomic::AtomicBool>>>,
     /// the caller's progress handler, preserved across interrupt-handle calls
     progress: RefCell<Option<(c_int, Arc<std::sync::Mutex<Box<dyn FnMut() -> bool + Send>>>)>>,
@@ -3679,7 +3679,7 @@ impl Connection {
                 let mut l = self.lib.borrow_mut();
                 call(&mut l)
             };
-            // (L2-FULL) a shared cache's table another connection holds:
+            // a shared cache's table another connection holds:
             // waited for as rusqlite's `unlock_notify` waits, the instance
             // released; a statement halted by it starts again on the retry
             #[cfg(feature = "unlock_notify")]
@@ -3983,7 +3983,7 @@ impl Connection {
         l1::is_interrupted(&mut l, self.db) != 0
     }
 
-    /// A handle that interrupts this connection from any thread (L2-CTL):
+    /// A handle that interrupts this connection from any thread:
     /// it raises a flag the connection's progress handler sees within a few
     /// of the library's steps, and the handler interrupts as
     /// `sqlite3_interrupt` does (the library is the connection's alone: no
@@ -4411,7 +4411,7 @@ pub struct Statement<'conn> {
     finalized: bool,
     /// its SQL, when it came from the statement cache (and goes back)
     cache_key: Option<String>,
-    /// (L2-FULL) the `array::Array` parameters bound, by index: held while
+    /// the `array::Array` parameters bound, by index: held while
     /// they are bound, as rusqlite's pointer holds them
     #[cfg(feature = "array")]
     arrays: RefCell<Vec<(i32, Rc<Vec<Value>>)>>,
@@ -5270,9 +5270,9 @@ tuple_try_from_row!(A, B, C, D, E, F, G, H, I, J, K, L, M, N);
 tuple_try_from_row!(A, B, C, D, E, F, G, H, I, J, K, L, M, N, O);
 tuple_try_from_row!(A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P);
 
-// ---- callbacks (L2-CB): functions, collations, hooks, trace, busy
+// ---- callbacks: functions, collations, hooks, trace, busy
 //
-// Each is a Level 1 closure (F-CB): the library calls it with the
+// Each is a Level 1 closure: the library calls it with the
 // `Library` lent for the call (the connection that made the call has it
 // borrowed). What the library gives is copied out first; a panic is caught
 // where rusqlite catches it.
@@ -5385,7 +5385,7 @@ pub mod functions {
         values: types::Values<'a>,
     }
 
-    /// (L2-FULL) A call's arguments, as rusqlite's `Context` gives them.
+    /// A call's arguments, as rusqlite's `Context` gives them.
     impl<'a> std::ops::Deref for Context<'a> {
         type Target = types::Values<'a>;
 
@@ -6473,7 +6473,7 @@ pub mod hooks {
         where
             F: FnMut() -> bool + Send + 'static,
         {
-            // (with an interrupt handle's flag: checked too, L2-CTL)
+            // (with an interrupt handle's flag: checked too)
             *self.progress.borrow_mut() = handler
                 .filter(|_| num_ops > 0)
                 .map(|f| (num_ops, Arc::new(std::sync::Mutex::new(Box::new(f) as Box<dyn FnMut() -> bool + Send>))));
@@ -7309,7 +7309,7 @@ impl Connection {
     }
 }
 
-// ---- objects (L2-OBJ): blobs, serialized databases, backups, sessions
+// ---- objects: blobs, serialized databases, backups, sessions
 
 /// Incremental I/O on a blob (rusqlite's `blob`).
 pub mod blob {
@@ -7436,7 +7436,7 @@ pub mod blob {
         }
 
         /// Reads from `read_start` into `buf`, which need not be initialized;
-        /// the part read, initialized (L2-FULL: `write_copy_of_slice`, safe).
+        /// the part read, initialized (`write_copy_of_slice`, safe).
         pub fn raw_read_at<'a>(&self, buf: &'a mut [std::mem::MaybeUninit<u8>], read_start: usize) -> Result<&'a mut [u8]> {
             let mut v = vec![0u8; buf.len()];
             let n = self.read_at(&mut v, read_start)?;
@@ -8362,7 +8362,7 @@ pub mod session {
 /// Extensions every new connection runs (rusqlite's `auto_extension`):
 /// Rust functions, in one list for the process (its connections' library
 /// instances, D46, share it). rusqlite's registration takes a C function
-/// and is `unsafe`; this one takes the `AutoExtension` itself (L2-REST).
+/// and is `unsafe`; this one takes the `AutoExtension` itself.
 pub mod auto_extension {
     use super::*;
     use std::sync::Mutex;
@@ -8419,7 +8419,7 @@ pub mod auto_extension {
 }
 
 /// Virtual tables (rusqlite's `vtab`), over Level 1's `sqlite3_module`, a
-/// struct of closures (F-OBJ, D35). Safe traits: a table and its cursors
+/// struct of closures (D35). Safe traits: a table and its cursors
 /// are Rust values the module holds by their handles (a cursor owns what
 /// it reads: it does not borrow its table); errors are given to the
 /// library as the table's message. The pattern reads and writes
@@ -8454,14 +8454,14 @@ pub mod vtab {
         tx: Option<TxFns<T>>,
         sync: bool,
         rowid: bool,
-        // (L2-REST) `xCreate` is `xConnect` (the same closure), as rusqlite
+        // `xCreate` is `xConnect` (the same closure), as rusqlite
         // makes an eponymous table's: the library reads that
         eponymous: bool,
         phantom: PhantomData<fn() -> T>,
     }
 
     type CreateFn<T> = fn(&mut VTabConnection<'_>, Option<&<T as VTab>::Aux>, &[u8], &[u8], &[u8], &[&[u8]]) -> Result<(Cow<'static, CStr>, T)>;
-    // (L2-VTAB) a change: its arguments' values, the connection; the new rowid of an INSERT
+    // a change: its arguments' values, the connection; the new rowid of an INSERT
     type UpdateFn<T> = fn(&mut T, &types::LentLib<'_>, l1::Db, &[l1::Val]) -> Result<Option<i64>>;
     // begin, sync, commit, rollback
     type TxFns<T> = [fn(&mut T) -> Result<()>; 4];
@@ -8692,7 +8692,7 @@ pub mod vtab {
         values: Values<'a>,
         lib: types::LentLib<'a>,
         args: Vec<l1::Val>,
-        // (L2-FULL) the arguments that are an `array::Array`'s values
+        // the arguments that are an `array::Array`'s values
         #[cfg(feature = "array")]
         arrays: Vec<Option<Vec<Value>>>,
     }

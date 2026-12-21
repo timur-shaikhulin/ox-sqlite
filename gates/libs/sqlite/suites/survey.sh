@@ -1,8 +1,8 @@
 #!/bin/bash
 # The measurements behind docs/api.md, reproducible: what sqlite3.h and
 # sqlite3.c tell an API generator (objects, result codes, names). Text-level
-# prototypes of backlog items F-FACTS and F-GEN, and the baseline F-APILOCK
-# tracks (agreement with rusqlite's names). Output: build/api_survey
+# prototypes of the API's facts and of its generator, and the baseline the
+# API's lock tracks (agreement with rusqlite's names). Output: build/api_survey
 # (API_SURVEY_OUT): survey.txt, flow.txt, names.txt (C name -> Rust path),
 # names.out (counts, the comparison). RUSQLITE_SRC: rusqlite's src directory
 # for the comparison (default: the rusqlite crate's, $WORK/crates, if there).

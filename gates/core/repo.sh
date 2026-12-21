@@ -25,7 +25,7 @@
 #      required jobs pass; main takes nothing else (the ruleset of
 #      core/repo.py settings). REPO_WAIT=1 also waits for the
 #      merge, failing if a required job fails. REPO_NEW=1 (with REPO_COMMIT=1) makes the
-#      repository anew (S-PUBREPO, D48): REPO_DIR must not exist; it is
+#      repository anew (D48): REPO_DIR must not exist; it is
 #      made a git repository whose one commit is the tree, its remote the
 #      repository's URL, and the changelog starts with this version. Its
 #      push is refused unless the remote is empty: nothing is forced.

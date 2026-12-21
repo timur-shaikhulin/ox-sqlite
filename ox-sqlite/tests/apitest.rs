@@ -1,4 +1,4 @@
-//! Every Level 1 function called by a test (backlog F-APITEST, D22): the
+//! Every Level 1 function called by a test (D22): the
 //! functions the other tests do not call, each with its result checked,
 //! grouped by what they work on. Safe code only.
 #![forbid(unsafe_code)]

@@ -1,4 +1,4 @@
-//! FTS5 and a page cache in safe Rust through Level 1 (`capi`, F-OBJ3):
+//! FTS5 and a page cache in safe Rust through Level 1 (`capi`):
 //! the library's own function pointers called from Rust (a table's
 //! function, `tbl->xF(...)`: `Library::TABLE_xF`; one a callback is given,
 //! a tokenizer's `xToken`: `Library::TABLE_xF_N`), objects of opaque types

@@ -1,4 +1,4 @@
-//! A virtual table in safe Rust through Level 1 (`capi`, F-OBJ): C's
+//! A virtual table in safe Rust through Level 1 (`capi`): C's
 //! `sqlite3_module` is a struct of closures the library calls; the table
 //! and cursor structs are the library's allocations, their fields read and
 //! written through their views; `sqlite3_index_info` likewise. Safe code

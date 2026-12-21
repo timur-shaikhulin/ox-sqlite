@@ -1,4 +1,4 @@
-//! rusqlite's `auto_extension` (L2-REST) in a test binary of its own: the
+//! rusqlite's `auto_extension` in a test binary of its own: the
 //! list is the process's, so every connection opened while one is
 //! registered runs it.
 #![forbid(unsafe_code)]

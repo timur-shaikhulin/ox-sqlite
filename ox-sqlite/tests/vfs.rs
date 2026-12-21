@@ -1,4 +1,4 @@
-//! A VFS in safe Rust through Level 1 (`capi`, F-OBJ2): C's `sqlite3_vfs`
+//! A VFS in safe Rust through Level 1 (`capi`): C's `sqlite3_vfs`
 //! and `sqlite3_io_methods` are structs of closures `Library::table` builds
 //! into the library's memory; a file is the library's `sqlite3_file`, its
 //! `pMethods` set through its view. The files are Rust vectors. Safe code

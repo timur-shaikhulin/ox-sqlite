@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pure-Rust sqllogictest through ox-sqlite's public Level 2 API (S-SLT-S):
+# Pure-Rust sqllogictest through ox-sqlite's public Level 2 API:
 # runs SQLite's 622 .test files x 2 optimizer modes (1,244 runs, 11.88M queries)
 # directly through ox_sqlite::{Connection, Statement, ValueRef} (#![forbid(unsafe_code)]).
 # Output in SLT_API_OUT (default build/safe_slt_api); SLT_API_CRATE: the folder of

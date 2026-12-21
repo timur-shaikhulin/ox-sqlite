@@ -78,8 +78,8 @@ def facts(tree):
     f["version"] = m.group(1) if m else None
     f["consts"] = set(re.findall(r"^pub const (\w+):", consts, re.M))
     lib = read(tree, "ox-sqlite/src/lib.rs")
-    # (Level 2 is ox-rusqlite since L2-SPLIT; before, it followed capi here)
-    m = re.search(r"\n(?:pub )?mod capi \{", lib)    # (private since U-HIDE: re-exported at the root)
+    # (Level 2 is ox-rusqlite; before, it followed capi here)
+    m = re.search(r"\n(?:pub )?mod capi \{", lib)    # (private: re-exported at the root)
     a, b = (m.start() if m else -1), lib.find("\n// ---- Level 2")
     capi = lib[a:b if b >= 0 else len(lib)] if a >= 0 else ""
     f["fns"] = {m.group(1): split_params(m.group(2))

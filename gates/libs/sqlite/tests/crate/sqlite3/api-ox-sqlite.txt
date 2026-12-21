@@ -1,4 +1,4 @@
-# The public API of ox-sqlite (F-APILOCK; libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.
+# The public API of ox-sqlite (libs/sqlite/suites/api_ux.sh --write): a change here is a change of the API.
 constant ox_sqlite::CARRAY_BLOB: i32
 constant ox_sqlite::CARRAY_DOUBLE: i32
 constant ox_sqlite::CARRAY_INT32: i32

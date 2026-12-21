@@ -1,6 +1,6 @@
 // Records C also reads and writes as bytes: through char *, a partial
 // memset or memcpy, a void * carrying other types, casts between records.
-// A record's view and its bytes are the same memory (backlog D29). Every
+// A record's view and its bytes are the same memory (D29). Every
 // way below of reaching a record's bytes must give the C build's output.
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The API's pointer facts (backlog F-PFACTS; docs/api-facts.md): for every
+"""The API's pointer facts (docs/api-facts.md): for every
 pointer parameter and pointer result of the library's API, what a safe
 signature needs to know, each fact with its source (header, body, llvm,
 rule). From cir-rust's api.json (--api-facts).
@@ -32,21 +32,21 @@ print(f"| **with every fact their kind needs** | **{s['complete']} ({pct(s['comp
 for k, n in sorted(s.get("missing", {}).items()):
     print(f"| missing {k} | {n} |")
 print()
-print("| Kind | Pointers | What it becomes (F-BUF, F-CB, F-OBJ) |")
+print("| Kind | Pointers | What it becomes |")
 print("| --- | ---: | --- |")
 WHAT = {
     "handle": "a checked handle", "handle_out": "`&mut Option<Handle>`", "bytes_in": "`&[u8]` / `&CStr`",
     "bytes_out": "`&mut [u8]`", "borrowed": "a slice borrowed from the library (D32)",
     "owned": "copied out, freed by its function", "out": "`&mut T`", "in": "`&T`", "inout": "`&mut T`",
     "string_out": "an owned string the caller frees", "tail_out": "an offset into the input",
-    "callback": "a closure (F-CB)", "userdata": "what the closure captures, or a Rust value (F-CB)",
-    "destructor": "not a parameter: the library drops the closures or the value (F-CB)",
+    "callback": "a closure", "userdata": "what the closure captures, or a Rust value",
+    "destructor": "not a parameter: the library drops the closures or the value",
     "cast": "a callback the library calls as another type (not in the API)",
     "op": "`Ptr` by design: its type depends on an op or event (read with `Library`'s accessors)",
     "unused": "not a parameter: what only C needs (an extension's API table)",
-    "strings_out": "`&mut Option<Vec<Option<CString>>>` (copied out, freed: F-API)",
-    "array_in": "`&[T]` (a callback's array, its length another argument: F-API)",
-    "handles": "`&[Handle]` (a callback's argument)", "unknown": "`Ptr` (its type depends on an op: F-VA)", "struct": "a trait / typed struct (F-OBJ)",
+    "strings_out": "`&mut Option<Vec<Option<CString>>>` (copied out, freed)",
+    "array_in": "`&[T]` (a callback's array, its length another argument)",
+    "handles": "`&[Handle]` (a callback's argument)", "unknown": "`Ptr` (its type depends on an op)", "struct": "a trait / typed struct",
     "alloc": "the allocator's block (`Ptr`)", "filename": "a filename handle", "strings": "a slice of strings",
 }
 for k, n in sorted(s["kinds"].items(), key=lambda x: -x[1]):

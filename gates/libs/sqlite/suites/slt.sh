@@ -1,5 +1,5 @@
 #!/bin/bash
-# sqllogictest (backlog S-SLT-Y): SQLite's SQL correctness suite (622 test
+# sqllogictest: SQLite's SQL correctness suite (622 test
 # files, millions of queries with their expected results) on SQLite's
 # library translated with the crates' options (libs/sqlite/options) to safe Rust
 # (the driver and SQLite one program), against the same on its C build. The suite's driver
@@ -10,7 +10,7 @@
 # modes), each run its own job, all sharded across the cores (JOBS). Every
 # run must report the same "N errors out of M tests" as on the C build.
 # Output in SLT_OUT (default build/sqllogictest). SLT_REUSE=1: the programs
-# already there (the gates: libs/sqlite/suites/progs.sh builds them, G-ENGINE). Usage: libs/sqlite/suites/slt.sh [test file pattern]
+# already there (the gates: libs/sqlite/suites/progs.sh builds them). Usage: libs/sqlite/suites/slt.sh [test file pattern]
 set -uo pipefail
 cd "$(dirname "$0")/../../.."
 . core/env.sh
