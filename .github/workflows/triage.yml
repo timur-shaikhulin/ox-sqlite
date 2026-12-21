@@ -7,5 +7,5 @@ permissions:
   contents: read
 jobs:
   triage:
-    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@7adb2b995ae44c8f6e7ca310d7b6262b5b27a43c
+    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@38340131061b08b851617a7d0f1de7a2825abe30
     secrets: inherit
