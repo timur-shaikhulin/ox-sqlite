@@ -1,4 +1,8 @@
-# ox-sqlite
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ox-sqlite-lockup-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ox-sqlite-lockup-light.svg">
+  <img alt="ox-sqlite" src="assets/ox-sqlite-lockup-light.svg" width="260">
+</picture>
 
 [SQLite](https://sqlite.org) 3.55.0, translated to safe Rust. This
 repository holds two crates made from the same C source:
