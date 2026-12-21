@@ -17,7 +17,10 @@
 - **A release** is its own pull request, "Release X.Y.Z", kept up to date
   after every merge. Merging it is the release; publishing waits for the
   owner's approval. It cannot merge while an issue labelled
-  `likelihood:high` is open.
+  `likelihood:high` is open, nor before
+  [ox-sqlite-qa](https://github.com/timur-shaikhulin/ox-sqlite-qa) has
+  passed on the commit it releases.
 - **Issues**: a bug has a `likelihood` label (how likely a user is to
-  meet it). What the owner decides not to fix is closed as
+  meet it). A bug nothing happens to for 14 days (3 with
+  `likelihood:high`) is labelled `needs-decision`. What the owner decides not to fix is closed as
   `known-limitation` and listed in the README's limits.
