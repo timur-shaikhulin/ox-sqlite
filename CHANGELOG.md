@@ -22,6 +22,25 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `11d4c4870a`, translator `d4df301efe` (the previous version: oxlift `fcec7b5993`, translator `d4df301efe`).
+- Changes in oxlift:
+  - Licences stay; attribution is asked for: NOTICE, the generated files' header, CITATION.cff, CONTRIBUTING.md (D68)
+  - Only the essential documents here; the published gates' tree carries NOTICE
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `fcec7b5993`, translator `d4df301efe` (the previous version: oxlift `cb6d745d3c`, translator `3302f141b5`).
 - Changes in oxlift:
   - oxlift: C libraries into safe Rust crates
