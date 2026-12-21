@@ -1,0 +1,203 @@
+{
+ "crates": {
+  "version": "0.1.0"
+ },
+ "gates": {
+  "api": {
+   "result": "pass: the API's pointer facts are the committed ones (1148 of 1148 complete)",
+   "verdict": "pass"
+  },
+  "api_ux": {
+   "result": "pass: the friendliness report is the committed one (0 to do, 78 not applicable)",
+   "verdict": "pass"
+  },
+  "crate": {
+   "result": "16 passed, 0 failed ox-sqlite ox-rusqlite, 26M)",
+   "verdict": "pass"
+  },
+  "crate_translate": {
+   "result": "translated: (ox-sqlite ox-rusqlite)",
+   "verdict": "pass"
+  },
+  "det": {
+   "result": "2 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "examples": {
+   "result": "8 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "rusqlite_api": {
+   "result": "pass: rusqlite's tests are the committed ones (312 pass, 0 fail, 55 n/a)",
+   "verdict": "pass"
+  },
+  "safe": {
+   "result": "13 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_ext": {
+   "result": "6 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_fuzz": {
+   "result": "SAME output and exit code",
+   "verdict": "pass"
+  },
+  "safe_progs_build": {
+   "result": "built: (shell, speed, slt)",
+   "verdict": "pass"
+  },
+  "safe_shell": {
+   "result": "28 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:0/10": {
+   "result": "32 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:1/10": {
+   "result": "80 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:2/10": {
+   "result": "126 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:3/10": {
+   "result": "130 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:4/10": {
+   "result": "128 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:5/10": {
+   "result": "152 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:6/10": {
+   "result": "148 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:7/10": {
+   "result": "148 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:8/10": {
+   "result": "148 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt:9/10": {
+   "result": "152 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt_api:0/4": {
+   "result": "304 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt_api:1/4": {
+   "result": "332 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt_api:2/4": {
+   "result": "304 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt_api:3/4": {
+   "result": "304 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "safe_slt_api_build": {
+   "result": "built:",
+   "verdict": "pass"
+  },
+  "safe_speed": {
+   "result": "11 passed, 0 failed",
+   "verdict": "pass"
+  },
+  "tinyhash_crate": {
+   "result": "7 passed, 0 failed ox-tinyhash, 384K)",
+   "verdict": "pass"
+  }
+ },
+ "images": {
+  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8fbdfed66279690ea9f0f9bdf773578156e93f64db1f1c3df7d9363fc8209178",
+  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:227d262b72bc33c0ca296d14b0d414d2a4b2056b4f107886d99363c724302dc1"
+ },
+ "measured": {
+  "date": "2026-12-21",
+  "machine": "AMD EPYC Processor (with IBPB), 8 CPUs, Linux 6.8.0-147-generic"
+ },
+ "platforms": [
+  {
+   "checks": [
+    "crate",
+    "msrv",
+    "rusqlite-api",
+    "safe-ext",
+    "slt"
+   ],
+   "name": "Linux x86-64",
+   "target": "x86_64-unknown-linux-gnu"
+  },
+  {
+   "checks": [
+    "crate",
+    "msrv",
+    "rusqlite-api",
+    "safe-ext",
+    "slt"
+   ],
+   "name": "Linux ARM64",
+   "target": "aarch64-unknown-linux-gnu"
+  },
+  {
+   "checks": [
+    "crate",
+    "msrv",
+    "rusqlite-api",
+    "safe-ext",
+    "slt"
+   ],
+   "name": "macOS ARM64",
+   "target": "aarch64-apple-darwin"
+  },
+  {
+   "checks": [
+    "crate",
+    "msrv",
+    "rusqlite-api",
+    "safe-ext",
+    "slt"
+   ],
+   "name": "Windows x86-64",
+   "target": "x86_64-pc-windows-msvc"
+  }
+ ],
+ "size": {
+  "ox-rusqlite": "package 0.1 MB (unpacked 0.5 MB; crates.io limit 10 MB); cold release build 46 s on 8 cores, peak 2.3 GB in one process",
+  "ox-sqlite": "package 2.9 MB (unpacked 20.3 MB; crates.io limit 10 MB); cold release build 47 s on 8 cores, peak 2.3 GB in one process"
+ },
+ "source": {
+  "name": "sqlite",
+  "version": "3.55.0"
+ },
+ "speed": [
+  {
+   "c_instructions": 30796586499,
+   "c_seconds": 3.256,
+   "instructions_ratio": 1.97,
+   "ratio": 1.56,
+   "runs": 5,
+   "rust_instructions": 60664823449,
+   "rust_seconds": 5.086,
+   "suite": "speedtest1 --size 100 --memdb"
+  },
+  {
+   "c_seconds": 2.261,
+   "ratio": 1.44,
+   "rust_seconds": 3.267,
+   "suite": "an application (insert, index, lookup, aggregate, json, update, fts, integrity)"
+  }
+ ]
+}

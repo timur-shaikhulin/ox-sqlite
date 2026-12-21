@@ -1,0 +1,26 @@
+# The factory: every night, and by hand, oxlift's shared workflow looks
+# for a newer image of oxlift or a newer release of SQLite; if there is
+# one it translates again, runs the gates, writes reports/ and opens a
+# pull request that merges by itself when "CI passed" is green. What it
+# cannot make becomes an issue labelled `factory`.
+name: factory
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "translate and measure again even if nothing is newer"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+jobs:
+  factory:
+    uses: timur-shaikhulin/oxlift/.github/workflows/factory.yml@7adb2b995ae44c8f6e7ca310d7b6262b5b27a43c
+    secrets: inherit
+    with:
+      force: ${{ inputs.force || false }}

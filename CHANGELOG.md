@@ -1,45 +1,61 @@
 # Changelog
 
-What changed in each version of this repository. Every version is a
-translation of one SQLite release by one version of the translator,
-oxlift. This file is generated: each entry compares a version with the
-one before it.
+What changed in this repository. Each merged change adds a line to
+"Unreleased"; a release of the crates closes that part under its version.
+Merging into `main` is not a release: a release is its own pull request,
+approved by the owner.
 
 The crates' versions name the SQLite they hold: `0.1.0+sqlite.3.55.0` is
 SQLite 3.55.0.
 
-## 0.1.0+sqlite.3.55.0
+## Unreleased
+
+- The repository has a new layout: one input (`oxlift.toml`), the
+  translation in `crates/`, the platform checks in `platform/`, the
+  measured state in `reports/`; the READMEs, `docs/` and `examples/` are
+  written by hand. CI translates SQLite again and fails if `crates/`
+  differs by a byte.
+- The crates' READMEs are the repository's own (`README.md`,
+  `docs/ox-rusqlite.md`); the examples moved from each crate into
+  `examples/`.
+
+## Before the new layout
+
+Entries of the time when every file here was generated and each merge was
+a version; each compares a version with the one before it.
+
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `11d4c4870a`, translator `d4df301efe` (the previous version: oxlift `fcec7b5993`, translator `d4df301efe`).
 - Changes in oxlift:
   - Licences stay; attribution is asked for: NOTICE, the generated files' header, CITATION.cff, CONTRIBUTING.md (D68)
   - Only the essential documents here; the published gates' tree carries NOTICE
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `fcec7b5993`, translator `d4df301efe` (the previous version: oxlift `cb6d745d3c`, translator `3302f141b5`).
 - Changes in oxlift:
@@ -48,19 +64,19 @@ SQLite 3.55.0.
   - The logo is back: the Shift logo's files and the README's header
   - ir-rust: its header points at oxlift's docs/safe.md
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `cb6d745d3c`, translator `3302f141b5` (the previous version: oxlift `28cb9e08f2`, translator `db625c29c2`).
 - Changes in oxlift:
@@ -74,19 +90,19 @@ SQLite 3.55.0.
   - The old plan's item codes are out of the translators' text and of what they write
   - Revert "oxlift: add Shift logo assets and theme-aware README header"
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `28cb9e08f2`, translator `db625c29c2` (the previous version: oxlift `ec70a9e156`, translator `3b2e830e67`).
 - Changes in oxlift:
@@ -108,19 +124,19 @@ SQLite 3.55.0.
   - ir-rust, cir-rust: the state is `rt: &mut Runtime`; a function without it takes only the memory
   - ir-rust: C's `while` where the optimizer's two tests of a loop are one
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `ec70a9e156`, translator `3b2e830e67` (the previous version: oxlift `85cf573f89`, translator `023b2cf63f`).
 - Changes in oxlift:
@@ -131,19 +147,19 @@ SQLite 3.55.0.
   - D67: the old emitter is out of cir-rust
   - ir-rust: its report's path in oxlift (docs/history/opt-ir-2026-12.md)
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `85cf573f89`, translator `023b2cf63f` (the previous version: oxlift `55f3fcd8dc`, translator `21390e1d07`).
 - Changes in oxlift:
@@ -158,19 +174,19 @@ SQLite 3.55.0.
   - cir-rust: normalize Windows paths and shared-cache keys in Level2.rs.inc
   - D67: only the latest engine (cir-rust writes a library's typed side, nothing else)
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `55f3fcd8dc`, translator `21390e1d07` (the previous version: oxlift `1bd2fea6fc`, translator `6392f0c09d`).
 - Changes in oxlift:
@@ -216,19 +232,19 @@ SQLite 3.55.0.
   - ir-rust: the optimized program (LLVM IR) to safe Rust over crt
   - L-OPT: a library from both translators (ir-rust --lib, cir-rust --engine-ir)
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
 
-### ox-sqlite
+#### ox-sqlite
 
 - No change to its C API (`capi`).
 
-### ox-rusqlite
+#### ox-rusqlite
 
 - rusqlite's own tests: 312 of the 312 that apply pass.
 
-### Translator
+#### Translator
 
 - Made with oxlift `1bd2fea6fc`, translator `6392f0c09d` (the previous version: oxlift).
 - Changes in the translator:
@@ -236,6 +252,6 @@ SQLite 3.55.0.
   - oxlift: the branch's files, identifiers and flags renamed from cpp2rs
   - oxlift: the branch's README names the project oxlift
 
-## 0.1.0+sqlite.3.55.0
+### 0.1.0+sqlite.3.55.0
 
 **SQLite 3.55.0** (released 2026-12-07). The first version of this repository, made with oxlift.

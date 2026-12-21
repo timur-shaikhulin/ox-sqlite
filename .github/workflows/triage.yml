@@ -1,0 +1,11 @@
+# A new issue is added to the owner's project, status TODO, by itself.
+name: triage
+on:
+  issues:
+    types: [opened, transferred]
+permissions:
+  contents: read
+jobs:
+  triage:
+    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@7adb2b995ae44c8f6e7ca310d7b6262b5b27a43c
+    secrets: inherit
