@@ -2,10 +2,11 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let v0: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::P(Ptr::global(g::_str)), Va::U(10u32 as u64), Va::U(45u64 as u64), Va::U(3u32 as u64), Va::U(3u32 as u64), Va::U(2u32 as u64), Va::U(2u32 as u64), Va::P(Ptr::global(g::_str_1)), Va::U(11u32 as u64), Va::U(63u64 as u64), Va::P(Ptr::global(g::_str_1)), Va::U(63u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-})
+/// locals.c:21
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        va_call(mem, rt, &[Va::P(Ptr::global(g::_str)), Va::U(10), Va::U(45), Va::U(3), Va::U(3), Va::U(2), Va::U(2), Va::P(Ptr::global(g::_str_1)), Va::U(11), Va::U(63), Va::P(Ptr::global(g::_str_1)), Va::U(63)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+        return 0;
+    })
 }
 

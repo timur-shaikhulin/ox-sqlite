@@ -2,217 +2,174 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let mut v67: Ptr = Ptr::NULL;
-let mut v68: u64 = 0u64;
-let mut v84: Ptr = Ptr::NULL;
-let mut v85: u64 = 0u64;
-let mut v86: u32 = 0u32;
-let mut v118: Ptr = Ptr::NULL;
-let mut v119: u64 = 0u64;
-let mut v121: Ptr = Ptr::NULL;
-let mut v122: u64 = 0u64;
-let mut v123: u32 = 0u32;
-let mut v133: u64 = 0u64;
-let mut v144: Ptr = Ptr::NULL;
-let mut v145: u64 = 0u64;
-let mut v152: Ptr = Ptr::NULL;
-let v0: Ptr = mem.ld::<Ptr>(Ptr::global(g::table));
-let v1: Ptr = crt::c::calloc(mem, m, 1u64.cv(), 40u64.cv()).cv();
-sth::<_, 28>(mem, v1, 0, 0, 1u32);
-let v2: Ptr = crt::c::malloc(mem, m, 16u64.cv()).cv();
-sth::<_, 28>(mem, v1, 0, 16, v2);
-sth::<_, 16>(mem, v2, 0, 0, 10u32);
-sth::<_, 16>(mem, v2, 0, 4, 0u32);
-sth::<_, 16>(mem, v2, 0, 8, 11u32);
-sth::<_, 16>(mem, v2, 0, 12, 4294967295u32);
-sth::<_, 28>(mem, v1, 0, 24, 2u32);
-sth::<_, 28>(mem, v1, 0, 4, 1u32);
-sth::<_, 28>(mem, v1, 0, 8, 4294967295u32);
-let v10: Ptr = crt::c::malloc(mem, m, 16u64.cv()).cv();
-sth::<_, 16>(mem, v10, 0, 0, v1);
-sth::<_, 16>(mem, v10, 0, 8, v0);
-let v12: Ptr = crt::c::calloc(mem, m, 1u64.cv(), 40u64.cv()).cv();
-sth::<_, 40>(mem, v12, 0, 0, 2u32);
-let v13: Ptr = crt::c::malloc(mem, m, 24u64.cv()).cv();
-sth::<_, 40>(mem, v12, 0, 16, v13);
-sth::<_, 24>(mem, v13, 0, 0, 20u32);
-sth::<_, 24>(mem, v13, 0, 4, 0u32);
-sth::<_, 24>(mem, v13, 0, 8, 21u32);
-sth::<_, 24>(mem, v13, 0, 12, 4294967295u32);
-sth::<_, 24>(mem, v13, 0, 16, 22u32);
-sth::<_, 24>(mem, v13, 0, 20, 4294967294u32);
-sth::<_, 40>(mem, v12, 0, 24, 3u32);
-sth::<_, 40>(mem, v12, 0, 4, 2u32);
-sth::<_, 40>(mem, v12, 0, 8, 4294967294u32);
-sth::<_, 40>(mem, v12, 0, 32, v1);
-let v24: Ptr = crt::c::malloc(mem, m, 16u64.cv()).cv();
-sth::<_, 16>(mem, v24, 0, 0, v12);
-sth::<_, 16>(mem, v24, 0, 8, v10);
-let v26: Ptr = crt::c::calloc(mem, m, 1u64.cv(), 40u64.cv()).cv();
-sth::<_, 40>(mem, v26, 0, 0, 3u32);
-let v27: Ptr = crt::c::malloc(mem, m, 32u64.cv()).cv();
-sth::<_, 40>(mem, v26, 0, 16, v27);
-sth::<_, 32>(mem, v27, 0, 0, 30u32);
-sth::<_, 32>(mem, v27, 0, 4, 0u32);
-sth::<_, 32>(mem, v27, 0, 8, 31u32);
-sth::<_, 32>(mem, v27, 0, 12, 4294967295u32);
-sth::<_, 32>(mem, v27, 0, 16, 32u32);
-sth::<_, 32>(mem, v27, 0, 20, 4294967294u32);
-sth::<_, 32>(mem, v27, 0, 24, 33u32);
-sth::<_, 32>(mem, v27, 0, 28, 4294967293u32);
-sth::<_, 40>(mem, v26, 0, 24, 4u32);
-sth::<_, 40>(mem, v26, 0, 4, 3u32);
-sth::<_, 40>(mem, v26, 0, 8, 4294967293u32);
-sth::<_, 40>(mem, v26, 0, 32, v12);
-let v40: Ptr = crt::c::malloc(mem, m, 16u64.cv()).cv();
-sth::<_, 16>(mem, v40, 0, 0, v26);
-sth::<_, 16>(mem, v40, 0, 8, v24);
-let v42: Ptr = crt::c::calloc(mem, m, 1u64.cv(), 40u64.cv()).cv();
-sth::<_, 40>(mem, v42, 0, 0, 4u32);
-let v43: Ptr = crt::c::malloc(mem, m, 40u64.cv()).cv();
-sth::<_, 40>(mem, v42, 0, 16, v43);
-sth::<_, 40>(mem, v43, 0, 0, 40u32);
-sth::<_, 40>(mem, v43, 0, 4, 0u32);
-sth::<_, 40>(mem, v43, 0, 8, 41u32);
-sth::<_, 40>(mem, v43, 0, 12, 4294967295u32);
-sth::<_, 40>(mem, v43, 0, 16, 42u32);
-sth::<_, 40>(mem, v43, 0, 20, 4294967294u32);
-sth::<_, 40>(mem, v43, 0, 24, 43u32);
-sth::<_, 40>(mem, v43, 0, 28, 4294967293u32);
-sth::<_, 40>(mem, v43, 0, 32, 44u32);
-sth::<_, 40>(mem, v43, 0, 36, 4294967292u32);
-sth::<_, 40>(mem, v42, 0, 24, 5u32);
-sth::<_, 40>(mem, v42, 0, 4, 4u32);
-sth::<_, 40>(mem, v42, 0, 8, 4294967292u32);
-sth::<_, 40>(mem, v42, 0, 32, v26);
-let v58: Ptr = crt::c::malloc(mem, m, 16u64.cv()).cv();
-sth::<_, 16>(mem, v58, 0, 0, v42);
-sth::<_, 16>(mem, v58, 0, 8, v40);
-mem.st(Ptr::global(g::table), v58);
-let v60: u32 = mem.ld::<u32>(Ptr::global(g::the_unit_1));
-mem.st(Ptr::global(g::the_unit_1), v60.wrapping_add(3u32));
-let v62: u32 = mem.ld::<u32>(Ptr::global(g::the_unit_2));
-mem.st(Ptr::global(g::the_unit_2), v62.wrapping_add(4294967293u32));
-let v66: u64 = ((v62.wrapping_add(v60) as i32) as i64 as u64).wrapping_add(100u64);
-v67 = v58;
-v68 = v66;
-'l2: loop {
-let v69: Ptr = ldh::<Ptr, 16>(mem, v67, 0, 0);
-let v71: u32 = ldh::<u32, 28>(mem, v69, 0, 4);
-let v73: u32 = ldh::<u32, 28>(mem, v69, 0, 8);
-let v75: u64 = (v73.wrapping_add(v71) as i32) as i64 as u64;
-let v77: u32 = ldh::<u32, 28>(mem, v69, 0, 24);
-'b9: {
-if !((v77 as i32) > (0u32 as i32)) {
-v133 = v75;
-break 'b9;
-}
-let v80: Ptr = ldh::<Ptr, 28>(mem, v69, 0, 16);
-let v81: u32 = v77 & 3u32;
-'b7: {
-if v77 < 4u32 {
-v118 = v80;
-v119 = v75;
-break 'b7;
-}
-let v83: u32 = v77 & 2147483644u32;
-v84 = v80;
-v85 = v75;
-v86 = 0u32;
-'l5: loop {
-let v87: u32 = ldh::<u32, 32>(mem, v84, 0, 0);
-let v89: u32 = ldh::<u32, 32>(mem, v84, 0, 4);
-let v94: u32 = ldh::<u32, 32>(mem, v84, 0, 8);
-let v96: u32 = ldh::<u32, 32>(mem, v84, 0, 12);
-let v101: u32 = ldh::<u32, 32>(mem, v84, 0, 16);
-let v103: u32 = ldh::<u32, 32>(mem, v84, 0, 20);
-let v108: u32 = ldh::<u32, 32>(mem, v84, 0, 24);
-let v110: u32 = ldh::<u32, 32>(mem, v84, 0, 28);
-let v113: u64 = v85.wrapping_add((v89.wrapping_mul(v87) as i32) as i64 as u64).wrapping_add((v96.wrapping_mul(v94) as i32) as i64 as u64).wrapping_add((v103.wrapping_mul(v101) as i32) as i64 as u64).wrapping_add((v110.wrapping_mul(v108) as i32) as i64 as u64);
-let v114: Ptr = o(v84, 32i64);
-let v115: u32 = v86.wrapping_add(4u32);
-if !(v115 == v83) {
-v84 = v114;
-v85 = v113;
-v86 = v115;
-continue 'l5;
-}
-if v81 == 0u32 {
-v133 = v113;
-break 'b9;
-}
-v118 = v114;
-v119 = v113;
-break 'b7;
-}
-}
-let v120: bool = v81 != 0u32;
-v121 = v118;
-v122 = v119;
-v123 = 0u32;
-'l8: loop {
-let v124: u32 = ldh::<u32, 8>(mem, v121, 0, 0);
-let v126: u32 = ldh::<u32, 8>(mem, v121, 0, 4);
-let v129: u64 = v122.wrapping_add((v126.wrapping_mul(v124) as i32) as i64 as u64);
-let v130: Ptr = o(v121, 8i64);
-let v131: u32 = v123.wrapping_add(1u32);
-if v131 == v81 {
-v133 = v129;
-break 'b9;
-}
-v121 = v130;
-v122 = v129;
-v123 = v131;
-continue 'l8;
-}
-}
-let v134: u32 = ldh::<u32, 28>(mem, v69, 0, 0);
-let v137: u64 = v133.wrapping_mul((v134 as i32) as i64 as u64).wrapping_add(v68);
-let v139: Ptr = ldh::<Ptr, 16>(mem, v67, 0, 8);
-if !(v139 == Ptr::NULL) {
-v67 = v139;
-v68 = v137;
-continue 'l2;
-}
-v144 = v42;
-v145 = v137;
-'l10: loop {
-let v148: u64 = v145.wrapping_add((v144 == v42) as u64);
-let v150: Ptr = ldo::<Ptr>(mem, v144, 32);
-if !(v150 == Ptr::NULL) {
-v144 = v150;
-v145 = v148;
-continue 'l10;
-}
-let v141: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(v148 as u64), Va::U(42u32 as u64), Va::U(4u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str).cv(), va).cv(); m.stack_release(mk); r };
-let v142: Ptr = mem.ld::<Ptr>(Ptr::global(g::table));
-'b13: {
-if v142 == Ptr::NULL {
-break 'b13;
-}
-v152 = v142;
-'l12: loop {
-let v154: Ptr = ldh::<Ptr, 16>(mem, v152, 0, 8);
-mem.st(Ptr::global(g::table), v154);
-let v155: Ptr = ldh::<Ptr, 16>(mem, v152, 0, 0);
-let v157: Ptr = ldo::<Ptr>(mem, v155, 16);
-crt::c::free(mem, m, v157.cv());
-crt::c::free(mem, m, v155.cv());
-crt::c::free(mem, m, v152.cv());
-let v158: Ptr = mem.ld::<Ptr>(Ptr::global(g::table));
-if v158 == Ptr::NULL {
-break 'b13;
-}
-v152 = v158;
-continue 'l12;
-}
-}
-let v160: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(18446744073709551545u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-}
-}
-})
+/// casts.c:68
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        let mut a: u64;
+        let mut p: Ptr;
+        let mut niter: u32;
+        let mut epil: u32;
+        let mut s: Ptr;
+        let mut e_2: Ptr;
+        let table: Ptr = mem.read(Ptr::global(g::table), 0);
+        let list: Ptr = crt::c::calloc(mem, rt, 1, 40);
+        mem.write(list, shape::kind, 1u32);
+        let call_: Ptr = crt::c::malloc(mem, rt, 16);
+        mem.write(list, shape::corners, call_);
+        mem.write(call_, point::x, 10u32);
+        mem.write(call_, point::y, 0u32);
+        mem.write(call_, 8, 11u32);
+        mem.write(call_, 12, 4294967295u32);
+        mem.write(list, shape::ncorners, 2u32);
+        mem.write(list, 4, 1u32);
+        mem.write(list, 8, 4294967295u32);
+        let e_3: Ptr = crt::c::malloc(mem, rt, 16);
+        mem.write(e_3, entry::data, list);
+        mem.write(e_3, entry::next, table);
+        let list_2: Ptr = crt::c::calloc(mem, rt, 1, 40);
+        mem.write(list_2, shape::kind, 2u32);
+        let call_2: Ptr = crt::c::malloc(mem, rt, 24);
+        mem.write(list_2, shape::corners, call_2);
+        mem.write(call_2, point::x, 20u32);
+        mem.write(call_2, point::y, 0u32);
+        mem.write(call_2, 8, 21u32);
+        mem.write(call_2, 12, 4294967295u32);
+        mem.write(call_2, 16, 22u32);
+        mem.write(call_2, 20, 4294967294u32);
+        mem.write(list_2, shape::ncorners, 3u32);
+        mem.write(list_2, 4, 2u32);
+        mem.write(list_2, 8, 4294967294u32);
+        mem.write(list_2, shape::next, list);
+        let e_4: Ptr = crt::c::malloc(mem, rt, 16);
+        mem.write(e_4, entry::data, list_2);
+        mem.write(e_4, entry::next, e_3);
+        let list_3: Ptr = crt::c::calloc(mem, rt, 1, 40);
+        mem.write(list_3, shape::kind, 3u32);
+        let call_3: Ptr = crt::c::malloc(mem, rt, 32);
+        mem.write(list_3, shape::corners, call_3);
+        mem.write(call_3, point::x, 30u32);
+        mem.write(call_3, point::y, 0u32);
+        mem.write(call_3, 8, 31u32);
+        mem.write(call_3, 12, 4294967295u32);
+        mem.write(call_3, 16, 32u32);
+        mem.write(call_3, 20, 4294967294u32);
+        mem.write(call_3, 24, 33u32);
+        mem.write(call_3, 28, 4294967293u32);
+        mem.write(list_3, shape::ncorners, 4u32);
+        mem.write(list_3, 4, 3u32);
+        mem.write(list_3, 8, 4294967293u32);
+        mem.write(list_3, shape::next, list_2);
+        let e_5: Ptr = crt::c::malloc(mem, rt, 16);
+        mem.write(e_5, entry::data, list_3);
+        mem.write(e_5, entry::next, e_4);
+        let list_4: Ptr = crt::c::calloc(mem, rt, 1, 40);
+        mem.write(list_4, shape::kind, 4u32);
+        let call_4: Ptr = crt::c::malloc(mem, rt, 40);
+        mem.write(list_4, shape::corners, call_4);
+        mem.write(call_4, point::x, 40u32);
+        mem.write(call_4, point::y, 0u32);
+        mem.write(call_4, 8, 41u32);
+        mem.write(call_4, 12, 4294967295u32);
+        mem.write(call_4, 16, 42u32);
+        mem.write(call_4, 20, 4294967294u32);
+        mem.write(call_4, 24, 43u32);
+        mem.write(call_4, 28, 4294967293u32);
+        mem.write(call_4, 32, 44u32);
+        mem.write(call_4, 36, 4294967292u32);
+        mem.write(list_4, shape::ncorners, 5u32);
+        mem.write(list_4, 4, 4u32);
+        mem.write(list_4, 8, 4294967292u32);
+        mem.write(list_4, shape::next, list_3);
+        let mut e: Ptr = crt::c::malloc(mem, rt, 16);
+        mem.write(e, entry::data, list_4);
+        mem.write(e, entry::next, e_5);
+        mem.write(Ptr::global(g::table), 0, e);
+        let x: u32 = mem.read(Ptr::global(g::the_unit_1), point::x);
+        mem.write(Ptr::global(g::the_unit_1), point::x, x.wrapping_add(3));
+        let v: u32 = mem.read(Ptr::global(g::the_unit_2), 0);
+        mem.write(Ptr::global(g::the_unit_2), 0, v.wrapping_sub(3));
+        let mut total: u64 = ((v.wrapping_add(x) as i32) as i64 as u64).wrapping_add(100);
+        loop {
+            let s_2: Ptr = mem.read(e, entry::data);
+            let origin_x: u32 = mem.read(s_2, shape::origin_x);
+            let origin_y: u32 = mem.read(s_2, shape::origin_y);
+            a = (origin_y.wrapping_add(origin_x) as i32) as i64 as u64;
+            let ncorners: u32 = mem.read(s_2, shape::ncorners);
+            'area_exit85: {
+                if (ncorners as i32) <= 0 {
+                    break 'area_exit85;
+                }
+                p = mem.read(s_2, shape::corners);
+                let xtraiter: u32 = ncorners & 3;
+                'for_body_i74_epil_preheader: {
+                    if ncorners < 4 {
+                        break 'for_body_i74_epil_preheader;
+                    }
+                    let unroll_iter: u32 = ncorners & 2147483644;
+                    niter = 0;
+                    loop {
+                        let x_2: u32 = mem.read(p, point::x);
+                        let y: u32 = mem.read(p, point::y);
+                        let v_2: u32 = mem.read(p, 8);
+                        let v_3: u32 = mem.read(p, 12);
+                        let v_4: u32 = mem.read(p, 16);
+                        let v_5: u32 = mem.read(p, 20);
+                        let v_6: u32 = mem.read(p, 24);
+                        let v_7: u32 = mem.read(p, 28);
+                        a = a.wrapping_add((y.wrapping_mul(x_2) as i32) as i64 as u64).wrapping_add((v_3.wrapping_mul(v_2) as i32) as i64 as u64).wrapping_add((v_5.wrapping_mul(v_4) as i32) as i64 as u64).wrapping_add((v_7.wrapping_mul(v_6) as i32) as i64 as u64);
+                        p = p + 32;
+                        niter = niter.wrapping_add(4);
+                        if niter != unroll_iter {
+                            continue;
+                        }
+                        if xtraiter == 0 {
+                            break 'area_exit85;
+                        }
+                        break 'for_body_i74_epil_preheader;
+                    }
+                }
+                let lcmp: bool = xtraiter != 0;
+                epil = 0;
+                loop {
+                    let x_3: u32 = mem.read(p, point::x);
+                    let y_2: u32 = mem.read(p, point::y);
+                    a = a.wrapping_add((y_2.wrapping_mul(x_3) as i32) as i64 as u64);
+                    p = p + 8;
+                    epil = epil.wrapping_add(1);
+                    if epil == xtraiter {
+                        break 'area_exit85;
+                    }
+                }
+            }
+            let kind: u32 = mem.read(s_2, shape::kind);
+            total = a.wrapping_mul((kind as i32) as i64 as u64).wrapping_add(total);
+            e = mem.read(e, 8);
+            if !e.is_null() {
+                continue;
+            }
+            s = list_4;
+            loop {
+                total = total.wrapping_add((s == list_4) as u64);
+                s = mem.read(s, shape::next);
+                if !s.is_null() {
+                    continue;
+                }
+                va_call(mem, rt, &[Va::U(total as u64), Va::U(42), Va::U(4)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str), va__));
+                e_2 = mem.read(Ptr::global(g::table), 0);
+                while !e_2.is_null() {
+                    let next: Ptr = mem.read(e_2, entry::next);
+                    mem.write(Ptr::global(g::table), 0, next);
+                    let data: Ptr = mem.read(e_2, entry::data);
+                    let corners: Ptr = mem.read(data, shape::corners);
+                    crt::c::free(mem, rt, corners);
+                    crt::c::free(mem, rt, data);
+                    crt::c::free(mem, rt, e_2);
+                    e_2 = mem.read(Ptr::global(g::table), 0);
+                }
+                va_call(mem, rt, &[Va::U(18446744073709551545)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+                return 0;
+            }
+        }
+    })
 }
 

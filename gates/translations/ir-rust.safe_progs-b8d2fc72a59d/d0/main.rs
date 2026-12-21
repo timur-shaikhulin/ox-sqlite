@@ -9,13 +9,19 @@ use crt::{Global, Ptr, Reloc, Target, Va};
 #[allow(unused_imports)]
 use crt::Memory as _;
 
-/// The program's memory: crt's.
-pub type Mem = crt::Mem;
+/// The program's state beside its memory (where its stack and heap are,
+/// its open files): crt's.
+pub type Runtime = crt::Runtime;
 
-/// p + n bytes.
+/// A call with variadic arguments: they are an area of crt's stack, which
+/// the callee reads as C's va_list and which is freed after the call.
 #[inline(always)]
-fn o(p: Ptr, n: i64) -> Ptr {
-    Ptr::from_addr(p.addr().wrapping_add(n as u64))
+fn va_call<R>(mem: &mut [u8], rt: &mut Runtime, args: &[Va], f: impl FnOnce(&mut [u8], &mut Runtime, Ptr) -> R) -> R {
+    let mark = rt.stack_mark();
+    let va = rt.va(mem, args);
+    let r = f(mem, rt, va);
+    rt.stack_release(mark);
+    r
 }
 /// An integer of N bytes at p (a width Rust has no type for).
 #[inline(always)]
@@ -42,39 +48,43 @@ fn ix(p: Ptr, c: i64) -> usize {
 fn outside(p: Ptr, c: i64, n: usize) -> ! {
     panic!("access of {n} bytes at {p:?} + {c}: outside the memory")
 }
-/// A value at p + c.
-#[inline(always)]
-fn ldo<T: crt::Scalar>(mem: &[u8], p: Ptr, c: i64) -> T {
-    let i = ix(p, c);
-    match mem.get(i..i.wrapping_add(T::SIZE)) {
-        Some(b) => T::read(b),
-        None => outside(p, c, T::SIZE),
-    }
+/// The program's loads and stores. `mem.read(p, c)` is the value at p + c
+/// and `mem.write(p, c, v)` puts one there, c below 4096. What is checked
+/// is that the 4096 bytes at p are inside the memory: crt keeps more than
+/// that free around its objects, so a pointer to an object passes, and
+/// every access through one pointer makes the same check, which the
+/// compiled code then makes once. `read_far` and `write_far` are the same
+/// for the 4096 bytes at p + lo.
+pub trait Access {
+    fn read<T: crt::Scalar>(&self, p: Ptr, c: usize) -> T;
+    fn write<T: crt::Scalar>(&mut self, p: Ptr, c: usize, v: T);
+    fn read_far<T: crt::Scalar>(&self, p: Ptr, lo: i64, c: usize) -> T;
+    fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T);
 }
-#[inline(always)]
-fn sto<T: crt::Scalar>(mem: &mut [u8], p: Ptr, c: i64, v: T) {
-    let i = ix(p, c);
-    match mem.get_mut(i..i.wrapping_add(T::SIZE)) {
-        Some(b) => v.write(b),
-        None => outside(p, c, T::SIZE),
+impl Access for [u8] {
+    #[inline(always)]
+    fn read<T: crt::Scalar>(&self, p: Ptr, c: usize) -> T {
+        self.read_far(p, 0, c)
     }
-}
-/// A value at p + lo + c, checked as part of the N bytes at p + lo (the
-/// accesses at constant offsets from one pointer share the check).
-#[inline(always)]
-fn ldh<T: crt::Scalar, const N: usize>(mem: &[u8], p: Ptr, lo: i64, c: usize) -> T {
-    let i = ix(p, lo);
-    match mem.get(i..i.wrapping_add(N)) {
-        Some(b) => T::read(&b[c..]),
-        None => outside(p, lo, N),
+    #[inline(always)]
+    fn write<T: crt::Scalar>(&mut self, p: Ptr, c: usize, v: T) {
+        self.write_far(p, 0, c, v)
     }
-}
-#[inline(always)]
-fn sth<T: crt::Scalar, const N: usize>(mem: &mut [u8], p: Ptr, lo: i64, c: usize, v: T) {
-    let i = ix(p, lo);
-    match mem.get_mut(i..i.wrapping_add(N)) {
-        Some(b) => v.write(&mut b[c..]),
-        None => outside(p, lo, N),
+    #[inline(always)]
+    fn read_far<T: crt::Scalar>(&self, p: Ptr, lo: i64, c: usize) -> T {
+        let i = ix(p, lo);
+        match self.get(i..i.wrapping_add(4096)) {
+            Some(b) => T::read(&b[c..]),
+            None => outside(p, lo, 4096),
+        }
+    }
+    #[inline(always)]
+    fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T) {
+        let i = ix(p, lo);
+        match self.get_mut(i..i.wrapping_add(4096)) {
+            Some(b) => v.write(&mut b[c..]),
+            None => outside(p, lo, 4096),
+        }
     }
 }
 /// llvm.is.fpclass: whether x is of one of the classes in `mask`.
@@ -2874,15 +2884,15 @@ pub mod g {
     pub const _str_501_382: u32 = 210128;
     pub const _str_502_383: u32 = 210144;
     pub const _str_503_384: u32 = 210160;
-    pub const _str_505_353: u32 = 210176;
-    pub const _str_506_354: u32 = 210304;
-    pub const _str_507_355: u32 = 210368;
-    pub const _str_508_350: u32 = 210416;
-    pub const _str_509_351: u32 = 210464;
-    pub const _str_510_352: u32 = 210496;
+    pub const _str_505_349: u32 = 210176;
+    pub const _str_506_350: u32 = 210304;
+    pub const _str_507_351: u32 = 210368;
+    pub const _str_508_353: u32 = 210416;
+    pub const _str_509_354: u32 = 210464;
+    pub const _str_510_355: u32 = 210496;
     pub const _str_511_356: u32 = 210528;
     pub const _str_512_365: u32 = 210592;
-    pub const _str_513_349: u32 = 210624;
+    pub const _str_513_352: u32 = 210624;
     pub const _str_514_371: u32 = 210768;
     pub const __PRETTY_FUNCTION___idxRemFunc: u32 = 210784;
     pub const _str_515_372: u32 = 210848;
@@ -2909,21 +2919,21 @@ pub mod g {
     pub const _str_536_393: u32 = 211680;
     pub const _str_537_392: u32 = 211920;
     pub const _str_538_391: u32 = 211936;
-    pub const _str_539_402: u32 = 211952;
-    pub const _str_540_398: u32 = 214384;
-    pub const _str_541_401: u32 = 214416;
-    pub const _str_542_400: u32 = 215664;
+    pub const _str_539_398: u32 = 211952;
+    pub const _str_540_399: u32 = 214384;
+    pub const _str_541_402: u32 = 214416;
+    pub const _str_542_401: u32 = 215664;
     pub const _str_543_403: u32 = 215680;
     pub const _str_544_404: u32 = 217184;
     pub const _str_545_397: u32 = 217216;
-    pub const _str_546_399: u32 = 217248;
+    pub const _str_546_400: u32 = 217248;
     pub const _str_547_396: u32 = 217312;
     pub const __PRETTY_FUNCTION___intckPrepare: u32 = 217328;
     pub const __PRETTY_FUNCTION___intckSaveKey: u32 = 217392;
     pub const _str_550_405: u32 = 217440;
     pub const _str_551_406: u32 = 218096;
-    pub const _str_552_408: u32 = 218144;
-    pub const _str_553_407: u32 = 218160;
+    pub const _str_552_407: u32 = 218144;
+    pub const _str_553_408: u32 = 218160;
     pub const _str_554_409: u32 = 218176;
     pub const _str_555_410: u32 = 218192;
     pub const _str_556_411: u32 = 218208;
@@ -2941,7 +2951,7 @@ pub mod g {
     pub const _str_568_423: u32 = 218480;
     pub const _str_569_498: u32 = 218576;
     pub const _str_570_499: u32 = 218592;
-    pub const _str_571_441: u32 = 218624;
+    pub const _str_571_439: u32 = 218624;
     pub const _str_572_500: u32 = 218640;
     pub const _str_573_609: u32 = 218672;
     pub const _str_574_497: u32 = 218688;
@@ -2966,18 +2976,18 @@ pub mod g {
     pub const _str_596_593: u32 = 219072;
     pub const _str_597_495: u32 = 219104;
     pub const _str_598_559: u32 = 219120;
-    pub const _str_599_528: u32 = 219136;
-    pub const _str_600_529: u32 = 219168;
-    pub const _str_601_530: u32 = 219200;
-    pub const _str_602_520: u32 = 219216;
-    pub const _str_603_521: u32 = 219232;
-    pub const _str_604_531: u32 = 219248;
-    pub const _str_605_532: u32 = 219264;
-    pub const _str_606_522: u32 = 219280;
-    pub const _str_607_533: u32 = 219296;
-    pub const _str_608_534: u32 = 219312;
-    pub const _str_609_535: u32 = 219328;
-    pub const _str_610_523: u32 = 219360;
+    pub const _str_599_520: u32 = 219136;
+    pub const _str_600_521: u32 = 219168;
+    pub const _str_601_522: u32 = 219200;
+    pub const _str_602_523: u32 = 219216;
+    pub const _str_603_524: u32 = 219232;
+    pub const _str_604_525: u32 = 219248;
+    pub const _str_605_526: u32 = 219264;
+    pub const _str_606_527: u32 = 219280;
+    pub const _str_607_528: u32 = 219296;
+    pub const _str_608_529: u32 = 219312;
+    pub const _str_609_530: u32 = 219328;
+    pub const _str_610_531: u32 = 219360;
     pub const vfstraceFileControl_aKw: u32 = 219376;
     pub const _str_611_563: u32 = 219872;
     pub const _str_612_564: u32 = 219888;
@@ -3010,35 +3020,35 @@ pub mod g {
     pub const _str_639_590: u32 = 220352;
     pub const _str_640_591: u32 = 220384;
     pub const _str_641_592: u32 = 220400;
-    pub const _str_642_524: u32 = 220416;
-    pub const _str_643_536: u32 = 220432;
-    pub const _str_644_537: u32 = 220448;
-    pub const _str_645_525: u32 = 220464;
-    pub const _str_646_538: u32 = 220480;
-    pub const _str_647_539: u32 = 220496;
-    pub const _str_648_540: u32 = 220512;
-    pub const _str_649_541: u32 = 220528;
-    pub const _str_650_542: u32 = 220544;
-    pub const _str_651_543: u32 = 220576;
+    pub const _str_642_532: u32 = 220416;
+    pub const _str_643_533: u32 = 220432;
+    pub const _str_644_534: u32 = 220448;
+    pub const _str_645_535: u32 = 220464;
+    pub const _str_646_536: u32 = 220480;
+    pub const _str_647_537: u32 = 220496;
+    pub const _str_648_538: u32 = 220512;
+    pub const _str_649_539: u32 = 220528;
+    pub const _str_650_540: u32 = 220544;
+    pub const _str_651_541: u32 = 220576;
     pub const _str_652: u32 = 220592;
     pub const _str_653: u32 = 220608;
-    pub const _str_654_544: u32 = 220624;
-    pub const _str_655_545: u32 = 220640;
-    pub const _str_656_546: u32 = 220656;
-    pub const _str_657_547: u32 = 220688;
-    pub const _str_658_548: u32 = 220704;
-    pub const _str_659_549: u32 = 220736;
-    pub const _str_660_550: u32 = 220768;
-    pub const _str_661_526: u32 = 220800;
-    pub const _str_662_551: u32 = 220816;
-    pub const _str_663_552: u32 = 220832;
-    pub const _str_664_553: u32 = 220848;
-    pub const _str_665_554: u32 = 220864;
-    pub const _str_666_555: u32 = 220880;
-    pub const _str_667_556: u32 = 220896;
-    pub const _str_668_557: u32 = 220912;
-    pub const _str_669_558: u32 = 220928;
-    pub const _str_670_527: u32 = 220944;
+    pub const _str_654_542: u32 = 220624;
+    pub const _str_655_543: u32 = 220640;
+    pub const _str_656_544: u32 = 220656;
+    pub const _str_657_545: u32 = 220688;
+    pub const _str_658_546: u32 = 220704;
+    pub const _str_659_547: u32 = 220736;
+    pub const _str_660_548: u32 = 220768;
+    pub const _str_661_549: u32 = 220800;
+    pub const _str_662_550: u32 = 220816;
+    pub const _str_663_551: u32 = 220832;
+    pub const _str_664_552: u32 = 220848;
+    pub const _str_665_553: u32 = 220864;
+    pub const _str_666_554: u32 = 220880;
+    pub const _str_667_555: u32 = 220896;
+    pub const _str_668_556: u32 = 220912;
+    pub const _str_669_557: u32 = 220928;
+    pub const _str_670_558: u32 = 220944;
     pub const _str_671: u32 = 220960;
     pub const _str_672_560: u32 = 220976;
     pub const _str_673_561: u32 = 221008;
@@ -3062,8 +3072,8 @@ pub mod g {
     pub const _str_694_502: u32 = 221488;
     pub const _str_695_501: u32 = 221520;
     pub const _str_696: u32 = 221568;
-    pub const _str_697_439: u32 = 221600;
-    pub const _str_698_440: u32 = 221616;
+    pub const _str_697_440: u32 = 221600;
+    pub const _str_698_441: u32 = 221616;
     pub const _str_699_443: u32 = 221632;
     pub const _str_700_444: u32 = 221648;
     pub const _str_701_445: u32 = 221664;
@@ -3360,13 +3370,13 @@ pub mod g {
     pub const _str_975_806: u32 = 237568;
     pub const _str_976_795: u32 = 237680;
     pub const _str_977_796: u32 = 237728;
-    pub const _str_978_798: u32 = 237744;
-    pub const _str_979_797: u32 = 237808;
+    pub const _str_978_797: u32 = 237744;
+    pub const _str_979_798: u32 = 237808;
     pub const _str_980_799: u32 = 237824;
     pub const _str_981_800: u32 = 237856;
-    pub const _str_982_801: u32 = 237904;
-    pub const _str_983_802: u32 = 237920;
-    pub const _str_984_803: u32 = 237952;
+    pub const _str_982_802: u32 = 237904;
+    pub const _str_983_803: u32 = 237920;
+    pub const _str_984_801: u32 = 237952;
     pub const _str_985_804: u32 = 237968;
     pub const _str_986_808: u32 = 238016;
     pub const __PRETTY_FUNCTION___recoverLostAndFoundOnePage: u32 = 238032;
@@ -3467,7 +3477,7 @@ pub mod g {
     pub const _str_1071_1416: u32 = 241552;
     pub const _str_1072_1417: u32 = 241568;
     pub const _str_1073_1418: u32 = 241584;
-    pub const _str_1074_1253: u32 = 241600;
+    pub const _str_1074_1243: u32 = 241600;
     pub const _str_1075_1864: u32 = 241616;
     pub const __PRETTY_FUNCTION___shellModuleSchema: u32 = 241648;
     pub const _str_1076_1863: u32 = 241728;
@@ -3476,7 +3486,7 @@ pub mod g {
     pub const _str_1078_1857: u32 = 241840;
     pub const _str_1079_1858: u32 = 241856;
     pub const _str_1080_1859: u32 = 241872;
-    pub const _str_1081_1146: u32 = 241904;
+    pub const _str_1081_1141: u32 = 241904;
     pub const _str_1082_1147: u32 = 241920;
     pub const _str_1083_1860: u32 = 241936;
     pub const _str_1084_1861: u32 = 241952;
@@ -3701,11 +3711,11 @@ pub mod g {
     pub const _str_1303_1138: u32 = 252048;
     pub const _str_1304_1139: u32 = 252096;
     pub const _str_1305_1140: u32 = 252112;
-    pub const _str_1306_1141: u32 = 252128;
-    pub const _str_1307_1142: u32 = 252144;
-    pub const _str_1308_1143: u32 = 252160;
-    pub const _str_1309_1144: u32 = 252176;
-    pub const _str_1310_1145: u32 = 252304;
+    pub const _str_1306_1142: u32 = 252128;
+    pub const _str_1307_1143: u32 = 252144;
+    pub const _str_1308_1144: u32 = 252160;
+    pub const _str_1309_1145: u32 = 252176;
+    pub const _str_1310_1146: u32 = 252304;
     pub const _str_1311_1148: u32 = 252512;
     pub const _str_1312_1149: u32 = 252576;
     pub const _str_1313_1150: u32 = 252624;
@@ -3817,21 +3827,21 @@ pub mod g {
     pub const _str_1420_1241: u32 = 255424;
     pub const _str_1421: u32 = 255440;
     pub const _str_1422: u32 = 255504;
-    pub const _str_1423_1243: u32 = 255536;
-    pub const _str_1424_1244: u32 = 255568;
-    pub const _str_1425_1245: u32 = 255632;
-    pub const _str_1426_1246: u32 = 255648;
-    pub const _str_1427_1247: u32 = 255664;
-    pub const _str_1428_1248: u32 = 255696;
-    pub const _str_1429_1251: u32 = 255728;
-    pub const _str_1430_1249: u32 = 255840;
-    pub const _str_1431_1250: u32 = 255856;
-    pub const _str_1432_1252: u32 = 255872;
-    pub const _str_1433_1258: u32 = 255920;
-    pub const _str_1434_1255: u32 = 255936;
-    pub const _str_1435_1254: u32 = 256000;
-    pub const _str_1436_1256: u32 = 256064;
-    pub const _str_1437_1257: u32 = 256128;
+    pub const _str_1423_1244: u32 = 255536;
+    pub const _str_1424_1245: u32 = 255568;
+    pub const _str_1425_1246: u32 = 255632;
+    pub const _str_1426_1247: u32 = 255648;
+    pub const _str_1427_1248: u32 = 255664;
+    pub const _str_1428_1249: u32 = 255696;
+    pub const _str_1429_1252: u32 = 255728;
+    pub const _str_1430_1250: u32 = 255840;
+    pub const _str_1431_1251: u32 = 255856;
+    pub const _str_1432_1253: u32 = 255872;
+    pub const _str_1433_1254: u32 = 255920;
+    pub const _str_1434_1256: u32 = 255936;
+    pub const _str_1435_1255: u32 = 256000;
+    pub const _str_1436_1257: u32 = 256064;
+    pub const _str_1437_1258: u32 = 256128;
     pub const _str_1438_1259: u32 = 256160;
     pub const _str_1439_1260: u32 = 256272;
     pub const _str_1440_1262: u32 = 256288;
@@ -4034,9 +4044,9 @@ pub mod g {
     pub const _str_1632_1363: u32 = 263504;
     pub const _str_1633_1364: u32 = 263520;
     pub const _str_1634_1365: u32 = 263568;
-    pub const _str_1635_1368: u32 = 263584;
-    pub const _str_1636_1366: u32 = 263600;
-    pub const _str_1637_1367: u32 = 263616;
+    pub const _str_1635_1366: u32 = 263584;
+    pub const _str_1636_1367: u32 = 263600;
+    pub const _str_1637_1368: u32 = 263616;
     pub const _str_1638_1369: u32 = 263648;
     pub const _str_1639_1370: u32 = 263664;
     pub const _str_1640_1371: u32 = 263696;
@@ -4085,10 +4095,10 @@ pub mod g {
     pub const _str_1682_1806: u32 = 264880;
     pub const _str_1683_1807: u32 = 264896;
     pub const _str_1684_1808: u32 = 264912;
-    pub const _str_1685_1773: u32 = 264928;
-    pub const _str_1686_1771: u32 = 264944;
+    pub const _str_1685_1771: u32 = 264928;
+    pub const _str_1686_1772: u32 = 264944;
     pub const _str_1687_1774: u32 = 264960;
-    pub const _str_1688_1772: u32 = 264976;
+    pub const _str_1688_1773: u32 = 264976;
     pub const _str_1689_1775: u32 = 264992;
     pub const test_breakpoint_nCall: u32 = 265024;
     pub const _str_1691_1750: u32 = 265040;
@@ -4228,21 +4238,21 @@ pub mod g {
     pub const _str_1814_987: u32 = 269168;
     pub const _str_1815: u32 = 269216;
     pub const displayLinuxIoStats_aTrans: u32 = 269232;
-    pub const _str_1816_989: u32 = 269344;
-    pub const _str_1817_990: u32 = 269360;
-    pub const _str_1818_991: u32 = 269392;
-    pub const _str_1819_992: u32 = 269408;
-    pub const _str_1820_993: u32 = 269440;
-    pub const _str_1821_994: u32 = 269456;
-    pub const _str_1822_995: u32 = 269488;
-    pub const _str_1823_996: u32 = 269504;
-    pub const _str_1824_997: u32 = 269536;
-    pub const _str_1825_998: u32 = 269552;
-    pub const _str_1826_999: u32 = 269584;
-    pub const _str_1827_1000: u32 = 269600;
-    pub const _str_1828_1001: u32 = 269632;
+    pub const _str_1816_988: u32 = 269344;
+    pub const _str_1817_996: u32 = 269360;
+    pub const _str_1818_989: u32 = 269392;
+    pub const _str_1819_997: u32 = 269408;
+    pub const _str_1820_990: u32 = 269440;
+    pub const _str_1821_998: u32 = 269456;
+    pub const _str_1822_991: u32 = 269488;
+    pub const _str_1823_999: u32 = 269504;
+    pub const _str_1824_992: u32 = 269536;
+    pub const _str_1825_1000: u32 = 269552;
+    pub const _str_1826_993: u32 = 269584;
+    pub const _str_1827_1001: u32 = 269600;
+    pub const _str_1828_994: u32 = 269632;
     pub const _str_1829_1002: u32 = 269664;
-    pub const _str_1830_988: u32 = 269696;
+    pub const _str_1830_995: u32 = 269696;
     pub const _str_1831_1675: u32 = 269712;
     pub const _str_1832_1674: u32 = 269792;
     pub const _str_1833_942: u32 = 269872;
@@ -5065,18 +5075,18 @@ pub mod g {
     pub const _str_266_2381: u32 = 344064;
     pub const _str_267_2382: u32 = 344320;
     pub const _str_268_2383: u32 = 344368;
-    pub const _str_269_2385: u32 = 344528;
-    pub const _str_270_2387: u32 = 344576;
-    pub const _str_271_2389: u32 = 344720;
-    pub const _str_272_2391: u32 = 344768;
-    pub const _str_273_2384: u32 = 344912;
-    pub const _str_274_2386: u32 = 344944;
-    pub const _str_275_2388: u32 = 344976;
-    pub const _str_276_2390: u32 = 345008;
-    pub const _str_277_2394: u32 = 345040;
+    pub const _str_269_2384: u32 = 344528;
+    pub const _str_270_2385: u32 = 344576;
+    pub const _str_271_2386: u32 = 344720;
+    pub const _str_272_2387: u32 = 344768;
+    pub const _str_273_2388: u32 = 344912;
+    pub const _str_274_2389: u32 = 344944;
+    pub const _str_275_2390: u32 = 344976;
+    pub const _str_276_2391: u32 = 345008;
+    pub const _str_277_2392: u32 = 345040;
     pub const oxlift_speedtest1_main_zMix1Tests: u32 = 345056;
-    pub const _str_278_2392: u32 = 345136;
-    pub const _str_279_2393: u32 = 345184;
+    pub const _str_278_2393: u32 = 345136;
+    pub const _str_279_2394: u32 = 345184;
     pub const _str_280_2395: u32 = 345200;
     pub const _str_281_2396: u32 = 345216;
     pub const _str_282_2397: u32 = 345248;
@@ -6559,159 +6569,4628 @@ pub mod f {
     pub const sqlite3_hard_heap_limit64: u32 = 1230;
 }
 
+/// C's `AggInfo`: its fields' offsets.
+pub mod AggInfo {
+    pub const directMode: usize = 0;
+    pub const useSortingIdx: usize = 1;
+    pub const nSortingColumn: usize = 4;
+    pub const sortingIdx: usize = 8;
+    pub const sortingIdxPTab: usize = 12;
+    pub const iFirstReg: usize = 16;
+    pub const pGroupBy: usize = 24;
+    pub const aCol: usize = 32;
+    pub const nColumn: usize = 40;
+    pub const nAccumulator: usize = 44;
+    pub const aFunc: usize = 48;
+    pub const nFunc: usize = 56;
+    pub const selId: usize = 60;
+}
+/// C's `AggInfo_col`: its fields' offsets.
+pub mod AggInfo_col {
+    pub const pTab: usize = 0;
+    pub const pCExpr: usize = 8;
+    pub const iTable: usize = 16;
+    pub const iColumn: usize = 20;
+    pub const iSorterColumn: usize = 24;
+}
+/// C's `AggInfo_func`: its fields' offsets.
+pub mod AggInfo_func {
+    pub const pFExpr: usize = 0;
+    pub const pFunc: usize = 8;
+    pub const iDistinct: usize = 16;
+    pub const iDistAddr: usize = 20;
+    pub const iOBTab: usize = 24;
+    pub const bOBPayload: usize = 28;
+    pub const bOBUnique: usize = 29;
+    pub const bUseSubtype: usize = 30;
+}
+/// C's `ApndFile`: its fields' offsets.
+pub mod ApndFile {
+    pub const iPgOne: usize = 8;
+    pub const iMark: usize = 16;
+}
+/// C's `AutoincInfo`: its fields' offsets.
+pub mod AutoincInfo {
+    pub const pNext: usize = 0;
+    pub const pTab: usize = 8;
+    pub const iDb: usize = 16;
+    pub const regCtr: usize = 20;
+}
+/// C's `AuxData`: its fields' offsets.
+pub mod AuxData {
+    pub const iAuxOp: usize = 0;
+    pub const iAuxArg: usize = 4;
+    pub const pAux: usize = 8;
+    pub const xDeleteAux: usize = 16;
+    pub const pNextAux: usize = 24;
+}
+/// C's `AuxDb`: its fields' offsets.
+pub mod AuxDb {
+    pub const db: usize = 0;
+    pub const zDbFilename: usize = 8;
+    pub const zFreeOnClose: usize = 16;
+    pub const mFlgs: usize = 24;
+    pub const nSession: usize = 28;
+}
+/// C's `BenignMallocHooks`: its fields' offsets.
+pub mod BenignMallocHooks {
+    pub const xBenignBegin: usize = 0;
+}
+/// C's `Bitvec`: its fields' offsets.
+pub mod Bitvec {
+    pub const iSize: usize = 0;
+    pub const nSet: usize = 4;
+    pub const iDivisor: usize = 8;
+}
+/// C's `Blob`: its fields' offsets.
+pub mod Blob {
+    pub const a: usize = 0;
+    pub const n: usize = 8;
+    pub const nAlloc: usize = 12;
+}
+/// C's `BtCursor`: its fields' offsets.
+pub mod BtCursor {
+    pub const eState: usize = 0;
+    pub const curFlags: usize = 1;
+    pub const curPagerFlags: usize = 2;
+    pub const hints: usize = 3;
+    pub const skipNext: usize = 4;
+    pub const pBtree: usize = 8;
+    pub const aOverflow: usize = 16;
+    pub const pKey: usize = 24;
+    pub const pBt: usize = 32;
+    pub const pNext: usize = 40;
+    pub const info_nKey: usize = 48;
+    pub const info_pPayload: usize = 56;
+    pub const info_nPayload: usize = 64;
+    pub const info_nLocal: usize = 68;
+    pub const info_nSize: usize = 70;
+    pub const nKey: usize = 72;
+    pub const pgnoRoot: usize = 80;
+    pub const iPage: usize = 84;
+    pub const curIntKey: usize = 85;
+    pub const ix: usize = 86;
+    pub const pKeyInfo: usize = 128;
+    pub const pPage: usize = 136;
+}
+/// C's `BtLock`: its fields' offsets.
+pub mod BtLock {
+    pub const pBtree: usize = 0;
+    pub const iTable: usize = 8;
+    pub const eLock: usize = 12;
+    pub const pNext: usize = 16;
+}
+/// C's `BtShared`: its fields' offsets.
+pub mod BtShared {
+    pub const pPager: usize = 0;
+    pub const db: usize = 8;
+    pub const pCursor: usize = 16;
+    pub const pPage1: usize = 24;
+    pub const openFlags: usize = 32;
+    pub const autoVacuum: usize = 33;
+    pub const incrVacuum: usize = 34;
+    pub const bDoTruncate: usize = 35;
+    pub const inTransaction: usize = 36;
+    pub const max1bytePayload: usize = 37;
+    pub const nReserveWanted: usize = 38;
+    pub const btsFlags: usize = 40;
+    pub const maxLocal: usize = 42;
+    pub const minLocal: usize = 44;
+    pub const maxLeaf: usize = 46;
+    pub const minLeaf: usize = 48;
+    pub const pageSize: usize = 52;
+    pub const usableSize: usize = 56;
+    pub const nTransaction: usize = 60;
+    pub const nPage: usize = 64;
+    pub const pSchema: usize = 72;
+    pub const xFreeSchema: usize = 80;
+    pub const mutex: usize = 88;
+    pub const pHasContent: usize = 96;
+    pub const nRef: usize = 104;
+    pub const pNext: usize = 112;
+    pub const pLock: usize = 120;
+    pub const pWriter: usize = 128;
+    pub const pTmpSpace: usize = 136;
+    pub const nPreformatSize: usize = 144;
+}
+/// C's `Btree`: its fields' offsets.
+pub mod Btree {
+    pub const db: usize = 0;
+    pub const pBt: usize = 8;
+    pub const inTrans: usize = 16;
+    pub const sharable: usize = 17;
+    pub const locked: usize = 18;
+    pub const hasIncrblobCur: usize = 19;
+    pub const wantToLock: usize = 20;
+    pub const nBackup: usize = 24;
+    pub const iBDataVersion: usize = 28;
+    pub const pNext: usize = 32;
+    pub const pPrev: usize = 40;
+    pub const lock_pBtree: usize = 48;
+    pub const lock_iTable: usize = 56;
+    pub const lock_eLock: usize = 60;
+    pub const lock_pNext: usize = 64;
+}
+/// C's `BtreePayload`: its fields' offsets.
+pub mod BtreePayload {
+    pub const pKey: usize = 0;
+    pub const nKey: usize = 8;
+    pub const pData: usize = 16;
+    pub const aMem: usize = 24;
+    pub const nMem: usize = 32;
+    pub const nData: usize = 36;
+    pub const nZero: usize = 40;
+}
+/// C's `Builtin`: its fields' offsets.
+pub mod Builtin {
+    pub const zFunc: usize = 0;
+    pub const xFunc: usize = 16;
+}
+/// C's `BuiltinTokenizer`: its fields' offsets.
+pub mod BuiltinTokenizer {
+    pub const zName: usize = 0;
+}
+/// C's `CInstIter`: its fields' offsets.
+pub mod CInstIter {
+    pub const pApi: usize = 0;
+    pub const pFts: usize = 8;
+    pub const iCol: usize = 16;
+    pub const iInst: usize = 20;
+    pub const nInst: usize = 24;
+    pub const iStart: usize = 28;
+    pub const iEnd: usize = 32;
+}
+/// C's `CallCount`: its fields' offsets.
+pub mod CallCount {
+    pub const nValue: usize = 0;
+    pub const nStep: usize = 8;
+    pub const nTotal: usize = 16;
+}
+/// C's `CellArray`: its fields' offsets.
+pub mod CellArray {
+    pub const nCell: usize = 0;
+    pub const pRef: usize = 8;
+    pub const apCell: usize = 16;
+    pub const szCell: usize = 24;
+}
+/// C's `CellInfo`: its fields' offsets.
+pub mod CellInfo {
+    pub const nKey: usize = 0;
+    pub const pPayload: usize = 8;
+    pub const nPayload: usize = 16;
+    pub const nLocal: usize = 20;
+    pub const nSize: usize = 22;
+}
+/// C's `CheckOnCtx`: its fields' offsets.
+pub mod CheckOnCtx {
+    pub const pSrc: usize = 0;
+    pub const iJoin: usize = 8;
+    pub const bFuncArg: usize = 12;
+    pub const pParent: usize = 16;
+}
+/// C's `CollSeq`: its fields' offsets.
+pub mod CollSeq {
+    pub const zName: usize = 0;
+    pub const enc: usize = 8;
+    pub const pUser: usize = 16;
+    pub const xCmp: usize = 24;
+    pub const xDel: usize = 32;
+}
+/// C's `Column`: its fields' offsets.
+pub mod Column {
+    pub const zCnName: usize = 0;
+    pub const affinity: usize = 9;
+    pub const szEst: usize = 10;
+    pub const hName: usize = 11;
+    pub const iDflt: usize = 12;
+    pub const colFlags: usize = 14;
+}
+/// C's `Context`: its fields' offsets.
+pub mod Context {
+    pub const isInit: usize = 0;
+}
+/// C's `CountCtx`: its fields' offsets.
+pub mod CountCtx {
+    pub const n: usize = 0;
+}
+/// C's `CoveringIndexCheck`: its fields' offsets.
+pub mod CoveringIndexCheck {
+    pub const pIdx: usize = 0;
+    pub const iTabCur: usize = 8;
+    pub const pWC: usize = 16;
+    pub const bExpr: usize = 24;
+    pub const bUnidx: usize = 25;
+}
+/// C's `Cte`: its fields' offsets.
+pub mod Cte {
+    pub const zName: usize = 0;
+    pub const pCols: usize = 8;
+    pub const pSelect: usize = 16;
+    pub const zCteErr: usize = 24;
+    pub const pUse: usize = 32;
+    pub const eM10d: usize = 40;
+}
+/// C's `CteUse`: its fields' offsets.
+pub mod CteUse {
+    pub const nUse: usize = 0;
+    pub const addrM9e: usize = 4;
+    pub const regRtn: usize = 8;
+    pub const iCur: usize = 12;
+    pub const nRowEst: usize = 16;
+    pub const eM10d: usize = 18;
+}
+/// C's `DateTime`: its fields' offsets.
+pub mod DateTime {
+    pub const iJD: usize = 0;
+    pub const Y: usize = 8;
+    pub const M: usize = 12;
+    pub const D: usize = 16;
+    pub const h: usize = 20;
+    pub const m: usize = 24;
+    pub const tz: usize = 28;
+    pub const s: usize = 32;
+    pub const validJD: usize = 40;
+    pub const validYMD: usize = 41;
+    pub const validHMS: usize = 42;
+    pub const nFloor: usize = 43;
+}
+/// C's `Db`: its fields' offsets.
+pub mod Db {
+    pub const zDbSName: usize = 0;
+    pub const pBt: usize = 8;
+    pub const safety_level: usize = 16;
+    pub const bSyncSet: usize = 17;
+    pub const pSchema: usize = 24;
+}
+/// C's `DbConfigChoices`: its fields' offsets.
+pub mod DbConfigChoices {
+    pub const zName: usize = 0;
+    pub const op: usize = 8;
+}
+/// C's `DbEngine`: its fields' offsets.
+pub mod DbEngine {
+    pub const zName: usize = 0;
+    pub const pAuxData: usize = 8;
+    pub const xConnect: usize = 16;
+    pub const xGetEngineName: usize = 24;
+    pub const xStatement: usize = 32;
+    pub const xQuery: usize = 40;
+    pub const xFreeResults: usize = 48;
+    pub const xDisconnect: usize = 56;
+}
+/// C's `DbFixer`: its fields' offsets.
+pub mod DbFixer {
+    pub const pParse: usize = 0;
+    pub const w_pParse: usize = 8;
+    pub const w_xExprCallback: usize = 16;
+    pub const w_xSelectCallback: usize = 24;
+    pub const w_xSelectCallback2: usize = 32;
+    pub const w_walkerDepth: usize = 40;
+    pub const w_eCode: usize = 44;
+    pub const pSchema: usize = 56;
+    pub const bTemp: usize = 64;
+    pub const zDb: usize = 72;
+    pub const zType: usize = 80;
+    pub const pName: usize = 88;
+}
+/// C's `DbPath`: its fields' offsets.
+pub mod DbPath {
+    pub const rc: usize = 0;
+    pub const nSymlink: usize = 4;
+    pub const zOut: usize = 8;
+    pub const nOut: usize = 16;
+    pub const nUsed: usize = 20;
+}
+/// C's `DbdataCursor`: its fields' offsets.
+pub mod DbdataCursor {
+    pub const base_pVtab: usize = 0;
+    pub const pStmt: usize = 8;
+    pub const iPgno: usize = 16;
+    pub const aPage: usize = 24;
+    pub const nPage: usize = 32;
+    pub const nCell: usize = 36;
+    pub const iCell: usize = 40;
+    pub const bOnePage: usize = 44;
+    pub const szDb: usize = 48;
+    pub const iRowid: usize = 56;
+    pub const rec_aBuf: usize = 64;
+    pub const nRec: usize = 80;
+    pub const nHdr: usize = 88;
+    pub const iField: usize = 96;
+    pub const pHdrPtr: usize = 104;
+    pub const pPtr: usize = 112;
+    pub const enc: usize = 120;
+    pub const iIntkey: usize = 128;
+}
+/// C's `DbdataTable`: its fields' offsets.
+pub mod DbdataTable {
+    pub const base_zErrMsg: usize = 16;
+    pub const db: usize = 24;
+    pub const pStmt: usize = 32;
+    pub const bPtr: usize = 40;
+}
+/// C's `DblquoteStr`: its fields' offsets.
+pub mod DblquoteStr {
+    pub const pNextStr: usize = 0;
+}
+/// C's `DbpageCursor`: its fields' offsets.
+pub mod DbpageCursor {
+    pub const base_pVtab: usize = 0;
+    pub const pgno: usize = 8;
+    pub const mxPgno: usize = 12;
+    pub const pPager: usize = 16;
+    pub const pPage1: usize = 24;
+    pub const iDb: usize = 32;
+    pub const szPage: usize = 36;
+}
+/// C's `DbpageTable`: its fields' offsets.
+pub mod DbpageTable {
+    pub const db: usize = 24;
+    pub const iDbTrunc: usize = 32;
+    pub const pgnoTrunc: usize = 36;
+}
+/// C's `Decimal`: its fields' offsets.
+pub mod Decimal {
+    pub const sign: usize = 0;
+    pub const oom: usize = 1;
+    pub const isNull: usize = 2;
+    pub const isInit: usize = 3;
+    pub const nDigit: usize = 4;
+    pub const nFrac: usize = 8;
+    pub const a: usize = 16;
+}
+/// C's `DiskUsed`: its fields' offsets.
+pub mod DiskUsed {
+    pub const db: usize = 0;
+    pub const context: usize = 8;
+    pub const pOut: usize = 16;
+    pub const zSU: usize = 24;
+    pub const zSchema: usize = 32;
+}
+/// C's `DistinctCtx`: its fields' offsets.
+pub mod DistinctCtx {
+    pub const isTnct: usize = 0;
+    pub const eTnctType: usize = 1;
+    pub const tabTnct: usize = 4;
+    pub const addrTnct: usize = 8;
+}
+/// C's `EdupBuf`: its fields' offsets.
+pub mod EdupBuf {
+    pub const zAlloc: usize = 0;
+}
+/// C's `EncName`: its fields' offsets.
+pub mod EncName {
+    pub const zName: usize = 0;
+    pub const enc: usize = 8;
+}
+/// C's `ExpertCsr`: its fields' offsets.
+pub mod ExpertCsr {
+    pub const pData: usize = 8;
+}
+/// C's `ExpertVtab`: its fields' offsets.
+pub mod ExpertVtab {
+    pub const pTab: usize = 24;
+    pub const pExpert: usize = 32;
+}
+/// C's `Expr`: its fields' offsets.
+pub mod Expr {
+    pub const op: usize = 0;
+    pub const affExpr: usize = 1;
+    pub const op2: usize = 2;
+    pub const flags: usize = 4;
+    pub const pLeft: usize = 16;
+    pub const pRight: usize = 24;
+    pub const nHeight: usize = 40;
+    pub const iTable: usize = 44;
+    pub const iColumn: usize = 48;
+    pub const iAgg: usize = 50;
+    pub const pAggInfo: usize = 56;
+}
+/// C's `ExprList_item`: its fields' offsets.
+pub mod ExprList_item {
+    pub const pExpr: usize = 0;
+    pub const zEName: usize = 8;
+    pub const fg_sortFlags: usize = 16;
+}
+/// C's `FileChunk`: its fields' offsets.
+pub mod FileChunk {
+    pub const pNext: usize = 0;
+}
+/// C's `FpDecode`: its fields' offsets.
+pub mod FpDecode {
+    pub const n: usize = 0;
+    pub const iDP: usize = 4;
+    pub const z: usize = 8;
+    pub const sign: usize = 37;
+    pub const isSpecial: usize = 38;
+}
+/// C's `FsdirLevel`: its fields' offsets.
+pub mod FsdirLevel {
+    pub const pDir: usize = 0;
+    pub const zDir: usize = 8;
+}
+/// C's `Fts3Cursor`: its fields' offsets.
+pub mod Fts3Cursor {
+    pub const base_pVtab: usize = 0;
+    pub const eSearch: usize = 8;
+    pub const isEof: usize = 10;
+    pub const isRequireSeek: usize = 11;
+    pub const bSeekStmt: usize = 12;
+    pub const pStmt: usize = 16;
+    pub const pExpr: usize = 24;
+    pub const iLangid: usize = 32;
+    pub const nPhrase: usize = 36;
+    pub const pDeferred: usize = 40;
+    pub const iPrevId: usize = 48;
+    pub const nWrite: usize = 56;
+    pub const pNextId: usize = 64;
+    pub const aDoclist: usize = 72;
+    pub const bDesc: usize = 84;
+    pub const nRowAvg: usize = 92;
+    pub const nDoc: usize = 96;
+    pub const iMinDocid: usize = 104;
+    pub const iMaxDocid: usize = 112;
+    pub const isMatchinfoNeeded: usize = 120;
+    pub const pMIBuffer: usize = 128;
+}
+/// C's `Fts3DeferredToken`: its fields' offsets.
+pub mod Fts3DeferredToken {
+    pub const pToken: usize = 0;
+    pub const iCol: usize = 8;
+    pub const pNext: usize = 16;
+    pub const pList: usize = 24;
+}
+/// C's `Fts3Doclist`: its fields' offsets.
+pub mod Fts3Doclist {
+    pub const aAll: usize = 0;
+    pub const nAll: usize = 8;
+    pub const pNextDocid: usize = 16;
+    pub const iDocid: usize = 24;
+    pub const bFreeList: usize = 32;
+    pub const pList: usize = 40;
+    pub const nList: usize = 48;
+}
+/// C's `Fts3Expr`: its fields' offsets.
+pub mod Fts3Expr {
+    pub const eType: usize = 0;
+    pub const nNear: usize = 4;
+    pub const pParent: usize = 8;
+    pub const pLeft: usize = 16;
+    pub const pRight: usize = 24;
+    pub const pPhrase: usize = 32;
+    pub const iDocid: usize = 40;
+    pub const bEof: usize = 48;
+    pub const bStart: usize = 49;
+    pub const bDeferred: usize = 50;
+    pub const iPhrase: usize = 52;
+    pub const aMI: usize = 56;
+}
+/// C's `Fts3Hash`: its fields' offsets.
+pub mod Fts3Hash {
+    pub const keyClass: usize = 0;
+    pub const copyKey: usize = 1;
+    pub const count: usize = 4;
+    pub const first: usize = 8;
+    pub const htsize: usize = 16;
+    pub const ht: usize = 24;
+}
+/// C's `Fts3HashElem`: its fields' offsets.
+pub mod Fts3HashElem {
+    pub const next: usize = 0;
+    pub const prev: usize = 8;
+    pub const data: usize = 16;
+    pub const pKey: usize = 24;
+    pub const nKey: usize = 32;
+}
+/// C's `Fts3HashWrapper`: its fields' offsets.
+pub mod Fts3HashWrapper {
+    pub const nRef: usize = 32;
+    pub const pTabList: usize = 40;
+}
+/// C's `Fts3Index`: its fields' offsets.
+pub mod Fts3Index {
+    pub const nPrefix: usize = 0;
+    pub const hPending_count: usize = 12;
+}
+/// C's `Fts3Keyword`: its fields' offsets.
+pub mod Fts3Keyword {
+    pub const z: usize = 0;
+    pub const n: usize = 8;
+    pub const eType: usize = 10;
+}
+/// C's `Fts3MultiSegReader`: its fields' offsets.
+pub mod Fts3MultiSegReader {
+    pub const apSegment: usize = 0;
+    pub const nSegment: usize = 8;
+    pub const nAdvance: usize = 12;
+    pub const pFilter: usize = 16;
+    pub const aBuffer: usize = 24;
+    pub const nBuffer: usize = 32;
+    pub const iColFilter: usize = 40;
+    pub const bRestart: usize = 44;
+    pub const bLookup: usize = 52;
+    pub const zTerm: usize = 56;
+    pub const nTerm: usize = 64;
+    pub const aDoclist: usize = 72;
+    pub const nDoclist: usize = 80;
+}
+/// C's `Fts3PhraseToken`: its fields' offsets.
+pub mod Fts3PhraseToken {
+    pub const z: usize = 0;
+    pub const n: usize = 8;
+    pub const isPrefix: usize = 12;
+    pub const bFirst: usize = 16;
+    pub const pDeferred: usize = 24;
+    pub const pSegcsr: usize = 32;
+}
+/// C's `Fts3SegFilter`: its fields' offsets.
+pub mod Fts3SegFilter {
+    pub const zTerm: usize = 0;
+    pub const nTerm: usize = 8;
+    pub const iCol: usize = 12;
+    pub const flags: usize = 16;
+}
+/// C's `Fts3SegReader`: its fields' offsets.
+pub mod Fts3SegReader {
+    pub const iIdx: usize = 0;
+    pub const bLookup: usize = 4;
+    pub const rootOnly: usize = 5;
+    pub const iStartBlock: usize = 8;
+    pub const iLeafEndBlock: usize = 16;
+    pub const iEndBlock: usize = 24;
+    pub const iCurrentBlock: usize = 32;
+    pub const aNode: usize = 40;
+    pub const nNode: usize = 48;
+    pub const nPopulate: usize = 52;
+    pub const pBlob: usize = 56;
+    pub const ppNextElem: usize = 64;
+    pub const nTerm: usize = 72;
+    pub const zTerm: usize = 80;
+    pub const nTermAlloc: usize = 88;
+    pub const aDoclist: usize = 96;
+    pub const nDoclist: usize = 104;
+    pub const pOffsetList: usize = 112;
+    pub const nOffsetList: usize = 120;
+    pub const iDocid: usize = 128;
+}
+/// C's `Fts3Table`: its fields' offsets.
+pub mod Fts3Table {
+    pub const db: usize = 24;
+    pub const zDb: usize = 32;
+    pub const zName: usize = 40;
+    pub const nColumn: usize = 48;
+    pub const azColumn: usize = 56;
+    pub const abNotindexed: usize = 64;
+    pub const pTokenizer: usize = 72;
+    pub const zContentTbl: usize = 80;
+    pub const zLanguageid: usize = 88;
+    pub const nAutoincrmerge: usize = 96;
+    pub const nLeafAdd: usize = 100;
+    pub const bLock: usize = 104;
+    pub const nWrite: usize = 112;
+    pub const pWrapper: usize = 120;
+    pub const pNextTab: usize = 128;
+    pub const pSeekStmt: usize = 456;
+    pub const zReadExprlist: usize = 464;
+    pub const zWriteExprlist: usize = 472;
+    pub const nNodeSize: usize = 480;
+    pub const bFts4: usize = 484;
+    pub const bHasStat: usize = 485;
+    pub const bHasDocsize: usize = 486;
+    pub const bDescIdx: usize = 487;
+    pub const bIgnoreSavepoint: usize = 488;
+    pub const nPgsz: usize = 492;
+    pub const zSegmentsTbl: usize = 496;
+    pub const pSegments: usize = 504;
+    pub const iSavepoint: usize = 512;
+    pub const nIndex: usize = 516;
+    pub const aIndex: usize = 520;
+    pub const nMaxPendingData: usize = 528;
+    pub const nPendingData: usize = 536;
+    pub const iPrevDocid: usize = 544;
+    pub const iPrevLangid: usize = 552;
+    pub const bPrevDelete: usize = 556;
+}
+/// C's `Fts3TokenAndCost`: its fields' offsets.
+pub mod Fts3TokenAndCost {
+    pub const pPhrase: usize = 0;
+    pub const iToken: usize = 8;
+    pub const pToken: usize = 16;
+    pub const pRoot: usize = 24;
+    pub const nOvfl: usize = 32;
+    pub const iCol: usize = 36;
+}
+/// C's `Fts3auxColstats`: its fields' offsets.
+pub mod Fts3auxColstats {
+    pub const nDoc: usize = 0;
+    pub const nOcc: usize = 8;
+}
+/// C's `Fts3auxCursor`: its fields' offsets.
+pub mod Fts3auxCursor {
+    pub const csr_zTerm: usize = 64;
+    pub const csr_nTerm: usize = 72;
+    pub const csr_aDoclist: usize = 80;
+    pub const csr_nDoclist: usize = 88;
+    pub const filter_zTerm: usize = 96;
+    pub const filter_nTerm: usize = 104;
+    pub const filter_flags: usize = 112;
+    pub const zStop: usize = 120;
+    pub const nStop: usize = 128;
+    pub const iLangid: usize = 132;
+    pub const isEof: usize = 136;
+    pub const iRowid: usize = 144;
+    pub const iCol: usize = 152;
+    pub const nStat: usize = 156;
+    pub const aStat: usize = 160;
+}
+/// C's `Fts3auxTable`: its fields' offsets.
+pub mod Fts3auxTable {
+    pub const pFts3Tab: usize = 24;
+    pub const pWrapper: usize = 32;
+}
+/// C's `Fts3tokCursor`: its fields' offsets.
+pub mod Fts3tokCursor {
+    pub const base_pVtab: usize = 0;
+    pub const zInput: usize = 8;
+    pub const pCsr: usize = 16;
+    pub const iRowid: usize = 24;
+    pub const zToken: usize = 32;
+    pub const nToken: usize = 40;
+    pub const iStart: usize = 44;
+    pub const iEnd: usize = 48;
+    pub const iPos: usize = 52;
+}
+/// C's `Fts3tokTable`: its fields' offsets.
+pub mod Fts3tokTable {
+    pub const pMod: usize = 24;
+    pub const pTok: usize = 32;
+}
+/// C's `Fts4Option`: its fields' offsets.
+pub mod Fts4Option {
+    pub const zOpt: usize = 0;
+    pub const nOpt: usize = 8;
+}
+/// C's `Fts5Auxdata`: its fields' offsets.
+pub mod Fts5Auxdata {
+    pub const pAux: usize = 0;
+    pub const pPtr: usize = 8;
+    pub const xDelete: usize = 16;
+    pub const pNext: usize = 24;
+}
+/// C's `Fts5Auxiliary`: its fields' offsets.
+pub mod Fts5Auxiliary {
+    pub const pGlobal: usize = 0;
+    pub const zFunc: usize = 8;
+    pub const pUserData: usize = 16;
+    pub const xFunc: usize = 24;
+    pub const xDestroy: usize = 32;
+    pub const pNext: usize = 40;
+}
+/// C's `Fts5Bm25Data`: its fields' offsets.
+pub mod Fts5Bm25Data {
+    pub const nPhrase: usize = 0;
+    pub const avgdl: usize = 8;
+    pub const aIDF: usize = 16;
+    pub const aFreq: usize = 24;
+}
+/// C's `Fts5Buffer`: its fields' offsets.
+pub mod Fts5Buffer {
+    pub const p: usize = 0;
+    pub const n: usize = 8;
+    pub const nSpace: usize = 12;
+}
+/// C's `Fts5CResult`: its fields' offsets.
+pub mod Fts5CResult {
+    pub const iFirst: usize = 0;
+    pub const bTermEq: usize = 2;
+}
+/// C's `Fts5Config`: its fields' offsets.
+pub mod Fts5Config {
+    pub const db: usize = 0;
+    pub const pGlobal: usize = 8;
+    pub const zDb: usize = 16;
+    pub const zName: usize = 24;
+    pub const nCol: usize = 32;
+    pub const azCol: usize = 40;
+    pub const abUnindexed: usize = 48;
+    pub const nPrefix: usize = 56;
+    pub const aPrefix: usize = 64;
+    pub const eContent: usize = 72;
+    pub const bContentlessDelete: usize = 76;
+    pub const bContentlessUnindexed: usize = 80;
+    pub const zContent: usize = 88;
+    pub const zContentRowid: usize = 96;
+    pub const bColumnsize: usize = 104;
+    pub const bTokendata: usize = 108;
+    pub const bLocale: usize = 112;
+    pub const eDetail: usize = 116;
+    pub const zContentExprlist: usize = 120;
+    pub const t_pTok: usize = 128;
+    pub const t_pApi2: usize = 136;
+    pub const t_pApi1: usize = 144;
+    pub const t_azArg: usize = 152;
+    pub const t_nArg: usize = 160;
+    pub const t_ePattern: usize = 164;
+    pub const t_pLocale: usize = 168;
+    pub const t_nLocale: usize = 176;
+    pub const bLock: usize = 184;
+    pub const bInsttokenQuery: usize = 188;
+    pub const iVersion: usize = 192;
+    pub const iCookie: usize = 196;
+    pub const pgsz: usize = 200;
+    pub const nAutomerge: usize = 204;
+    pub const nCrisisMerge: usize = 208;
+    pub const nUsermerge: usize = 212;
+    pub const nHashSize: usize = 216;
+    pub const zRank: usize = 224;
+    pub const zRankArgs: usize = 232;
+    pub const bSecureDelete: usize = 240;
+    pub const nDeleteMerge: usize = 244;
+    pub const bInsttoken: usize = 248;
+    pub const pzErrmsg: usize = 256;
+}
+/// C's `Fts5Cursor`: its fields' offsets.
+pub mod Fts5Cursor {
+    pub const base_pVtab: usize = 0;
+    pub const pNext: usize = 8;
+    pub const aColumnSize: usize = 16;
+    pub const iCsrId: usize = 24;
+    pub const ePlan: usize = 32;
+    pub const bDesc: usize = 36;
+    pub const iFirstRowid: usize = 40;
+    pub const iLastRowid: usize = 48;
+    pub const pStmt: usize = 56;
+    pub const pExpr: usize = 64;
+    pub const pSorter: usize = 72;
+    pub const csrflags: usize = 80;
+    pub const iSpecial: usize = 88;
+    pub const zRank: usize = 96;
+    pub const zRankArgs: usize = 104;
+    pub const pRank: usize = 112;
+    pub const nRankArg: usize = 120;
+    pub const apRankArg: usize = 128;
+    pub const pRankArgStmt: usize = 136;
+    pub const pAux: usize = 144;
+    pub const pAuxdata: usize = 152;
+    pub const aInstIter: usize = 160;
+    pub const nInstAlloc: usize = 168;
+    pub const nInstCount: usize = 172;
+    pub const aInst: usize = 176;
+}
+/// C's `Fts5Data`: its fields' offsets.
+pub mod Fts5Data {
+    pub const p: usize = 0;
+    pub const nn: usize = 8;
+    pub const szLeaf: usize = 12;
+}
+/// C's `Fts5DlidxLvl`: its fields' offsets.
+pub mod Fts5DlidxLvl {
+    pub const pData: usize = 0;
+    pub const iOff: usize = 8;
+    pub const bEof: usize = 12;
+    pub const iFirstOff: usize = 16;
+    pub const iLeafPgno: usize = 20;
+    pub const iRowid: usize = 24;
+}
+/// C's `Fts5DlidxWriter`: its fields' offsets.
+pub mod Fts5DlidxWriter {
+    pub const pgno: usize = 0;
+    pub const bPrevValid: usize = 4;
+    pub const iPrev: usize = 8;
+    pub const buf_p: usize = 16;
+    pub const buf_n: usize = 24;
+}
+/// C's `Fts5DoclistIter`: its fields' offsets.
+pub mod Fts5DoclistIter {
+    pub const aEof: usize = 0;
+    pub const iRowid: usize = 8;
+    pub const aPoslist: usize = 16;
+    pub const nPoslist: usize = 24;
+    pub const nSize: usize = 28;
+}
+/// C's `Fts5Enum`: its fields' offsets.
+pub mod Fts5Enum {
+    pub const zName: usize = 0;
+    pub const eVal: usize = 8;
+}
+/// C's `Fts5Expr`: its fields' offsets.
+pub mod Fts5Expr {
+    pub const pIndex: usize = 0;
+    pub const pConfig: usize = 8;
+    pub const pRoot: usize = 16;
+    pub const bDesc: usize = 24;
+    pub const nPhrase: usize = 28;
+    pub const apExprPhrase: usize = 32;
+}
+/// C's `Fts5ExprCtx`: its fields' offsets.
+pub mod Fts5ExprCtx {
+    pub const pExpr: usize = 0;
+    pub const aPopulator: usize = 8;
+    pub const iOff: usize = 16;
+}
+/// C's `Fts5ExprTerm`: its fields' offsets.
+pub mod Fts5ExprTerm {
+    pub const bPrefix: usize = 0;
+    pub const bFirst: usize = 1;
+    pub const pTerm: usize = 8;
+    pub const nQueryTerm: usize = 16;
+    pub const nFullTerm: usize = 20;
+    pub const pIter: usize = 24;
+    pub const pSynonym: usize = 32;
+}
+/// C's `Fts5ExtensionApi`: its fields' offsets.
+pub mod Fts5ExtensionApi {
+    pub const xColumnCount: usize = 16;
+    pub const xRowCount: usize = 24;
+    pub const xColumnTotalSize: usize = 32;
+    pub const xPhraseCount: usize = 48;
+    pub const xPhraseSize: usize = 56;
+    pub const xInstCount: usize = 64;
+    pub const xInst: usize = 72;
+    pub const xColumnText: usize = 88;
+    pub const xColumnSize: usize = 96;
+    pub const xQueryPhrase: usize = 104;
+    pub const xSetAuxdata: usize = 112;
+    pub const xGetAuxdata: usize = 120;
+    pub const xColumnLocale: usize = 176;
+    pub const xTokenize_v2: usize = 184;
+}
+/// C's `Fts5FullTable`: its fields' offsets.
+pub mod Fts5FullTable {
+    pub const p_base_zErrMsg: usize = 16;
+    pub const p_pConfig: usize = 24;
+    pub const p_pIndex: usize = 32;
+    pub const pStorage: usize = 40;
+    pub const pGlobal: usize = 48;
+    pub const pSortCsr: usize = 56;
+    pub const iSavepoint: usize = 64;
+    pub const bTokenizeError: usize = 68;
+}
+/// C's `Fts5Global`: its fields' offsets.
+pub mod Fts5Global {
+    pub const api_iVersion: usize = 0;
+    pub const api_xCreateTokenizer: usize = 8;
+    pub const api_xFindTokenizer: usize = 16;
+    pub const api_xCreateFunction: usize = 24;
+    pub const api_xCreateTokenizer_v2: usize = 32;
+    pub const api_xFindTokenizer_v2: usize = 40;
+    pub const db: usize = 48;
+    pub const iNextId: usize = 56;
+    pub const pAux: usize = 64;
+    pub const pTok: usize = 72;
+    pub const pDfltTok: usize = 80;
+    pub const pCsr: usize = 88;
+}
+/// C's `Fts5Hash`: its fields' offsets.
+pub mod Fts5Hash {
+    pub const eDetail: usize = 0;
+    pub const pnByte: usize = 8;
+    pub const nEntry: usize = 16;
+    pub const nSlot: usize = 20;
+    pub const pScan: usize = 24;
+    pub const aSlot: usize = 32;
+}
+/// C's `Fts5HashEntry`: its fields' offsets.
+pub mod Fts5HashEntry {
+    pub const pHashNext: usize = 0;
+    pub const pScanNext: usize = 8;
+    pub const nAlloc: usize = 16;
+    pub const iSzPoslist: usize = 20;
+    pub const nData: usize = 24;
+    pub const nKey: usize = 28;
+    pub const bDel: usize = 32;
+    pub const bContent: usize = 33;
+    pub const iCol: usize = 34;
+    pub const iPos: usize = 36;
+    pub const iRowid: usize = 40;
+}
+/// C's `Fts5Index`: its fields' offsets.
+pub mod Fts5Index {
+    pub const pConfig: usize = 0;
+    pub const zDataTbl: usize = 8;
+    pub const nWorkUnit: usize = 16;
+    pub const pHash: usize = 24;
+    pub const nPendingData: usize = 32;
+    pub const iWriteRowid: usize = 40;
+    pub const bDelete: usize = 48;
+    pub const nContentlessDelete: usize = 52;
+    pub const nPendingRow: usize = 56;
+    pub const rc: usize = 60;
+    pub const flushRc: usize = 64;
+    pub const bInSync: usize = 68;
+    pub const pReader: usize = 72;
+    pub const pWriter: usize = 80;
+    pub const pDeleter: usize = 88;
+    pub const pIdxWriter: usize = 96;
+    pub const pIdxDeleter: usize = 104;
+    pub const pIdxSelect: usize = 112;
+    pub const pIdxNextSelect: usize = 120;
+    pub const nRead: usize = 128;
+    pub const pDeleteFromIdx: usize = 136;
+    pub const pIdxKeyUpdate: usize = 144;
+    pub const pIdxClearDlidx: usize = 152;
+    pub const pDataVersion: usize = 160;
+    pub const iStructVersion: usize = 168;
+    pub const pStruct: usize = 176;
+}
+/// C's `Fts5IndexIter`: its fields' offsets.
+pub mod Fts5IndexIter {
+    pub const iRowid: usize = 0;
+    pub const pData: usize = 8;
+    pub const nData: usize = 16;
+    pub const bEof: usize = 20;
+}
+/// C's `Fts5InsertCtx`: its fields' offsets.
+pub mod Fts5InsertCtx {
+    pub const pStorage: usize = 0;
+    pub const iCol: usize = 8;
+    pub const szCol: usize = 12;
+}
+/// C's `Fts5IntegrityCtx`: its fields' offsets.
+pub mod Fts5IntegrityCtx {
+    pub const iRowid: usize = 0;
+    pub const iCol: usize = 8;
+    pub const szCol: usize = 12;
+    pub const cksum: usize = 16;
+    pub const pTermset: usize = 24;
+    pub const pConfig: usize = 32;
+}
+/// C's `Fts5LookaheadReader`: its fields' offsets.
+pub mod Fts5LookaheadReader {
+    pub const a: usize = 0;
+    pub const n: usize = 8;
+    pub const iPos: usize = 16;
+    pub const iLookahead: usize = 24;
+}
+/// C's `Fts5NearTrimmer`: its fields' offsets.
+pub mod Fts5NearTrimmer {
+    pub const reader_iPos: usize = 16;
+    pub const reader_iLookahead: usize = 24;
+    pub const pOut: usize = 40;
+}
+/// C's `Fts5Parse`: its fields' offsets.
+pub mod Fts5Parse {
+    pub const pConfig: usize = 0;
+    pub const zErr: usize = 8;
+    pub const rc: usize = 16;
+    pub const nPhrase: usize = 20;
+    pub const apPhrase: usize = 24;
+    pub const pExpr: usize = 32;
+    pub const bPhraseToAnd: usize = 40;
+}
+/// C's `Fts5PhraseIter`: its fields' offsets.
+pub mod Fts5PhraseIter {
+    pub const a: usize = 0;
+    pub const b: usize = 8;
+}
+/// C's `Fts5PoslistPopulator`: its fields' offsets.
+pub mod Fts5PoslistPopulator {
+    pub const bOk: usize = 8;
+    pub const bMiss: usize = 12;
+}
+/// C's `Fts5PoslistReader`: its fields' offsets.
+pub mod Fts5PoslistReader {
+    pub const a: usize = 0;
+    pub const n: usize = 8;
+    pub const bFlag: usize = 16;
+    pub const bEof: usize = 17;
+    pub const iPos: usize = 24;
+}
+/// C's `Fts5SFinder`: its fields' offsets.
+pub mod Fts5SFinder {
+    pub const iPos: usize = 0;
+    pub const nFirstAlloc: usize = 4;
+    pub const nFirst: usize = 8;
+    pub const aFirst: usize = 16;
+    pub const zDoc: usize = 24;
+}
+/// C's `Fts5SegIter`: its fields' offsets.
+pub mod Fts5SegIter {
+    pub const pSeg: usize = 0;
+    pub const flags: usize = 8;
+    pub const iLeafPgno: usize = 12;
+    pub const pLeaf: usize = 16;
+    pub const pNextLeaf: usize = 24;
+    pub const iLeafOffset: usize = 32;
+    pub const pTombArray: usize = 40;
+    pub const xNext: usize = 48;
+    pub const iTermLeafPgno: usize = 56;
+    pub const iTermLeafOffset: usize = 60;
+    pub const iPgidxOff: usize = 64;
+    pub const iEndofDoclist: usize = 68;
+    pub const iRowidOffset: usize = 72;
+    pub const nRowidOffset: usize = 76;
+    pub const aRowidOffset: usize = 80;
+    pub const pDlidx: usize = 88;
+    pub const term_p: usize = 96;
+    pub const term_n: usize = 104;
+    pub const iRowid: usize = 112;
+    pub const nPos: usize = 120;
+    pub const bDel: usize = 124;
+    pub const bDelDup: usize = 125;
+}
+/// C's `Fts5SegWriter`: its fields' offsets.
+pub mod Fts5SegWriter {
+    pub const iSegid: usize = 0;
+    pub const writer_pgno: usize = 8;
+    pub const writer_buf_p: usize = 16;
+    pub const writer_buf_n: usize = 24;
+    pub const iPrevRowid: usize = 64;
+    pub const bFirstRowidInDoclist: usize = 72;
+    pub const bFirstRowidInPage: usize = 73;
+    pub const bFirstTermInPage: usize = 74;
+    pub const nLeafWritten: usize = 76;
+    pub const nEmpty: usize = 80;
+    pub const nDlidx: usize = 84;
+    pub const aDlidx: usize = 88;
+    pub const btterm_p: usize = 96;
+    pub const btterm_n: usize = 104;
+    pub const iBtPage: usize = 112;
+}
+/// C's `Fts5Storage`: its fields' offsets.
+pub mod Fts5Storage {
+    pub const pConfig: usize = 0;
+    pub const pIndex: usize = 8;
+    pub const bTotalsValid: usize = 16;
+    pub const nTotalRow: usize = 24;
+    pub const aTotalSize: usize = 32;
+    pub const pSavedRow: usize = 40;
+    pub const bTokenizeError: usize = 144;
+}
+/// C's `Fts5StructureLevel`: its fields' offsets.
+pub mod Fts5StructureLevel {
+    pub const nMerge: usize = 0;
+    pub const nSeg: usize = 4;
+    pub const aSeg: usize = 8;
+}
+/// C's `Fts5StructureSegment`: its fields' offsets.
+pub mod Fts5StructureSegment {
+    pub const iSegid: usize = 0;
+    pub const pgnoFirst: usize = 4;
+    pub const pgnoLast: usize = 8;
+    pub const iOrigin1: usize = 16;
+    pub const iOrigin2: usize = 24;
+    pub const nPgTombstone: usize = 32;
+    pub const nEntryTombstone: usize = 40;
+    pub const nEntry: usize = 48;
+}
+/// C's `Fts5Table`: its fields' offsets.
+pub mod Fts5Table {
+    pub const base_zErrMsg: usize = 16;
+    pub const pConfig: usize = 24;
+    pub const pIndex: usize = 32;
+}
+/// C's `Fts5TermsetEntry`: its fields' offsets.
+pub mod Fts5TermsetEntry {
+    pub const pTerm: usize = 0;
+    pub const nTerm: usize = 8;
+    pub const iIdx: usize = 12;
+    pub const pNext: usize = 16;
+}
+/// C's `Fts5Token`: its fields' offsets.
+pub mod Fts5Token {
+    pub const p: usize = 0;
+    pub const n: usize = 8;
+}
+/// C's `Fts5TokenDataMap`: its fields' offsets.
+pub mod Fts5TokenDataMap {
+    pub const iRowid: usize = 0;
+    pub const iPos: usize = 8;
+    pub const iIter: usize = 16;
+    pub const nByte: usize = 20;
+}
+/// C's `Fts5TokenizerModule`: its fields' offsets.
+pub mod Fts5TokenizerModule {
+    pub const zName: usize = 0;
+    pub const pUserData: usize = 8;
+    pub const bV2Native: usize = 16;
+    pub const x1_xCreate: usize = 24;
+    pub const x1_xDelete: usize = 32;
+    pub const x1_xTokenize: usize = 40;
+    pub const x2_xCreate: usize = 56;
+    pub const x2_xDelete: usize = 64;
+    pub const x2_xTokenize: usize = 72;
+    pub const xDestroy: usize = 80;
+    pub const pNext: usize = 88;
+}
+/// C's `Fts5VocabCursor`: its fields' offsets.
+pub mod Fts5VocabCursor {
+    pub const pStmt: usize = 8;
+    pub const pFts5: usize = 16;
+    pub const bEof: usize = 24;
+    pub const pIter: usize = 32;
+    pub const pStruct: usize = 40;
+    pub const nLeTerm: usize = 48;
+    pub const zLeTerm: usize = 56;
+    pub const colUsed: usize = 64;
+    pub const iCol: usize = 68;
+    pub const aCnt: usize = 72;
+    pub const aDoc: usize = 80;
+    pub const rowid: usize = 88;
+    pub const term_p: usize = 96;
+    pub const term_n: usize = 104;
+    pub const iInstPos: usize = 112;
+    pub const iInstOff: usize = 120;
+}
+/// C's `Fts5VocabTable`: its fields' offsets.
+pub mod Fts5VocabTable {
+    pub const zFts5Tbl: usize = 24;
+    pub const zFts5Db: usize = 32;
+    pub const db: usize = 40;
+    pub const pGlobal: usize = 48;
+    pub const eType: usize = 56;
+    pub const bBusy: usize = 60;
+    pub const bUtf8: usize = 64;
+}
+/// C's `Fts5VtoVTokenizer`: its fields' offsets.
+pub mod Fts5VtoVTokenizer {
+    pub const bV2Native: usize = 0;
+    pub const x1_xTokenize: usize = 24;
+    pub const x2_xTokenize: usize = 56;
+    pub const pReal: usize = 64;
+}
+/// C's `Func`: its fields' offsets.
+pub mod Func {
+    pub const zName: usize = 0;
+    pub const nArg: usize = 8;
+    pub const xFunc: usize = 16;
+}
+/// C's `FuncDef`: its fields' offsets.
+pub mod FuncDef {
+    pub const nArg: usize = 0;
+    pub const funcFlags: usize = 4;
+    pub const pUserData: usize = 8;
+    pub const pNext: usize = 16;
+    pub const xSFunc: usize = 24;
+    pub const xFinalize: usize = 32;
+    pub const xValue: usize = 40;
+    pub const xInverse: usize = 48;
+    pub const zName: usize = 56;
+}
+/// C's `FuncDestructor`: its fields' offsets.
+pub mod FuncDestructor {
+    pub const nRef: usize = 0;
+    pub const xDestroy: usize = 8;
+    pub const pUserData: usize = 16;
+}
+/// C's `Global_`: its fields' offsets.
+pub mod Global_ {
+    pub const db: usize = 0;
+    pub const zDbName: usize = 8;
+    pub const zVfs: usize = 16;
+    pub const pStmt: usize = 24;
+    pub const iStart: usize = 32;
+    pub const iTotal: usize = 40;
+    pub const bReprepare: usize = 52;
+    pub const bSqlOnly: usize = 56;
+    pub const bExplain: usize = 60;
+    pub const bVerify: usize = 64;
+    pub const bMemShrink: usize = 68;
+    pub const eTemp: usize = 72;
+    pub const szTest: usize = 76;
+    pub const szBase: usize = 80;
+    pub const nRepeat: usize = 84;
+    pub const doCheckpoint: usize = 88;
+    pub const nReserve: usize = 92;
+    pub const stmtScanStatus: usize = 96;
+    pub const doBigTransactions: usize = 100;
+    pub const zWR: usize = 104;
+    pub const zNN: usize = 112;
+    pub const zPK: usize = 120;
+    pub const x: usize = 128;
+    pub const y: usize = 132;
+    pub const nResByte: usize = 136;
+    pub const nResult: usize = 144;
+    pub const pScript: usize = 3152;
+    pub const hashFile: usize = 3160;
+    pub const hash_i: usize = 3169;
+    pub const hash_j: usize = 3170;
+}
+/// C's `Hash`: its fields' offsets.
+pub mod Hash {
+    pub const htsize: usize = 0;
+    pub const count: usize = 4;
+    pub const first: usize = 8;
+    pub const ht: usize = 16;
+}
+/// C's `HashElem`: its fields' offsets.
+pub mod HashElem {
+    pub const next: usize = 0;
+    pub const prev: usize = 8;
+    pub const data: usize = 16;
+    pub const pKey: usize = 24;
+    pub const h: usize = 32;
+}
+/// C's `HashEntry`: its fields' offsets.
+pub mod HashEntry {
+    pub const pNext: usize = 64;
+    pub const pAll: usize = 72;
+}
+/// C's `HighlightContext`: its fields' offsets.
+pub mod HighlightContext {
+    pub const iRangeStart: usize = 0;
+    pub const iRangeEnd: usize = 4;
+    pub const zOpen: usize = 8;
+    pub const zClose: usize = 16;
+    pub const zIn: usize = 24;
+    pub const nIn: usize = 32;
+    pub const iter_iStart: usize = 68;
+    pub const iter_iEnd: usize = 72;
+    pub const iPos: usize = 80;
+    pub const iOff: usize = 84;
+    pub const bOpen: usize = 88;
+    pub const zOut: usize = 96;
+}
+/// C's `IdList_item`: its fields' offsets.
+pub mod IdList_item {
+    pub const zName: usize = 0;
+}
+/// C's `IdxColumn`: its fields' offsets.
+pub mod IdxColumn {
+    pub const zName: usize = 0;
+    pub const zColl: usize = 8;
+    pub const iPk: usize = 16;
+}
+/// C's `IdxConstraint`: its fields' offsets.
+pub mod IdxConstraint {
+    pub const zColl: usize = 0;
+    pub const bRange: usize = 8;
+    pub const iCol: usize = 12;
+    pub const bFlag: usize = 16;
+    pub const bDesc: usize = 20;
+    pub const pNext: usize = 24;
+    pub const pLink: usize = 32;
+}
+/// C's `IdxCover`: its fields' offsets.
+pub mod IdxCover {
+    pub const pIdx: usize = 0;
+    pub const iCur: usize = 8;
+}
+/// C's `IdxHash`: its fields' offsets.
+pub mod IdxHash {
+    pub const pFirst: usize = 0;
+}
+/// C's `IdxHashEntry`: its fields' offsets.
+pub mod IdxHashEntry {
+    pub const zKey: usize = 0;
+    pub const zVal: usize = 8;
+    pub const zVal2: usize = 16;
+    pub const pHashNext: usize = 24;
+    pub const pNext: usize = 32;
+}
+/// C's `IdxRemCtx`: its fields' offsets.
+pub mod IdxRemCtx {
+    pub const nSlot: usize = 0;
+}
+/// C's `IdxRemSlot`: its fields' offsets.
+pub mod IdxRemSlot {
+    pub const eType: usize = 0;
+    pub const iVal: usize = 8;
+    pub const rVal: usize = 16;
+    pub const nByte: usize = 24;
+    pub const n: usize = 32;
+    pub const z: usize = 40;
+}
+/// C's `IdxSampleCtx`: its fields' offsets.
+pub mod IdxSampleCtx {
+    pub const iTarget: usize = 0;
+    pub const target: usize = 8;
+    pub const nRow: usize = 16;
+    pub const nRet: usize = 24;
+}
+/// C's `IdxScan`: its fields' offsets.
+pub mod IdxScan {
+    pub const pTab: usize = 0;
+    pub const pOrder: usize = 24;
+    pub const pEq: usize = 32;
+    pub const pRange: usize = 40;
+    pub const pNextScan: usize = 48;
+}
+/// C's `IdxStatement`: its fields' offsets.
+pub mod IdxStatement {
+    pub const iId: usize = 0;
+    pub const zSql: usize = 8;
+    pub const zIdx: usize = 16;
+    pub const zEQP: usize = 24;
+    pub const pNext: usize = 32;
+}
+/// C's `IdxTable`: its fields' offsets.
+pub mod IdxTable {
+    pub const nCol: usize = 0;
+    pub const zName: usize = 8;
+    pub const aCol: usize = 16;
+    pub const pNext: usize = 24;
+}
+/// C's `IdxWrite`: its fields' offsets.
+pub mod IdxWrite {
+    pub const pTab: usize = 0;
+    pub const eOp: usize = 8;
+    pub const pNext: usize = 16;
+}
+/// C's `ImportCtx`: its fields' offsets.
+pub mod ImportCtx {
+    pub const zFile: usize = 0;
+    pub const in_: usize = 8;
+    pub const xCloser: usize = 16;
+    pub const zIn: usize = 24;
+    pub const z: usize = 32;
+    pub const nUsed: usize = 40;
+    pub const n: usize = 48;
+    pub const nAlloc: usize = 56;
+    pub const nLine: usize = 64;
+    pub const nRow: usize = 68;
+    pub const nErr: usize = 72;
+    pub const bNotFirst: usize = 76;
+    pub const cTerm: usize = 80;
+    pub const cColSep: usize = 84;
+    pub const cRowSep: usize = 88;
+    pub const cQEscape: usize = 92;
+    pub const cUQEscape: usize = 96;
+}
+/// C's `InLoop`: its fields' offsets.
+pub mod InLoop {
+    pub const iCur: usize = 0;
+    pub const addrInTop: usize = 4;
+    pub const iBase: usize = 8;
+    pub const nPrefix: usize = 12;
+    pub const lblNull: usize = 16;
+    pub const eEndLoopOp: usize = 20;
+}
+/// C's `IncrMerger`: its fields' offsets.
+pub mod IncrMerger {
+    pub const pTask: usize = 0;
+    pub const pMerger: usize = 8;
+    pub const iStartOff: usize = 16;
+    pub const mxSz: usize = 24;
+    pub const bEof: usize = 28;
+    pub const bUseThread: usize = 32;
+}
+/// C's `Incrblob`: its fields' offsets.
+pub mod Incrblob {
+    pub const nByte: usize = 0;
+    pub const iOffset: usize = 4;
+    pub const iCol: usize = 8;
+    pub const bRetry: usize = 10;
+    pub const pCsr: usize = 16;
+    pub const pStmt: usize = 24;
+    pub const db: usize = 32;
+    pub const zDb: usize = 40;
+    pub const pTab: usize = 48;
+}
+/// C's `IncrmergeWriter`: its fields' offsets.
+pub mod IncrmergeWriter {
+    pub const nLeafEst: usize = 0;
+    pub const nWork: usize = 8;
+    pub const iAbsLevel: usize = 16;
+    pub const iIdx: usize = 24;
+    pub const iStart: usize = 32;
+    pub const iEnd: usize = 40;
+    pub const nLeafData: usize = 48;
+    pub const bNoLeafData: usize = 56;
+}
+/// C's `Index`: its fields' offsets.
+pub mod Index {
+    pub const zName: usize = 0;
+    pub const aiColumn: usize = 8;
+    pub const aiRowLogEst: usize = 16;
+    pub const pTable: usize = 24;
+    pub const zColAff: usize = 32;
+    pub const pNext: usize = 40;
+    pub const pSchema: usize = 48;
+    pub const aSortOrder: usize = 56;
+    pub const azColl: usize = 64;
+    pub const pPartIdxWhere: usize = 72;
+    pub const aColExpr: usize = 80;
+    pub const tnum: usize = 88;
+    pub const szIdxRow: usize = 92;
+    pub const nKeyCol: usize = 94;
+    pub const nColumn: usize = 96;
+    pub const onError: usize = 98;
+    pub const nSample: usize = 104;
+    pub const mxSample: usize = 108;
+    pub const nSampleCol: usize = 112;
+    pub const aAvgEq: usize = 120;
+    pub const aSample: usize = 128;
+    pub const aiRowEst: usize = 136;
+    pub const nRowEst0: usize = 144;
+    pub const colNotIdxed: usize = 152;
+}
+/// C's `IndexListTerm`: its fields' offsets.
+pub mod IndexListTerm {
+    pub const p: usize = 0;
+    pub const ix: usize = 8;
+}
+/// C's `IndexSample`: its fields' offsets.
+pub mod IndexSample {
+    pub const p: usize = 0;
+    pub const n: usize = 8;
+    pub const anEq: usize = 16;
+    pub const anLt: usize = 24;
+    pub const anDLt: usize = 32;
+}
+/// C's `IndexedExpr`: its fields' offsets.
+pub mod IndexedExpr {
+    pub const pExpr: usize = 0;
+    pub const iDataCur: usize = 8;
+    pub const iIdxCur: usize = 12;
+    pub const iIdxCol: usize = 16;
+    pub const bMaybeNullRow: usize = 20;
+    pub const aff: usize = 21;
+    pub const pIENext: usize = 24;
+}
+/// C's `IntegrityCk`: its fields' offsets.
+pub mod IntegrityCk {
+    pub const pBt: usize = 0;
+    pub const pPager: usize = 8;
+    pub const aPgRef: usize = 16;
+    pub const nCkPage: usize = 24;
+    pub const mxErr: usize = 28;
+    pub const nErr: usize = 32;
+    pub const rc: usize = 36;
+    pub const nStep: usize = 40;
+    pub const nAbove: usize = 44;
+    pub const zPfx: usize = 48;
+    pub const v0: usize = 56;
+    pub const v1: usize = 60;
+    pub const v2: usize = 64;
+    pub const errMsg_nChar: usize = 96;
+    pub const errMsg_accError: usize = 100;
+    pub const errMsg_printfFlags: usize = 101;
+    pub const heap: usize = 104;
+    pub const db: usize = 112;
+    pub const nRow: usize = 120;
+}
+/// C's `JsonCache`: its fields' offsets.
+pub mod JsonCache {
+    pub const db: usize = 0;
+    pub const nUsed: usize = 8;
+}
+/// C's `JsonEachConnection`: its fields' offsets.
+pub mod JsonEachConnection {
+    pub const db: usize = 24;
+    pub const eMode: usize = 32;
+    pub const bRecursive: usize = 33;
+}
+/// C's `JsonEachCursor`: its fields' offsets.
+pub mod JsonEachCursor {
+    pub const iRowid: usize = 8;
+    pub const i: usize = 12;
+    pub const iEnd: usize = 16;
+    pub const nRoot: usize = 20;
+    pub const iRootKey: usize = 24;
+    pub const eType: usize = 28;
+    pub const bRecursive: usize = 29;
+    pub const eMode: usize = 30;
+    pub const nParent: usize = 32;
+    pub const nParentAlloc: usize = 36;
+    pub const aParent: usize = 40;
+    pub const db: usize = 48;
+    pub const path_zBuf: usize = 64;
+    pub const path_nUsed: usize = 80;
+    pub const path_eErr: usize = 89;
+    pub const sParse_aBlob: usize = 192;
+    pub const sParse_nBlob: usize = 200;
+    pub const sParse_zJson: usize = 208;
+    pub const sParse_db: usize = 216;
+    pub const sParse_nJson: usize = 224;
+    pub const sParse_nJPRef: usize = 228;
+    pub const sParse_oom: usize = 239;
+    pub const sParse_iLabel: usize = 252;
+    pub const sParse_iArrayIdx: usize = 256;
+}
+/// C's `JsonParent`: its fields' offsets.
+pub mod JsonParent {
+    pub const iHead: usize = 0;
+    pub const iValue: usize = 4;
+    pub const iEnd: usize = 8;
+    pub const nPath: usize = 12;
+    pub const iKey: usize = 16;
+}
+/// C's `JsonParse`: its fields' offsets.
+pub mod JsonParse {
+    pub const aBlob: usize = 0;
+    pub const nBlob: usize = 8;
+    pub const nBlobAlloc: usize = 12;
+    pub const zJson: usize = 16;
+    pub const db: usize = 24;
+    pub const nJson: usize = 32;
+    pub const nJPRef: usize = 36;
+    pub const iErr: usize = 40;
+    pub const iDepth: usize = 44;
+    pub const nErr: usize = 46;
+    pub const oom: usize = 47;
+    pub const bJsonIsRCStr: usize = 48;
+    pub const hasNonstd: usize = 49;
+    pub const bReadOnly: usize = 50;
+    pub const eEdit: usize = 51;
+    pub const delta: usize = 52;
+    pub const nIns: usize = 56;
+    pub const iLabel: usize = 60;
+    pub const iArrayIdx: usize = 64;
+    pub const aIns: usize = 72;
+}
+/// C's `JsonPretty`: its fields' offsets.
+pub mod JsonPretty {
+    pub const pParse: usize = 0;
+    pub const pOut: usize = 8;
+    pub const zIndent: usize = 16;
+    pub const szIndent: usize = 24;
+    pub const nIndent: usize = 28;
+}
+/// C's `JsonString`: its fields' offsets.
+pub mod JsonString {
+    pub const pCtx: usize = 0;
+    pub const zBuf: usize = 8;
+    pub const nAlloc: usize = 16;
+    pub const nUsed: usize = 24;
+    pub const bStatic: usize = 32;
+    pub const eErr: usize = 33;
+}
+/// C's `LastValueCtx`: its fields' offsets.
+pub mod LastValueCtx {
+    pub const pVal: usize = 0;
+    pub const nVal: usize = 8;
+}
+/// C's `LcsIterator`: its fields' offsets.
+pub mod LcsIterator {
+    pub const pExpr: usize = 0;
+    pub const iPosOffset: usize = 8;
+    pub const pRead: usize = 16;
+    pub const iPos: usize = 24;
+}
+/// C's `LoadDoclistCtx`: its fields' offsets.
+pub mod LoadDoclistCtx {
+    pub const pCsr: usize = 0;
+    pub const nPhrase: usize = 8;
+    pub const nToken: usize = 12;
+}
+/// C's `LookasideSlot`: its fields' offsets.
+pub mod LookasideSlot {
+    pub const pNext: usize = 0;
+}
+/// C's `MatchInfo`: its fields' offsets.
+pub mod MatchInfo {
+    pub const pCursor: usize = 0;
+    pub const nCol: usize = 8;
+    pub const nPhrase: usize = 12;
+    pub const flag: usize = 24;
+    pub const aMatchinfo: usize = 32;
+}
+/// C's `Mem0Global`: its fields' offsets.
+pub mod Mem0Global {
+    pub const mutex: usize = 0;
+    pub const alarmThreshold: usize = 8;
+    pub const hardLimit: usize = 16;
+}
+/// C's `MemFS`: its fields' offsets.
+pub mod MemFS {
+    pub const nMemStore: usize = 0;
+}
+/// C's `MemFile`: its fields' offsets.
+pub mod MemFile {
+    pub const base_pMethods: usize = 0;
+    pub const pStore: usize = 8;
+    pub const eLock: usize = 16;
+}
+/// C's `MemJournal`: its fields' offsets.
+pub mod MemJournal {
+    pub const nChunkSize: usize = 8;
+    pub const nSpill: usize = 12;
+    pub const pFirst: usize = 16;
+    pub const endpoint_iOffset: usize = 24;
+    pub const endpoint_pChunk: usize = 32;
+    pub const readpoint_iOffset: usize = 40;
+    pub const readpoint_pChunk: usize = 48;
+    pub const flags: usize = 56;
+    pub const pVfs: usize = 64;
+    pub const zJournal: usize = 72;
+}
+/// C's `MemPage`: its fields' offsets.
+pub mod MemPage {
+    pub const isInit: usize = 0;
+    pub const intKey: usize = 1;
+    pub const intKeyLeaf: usize = 2;
+    pub const pgno: usize = 4;
+    pub const leaf: usize = 8;
+    pub const hdrOffset: usize = 9;
+    pub const childPtrSize: usize = 10;
+    pub const max1bytePayload: usize = 11;
+    pub const nOverflow: usize = 12;
+    pub const maxLocal: usize = 14;
+    pub const minLocal: usize = 16;
+    pub const cellOffset: usize = 18;
+    pub const nFree: usize = 20;
+    pub const nCell: usize = 24;
+    pub const maskPage: usize = 26;
+    pub const pBt: usize = 72;
+    pub const aData: usize = 80;
+    pub const aDataEnd: usize = 88;
+    pub const aCellIdx: usize = 96;
+    pub const aDataOfst: usize = 104;
+    pub const pDbPage: usize = 112;
+    pub const xCellSize: usize = 120;
+    pub const xParseCell: usize = 128;
+}
+/// C's `MemStore`: its fields' offsets.
+pub mod MemStore {
+    pub const sz: usize = 0;
+    pub const szAlloc: usize = 8;
+    pub const szMax: usize = 16;
+    pub const aData: usize = 24;
+    pub const pMutex: usize = 32;
+    pub const nMmap: usize = 40;
+    pub const mFlags: usize = 44;
+    pub const nRdLock: usize = 48;
+    pub const nWrLock: usize = 52;
+    pub const nRef: usize = 56;
+    pub const zFName: usize = 64;
+}
+/// C's `MergeEngine`: its fields' offsets.
+pub mod MergeEngine {
+    pub const nTree: usize = 0;
+    pub const pTask: usize = 8;
+    pub const aTree: usize = 16;
+    pub const aReadr: usize = 24;
+}
+/// C's `Mode`: its fields' offsets.
+pub mod Mode {
+    pub const autoExplain: usize = 0;
+    pub const spec_iVersion: usize = 56;
+    pub const spec_nWidth: usize = 88;
+    pub const spec_nAlign: usize = 92;
+    pub const spec_aWidth: usize = 96;
+    pub const spec_aAlign: usize = 104;
+    pub const spec_zColumnSep: usize = 112;
+    pub const spec_zRowSep: usize = 120;
+    pub const spec_zTableName: usize = 128;
+    pub const spec_zNull: usize = 136;
+    pub const spec_zIFmt: usize = 192;
+    pub const spec_zFpFmt: usize = 200;
+}
+/// C's `ModeInfo`: its fields' offsets.
+pub mod ModeInfo {
+    pub const eCSep: usize = 9;
+    pub const eRSep: usize = 10;
+    pub const eNull: usize = 11;
+    pub const eText: usize = 12;
+    pub const eHdr: usize = 13;
+    pub const eBlob: usize = 14;
+    pub const bHdr: usize = 15;
+    pub const eStyle: usize = 16;
+}
+/// C's `Module`: its fields' offsets.
+pub mod Module {
+    pub const pModule: usize = 0;
+    pub const zName: usize = 8;
+    pub const nRefModule: usize = 16;
+    pub const pAux: usize = 24;
+    pub const xDestroy: usize = 32;
+    pub const pEpoTab: usize = 40;
+}
+/// C's `NameContext`: its fields' offsets.
+pub mod NameContext {
+    pub const pParse: usize = 0;
+    pub const pSrcList: usize = 8;
+    pub const pNext: usize = 24;
+    pub const nRef: usize = 32;
+    pub const nNcErr: usize = 36;
+    pub const ncFlags: usize = 40;
+    pub const nNestedSelect: usize = 44;
+    pub const pWinSelect: usize = 48;
+}
+/// C's `NanInfName`: its fields' offsets.
+pub mod NanInfName {
+    pub const c1: usize = 0;
+    pub const c2: usize = 1;
+    pub const n: usize = 2;
+    pub const zMatch: usize = 8;
+}
+/// C's `NodeReader`: its fields' offsets.
+pub mod NodeReader {
+    pub const aNode: usize = 0;
+    pub const nNode: usize = 8;
+    pub const iOff: usize = 12;
+    pub const iChild: usize = 16;
+    pub const term_a: usize = 24;
+    pub const term_n: usize = 32;
+    pub const aDoclist: usize = 40;
+    pub const nDoclist: usize = 48;
+}
+/// C's `NodeWriter`: its fields' offsets.
+pub mod NodeWriter {
+    pub const iBlock: usize = 0;
+    pub const key_a: usize = 8;
+    pub const key_n: usize = 16;
+    pub const block_a: usize = 24;
+    pub const block_n: usize = 32;
+}
+/// C's `NthValueCtx`: its fields' offsets.
+pub mod NthValueCtx {
+    pub const nStep: usize = 0;
+    pub const pValue: usize = 8;
+}
+/// C's `NtileCtx`: its fields' offsets.
+pub mod NtileCtx {
+    pub const nTotal: usize = 0;
+    pub const nParam: usize = 8;
+    pub const iRow: usize = 16;
+}
+/// C's `OnOrUsing`: its fields' offsets.
+pub mod OnOrUsing {
+    pub const pOn: usize = 0;
+    pub const pUsing: usize = 8;
+}
+/// C's `OpenMode`: its fields' offsets.
+pub mod OpenMode {
+    pub const z: usize = 0;
+    pub const mode: usize = 8;
+}
+/// C's `OpenSession`: its fields' offsets.
+pub mod OpenSession {
+    pub const zName: usize = 0;
+    pub const nFilter: usize = 8;
+    pub const azFilter: usize = 16;
+    pub const p: usize = 24;
+}
+/// C's `OptName`: its fields' offsets.
+pub mod OptName {
+    pub const uMask: usize = 0;
+    pub const zName: usize = 8;
+}
+/// C's `Overloaded`: its fields' offsets.
+pub mod Overloaded {
+    pub const xFunc: usize = 8;
+}
+/// C's `PCache`: its fields' offsets.
+pub mod PCache {
+    pub const pDirty: usize = 0;
+    pub const pDirtyTail: usize = 8;
+    pub const pSynced: usize = 16;
+    pub const nRefSum: usize = 24;
+    pub const szCache: usize = 32;
+    pub const szSpill: usize = 36;
+    pub const szPage: usize = 40;
+    pub const szExtra: usize = 44;
+    pub const bPurgeable: usize = 48;
+    pub const eCreate: usize = 49;
+    pub const xStress: usize = 56;
+    pub const pStress: usize = 64;
+    pub const pCache: usize = 72;
+}
+/// C's `PCache1`: its fields' offsets.
+pub mod PCache1 {
+    pub const pGroup: usize = 0;
+    pub const pnPurgeable: usize = 8;
+    pub const szPage: usize = 16;
+    pub const szExtra: usize = 20;
+    pub const szAlloc: usize = 24;
+    pub const bPurgeable: usize = 28;
+    pub const nMin: usize = 32;
+    pub const nMax: usize = 36;
+    pub const n90pct: usize = 40;
+    pub const iMaxKey: usize = 44;
+    pub const nRecyclable: usize = 52;
+    pub const nPage: usize = 56;
+    pub const nHash: usize = 60;
+    pub const apHash: usize = 64;
+    pub const pFree: usize = 72;
+    pub const pBulk: usize = 80;
+}
+/// C's `PCacheGlobal`: its fields' offsets.
+pub mod PCacheGlobal {
+    pub const grp_mutex: usize = 0;
+    pub const grp_mxPinned: usize = 16;
+    pub const isInit: usize = 80;
+    pub const separateCache: usize = 84;
+    pub const nInitPage: usize = 88;
+    pub const szSlot: usize = 92;
+    pub const nSlot: usize = 96;
+    pub const nReserve: usize = 100;
+    pub const pStart: usize = 104;
+    pub const pEnd: usize = 112;
+    pub const mutex: usize = 120;
+    pub const pFree: usize = 128;
+    pub const nFreeSlot: usize = 136;
+}
+/// C's `PGroup`: its fields' offsets.
+pub mod PGroup {
+    pub const nMaxPage: usize = 8;
+    pub const nMinPage: usize = 12;
+    pub const mxPinned: usize = 16;
+    pub const nPurgeable: usize = 20;
+    pub const lru_isAnchor: usize = 26;
+    pub const lru_pLruNext: usize = 64;
+    pub const lru_pLruPrev: usize = 72;
+}
+/// C's `Pager`: its fields' offsets.
+pub mod Pager {
+    pub const pVfs: usize = 0;
+    pub const exclusiveMode: usize = 8;
+    pub const journalMode: usize = 9;
+    pub const useJournal: usize = 10;
+    pub const noSync: usize = 11;
+    pub const fullSync: usize = 12;
+    pub const extraSync: usize = 13;
+    pub const syncFlags: usize = 14;
+    pub const walSyncFlags: usize = 15;
+    pub const tempFile: usize = 16;
+    pub const noLock: usize = 17;
+    pub const readOnly: usize = 18;
+    pub const memDb: usize = 19;
+    pub const memVfs: usize = 20;
+    pub const eState: usize = 21;
+    pub const eLock: usize = 22;
+    pub const changeCountDone: usize = 23;
+    pub const setSuper: usize = 24;
+    pub const doNotSpill: usize = 25;
+    pub const subjInMemory: usize = 26;
+    pub const bUseFetch: usize = 27;
+    pub const hasHeldSharedLock: usize = 28;
+    pub const dbSize: usize = 32;
+    pub const dbOrigSize: usize = 36;
+    pub const dbFileSize: usize = 40;
+    pub const dbHintSize: usize = 44;
+    pub const errCode: usize = 48;
+    pub const nRec: usize = 52;
+    pub const cksumInit: usize = 56;
+    pub const nSubRec: usize = 60;
+    pub const pInJournal: usize = 64;
+    pub const fd: usize = 72;
+    pub const jfd: usize = 80;
+    pub const sjfd: usize = 88;
+    pub const journalOff: usize = 96;
+    pub const journalHdr: usize = 104;
+    pub const pBackup: usize = 112;
+    pub const aSavepoint: usize = 120;
+    pub const nSavepoint: usize = 128;
+    pub const iDataVersion: usize = 132;
+    pub const nMmapOut: usize = 152;
+    pub const szMmap: usize = 160;
+    pub const pMmapFreelist: usize = 168;
+    pub const nExtra: usize = 176;
+    pub const nReserve: usize = 178;
+    pub const vfsFlags: usize = 180;
+    pub const sectorSize: usize = 184;
+    pub const mxPgno: usize = 188;
+    pub const lckPgno: usize = 192;
+    pub const pageSize: usize = 200;
+    pub const journalSizeLimit: usize = 208;
+    pub const zFilename: usize = 216;
+    pub const zJournal: usize = 224;
+    pub const xBusyHandler: usize = 232;
+    pub const pBusyHandlerArg: usize = 240;
+    pub const xReiniter: usize = 264;
+    pub const xGet: usize = 272;
+    pub const pTmpSpace: usize = 280;
+    pub const pPCache: usize = 288;
+    pub const pWal: usize = 296;
+    pub const zWal: usize = 304;
+}
+/// C's `PagerSavepoint`: its fields' offsets.
+pub mod PagerSavepoint {
+    pub const iOffset: usize = 0;
+    pub const iHdrOffset: usize = 8;
+    pub const pInSavepoint: usize = 16;
+    pub const nOrig: usize = 24;
+    pub const iSubRec: usize = 28;
+    pub const bTruncateOnRelease: usize = 32;
+}
+/// C's `Parse`: its fields' offsets.
+pub mod Parse {
+    pub const db: usize = 0;
+    pub const zErrMsg: usize = 8;
+    pub const pVdbe: usize = 16;
+    pub const rc: usize = 24;
+    pub const nQueryLoop: usize = 28;
+    pub const nested: usize = 30;
+    pub const nTempReg: usize = 31;
+    pub const isMultiWrite: usize = 32;
+    pub const disableLookaside: usize = 33;
+    pub const prepFlags: usize = 34;
+    pub const withinRJSubrtn: usize = 35;
+    pub const mSubrtnSig: usize = 36;
+    pub const eTriggerOp: usize = 37;
+    pub const eOrconf: usize = 38;
+    pub const nRangeReg: usize = 44;
+    pub const iRangeReg: usize = 48;
+    pub const nErr: usize = 52;
+    pub const nTab: usize = 56;
+    pub const nMem: usize = 60;
+    pub const szOpAlloc: usize = 64;
+    pub const iSelfTab: usize = 68;
+    pub const nNestSel: usize = 72;
+    pub const nLabel: usize = 76;
+    pub const nLabelAlloc: usize = 80;
+    pub const aLabel: usize = 88;
+    pub const pConstExpr: usize = 96;
+    pub const pIdxEpr: usize = 104;
+    pub const pIdxPartExpr: usize = 112;
+    pub const writeMask: usize = 120;
+    pub const cookieMask: usize = 124;
+    pub const nMaxArg: usize = 128;
+    pub const nSelect: usize = 132;
+    pub const nProgressSteps: usize = 136;
+    pub const nTableLock: usize = 140;
+    pub const pToplevel: usize = 144;
+    pub const pTriggerTab: usize = 152;
+    pub const pTriggerPrg: usize = 160;
+    pub const pCleanup: usize = 168;
+    pub const pTrigCoded: usize = 176;
+    pub const pOuterParse: usize = 216;
+    pub const oldmask: usize = 224;
+    pub const newmask: usize = 228;
+    pub const pAinc: usize = 264;
+    pub const aTableLock: usize = 272;
+    pub const sLastToken_z: usize = 280;
+    pub const sLastToken_n: usize = 288;
+    pub const sNameToken_z: usize = 296;
+    pub const sNameToken_n: usize = 304;
+    pub const nVar: usize = 312;
+    pub const iPkSortOrder: usize = 336;
+    pub const explain: usize = 337;
+    pub const eParseMode: usize = 338;
+    pub const nVtabLock: usize = 340;
+    pub const nHeight: usize = 344;
+    pub const addrExplain: usize = 348;
+    pub const pVList: usize = 352;
+    pub const pReprepare: usize = 360;
+    pub const zTail: usize = 368;
+    pub const pNewTable: usize = 376;
+    pub const pNewIndex: usize = 384;
+    pub const pNewTrigger: usize = 392;
+    pub const zAuthContext: usize = 400;
+    pub const sArg_z: usize = 408;
+    pub const sArg_n: usize = 416;
+    pub const apVtabLock: usize = 424;
+    pub const pWith: usize = 432;
+    pub const pRename: usize = 440;
+}
+/// C's `ParseCleanup`: its fields' offsets.
+pub mod ParseCleanup {
+    pub const pNext: usize = 0;
+    pub const pPtr: usize = 8;
+    pub const xCleanup: usize = 16;
+}
+/// C's `ParseContext`: its fields' offsets.
+pub mod ParseContext {
+    pub const pTokenizer: usize = 0;
+    pub const iLangid: usize = 8;
+    pub const azCol: usize = 16;
+    pub const bFts4: usize = 24;
+    pub const nCol: usize = 28;
+    pub const iDefaultCol: usize = 32;
+    pub const isNot: usize = 36;
+    pub const nNest: usize = 48;
+}
+/// C's `PendingList`: its fields' offsets.
+pub mod PendingList {
+    pub const nData: usize = 0;
+    pub const aData: usize = 8;
+    pub const nSpace: usize = 16;
+    pub const iLastDocid: usize = 24;
+    pub const iLastCol: usize = 32;
+    pub const iLastPos: usize = 40;
+}
+/// C's `Percentile`: its fields' offsets.
+pub mod Percentile {
+    pub const nAlloc: usize = 0;
+    pub const nUsed: usize = 8;
+    pub const bSorted: usize = 16;
+    pub const bKeepSorted: usize = 17;
+    pub const bPctValid: usize = 18;
+    pub const rPct: usize = 24;
+    pub const a: usize = 32;
+}
+/// C's `PgFreeslot`: its fields' offsets.
+pub mod PgFreeslot {
+    pub const pNext: usize = 0;
+}
+/// C's `PgHdr`: its fields' offsets.
+pub mod PgHdr {
+    pub const pPage: usize = 0;
+    pub const pData: usize = 8;
+    pub const pExtra: usize = 16;
+    pub const pCache: usize = 24;
+    pub const pDirty: usize = 32;
+    pub const pPager: usize = 40;
+    pub const pgno: usize = 48;
+    pub const flags: usize = 52;
+    pub const nRef: usize = 56;
+    pub const pDirtyNext: usize = 64;
+    pub const pDirtyPrev: usize = 72;
+}
+/// C's `PgHdr1`: its fields' offsets.
+pub mod PgHdr1 {
+    pub const isBulkLocal: usize = 0;
+    pub const isAnchor: usize = 2;
+    pub const iKey: usize = 4;
+    pub const page_pBuf: usize = 8;
+    pub const page_pExtra: usize = 16;
+    pub const pNext: usize = 24;
+    pub const pCache: usize = 32;
+    pub const pLruNext: usize = 40;
+    pub const pLruPrev: usize = 48;
+}
+/// C's `PmaReader`: its fields' offsets.
+pub mod PmaReader {
+    pub const iReadOff: usize = 0;
+    pub const iEof: usize = 8;
+    pub const nAlloc: usize = 16;
+    pub const nKey: usize = 20;
+    pub const pFd: usize = 24;
+    pub const aAlloc: usize = 32;
+    pub const aKey: usize = 40;
+    pub const aBuffer: usize = 48;
+    pub const nBuffer: usize = 56;
+    pub const aMap: usize = 64;
+    pub const pIncr: usize = 72;
+}
+/// C's `PmaWriter`: its fields' offsets.
+pub mod PmaWriter {
+    pub const eFWErr: usize = 0;
+    pub const aBuffer: usize = 8;
+    pub const nBuffer: usize = 16;
+    pub const iBufStart: usize = 20;
+    pub const iBufEnd: usize = 24;
+    pub const iWriteOff: usize = 32;
+    pub const pFd: usize = 40;
+    pub const nPmaSpill: usize = 48;
+}
+/// C's `PorterContext`: its fields' offsets.
+pub mod PorterContext {
+    pub const pCtx: usize = 0;
+    pub const xToken: usize = 8;
+    pub const aBuf: usize = 16;
+}
+/// C's `PorterTokenizer`: its fields' offsets.
+pub mod PorterTokenizer {
+    pub const tokenizer_v2_xCreate: usize = 8;
+    pub const tokenizer_v2_xDelete: usize = 16;
+    pub const tokenizer_v2_xTokenize: usize = 24;
+    pub const pTokenizer: usize = 32;
+}
+/// C's `PoslistCallbackCtx`: its fields' offsets.
+pub mod PoslistCallbackCtx {
+    pub const pBuf: usize = 0;
+    pub const pColset: usize = 8;
+    pub const eState: usize = 16;
+}
+/// C's `PoslistOffsetsCtx`: its fields' offsets.
+pub mod PoslistOffsetsCtx {
+    pub const pBuf: usize = 0;
+    pub const pColset: usize = 8;
+    pub const iRead: usize = 16;
+    pub const iWrite: usize = 24;
+}
+/// C's `PragmaName`: its fields' offsets.
+pub mod PragmaName {
+    pub const zName: usize = 0;
+    pub const ePragTyp: usize = 8;
+    pub const mPragFlg: usize = 9;
+    pub const iPragCName: usize = 10;
+    pub const nPragCName: usize = 11;
+    pub const iArg: usize = 16;
+}
+/// C's `PragmaVtab`: its fields' offsets.
+pub mod PragmaVtab {
+    pub const base_zErrMsg: usize = 16;
+    pub const db: usize = 24;
+    pub const pName: usize = 32;
+    pub const nHidden: usize = 40;
+    pub const iHidden: usize = 41;
+}
+/// C's `PragmaVtabCursor`: its fields' offsets.
+pub mod PragmaVtabCursor {
+    pub const base_pVtab: usize = 0;
+    pub const pPragma: usize = 8;
+    pub const iRowid: usize = 16;
+}
+/// C's `PreUpdate`: its fields' offsets.
+pub mod PreUpdate {
+    pub const v: usize = 0;
+    pub const pCsr: usize = 8;
+    pub const op: usize = 16;
+    pub const aRecord: usize = 24;
+    pub const pKeyinfo: usize = 32;
+    pub const pUnpacked: usize = 40;
+    pub const pNewUnpacked: usize = 48;
+    pub const iNewReg: usize = 56;
+    pub const iBlobWrite: usize = 60;
+    pub const iKey1: usize = 64;
+    pub const iKey2: usize = 72;
+    pub const aNew: usize = 136;
+    pub const pTab: usize = 144;
+    pub const pPk: usize = 152;
+    pub const apDflt: usize = 160;
+}
+/// C's `PrefixMerger`: its fields' offsets.
+pub mod PrefixMerger {
+    pub const iter_iRowid: usize = 8;
+    pub const iter_aPoslist: usize = 16;
+    pub const iter_nPoslist: usize = 24;
+    pub const iter_nSize: usize = 28;
+    pub const iPos: usize = 32;
+    pub const iOff: usize = 40;
+    pub const aPos: usize = 48;
+    pub const pNext: usize = 56;
+}
+/// C's `PrefixSetupCtx`: its fields' offsets.
+pub mod PrefixSetupCtx {
+    pub const xMerge: usize = 0;
+    pub const xAppend: usize = 8;
+    pub const iLastRowid: usize = 16;
+    pub const nMerge: usize = 24;
+    pub const aBuf: usize = 32;
+    pub const nBuf: usize = 40;
+    pub const doclist_p: usize = 48;
+    pub const doclist_n: usize = 56;
+    pub const pTokendata: usize = 64;
+}
+/// C's `PrintfArguments`: its fields' offsets.
+pub mod PrintfArguments {
+    pub const nArg: usize = 0;
+    pub const nUsed: usize = 4;
+    pub const apArg: usize = 8;
+}
+/// C's `Qrf`: its fields' offsets.
+pub mod Qrf {
+    pub const pStmt: usize = 0;
+    pub const db: usize = 8;
+    pub const pJTrans: usize = 16;
+    pub const pzErr: usize = 24;
+    pub const pOut: usize = 32;
+    pub const iErr: usize = 40;
+    pub const nCol: usize = 44;
+    pub const expMode: usize = 48;
+    pub const mxWidth: usize = 52;
+    pub const mxHeight: usize = 56;
+    pub const nRow: usize = 80;
+    pub const actualWidth: usize = 88;
+    pub const spec_eStyle: usize = 121;
+    pub const spec_eEsc: usize = 122;
+    pub const spec_eText: usize = 123;
+    pub const spec_eTitle: usize = 124;
+    pub const spec_eBlob: usize = 125;
+    pub const spec_bTitles: usize = 126;
+    pub const spec_bWordWrap: usize = 127;
+    pub const spec_bTextJsonb: usize = 128;
+    pub const spec_eDfltAlign: usize = 129;
+    pub const spec_eTitleAlign: usize = 130;
+    pub const spec_bBorder: usize = 132;
+    pub const spec_nScreenWidth: usize = 136;
+    pub const spec_nLineLimit: usize = 138;
+    pub const spec_nTitleLimit: usize = 140;
+    pub const spec_nMultiInsert: usize = 144;
+    pub const spec_nCharLimit: usize = 148;
+    pub const spec_nWidth: usize = 152;
+    pub const spec_nAlign: usize = 156;
+    pub const spec_aWidth: usize = 160;
+    pub const spec_aAlign: usize = 168;
+    pub const spec_zColumnSep: usize = 176;
+    pub const spec_zRowSep: usize = 184;
+    pub const spec_zTableName: usize = 192;
+    pub const spec_zNull: usize = 200;
+    pub const spec_xRender: usize = 208;
+    pub const spec_xWrite: usize = 216;
+    pub const spec_pRenderArg: usize = 224;
+    pub const spec_pWriteArg: usize = 232;
+    pub const spec_pzOutput: usize = 240;
+    pub const spec_bRowCount: usize = 248;
+    pub const spec_zIFmt: usize = 256;
+    pub const spec_zFpFmt: usize = 264;
+}
+/// C's `RCStr`: its fields' offsets.
+pub mod RCStr {
+    pub const nRCRef: usize = 0;
+}
+/// C's `ReCompiled`: its fields' offsets.
+pub mod ReCompiled {
+    pub const sIn_z: usize = 0;
+    pub const sIn_i: usize = 8;
+    pub const sIn_mx: usize = 12;
+    pub const zErr: usize = 16;
+    pub const aOp: usize = 24;
+    pub const aArg: usize = 32;
+    pub const xNextChar: usize = 40;
+    pub const nInit: usize = 60;
+    pub const nState: usize = 64;
+    pub const nAlloc: usize = 68;
+    pub const mxAlloc: usize = 72;
+    pub const nDepth: usize = 76;
+}
+/// C's `ReInput`: its fields' offsets.
+pub mod ReInput {
+    pub const z: usize = 0;
+    pub const i: usize = 8;
+    pub const mx: usize = 12;
+}
+/// C's `ReStateSet`: its fields' offsets.
+pub mod ReStateSet {
+    pub const nState: usize = 0;
+    pub const aState: usize = 8;
+}
+/// C's `RecoverColumn`: its fields' offsets.
+pub mod RecoverColumn {
+    pub const iField: usize = 0;
+    pub const iBind: usize = 4;
+    pub const bIPK: usize = 8;
+    pub const zCol: usize = 16;
+    pub const eHidden: usize = 24;
+}
+/// C's `RecoverGlobal`: its fields' offsets.
+pub mod RecoverGlobal {
+    pub const pMethods: usize = 0;
+}
+/// C's `RecoverTable`: its fields' offsets.
+pub mod RecoverTable {
+    pub const iRoot: usize = 0;
+    pub const zTab: usize = 8;
+    pub const nCol: usize = 16;
+    pub const nField: usize = 20;
+    pub const aCol: usize = 24;
+    pub const bIntkey: usize = 32;
+    pub const iRowidBind: usize = 36;
+    pub const zRowid: usize = 40;
+    pub const pNext: usize = 48;
+}
+/// C's `RefSrcList`: its fields' offsets.
+pub mod RefSrcList {
+    pub const db: usize = 0;
+    pub const pRef: usize = 8;
+    pub const nExclude: usize = 16;
+    pub const aiExclude: usize = 24;
+}
+/// C's `RenameCtx`: its fields' offsets.
+pub mod RenameCtx {
+    pub const pList: usize = 0;
+    pub const nList: usize = 8;
+    pub const iCol: usize = 12;
+    pub const pTab: usize = 16;
+    pub const zErr: usize = 32;
+}
+/// C's `RenameToken`: its fields' offsets.
+pub mod RenameToken {
+    pub const p: usize = 0;
+    pub const t_z: usize = 8;
+    pub const t_n: usize = 16;
+    pub const pNext: usize = 24;
+}
+/// C's `ResAccum`: its fields' offsets.
+pub mod ResAccum {
+    pub const azValue: usize = 0;
+    pub const nAlloc: usize = 8;
+    pub const nUsed: usize = 12;
+}
+/// C's `Returning`: its fields' offsets.
+pub mod Returning {
+    pub const pParse: usize = 0;
+    pub const pReturnEL: usize = 8;
+    pub const retTrig_zName: usize = 16;
+    pub const retTrig_op: usize = 32;
+    pub const retTrig_tr_tm: usize = 33;
+    pub const retTrig_bReturning: usize = 34;
+    pub const retTrig_pSchema: usize = 56;
+    pub const retTrig_pTabSchema: usize = 64;
+    pub const retTrig_step_list: usize = 72;
+    pub const retTStep_op: usize = 88;
+    pub const retTStep_pTrig: usize = 96;
+    pub const retTStep_pExprList: usize = 128;
+    pub const iRetCur: usize = 176;
+    pub const nRetCol: usize = 180;
+    pub const iRetReg: usize = 184;
+}
+/// C's `RowLoadInfo`: its fields' offsets.
+pub mod RowLoadInfo {
+    pub const regResult: usize = 0;
+    pub const ecelFlags: usize = 4;
+}
+/// C's `RowSet`: its fields' offsets.
+pub mod RowSet {
+    pub const pChunk: usize = 0;
+    pub const db: usize = 8;
+    pub const pEntry: usize = 16;
+    pub const pLast: usize = 24;
+    pub const pFresh: usize = 32;
+    pub const pForest: usize = 40;
+    pub const nFresh: usize = 48;
+    pub const rsFlags: usize = 50;
+    pub const iBatch: usize = 52;
+}
+/// C's `RowSetChunk`: its fields' offsets.
+pub mod RowSetChunk {
+    pub const pNextChunk: usize = 0;
+}
+/// C's `RowSetEntry`: its fields' offsets.
+pub mod RowSetEntry {
+    pub const v: usize = 0;
+    pub const pRight: usize = 8;
+    pub const pLeft: usize = 16;
+}
+/// C's `Rtree`: its fields' offsets.
+pub mod Rtree {
+    pub const base_pModule: usize = 0;
+    pub const base_zErrMsg: usize = 16;
+    pub const db: usize = 24;
+    pub const iNodeSize: usize = 32;
+    pub const nDim: usize = 36;
+    pub const nDim2: usize = 37;
+    pub const eCoordType: usize = 38;
+    pub const nBytesPerCell: usize = 39;
+    pub const inWrTrans: usize = 40;
+    pub const nAux: usize = 42;
+    pub const iDepth: usize = 44;
+    pub const zDb: usize = 48;
+    pub const zName: usize = 56;
+    pub const zNodeName: usize = 64;
+    pub const nBusy: usize = 72;
+    pub const nRowEst: usize = 80;
+    pub const nCursor: usize = 88;
+    pub const nNodeRef: usize = 92;
+    pub const zReadAuxSql: usize = 96;
+    pub const pDeleted: usize = 104;
+    pub const pNodeBlob: usize = 112;
+    pub const pWriteNode: usize = 120;
+    pub const pDeleteNode: usize = 128;
+    pub const pReadRowid: usize = 136;
+    pub const pWriteRowid: usize = 144;
+    pub const pDeleteRowid: usize = 152;
+    pub const pReadParent: usize = 160;
+    pub const pWriteParent: usize = 168;
+    pub const pDeleteParent: usize = 176;
+    pub const pWriteAux: usize = 184;
+}
+/// C's `RtreeCell`: its fields' offsets.
+pub mod RtreeCell {
+    pub const iRowid: usize = 0;
+}
+/// C's `RtreeCheck`: its fields' offsets.
+pub mod RtreeCheck {
+    pub const db: usize = 0;
+    pub const zDb: usize = 8;
+    pub const zTab: usize = 16;
+    pub const bInt: usize = 24;
+    pub const nDim: usize = 28;
+    pub const pGetNode: usize = 32;
+    pub const nLeaf: usize = 56;
+    pub const nNonLeaf: usize = 60;
+    pub const rc: usize = 64;
+    pub const zReport: usize = 72;
+    pub const nErr: usize = 80;
+}
+/// C's `RtreeConstraint`: its fields' offsets.
+pub mod RtreeConstraint {
+    pub const iCoord: usize = 0;
+    pub const op: usize = 4;
+    pub const pInfo: usize = 16;
+}
+/// C's `RtreeCursor`: its fields' offsets.
+pub mod RtreeCursor {
+    pub const base_pVtab: usize = 0;
+    pub const atEOF: usize = 8;
+    pub const bPoint: usize = 9;
+    pub const bAuxValid: usize = 10;
+    pub const iStrategy: usize = 12;
+    pub const nConstraint: usize = 16;
+    pub const aConstraint: usize = 24;
+    pub const nPointAlloc: usize = 32;
+    pub const nPoint: usize = 36;
+    pub const aPoint: usize = 48;
+    pub const pReadAux: usize = 56;
+    pub const sPoint_rScore: usize = 64;
+    pub const sPoint_iLevel: usize = 80;
+}
+/// C's `RtreeGeomCallback`: its fields' offsets.
+pub mod RtreeGeomCallback {
+    pub const xGeom: usize = 0;
+    pub const xQueryFunc: usize = 8;
+    pub const xDestructor: usize = 16;
+    pub const pContext: usize = 24;
+}
+/// C's `RtreeNode`: its fields' offsets.
+pub mod RtreeNode {
+    pub const pParent: usize = 0;
+    pub const iNode: usize = 8;
+    pub const nRef: usize = 16;
+    pub const isDirty: usize = 20;
+    pub const zData: usize = 24;
+    pub const pNext: usize = 32;
+}
+/// C's `RtreeSearchPoint`: its fields' offsets.
+pub mod RtreeSearchPoint {
+    pub const rScore: usize = 0;
+    pub const id: usize = 8;
+    pub const iLevel: usize = 16;
+    pub const eWithin: usize = 17;
+    pub const iCell: usize = 18;
+}
+/// C's `SHA3Context`: its fields' offsets.
+pub mod SHA3Context {
+    pub const nRate: usize = 1600;
+    pub const nLoaded: usize = 1604;
+    pub const ixMask: usize = 1608;
+    pub const iSize: usize = 1612;
+}
+/// C's `SQLiteConn`: its fields' offsets.
+pub mod SQLiteConn {
+    pub const db: usize = 0;
+    pub const flags: usize = 8;
+}
+/// C's `SQLiteThread`: its fields' offsets.
+pub mod SQLiteThread {
+    pub const tid: usize = 0;
+    pub const done: usize = 8;
+    pub const pOut: usize = 16;
+    pub const xTask: usize = 24;
+    pub const pIn: usize = 32;
+}
+/// C's `SavedMode`: its fields' offsets.
+pub mod SavedMode {
+    pub const zTag: usize = 0;
+}
+/// C's `Savepoint`: its fields' offsets.
+pub mod Savepoint {
+    pub const zName: usize = 0;
+    pub const nDeferredCons: usize = 8;
+    pub const nDeferredImmCons: usize = 16;
+    pub const pNext: usize = 24;
+}
+/// C's `Schema`: its fields' offsets.
+pub mod Schema {
+    pub const schema_cookie: usize = 0;
+    pub const iGeneration: usize = 4;
+    pub const tblHash_count: usize = 12;
+    pub const tblHash_first: usize = 16;
+    pub const tblHash_ht: usize = 24;
+    pub const idxHash_count: usize = 36;
+    pub const idxHash_ht: usize = 48;
+    pub const trigHash_count: usize = 60;
+    pub const trigHash_first: usize = 64;
+    pub const trigHash_ht: usize = 72;
+    pub const fkeyHash_count: usize = 84;
+    pub const fkeyHash_ht: usize = 96;
+    pub const pSeqTab: usize = 104;
+    pub const file_format: usize = 112;
+    pub const enc: usize = 113;
+    pub const schemaFlags: usize = 114;
+    pub const cache_size: usize = 116;
+}
+/// C's `Script`: its fields' offsets.
+pub mod Script {
+    pub const zScript: usize = 0;
+    pub const iCur: usize = 8;
+    pub const zLine: usize = 16;
+    pub const len: usize = 24;
+    pub const iNext: usize = 28;
+    pub const nLine: usize = 32;
+    pub const iEnd: usize = 36;
+    pub const startLine: usize = 40;
+    pub const copyFlag: usize = 44;
+}
+/// C's `SegmentNode`: its fields' offsets.
+pub mod SegmentNode {
+    pub const pParent: usize = 0;
+    pub const pRight: usize = 8;
+    pub const pLeftmost: usize = 16;
+    pub const nEntry: usize = 24;
+    pub const zTerm: usize = 32;
+    pub const nTerm: usize = 40;
+    pub const nMalloc: usize = 44;
+    pub const zMalloc: usize = 48;
+    pub const nData: usize = 56;
+    pub const aData: usize = 64;
+}
+/// C's `SegmentWriter`: its fields' offsets.
+pub mod SegmentWriter {
+    pub const pTree: usize = 0;
+    pub const iFirst: usize = 8;
+    pub const iFree: usize = 16;
+    pub const zTerm: usize = 24;
+    pub const nTerm: usize = 32;
+    pub const nMalloc: usize = 36;
+    pub const zMalloc: usize = 40;
+    pub const nSize: usize = 48;
+    pub const nData: usize = 52;
+    pub const aData: usize = 56;
+    pub const nLeafData: usize = 64;
+}
+/// C's `Select`: its fields' offsets.
+pub mod Select {
+    pub const op: usize = 0;
+    pub const nSelectRow: usize = 2;
+    pub const selFlags: usize = 4;
+    pub const iLimit: usize = 8;
+    pub const iOffset: usize = 12;
+    pub const selId: usize = 16;
+    pub const pEList: usize = 24;
+    pub const pSrc: usize = 32;
+    pub const pWhere: usize = 40;
+    pub const pGroupBy: usize = 48;
+    pub const pHaving: usize = 56;
+    pub const pOrderBy: usize = 64;
+    pub const pPrior: usize = 72;
+    pub const pNext: usize = 80;
+    pub const pLimit: usize = 88;
+    pub const pWith: usize = 96;
+    pub const pWin: usize = 104;
+    pub const pWinDefn: usize = 112;
+}
+/// C's `SelectDest`: its fields' offsets.
+pub mod SelectDest {
+    pub const eDest: usize = 0;
+    pub const iSDParm: usize = 4;
+    pub const iSDParm2: usize = 8;
+    pub const iSdst: usize = 12;
+    pub const nSdst: usize = 16;
+    pub const zAffSdst: usize = 24;
+    pub const pOrderBy: usize = 32;
+}
+/// C's `SessionApplyCtx`: its fields' offsets.
+pub mod SessionApplyCtx {
+    pub const db: usize = 0;
+    pub const pDelete: usize = 8;
+    pub const pInsert: usize = 16;
+    pub const pSelect: usize = 24;
+    pub const nCol: usize = 32;
+    pub const azCol: usize = 40;
+    pub const abPK: usize = 48;
+    pub const aUpdateMask: usize = 56;
+    pub const pUp: usize = 64;
+    pub const bStat1: usize = 72;
+    pub const bDeferConstraints: usize = 76;
+    pub const bInvertConstraints: usize = 80;
+    pub const constraints_aBuf: usize = 88;
+    pub const constraints_nBuf: usize = 96;
+    pub const rebase_aBuf: usize = 104;
+    pub const rebase_nBuf: usize = 112;
+    pub const bRebaseStarted: usize = 120;
+    pub const bRebase: usize = 121;
+    pub const bIgnoreNoop: usize = 122;
+    pub const bNoUpdateLoop: usize = 123;
+    pub const bRowid: usize = 124;
+    pub const zErr: usize = 128;
+}
+/// C's `SessionBuffer`: its fields' offsets.
+pub mod SessionBuffer {
+    pub const aBuf: usize = 0;
+    pub const nBuf: usize = 8;
+    pub const nAlloc: usize = 12;
+}
+/// C's `SessionChange`: its fields' offsets.
+pub mod SessionChange {
+    pub const op: usize = 0;
+    pub const bIndirect: usize = 1;
+    pub const nRecordField: usize = 2;
+    pub const nMaxSize: usize = 4;
+    pub const nRecord: usize = 8;
+    pub const aRecord: usize = 16;
+    pub const pNext: usize = 24;
+}
+/// C's `SessionDiffCtx`: its fields' offsets.
+pub mod SessionDiffCtx {
+    pub const pStmt: usize = 0;
+    pub const bRowid: usize = 8;
+    pub const nOldOff: usize = 12;
+}
+/// C's `SessionInput`: its fields' offsets.
+pub mod SessionInput {
+    pub const bNoDiscard: usize = 0;
+    pub const iCurrent: usize = 4;
+    pub const iNext: usize = 8;
+    pub const aData: usize = 16;
+    pub const nData: usize = 24;
+    pub const buf_aBuf: usize = 32;
+    pub const buf_nBuf: usize = 40;
+    pub const xInput: usize = 48;
+    pub const pIn: usize = 56;
+    pub const bEof: usize = 64;
+}
+/// C's `SessionStat1Ctx`: its fields' offsets.
+pub mod SessionStat1Ctx {
+    pub const hook_pCtx: usize = 0;
+    pub const hook_xOld: usize = 8;
+    pub const hook_xNew: usize = 16;
+    pub const hook_xCount: usize = 24;
+    pub const hook_xDepth: usize = 32;
+    pub const pSession: usize = 40;
+}
+/// C's `SessionTable`: its fields' offsets.
+pub mod SessionTable {
+    pub const pNext: usize = 0;
+    pub const zName: usize = 8;
+    pub const nCol: usize = 16;
+    pub const nTotalCol: usize = 20;
+    pub const bStat1: usize = 24;
+    pub const bRowid: usize = 28;
+    pub const azCol: usize = 32;
+    pub const azDflt: usize = 40;
+    pub const aiIdx: usize = 48;
+    pub const abPK: usize = 56;
+    pub const nEntry: usize = 64;
+    pub const nChange: usize = 68;
+    pub const apChange: usize = 72;
+    pub const pDfltStmt: usize = 80;
+}
+/// C's `SessionUpdate`: its fields' offsets.
+pub mod SessionUpdate {
+    pub const pStmt: usize = 0;
+    pub const aMask: usize = 8;
+    pub const pNext: usize = 16;
+}
+/// C's `ShellState`: its fields' offsets.
+pub mod ShellState {
+    pub const db: usize = 0;
+    pub const openMode: usize = 8;
+    pub const doXdgOpen: usize = 9;
+    pub const eTraceType: usize = 11;
+    pub const bSafeMode: usize = 12;
+    pub const bSafeModePersist: usize = 13;
+    pub const eRestoreState: usize = 14;
+    pub const mStats: usize = 15;
+    pub const nPopOutput: usize = 20;
+    pub const nPopMode: usize = 21;
+    pub const enableTimer: usize = 22;
+    pub const bDelimitNonprint: usize = 23;
+    pub const bTestParse: usize = 24;
+    pub const inputNesting: usize = 28;
+    pub const prevTimer: usize = 32;
+    pub const tmProgress: usize = 40;
+    pub const lineno: usize = 48;
+    pub const zInFile: usize = 56;
+    pub const openFlags: usize = 64;
+    pub const in_: usize = 72;
+    pub const out: usize = 80;
+    pub const traceOut: usize = 88;
+    pub const zEqpFile: usize = 96;
+    pub const nErr: usize = 104;
+    pub const writableSchema: usize = 108;
+    pub const nProgress: usize = 116;
+    pub const mxProgress: usize = 120;
+    pub const flgProgress: usize = 124;
+    pub const shellFlgs: usize = 128;
+    pub const nTestRun: usize = 132;
+    pub const nTestErr: usize = 136;
+    pub const szMax: usize = 144;
+    pub const zInput: usize = 152;
+    pub const nInputUsed: usize = 160;
+    pub const zDestTable: usize = 168;
+    pub const zTempFile: usize = 176;
+    pub const zErrPrefix: usize = 184;
+    pub const zAuthIgnore: usize = 192;
+    pub const zAuthDeny: usize = 200;
+    pub const pStmt: usize = 208;
+    pub const pLog: usize = 216;
+    pub const mode_autoExplain: usize = 240;
+    pub const mode_autoEQP: usize = 241;
+    pub const mode_scanstatsOn: usize = 242;
+    pub const mode_bAutoScreenWidth: usize = 243;
+    pub const mode_mFlags: usize = 244;
+    pub const mode_eMode: usize = 245;
+    pub const mode_spec_iVersion: usize = 296;
+    pub const mode_spec_eStyle: usize = 297;
+    pub const mode_spec_eEsc: usize = 298;
+    pub const mode_spec_eText: usize = 299;
+    pub const mode_spec_eTitle: usize = 300;
+    pub const mode_spec_eBlob: usize = 301;
+    pub const mode_spec_bTitles: usize = 302;
+    pub const mode_spec_bWordWrap: usize = 303;
+    pub const mode_spec_bTextJsonb: usize = 304;
+    pub const mode_spec_bBorder: usize = 308;
+    pub const mode_spec_nWrap: usize = 310;
+    pub const mode_spec_nScreenWidth: usize = 312;
+    pub const mode_spec_nLineLimit: usize = 314;
+    pub const mode_spec_nTitleLimit: usize = 316;
+    pub const mode_spec_nMultiInsert: usize = 320;
+    pub const mode_spec_nCharLimit: usize = 324;
+    pub const mode_spec_nWidth: usize = 328;
+    pub const mode_spec_nAlign: usize = 332;
+    pub const mode_spec_aWidth: usize = 336;
+    pub const mode_spec_aAlign: usize = 344;
+    pub const mode_spec_zColumnSep: usize = 352;
+    pub const mode_spec_zRowSep: usize = 360;
+    pub const mode_spec_zTableName: usize = 368;
+    pub const mode_spec_zNull: usize = 376;
+    pub const mode_spec_bRowCount: usize = 424;
+    pub const mode_spec_zIFmt: usize = 432;
+    pub const mode_spec_zFpFmt: usize = 440;
+    pub const aModeStack: usize = 448;
+    pub const nModeStack: usize = 456;
+    pub const nUnlink: usize = 460;
+    pub const aUnlink: usize = 464;
+    pub const aSavedModes: usize = 472;
+    pub const nSavedModes: usize = 480;
+    pub const pAuxDb: usize = 1288;
+    pub const zNonce: usize = 1296;
+    pub const expert_pExpert: usize = 1304;
+    pub const expert_bVerbose: usize = 1312;
+    pub const dot_zOrig: usize = 1320;
+    pub const dot_zCopy: usize = 1328;
+    pub const dot_nAlloc: usize = 1336;
+    pub const dot_nArg: usize = 1340;
+    pub const dot_azArg: usize = 1344;
+    pub const dot_aiOfst: usize = 1352;
+    pub const dot_abQuot: usize = 1360;
+    pub const mIf: usize = 1368;
+    pub const mElse: usize = 1372;
+    pub const mIfHasBeenTrue: usize = 1376;
+    pub const nIfLevel: usize = 1380;
+    pub const nIfAtStart: usize = 1384;
+}
+/// C's `ShellText`: its fields' offsets.
+pub mod ShellText {
+    pub const zTxt: usize = 0;
+    pub const n: usize = 8;
+    pub const nAlloc: usize = 16;
+}
+/// C's `SnippetFragment`: its fields' offsets.
+pub mod SnippetFragment {
+    pub const iCol: usize = 0;
+    pub const iPos: usize = 4;
+    pub const hlmask: usize = 16;
+}
+/// C's `SnippetIter`: its fields' offsets.
+pub mod SnippetIter {
+    pub const pCsr: usize = 0;
+    pub const iCol: usize = 8;
+    pub const nSnippet: usize = 12;
+    pub const nPhrase: usize = 16;
+    pub const aPhrase: usize = 24;
+    pub const iCurrent: usize = 32;
+}
+/// C's `SnippetPhrase`: its fields' offsets.
+pub mod SnippetPhrase {
+    pub const nToken: usize = 0;
+    pub const pList: usize = 8;
+    pub const iHead: usize = 16;
+    pub const pHead: usize = 24;
+    pub const iTail: usize = 32;
+    pub const pTail: usize = 40;
+}
+/// C's `SortCtx`: its fields' offsets.
+pub mod SortCtx {
+    pub const pOrderBy: usize = 0;
+    pub const nOBSat: usize = 8;
+    pub const iECursor: usize = 12;
+    pub const regReturn: usize = 16;
+    pub const labelBkOut: usize = 20;
+    pub const addrSortIndex: usize = 24;
+    pub const labelDone: usize = 28;
+    pub const labelOBLopt: usize = 32;
+    pub const sortFlags: usize = 36;
+    pub const pDeferredRowLoad: usize = 40;
+}
+/// C's `SortSubtask`: its fields' offsets.
+pub mod SortSubtask {
+    pub const pThread: usize = 0;
+    pub const bDone: usize = 8;
+    pub const nPMA: usize = 12;
+    pub const pSorter: usize = 16;
+    pub const pUnpacked: usize = 24;
+    pub const list_pList: usize = 32;
+    pub const list_aMemory: usize = 40;
+    pub const xCompare: usize = 56;
+    pub const file_pFd: usize = 64;
+    pub const file_iEof: usize = 72;
+    pub const file2_pFd: usize = 80;
+    pub const file2_iEof: usize = 88;
+}
+/// C's `SorterFile`: its fields' offsets.
+pub mod SorterFile {
+    pub const pFd: usize = 0;
+    pub const iEof: usize = 8;
+}
+/// C's `SorterList`: its fields' offsets.
+pub mod SorterList {
+    pub const pList: usize = 0;
+    pub const aMemory: usize = 8;
+    pub const szPMA: usize = 16;
+}
+/// C's `SorterRecord`: its fields' offsets.
+pub mod SorterRecord {
+    pub const nVal: usize = 0;
+}
+/// C's `Sqlite3Config`: its fields' offsets.
+pub mod Sqlite3Config {
+    pub const bMemstat: usize = 0;
+    pub const bCoreMutex: usize = 4;
+    pub const bFullMutex: usize = 5;
+    pub const bUseCis: usize = 7;
+    pub const bSmallMalloc: usize = 8;
+    pub const bExtraSchemaChecks: usize = 9;
+    pub const neverCorrupt: usize = 16;
+    pub const szLookaside: usize = 20;
+    pub const nLookaside: usize = 24;
+    pub const nStmtSpill: usize = 28;
+    pub const m_xMalloc: usize = 32;
+    pub const m_xFree: usize = 40;
+    pub const m_xRealloc: usize = 48;
+    pub const m_xSize: usize = 56;
+    pub const m_xRoundup: usize = 64;
+    pub const m_xInit: usize = 72;
+    pub const m_xShutdown: usize = 80;
+    pub const m_pAppData: usize = 88;
+    pub const mutex_xMutexInit: usize = 96;
+    pub const mutex_xMutexEnd: usize = 104;
+    pub const mutex_xMutexAlloc: usize = 112;
+    pub const mutex_xMutexFree: usize = 120;
+    pub const mutex_xMutexEnter: usize = 128;
+    pub const mutex_xMutexTry: usize = 136;
+    pub const mutex_xMutexLeave: usize = 144;
+    pub const pcache2_pArg: usize = 176;
+    pub const pcache2_xInit: usize = 184;
+    pub const pcache2_xShutdown: usize = 192;
+    pub const pcache2_xCreate: usize = 200;
+    pub const pcache2_xCachesize: usize = 208;
+    pub const pcache2_xPagecount: usize = 216;
+    pub const pcache2_xFetch: usize = 224;
+    pub const pcache2_xUnpin: usize = 232;
+    pub const pcache2_xRekey: usize = 240;
+    pub const pcache2_xTruncate: usize = 248;
+    pub const pcache2_xDestroy: usize = 256;
+    pub const pcache2_xShrink: usize = 264;
+    pub const szMmap: usize = 296;
+    pub const mxMmap: usize = 304;
+    pub const pPage: usize = 312;
+    pub const szPage: usize = 320;
+    pub const nPage: usize = 324;
+    pub const sharedCacheEnabled: usize = 332;
+    pub const szPma: usize = 336;
+    pub const isInit: usize = 340;
+    pub const inProgress: usize = 344;
+    pub const isMutexInit: usize = 348;
+    pub const isMallocInit: usize = 352;
+    pub const isPCacheInit: usize = 356;
+    pub const nRefInitMutex: usize = 360;
+    pub const pInitMutex: usize = 368;
+    pub const xLog: usize = 376;
+    pub const pLogArg: usize = 384;
+    pub const mxMemdbSize: usize = 392;
+    pub const xTestCallback: usize = 400;
+    pub const bLocaltimeFault: usize = 408;
+    pub const xAltLocaltime: usize = 416;
+    pub const iOnceResetThreshold: usize = 424;
+    pub const iPrngSeed: usize = 432;
+}
+/// C's `SrcItem`: its fields' offsets.
+pub mod SrcItem {
+    pub const zName: usize = 0;
+    pub const zAlias: usize = 8;
+    pub const pSTab: usize = 16;
+    pub const fg_jointype: usize = 24;
+    pub const iCursor: usize = 28;
+    pub const colUsed: usize = 32;
+}
+/// C's `StatAccum`: its fields' offsets.
+pub mod StatAccum {
+    pub const db: usize = 0;
+    pub const nEst: usize = 8;
+    pub const nRow: usize = 16;
+    pub const nLimit: usize = 24;
+    pub const nCol: usize = 28;
+    pub const nKeyCol: usize = 32;
+    pub const nSkipAhead: usize = 36;
+    pub const current_anDLt: usize = 40;
+    pub const current_anEq: usize = 48;
+    pub const current_anLt: usize = 56;
+    pub const current_isPSample: usize = 76;
+    pub const current_iCol: usize = 80;
+    pub const current_iHash: usize = 84;
+    pub const nPSample: usize = 88;
+    pub const mxSample: usize = 96;
+    pub const iPrn: usize = 100;
+    pub const aBest: usize = 104;
+    pub const iMin: usize = 112;
+    pub const nSample: usize = 116;
+    pub const nMaxEqZero: usize = 120;
+    pub const iGet: usize = 124;
+    pub const a: usize = 128;
+}
+/// C's `StatCell`: its fields' offsets.
+pub mod StatCell {
+    pub const nLocal: usize = 0;
+    pub const iChildPg: usize = 4;
+    pub const nOvfl: usize = 8;
+    pub const aOvfl: usize = 16;
+    pub const nLastOvfl: usize = 24;
+    pub const iOvfl: usize = 28;
+}
+/// C's `StatCursor`: its fields' offsets.
+pub mod StatCursor {
+    pub const base_pVtab: usize = 0;
+    pub const pStmt: usize = 8;
+    pub const isEof: usize = 16;
+    pub const isAgg: usize = 17;
+    pub const iDb: usize = 20;
+    pub const iPage: usize = 2072;
+    pub const iPageno: usize = 2076;
+    pub const zName: usize = 2080;
+    pub const zPath: usize = 2088;
+    pub const zPagetype: usize = 2096;
+    pub const nPage: usize = 2104;
+    pub const nCell: usize = 2108;
+    pub const nMxPayload: usize = 2112;
+    pub const nUnused: usize = 2120;
+    pub const nPayload: usize = 2128;
+    pub const iOffset: usize = 2136;
+    pub const szPage: usize = 2144;
+}
+/// C's `StatPage`: its fields' offsets.
+pub mod StatPage {
+    pub const iPgno: usize = 0;
+    pub const aPg: usize = 8;
+    pub const iCell: usize = 16;
+    pub const zPath: usize = 24;
+    pub const flags: usize = 32;
+    pub const nCell: usize = 36;
+    pub const nUnused: usize = 40;
+    pub const aCell: usize = 48;
+    pub const iRightChildPg: usize = 56;
+    pub const nMxPayload: usize = 60;
+}
+/// C's `StatSample`: its fields' offsets.
+pub mod StatSample {
+    pub const anDLt: usize = 0;
+    pub const anEq: usize = 8;
+    pub const anLt: usize = 16;
+    pub const nRowid: usize = 32;
+    pub const isPSample: usize = 36;
+    pub const iCol: usize = 40;
+    pub const iHash: usize = 44;
+}
+/// C's `StatTable`: its fields' offsets.
+pub mod StatTable {
+    pub const base_zErrMsg: usize = 16;
+    pub const db: usize = 24;
+    pub const zDb: usize = 32;
+}
+/// C's `Stmtrand`: its fields' offsets.
+pub mod Stmtrand {
+    pub const x: usize = 0;
+    pub const y: usize = 4;
+}
+/// C's `SubProgram`: its fields' offsets.
+pub mod SubProgram {
+    pub const aOp: usize = 0;
+    pub const nOp: usize = 8;
+    pub const nMem: usize = 12;
+    pub const nCsr: usize = 16;
+    pub const token: usize = 32;
+    pub const pNext: usize = 40;
+}
+/// C's `Sublist`: its fields' offsets.
+pub mod Sublist {
+    pub const nList: usize = 0;
+    pub const aList: usize = 8;
+}
+/// C's `Subquery`: its fields' offsets.
+pub mod Subquery {
+    pub const pSelect: usize = 0;
+    pub const addrFillSub: usize = 8;
+    pub const regReturn: usize = 12;
+    pub const regResult: usize = 16;
+}
+/// C's `SubrtnSig`: its fields' offsets.
+pub mod SubrtnSig {
+    pub const selId: usize = 0;
+    pub const bComplete: usize = 4;
+    pub const zAff: usize = 8;
+    pub const iTable: usize = 16;
+    pub const iAddr: usize = 20;
+    pub const regReturn: usize = 24;
+}
+/// C's `SubstContext`: its fields' offsets.
+pub mod SubstContext {
+    pub const pParse: usize = 0;
+    pub const iTable: usize = 8;
+    pub const iNewTable: usize = 12;
+    pub const isOuterJoin: usize = 16;
+    pub const nSelDepth: usize = 20;
+    pub const pEList: usize = 24;
+    pub const pCList: usize = 32;
+}
+/// C's `SumCtx`: its fields' offsets.
+pub mod SumCtx {
+    pub const rSum: usize = 0;
+    pub const rErr: usize = 8;
+    pub const iSum: usize = 16;
+    pub const cnt: usize = 24;
+    pub const approx: usize = 32;
+    pub const ovrfl: usize = 33;
+}
+/// C's `TabResult`: its fields' offsets.
+pub mod TabResult {
+    pub const azResult: usize = 0;
+    pub const zErrMsg: usize = 8;
+    pub const nAlloc: usize = 16;
+    pub const nRow: usize = 20;
+    pub const nColumn: usize = 24;
+    pub const nData: usize = 28;
+    pub const rc: usize = 32;
+}
+/// C's `Table`: its fields' offsets.
+pub mod Table {
+    pub const zName: usize = 0;
+    pub const aCol: usize = 8;
+    pub const pIndex: usize = 16;
+    pub const zColAff: usize = 24;
+    pub const pCheck: usize = 32;
+    pub const tnum: usize = 40;
+    pub const nTabRef: usize = 44;
+    pub const tabFlags: usize = 48;
+    pub const iPKey: usize = 52;
+    pub const nCol: usize = 54;
+    pub const nNVCol: usize = 56;
+    pub const nRowLogEst: usize = 58;
+    pub const szTabRow: usize = 60;
+    pub const keyConf: usize = 62;
+    pub const eTabType: usize = 63;
+    pub const pTrigger: usize = 88;
+    pub const pSchema: usize = 96;
+}
+/// C's `TableEntry`: its fields' offsets.
+pub mod TableEntry {
+    pub const iCode: usize = 0;
+    pub const flags: usize = 2;
+    pub const nRange: usize = 3;
+}
+/// C's `TableLock`: its fields' offsets.
+pub mod TableLock {
+    pub const iDb: usize = 0;
+    pub const iTab: usize = 4;
+    pub const isWriteLock: usize = 8;
+    pub const zLockName: usize = 16;
+}
+/// C's `TermOffset`: its fields' offsets.
+pub mod TermOffset {
+    pub const pList: usize = 0;
+    pub const iPos: usize = 8;
+    pub const iOff: usize = 16;
+}
+/// C's `TermOffsetCtx`: its fields' offsets.
+pub mod TermOffsetCtx {
+    pub const pCsr: usize = 0;
+    pub const iCol: usize = 8;
+    pub const iTerm: usize = 12;
+    pub const iDocid: usize = 16;
+    pub const aTerm: usize = 24;
+}
+/// C's `Token`: its fields' offsets.
+pub mod Token {
+    pub const z: usize = 0;
+    pub const n: usize = 8;
+}
+/// C's `TokenCtx`: its fields' offsets.
+pub mod TokenCtx {
+    pub const pPhrase: usize = 0;
+    pub const pConfig: usize = 8;
+    pub const rc: usize = 16;
+}
+/// C's `TokenDoclist`: its fields' offsets.
+pub mod TokenDoclist {
+    pub const bIgnore: usize = 0;
+    pub const iDocid: usize = 8;
+    pub const pList: usize = 16;
+    pub const nList: usize = 24;
+}
+/// C's `TokendataSetupCtx`: its fields' offsets.
+pub mod TokendataSetupCtx {
+    pub const pT: usize = 0;
+    pub const iTermOff: usize = 8;
+    pub const nTermByte: usize = 12;
+}
+/// C's `Trigger`: its fields' offsets.
+pub mod Trigger {
+    pub const zName: usize = 0;
+    pub const table: usize = 8;
+    pub const op: usize = 16;
+    pub const tr_tm: usize = 17;
+    pub const bReturning: usize = 18;
+    pub const nSelect: usize = 20;
+    pub const pWhen: usize = 24;
+    pub const pColumns: usize = 32;
+    pub const pSchema: usize = 40;
+    pub const pTabSchema: usize = 48;
+    pub const step_list: usize = 56;
+    pub const pNext: usize = 64;
+}
+/// C's `TriggerPrg`: its fields' offsets.
+pub mod TriggerPrg {
+    pub const pTrigger: usize = 0;
+    pub const pNext: usize = 8;
+    pub const pProgram: usize = 16;
+    pub const orconf: usize = 24;
+}
+/// C's `TriggerStep`: its fields' offsets.
+pub mod TriggerStep {
+    pub const op: usize = 0;
+    pub const orconf: usize = 1;
+    pub const pTrig: usize = 8;
+    pub const pSelect: usize = 16;
+    pub const pSrc: usize = 24;
+    pub const pWhere: usize = 32;
+    pub const pExprList: usize = 40;
+    pub const pIdList: usize = 48;
+    pub const pUpsert: usize = 56;
+    pub const zSpan: usize = 64;
+    pub const pNext: usize = 72;
+    pub const pLast: usize = 80;
+}
+/// C's `TrigramTokenizer`: its fields' offsets.
+pub mod TrigramTokenizer {
+    pub const bFold: usize = 0;
+    pub const iFoldParam: usize = 4;
+}
+/// C's `Unicode61Tokenizer`: its fields' offsets.
+pub mod Unicode61Tokenizer {
+    pub const aFold: usize = 128;
+    pub const nFold: usize = 136;
+    pub const eRemoveDiacritic: usize = 140;
+    pub const nException: usize = 144;
+    pub const aiException: usize = 152;
+}
+/// C's `UnixUnusedFd`: its fields' offsets.
+pub mod UnixUnusedFd {
+    pub const fd: usize = 0;
+    pub const flags: usize = 4;
+    pub const pNext: usize = 8;
+}
+/// C's `Unlink`: its fields' offsets.
+pub mod Unlink {
+    pub const tm: usize = 0;
+    pub const zFN: usize = 8;
+}
+/// C's `UnpackedRecord`: its fields' offsets.
+pub mod UnpackedRecord {
+    pub const pKeyInfo: usize = 0;
+    pub const aMem: usize = 8;
+    pub const n: usize = 24;
+    pub const nField: usize = 28;
+    pub const default_rc: usize = 30;
+    pub const errCode: usize = 31;
+    pub const r1: usize = 32;
+    pub const r2: usize = 33;
+    pub const eqSeen: usize = 34;
+}
+/// C's `Upsert`: its fields' offsets.
+pub mod Upsert {
+    pub const pUpsertTarget: usize = 0;
+    pub const pUpsertTargetWhere: usize = 8;
+    pub const pUpsertSet: usize = 16;
+    pub const pUpsertWhere: usize = 24;
+    pub const pNextUpsert: usize = 32;
+    pub const isDoUpdate: usize = 40;
+    pub const isDup: usize = 41;
+    pub const pToFree: usize = 48;
+    pub const pUpsertIdx: usize = 56;
+    pub const pUpsertSrc: usize = 64;
+    pub const regData: usize = 72;
+    pub const iDataCur: usize = 76;
+    pub const iIdxCur: usize = 80;
+}
+/// C's `VTable`: its fields' offsets.
+pub mod VTable {
+    pub const db: usize = 0;
+    pub const pMod: usize = 8;
+    pub const pVtab: usize = 16;
+    pub const nRef: usize = 24;
+    pub const bConstraint: usize = 28;
+    pub const bAllSchemas: usize = 29;
+    pub const eVtabRisk: usize = 30;
+    pub const iSavepoint: usize = 32;
+    pub const pNext: usize = 40;
+}
+/// C's `ValueList`: its fields' offsets.
+pub mod ValueList {
+    pub const pCsr: usize = 0;
+    pub const pOut: usize = 8;
+}
+/// C's `ValueNewStat4Ctx`: its fields' offsets.
+pub mod ValueNewStat4Ctx {
+    pub const pParse: usize = 0;
+    pub const pIdx: usize = 8;
+    pub const ppRec: usize = 16;
+    pub const iVal: usize = 24;
+}
+/// C's `Vdbe`: its fields' offsets.
+pub mod Vdbe {
+    pub const db: usize = 0;
+    pub const ppVPrev: usize = 8;
+    pub const pVNext: usize = 16;
+    pub const pParse: usize = 24;
+    pub const nVar: usize = 32;
+    pub const nMem: usize = 36;
+    pub const nCursor: usize = 40;
+    pub const cacheCtr: usize = 44;
+    pub const pc: usize = 48;
+    pub const rc: usize = 52;
+    pub const nChange: usize = 56;
+    pub const iStatement: usize = 64;
+    pub const iCurrentTime: usize = 72;
+    pub const nFkConstraint: usize = 80;
+    pub const nStmtDefCons: usize = 88;
+    pub const nStmtDefImmCons: usize = 96;
+    pub const aMem: usize = 104;
+    pub const apArg: usize = 112;
+    pub const apCsr: usize = 120;
+    pub const aVar: usize = 128;
+    pub const aOp: usize = 136;
+    pub const nOp: usize = 144;
+    pub const nOpAlloc: usize = 148;
+    pub const aColName: usize = 152;
+    pub const pResultRow: usize = 160;
+    pub const zErrMsg: usize = 168;
+    pub const pVList: usize = 176;
+    pub const startTime: usize = 184;
+    pub const nResColumn: usize = 192;
+    pub const nResAlloc: usize = 194;
+    pub const errorAction: usize = 196;
+    pub const minWriteFileFormat: usize = 197;
+    pub const prepFlags: usize = 198;
+    pub const eVdbeState: usize = 199;
+    pub const expired: usize = 200;
+    pub const btreeMask: usize = 204;
+    pub const lockMask: usize = 208;
+    pub const zSql: usize = 248;
+    pub const zNormSql: usize = 256;
+    pub const pDblStr: usize = 264;
+    pub const pFree: usize = 272;
+    pub const pFrame: usize = 280;
+    pub const pDelFrame: usize = 288;
+    pub const nFrame: usize = 296;
+    pub const expmask: usize = 300;
+    pub const smimask: usize = 304;
+    pub const pProgram: usize = 312;
+    pub const pAuxData: usize = 320;
+}
+/// C's `VdbeFrame`: its fields' offsets.
+pub mod VdbeFrame {
+    pub const v: usize = 0;
+    pub const pParent: usize = 8;
+    pub const aOp: usize = 16;
+    pub const aMem: usize = 24;
+    pub const apCsr: usize = 32;
+    pub const aOnce: usize = 40;
+    pub const token: usize = 48;
+    pub const lastRowid: usize = 56;
+    pub const pAuxData: usize = 64;
+    pub const nCursor: usize = 72;
+    pub const pc: usize = 76;
+    pub const nOp: usize = 80;
+    pub const nMem: usize = 84;
+    pub const nChildMem: usize = 88;
+    pub const nChildCsr: usize = 92;
+    pub const nChange: usize = 96;
+    pub const nDbChange: usize = 104;
+}
+/// C's `VdbeOp`: its fields' offsets.
+pub mod VdbeOp {
+    pub const opcode: usize = 0;
+    pub const p4type: usize = 1;
+    pub const p5: usize = 2;
+    pub const p1: usize = 4;
+    pub const p2: usize = 8;
+    pub const p3: usize = 12;
+}
+/// C's `VdbeOpList`: its fields' offsets.
+pub mod VdbeOpList {
+    pub const opcode: usize = 0;
+    pub const p1: usize = 1;
+    pub const p2: usize = 2;
+    pub const p3: usize = 3;
+}
+/// C's `VdbeTxtBlbCache`: its fields' offsets.
+pub mod VdbeTxtBlbCache {
+    pub const pCValue: usize = 0;
+    pub const iOffset: usize = 8;
+    pub const iCol: usize = 16;
+    pub const cacheStatus: usize = 20;
+    pub const colCacheCtr: usize = 24;
+    pub const iType: usize = 28;
+}
+/// C's `VtabCtx`: its fields' offsets.
+pub mod VtabCtx {
+    pub const pVTable: usize = 0;
+    pub const pTab: usize = 8;
+    pub const pPrior: usize = 16;
+    pub const bDeclared: usize = 24;
+}
+/// C's `Wal`: its fields' offsets.
+pub mod Wal {
+    pub const pVfs: usize = 0;
+    pub const pDbFd: usize = 8;
+    pub const pWalFd: usize = 16;
+    pub const iCallback: usize = 24;
+    pub const mxWalSize: usize = 32;
+    pub const nWiData: usize = 40;
+    pub const apWiData: usize = 48;
+    pub const szPage: usize = 56;
+    pub const readLock: usize = 60;
+    pub const exclusiveMode: usize = 63;
+    pub const writeLock: usize = 64;
+    pub const ckptLock: usize = 65;
+    pub const readOnly: usize = 66;
+    pub const truncateOnCommit: usize = 67;
+    pub const syncHeader: usize = 68;
+    pub const padToSectorBoundary: usize = 69;
+    pub const bShmUnreliable: usize = 70;
+    pub const hdr_iVersion: usize = 72;
+    pub const hdr_iChange: usize = 80;
+    pub const hdr_isInit: usize = 84;
+    pub const hdr_bigEndCksum: usize = 85;
+    pub const hdr_szPage: usize = 86;
+    pub const hdr_mxFrame: usize = 88;
+    pub const hdr_nPage: usize = 92;
+    pub const minFrame: usize = 120;
+    pub const iReCksum: usize = 124;
+    pub const zWalName: usize = 128;
+    pub const nCkpt: usize = 136;
+    pub const pSnapshot: usize = 144;
+    pub const bGetSnapshot: usize = 152;
+}
+/// C's `WalHashLoc`: its fields' offsets.
+pub mod WalHashLoc {
+    pub const aPgno: usize = 8;
+    pub const iZero: usize = 16;
+}
+/// C's `WalIndexHdr`: its fields' offsets.
+pub mod WalIndexHdr {
+    pub const iVersion: usize = 0;
+    pub const mxFrame: usize = 16;
+}
+/// C's `WalSegment`: its fields' offsets.
+pub mod WalSegment {
+    pub const iNext: usize = 0;
+    pub const aIndex: usize = 8;
+    pub const aPgno: usize = 16;
+    pub const nEntry: usize = 24;
+    pub const iZero: usize = 28;
+}
+/// C's `WalWriter`: its fields' offsets.
+pub mod WalWriter {
+    pub const pWal: usize = 0;
+    pub const pFd: usize = 8;
+    pub const iSyncPoint: usize = 16;
+    pub const syncFlags: usize = 24;
+    pub const szPage: usize = 28;
+}
+/// C's `Walker`: its fields' offsets.
+pub mod Walker {
+    pub const pParse: usize = 0;
+    pub const xExprCallback: usize = 8;
+    pub const xSelectCallback: usize = 16;
+    pub const xSelectCallback2: usize = 24;
+    pub const walkerDepth: usize = 32;
+    pub const eCode: usize = 36;
+    pub const mWFlags: usize = 38;
+}
+/// C's `WhereAndInfo`: its fields' offsets.
+pub mod WhereAndInfo {
+    pub const wc_nTerm: usize = 20;
+    pub const wc_a: usize = 32;
+}
+/// C's `WhereClause`: its fields' offsets.
+pub mod WhereClause {
+    pub const pWInfo: usize = 0;
+    pub const pOuter: usize = 8;
+    pub const op: usize = 16;
+    pub const hasOr: usize = 17;
+    pub const nTerm: usize = 20;
+    pub const nSlot: usize = 24;
+    pub const nBase: usize = 28;
+    pub const a: usize = 32;
+}
+/// C's `WhereConst`: its fields' offsets.
+pub mod WhereConst {
+    pub const pParse: usize = 0;
+    pub const pOomFault: usize = 8;
+    pub const nConst: usize = 16;
+    pub const nChng: usize = 20;
+    pub const bHasAffBlob: usize = 24;
+    pub const mExcludeOn: usize = 28;
+    pub const apExpr: usize = 32;
+}
+/// C's `WhereLevel`: its fields' offsets.
+pub mod WhereLevel {
+    pub const iLeftJoin: usize = 0;
+    pub const iTabCur: usize = 4;
+    pub const iIdxCur: usize = 8;
+    pub const addrBrk: usize = 12;
+    pub const addrHalt: usize = 16;
+    pub const addrNxt: usize = 20;
+    pub const addrSkip: usize = 24;
+    pub const addrCont: usize = 28;
+    pub const addrDeleteCont: usize = 32;
+    pub const addrFirst: usize = 36;
+    pub const addrBody: usize = 40;
+    pub const regBignull: usize = 44;
+    pub const addrBignull: usize = 48;
+    pub const iLikeRepCntr: usize = 52;
+    pub const addrLikeRep: usize = 56;
+    pub const regFilter: usize = 60;
+    pub const pRJ: usize = 64;
+    pub const iFrom: usize = 72;
+    pub const op: usize = 73;
+    pub const p3: usize = 74;
+    pub const p5: usize = 75;
+    pub const p1: usize = 76;
+    pub const p2: usize = 80;
+    pub const pWLoop: usize = 104;
+    pub const notReady: usize = 112;
+}
+/// C's `WhereLoop`: its fields' offsets.
+pub mod WhereLoop {
+    pub const prereq: usize = 0;
+    pub const maskSelf: usize = 8;
+    pub const iTab: usize = 16;
+    pub const iSortIdx: usize = 17;
+    pub const rSetup: usize = 18;
+    pub const rRun: usize = 20;
+    pub const nOut: usize = 22;
+    pub const wsFlags: usize = 48;
+    pub const nLTerm: usize = 52;
+    pub const nSkip: usize = 54;
+    pub const nLSlot: usize = 56;
+    pub const aLTerm: usize = 64;
+    pub const pNextLoop: usize = 72;
+}
+/// C's `WhereLoopBuilder`: its fields' offsets.
+pub mod WhereLoopBuilder {
+    pub const pWInfo: usize = 0;
+    pub const pWC: usize = 8;
+    pub const pNew: usize = 16;
+    pub const pOrSet: usize = 24;
+    pub const pRec: usize = 32;
+    pub const nRecValid: usize = 40;
+    pub const bldFlags1: usize = 44;
+    pub const bldFlags2: usize = 45;
+    pub const iPlanLimit: usize = 48;
+}
+/// C's `WhereMaskSet`: its fields' offsets.
+pub mod WhereMaskSet {
+    pub const bVarSelect: usize = 0;
+    pub const n: usize = 4;
+}
+/// C's `WhereMemBlock`: its fields' offsets.
+pub mod WhereMemBlock {
+    pub const pNext: usize = 0;
+    pub const sz: usize = 8;
+}
+/// C's `WhereOrCost`: its fields' offsets.
+pub mod WhereOrCost {
+    pub const prereq: usize = 0;
+    pub const rRun: usize = 8;
+    pub const nOut: usize = 10;
+}
+/// C's `WhereOrInfo`: its fields' offsets.
+pub mod WhereOrInfo {
+    pub const indexable: usize = 488;
+}
+/// C's `WhereOrSet`: its fields' offsets.
+pub mod WhereOrSet {
+    pub const n: usize = 0;
+}
+/// C's `WherePath`: its fields' offsets.
+pub mod WherePath {
+    pub const maskLoop: usize = 0;
+    pub const revLoop: usize = 8;
+    pub const nRow: usize = 16;
+    pub const rCost: usize = 18;
+    pub const rUnsort: usize = 20;
+    pub const isOrdered: usize = 22;
+    pub const aLoop: usize = 24;
+}
+/// C's `WhereRightJoin`: its fields' offsets.
+pub mod WhereRightJoin {
+    pub const iMatch: usize = 0;
+    pub const regBloom: usize = 4;
+    pub const regReturn: usize = 8;
+    pub const addrSubrtn: usize = 12;
+    pub const endSubrtn: usize = 16;
+}
+/// C's `WhereScan`: its fields' offsets.
+pub mod WhereScan {
+    pub const pOrigWC: usize = 0;
+    pub const pWC: usize = 8;
+    pub const zCollName: usize = 16;
+    pub const pIdxExpr: usize = 24;
+    pub const k: usize = 32;
+    pub const opMask: usize = 36;
+    pub const idxaff: usize = 40;
+    pub const iEquiv: usize = 41;
+    pub const nEquiv: usize = 42;
+}
+/// C's `WhereTerm`: its fields' offsets.
+pub mod WhereTerm {
+    pub const pExpr: usize = 0;
+    pub const pWC: usize = 8;
+    pub const truthProb: usize = 16;
+    pub const wtFlags: usize = 18;
+    pub const eOperator: usize = 20;
+    pub const nChild: usize = 22;
+    pub const eMatchOp: usize = 23;
+    pub const iParent: usize = 24;
+    pub const leftCursor: usize = 28;
+    pub const prereqRight: usize = 40;
+    pub const prereqAll: usize = 48;
+}
+/// C's `Window`: its fields' offsets.
+pub mod Window {
+    pub const zName: usize = 0;
+    pub const zBase: usize = 8;
+    pub const pPartition: usize = 16;
+    pub const pOrderBy: usize = 24;
+    pub const eFrmType: usize = 32;
+    pub const eStart: usize = 33;
+    pub const eEnd: usize = 34;
+    pub const bImplicitFrame: usize = 35;
+    pub const eExclude: usize = 36;
+    pub const pStart: usize = 40;
+    pub const pEnd: usize = 48;
+    pub const ppThis: usize = 56;
+    pub const pNextWin: usize = 64;
+    pub const pFilter: usize = 72;
+    pub const pWFunc: usize = 80;
+    pub const iEphCsr: usize = 88;
+    pub const regAccum: usize = 92;
+    pub const regResult: usize = 96;
+    pub const csrApp: usize = 100;
+    pub const regApp: usize = 104;
+    pub const regPart: usize = 108;
+    pub const pOwner: usize = 112;
+    pub const nBufferCol: usize = 120;
+    pub const iArgCol: usize = 124;
+    pub const regOne: usize = 128;
+    pub const regStartRowid: usize = 132;
+    pub const regEndRowid: usize = 136;
+    pub const bExprArgs: usize = 140;
+}
+/// C's `WindowCodeArg`: its fields' offsets.
+pub mod WindowCodeArg {
+    pub const pParse: usize = 0;
+    pub const pMWin: usize = 8;
+    pub const pVdbe: usize = 16;
+    pub const addrGosub: usize = 24;
+    pub const regGosub: usize = 28;
+    pub const regArg: usize = 32;
+    pub const eDelete: usize = 36;
+    pub const regRowid: usize = 40;
+    pub const regSkipStep: usize = 44;
+    pub const regSkipInv: usize = 48;
+    pub const start_csr: usize = 52;
+    pub const start_reg: usize = 56;
+    pub const current_csr: usize = 60;
+    pub const current_reg: usize = 64;
+    pub const end_csr: usize = 68;
+    pub const end_reg: usize = 72;
+}
+/// C's `WindowRewrite`: its fields' offsets.
+pub mod WindowRewrite {
+    pub const pWin: usize = 0;
+    pub const pSrc: usize = 8;
+    pub const pSub: usize = 16;
+    pub const pTab: usize = 24;
+    pub const pSubSelect: usize = 32;
+}
+/// C's `WindowUpdate`: its fields' offsets.
+pub mod WindowUpdate {
+    pub const eFrmType: usize = 8;
+    pub const eStart: usize = 12;
+    pub const eEnd: usize = 16;
+}
+/// C's `_fts3ht`: its fields' offsets.
+pub mod _fts3ht {
+    pub const count: usize = 0;
+    pub const chain: usize = 8;
+}
+/// C's `_ht`: its fields' offsets.
+pub mod _ht {
+    pub const count: usize = 0;
+    pub const chain: usize = 8;
+}
+/// C's `analysisInfo`: its fields' offsets.
+pub mod analysisInfo {
+    pub const db: usize = 0;
+    pub const zDatabase: usize = 8;
+}
+/// C's `carray_bind`: its fields' offsets.
+pub mod carray_bind {
+    pub const aData: usize = 0;
+    pub const nData: usize = 8;
+    pub const mFlags: usize = 12;
+    pub const xDel: usize = 16;
+    pub const pDel: usize = 24;
+}
+/// C's `carray_cursor`: its fields' offsets.
+pub mod carray_cursor {
+    pub const iRowid: usize = 8;
+    pub const pPtr: usize = 16;
+    pub const iCnt: usize = 24;
+    pub const eType: usize = 32;
+}
+/// C's `compareInfo`: its fields' offsets.
+pub mod compareInfo {
+    pub const matchAll: usize = 0;
+    pub const matchOne: usize = 1;
+    pub const matchSet: usize = 2;
+    pub const noCase: usize = 3;
+}
+/// C's `completion_cursor`: its fields' offsets.
+pub mod completion_cursor {
+    pub const base_pVtab: usize = 0;
+    pub const db: usize = 8;
+    pub const nPrefix: usize = 16;
+    pub const nLine: usize = 20;
+    pub const zPrefix: usize = 24;
+    pub const zLine: usize = 32;
+    pub const zCurrentRow: usize = 40;
+    pub const szRow: usize = 48;
+    pub const pStmt: usize = 56;
+    pub const iRowid: usize = 64;
+    pub const ePhase: usize = 72;
+    pub const j: usize = 76;
+}
+/// C's `completion_vtab`: its fields' offsets.
+pub mod completion_vtab {
+    pub const db: usize = 24;
+}
+/// C's `et_info`: its fields' offsets.
+pub mod et_info {
+    pub const fmttype: usize = 0;
+    pub const base: usize = 1;
+    pub const flags: usize = 2;
+    pub const type_: usize = 3;
+    pub const charset: usize = 4;
+    pub const prefix: usize = 5;
+    pub const iNxt: usize = 6;
+}
+/// C's `flock`: its fields' offsets.
+pub mod flock {
+    pub const l_type: usize = 0;
+    pub const l_whence: usize = 2;
+    pub const l_start: usize = 8;
+    pub const l_len: usize = 16;
+}
+/// C's `fsdir_cursor`: its fields' offsets.
+pub mod fsdir_cursor {
+    pub const base_pVtab: usize = 0;
+    pub const nLvl: usize = 8;
+    pub const mxLvl: usize = 12;
+    pub const iLvl: usize = 16;
+    pub const aLvl: usize = 24;
+    pub const zBase: usize = 32;
+    pub const nBase: usize = 40;
+    pub const sStat_st_mode: usize = 72;
+    pub const sStat_st_mtim_tv_sec: usize = 136;
+    pub const zPath: usize = 192;
+    pub const iRowid: usize = 200;
+}
+/// C's `fts5_api`: its fields' offsets.
+pub mod fts5_api {
+    pub const xCreateTokenizer: usize = 8;
+    pub const xCreateFunction: usize = 24;
+    pub const xCreateTokenizer_v2: usize = 32;
+    pub const xFindTokenizer_v2: usize = 40;
+}
+/// C's `fts5_tokenizer`: its fields' offsets.
+pub mod fts5_tokenizer {
+    pub const xTokenize: usize = 16;
+}
+/// C's `fts5_tokenizer_v2`: its fields' offsets.
+pub mod fts5_tokenizer_v2 {
+    pub const iVersion: usize = 0;
+    pub const xTokenize: usize = 24;
+}
+/// C's `fts5yyParser`: its fields' offsets.
+pub mod fts5yyParser {
+    pub const fts5yytos: usize = 0;
+    pub const pParse: usize = 8;
+    pub const fts5yystackEnd: usize = 16;
+    pub const fts5yystack: usize = 24;
+}
+/// C's `fts5yyStackEntry`: its fields' offsets.
+pub mod fts5yyStackEntry {
+    pub const stateno: usize = 0;
+    pub const major: usize = 1;
+}
+/// C's `iovec`: its fields' offsets.
+pub mod iovec {
+    pub const iov_base: usize = 0;
+    pub const iov_len: usize = 8;
+}
+/// C's `passwd`: its fields' offsets.
+pub mod passwd {
+    pub const pw_dir: usize = 32;
+}
+/// C's `porter_tokenizer_cursor`: its fields' offsets.
+pub mod porter_tokenizer_cursor {
+    pub const zInput: usize = 8;
+    pub const nInput: usize = 16;
+    pub const iOffset: usize = 20;
+    pub const iToken: usize = 24;
+    pub const zToken: usize = 32;
+    pub const nAllocated: usize = 40;
+}
+/// C's `qrfColData`: its fields' offsets.
+pub mod qrfColData {
+    pub const p: usize = 0;
+    pub const nCol: usize = 8;
+    pub const bMultiRow: usize = 12;
+    pub const nMargin: usize = 13;
+    pub const nAlloc: usize = 24;
+    pub const n: usize = 32;
+    pub const az: usize = 40;
+    pub const aiWth: usize = 48;
+    pub const abNum: usize = 56;
+    pub const a: usize = 64;
+}
+/// C's `qrfEQPGraph`: its fields' offsets.
+pub mod qrfEQPGraph {
+    pub const pRow: usize = 0;
+    pub const pLast: usize = 8;
+}
+/// C's `qrfEQPGraphRow`: its fields' offsets.
+pub mod qrfEQPGraphRow {
+    pub const iEqpId: usize = 0;
+    pub const iParentId: usize = 4;
+    pub const pNext: usize = 8;
+}
+/// C's `qrfPerCol`: its fields' offsets.
+pub mod qrfPerCol {
+    pub const z: usize = 0;
+    pub const w: usize = 8;
+    pub const mxW: usize = 12;
+    pub const e: usize = 16;
+    pub const fx: usize = 17;
+    pub const bNum: usize = 18;
+}
+/// C's `sColMap`: its fields' offsets.
+pub mod sColMap {
+    pub const iFrom: usize = 0;
+    pub const zCol: usize = 8;
+}
+/// C's `series_cursor`: its fields' offsets.
+pub mod series_cursor {
+    pub const iOBase: usize = 8;
+    pub const iOTerm: usize = 16;
+    pub const iOStep: usize = 24;
+    pub const iBase: usize = 32;
+    pub const iTerm: usize = 40;
+    pub const iStep: usize = 48;
+    pub const iValue: usize = 56;
+    pub const bDesc: usize = 64;
+    pub const bDone: usize = 65;
+    pub const bLimit: usize = 66;
+}
+/// C's `simple_tokenizer_cursor`: its fields' offsets.
+pub mod simple_tokenizer_cursor {
+    pub const pInput: usize = 8;
+    pub const nBytes: usize = 16;
+    pub const iOffset: usize = 20;
+    pub const iToken: usize = 24;
+    pub const pToken: usize = 32;
+    pub const nTokenAllocated: usize = 40;
+}
+/// C's `sqlite3`: its fields' offsets.
+pub mod sqlite3 {
+    pub const pVfs: usize = 0;
+    pub const pVdbe: usize = 8;
+    pub const pDfltColl: usize = 16;
+    pub const mutex: usize = 24;
+    pub const aDb: usize = 32;
+    pub const nDb: usize = 40;
+    pub const mDbFlags: usize = 44;
+    pub const flags: usize = 48;
+    pub const lastRowid: usize = 56;
+    pub const szMmap: usize = 64;
+    pub const nSchemaLock: usize = 72;
+    pub const openFlags: usize = 76;
+    pub const errCode: usize = 80;
+    pub const errByteOffset: usize = 84;
+    pub const errMask: usize = 88;
+    pub const iSysErrno: usize = 92;
+    pub const enc: usize = 96;
+    pub const autoCommit: usize = 97;
+    pub const temp_store: usize = 98;
+    pub const mallocFailed: usize = 99;
+    pub const bBenignMalloc: usize = 100;
+    pub const dfltLockMode: usize = 101;
+    pub const nextAutovac: usize = 102;
+    pub const suppressErr: usize = 103;
+    pub const vtabOnConflict: usize = 104;
+    pub const isTransactionSavepoint: usize = 105;
+    pub const mTrace: usize = 106;
+    pub const noSharedCache: usize = 107;
+    pub const nSqlExec: usize = 108;
+    pub const eOpenState: usize = 109;
+    pub const nFpDigit: usize = 110;
+    pub const bPendingSchemaReset: usize = 111;
+    pub const nextPagesize: usize = 112;
+    pub const nChange: usize = 120;
+    pub const nTotalChange: usize = 128;
+    pub const dbOptFlags: usize = 136;
+    pub const nMaxSorterMmap: usize = 208;
+    pub const init_newTnum: usize = 216;
+    pub const init_iDb: usize = 220;
+    pub const init_busy: usize = 221;
+    pub const init_azInit: usize = 224;
+    pub const nVdbeActive: usize = 232;
+    pub const nVdbeRead: usize = 236;
+    pub const nVdbeWrite: usize = 240;
+    pub const nVdbeExec: usize = 244;
+    pub const nVDestroy: usize = 248;
+    pub const nExtension: usize = 252;
+    pub const aExtension: usize = 256;
+    pub const pTraceArg: usize = 272;
+    pub const xProfile: usize = 280;
+    pub const pProfileArg: usize = 288;
+    pub const pCommitArg: usize = 296;
+    pub const xCommitCallback: usize = 304;
+    pub const pRollbackArg: usize = 312;
+    pub const xRollbackCallback: usize = 320;
+    pub const pUpdateArg: usize = 328;
+    pub const xUpdateCallback: usize = 336;
+    pub const pAutovacPagesArg: usize = 344;
+    pub const xAutovacDestr: usize = 352;
+    pub const xAutovacPages: usize = 360;
+    pub const pParse: usize = 368;
+    pub const pPreUpdateArg: usize = 376;
+    pub const xPreUpdateCallback: usize = 384;
+    pub const pPreUpdate: usize = 392;
+    pub const xWalCallback: usize = 400;
+    pub const pWalArg: usize = 408;
+    pub const xCollNeeded: usize = 416;
+    pub const xCollNeeded16: usize = 424;
+    pub const pCollNeededArg: usize = 432;
+    pub const pErr: usize = 440;
+    pub const lookaside_bDisable: usize = 456;
+    pub const lookaside_sz: usize = 460;
+    pub const lookaside_szTrue: usize = 462;
+    pub const lookaside_bMalloced: usize = 464;
+    pub const lookaside_nSlot: usize = 468;
+    pub const lookaside_pInit: usize = 488;
+    pub const lookaside_pFree: usize = 496;
+    pub const lookaside_pSmallInit: usize = 504;
+    pub const lookaside_pSmallFree: usize = 512;
+    pub const lookaside_pMiddle: usize = 520;
+    pub const lookaside_pStart: usize = 528;
+    pub const lookaside_pEnd: usize = 536;
+    pub const lookaside_pTrueEnd: usize = 544;
+    pub const xAuth: usize = 552;
+    pub const pAuthArg: usize = 560;
+    pub const xProgress: usize = 568;
+    pub const pProgressArg: usize = 576;
+    pub const nProgressOps: usize = 584;
+    pub const nVTrans: usize = 588;
+    pub const aModule_first: usize = 600;
+    pub const pVtabCtx: usize = 616;
+    pub const aVTrans: usize = 624;
+    pub const pDisconnect: usize = 632;
+    pub const busyHandler_xBusyHandler: usize = 688;
+    pub const busyHandler_pBusyArg: usize = 696;
+    pub const busyHandler_nBusy: usize = 704;
+    pub const pSavepoint: usize = 776;
+    pub const nAnalysisLimit: usize = 784;
+    pub const busyTimeout: usize = 788;
+    pub const nSavepoint: usize = 792;
+    pub const nStatement: usize = 796;
+    pub const nDeferredCons: usize = 800;
+    pub const nDeferredImmCons: usize = 808;
+    pub const pnBytesFreed: usize = 816;
+    pub const pDbData: usize = 824;
+    pub const nSpill: usize = 832;
+    pub const pBlockingConnection: usize = 840;
+    pub const pUnlockConnection: usize = 848;
+    pub const pUnlockArg: usize = 856;
+    pub const xUnlockNotify: usize = 864;
+    pub const pNextBlocked: usize = 872;
+}
+/// C's `sqlite3AutoExtList`: its fields' offsets.
+pub mod sqlite3AutoExtList {
+    pub const nExt: usize = 0;
+}
+/// C's `sqlite3PrngType`: its fields' offsets.
+pub mod sqlite3PrngType {
+    pub const n: usize = 128;
+}
+/// C's `sqlite3_backup`: its fields' offsets.
+pub mod sqlite3_backup {
+    pub const pDestDb: usize = 0;
+    pub const zDestDb: usize = 8;
+    pub const pDest: usize = 16;
+    pub const iDestSchema: usize = 24;
+    pub const bDestLocked: usize = 28;
+    pub const iNext: usize = 32;
+    pub const pSrcDb: usize = 40;
+    pub const pSrc: usize = 48;
+    pub const rc: usize = 56;
+    pub const nRemaining: usize = 60;
+    pub const nPagecount: usize = 64;
+    pub const isAttached: usize = 68;
+    pub const pNext: usize = 72;
+}
+/// C's `sqlite3_changegroup`: its fields' offsets.
+pub mod sqlite3_changegroup {
+    pub const bPatch: usize = 4;
+    pub const pList: usize = 8;
+    pub const rec_aBuf: usize = 16;
+    pub const db: usize = 32;
+    pub const zDb: usize = 40;
+    pub const cd_pTab: usize = 48;
+    pub const cd_bIndirect: usize = 56;
+    pub const cd_eOp: usize = 60;
+    pub const cd_nBufAlloc: usize = 64;
+    pub const cd_aBuf: usize = 72;
+    pub const cd_record_aBuf: usize = 80;
+    pub const cd_record_nBuf: usize = 88;
+}
+/// C's `sqlite3_changeset_iter`: its fields' offsets.
+pub mod sqlite3_changeset_iter {
+    pub const in_bNoDiscard: usize = 0;
+    pub const in_iCurrent: usize = 4;
+    pub const in_iNext: usize = 8;
+    pub const in_aData: usize = 16;
+    pub const in_nData: usize = 24;
+    pub const in_buf_aBuf: usize = 32;
+    pub const in_xInput: usize = 48;
+    pub const in_pIn: usize = 56;
+    pub const in_bEof: usize = 64;
+    pub const tblhdr_aBuf: usize = 72;
+    pub const tblhdr_nBuf: usize = 80;
+    pub const bPatchset: usize = 88;
+    pub const bInvert: usize = 92;
+    pub const bSkipEmpty: usize = 96;
+    pub const rc: usize = 100;
+    pub const pConflict: usize = 104;
+    pub const zTab: usize = 112;
+    pub const nCol: usize = 120;
+    pub const op: usize = 124;
+    pub const bIndirect: usize = 128;
+    pub const abPK: usize = 136;
+    pub const apValue: usize = 144;
+}
+/// C's `sqlite3_file`: its fields' offsets.
+pub mod sqlite3_file {
+    pub const pMethods: usize = 0;
+}
+/// C's `sqlite3_index_constraint`: its fields' offsets.
+pub mod sqlite3_index_constraint {
+    pub const iColumn: usize = 0;
+    pub const op: usize = 4;
+    pub const usable: usize = 5;
+    pub const iTermOffset: usize = 8;
+}
+/// C's `sqlite3_index_constraint_usage`: its fields' offsets.
+pub mod sqlite3_index_constraint_usage {
+    pub const argvIndex: usize = 0;
+    pub const omit: usize = 4;
+}
+/// C's `sqlite3_index_info`: its fields' offsets.
+pub mod sqlite3_index_info {
+    pub const nConstraint: usize = 0;
+    pub const aConstraint: usize = 8;
+    pub const nOrderBy: usize = 16;
+    pub const aOrderBy: usize = 24;
+    pub const aConstraintUsage: usize = 32;
+    pub const idxNum: usize = 40;
+    pub const idxStr: usize = 48;
+    pub const needToFreeIdxStr: usize = 56;
+    pub const orderByConsumed: usize = 60;
+    pub const estimatedCost: usize = 64;
+    pub const estimatedRows: usize = 72;
+    pub const idxFlags: usize = 80;
+    pub const colUsed: usize = 88;
+}
+/// C's `sqlite3_index_orderby`: its fields' offsets.
+pub mod sqlite3_index_orderby {
+    pub const iColumn: usize = 0;
+    pub const desc: usize = 4;
+}
+/// C's `sqlite3_intck`: its fields' offsets.
+pub mod sqlite3_intck {
+    pub const db: usize = 0;
+    pub const zDb: usize = 8;
+    pub const zObj: usize = 16;
+    pub const pCheck: usize = 24;
+    pub const zKey: usize = 32;
+    pub const nKeyVal: usize = 40;
+    pub const zMessage: usize = 48;
+    pub const bCorruptSchema: usize = 56;
+    pub const rc: usize = 60;
+    pub const zErr: usize = 64;
+    pub const zTestSql: usize = 72;
+}
+/// C's `sqlite3_io_methods`: its fields' offsets.
+pub mod sqlite3_io_methods {
+    pub const iVersion: usize = 0;
+    pub const xClose: usize = 8;
+    pub const xRead: usize = 16;
+    pub const xWrite: usize = 24;
+    pub const xTruncate: usize = 32;
+    pub const xSync: usize = 40;
+    pub const xFileSize: usize = 48;
+    pub const xLock: usize = 56;
+    pub const xUnlock: usize = 64;
+    pub const xCheckReservedLock: usize = 72;
+    pub const xFileControl: usize = 80;
+    pub const xSectorSize: usize = 88;
+    pub const xDeviceCharacteristics: usize = 96;
+    pub const xShmMap: usize = 104;
+    pub const xShmLock: usize = 112;
+    pub const xShmBarrier: usize = 120;
+    pub const xShmUnmap: usize = 128;
+    pub const xFetch: usize = 136;
+    pub const xUnfetch: usize = 144;
+}
+/// C's `sqlite3_mem_methods`: its fields' offsets.
+pub mod sqlite3_mem_methods {
+    pub const xMalloc: usize = 0;
+    pub const xFree: usize = 8;
+    pub const xRealloc: usize = 16;
+    pub const xSize: usize = 24;
+    pub const xRoundup: usize = 32;
+    pub const xInit: usize = 40;
+    pub const xShutdown: usize = 48;
+}
+/// C's `sqlite3_module`: its fields' offsets.
+pub mod sqlite3_module {
+    pub const iVersion: usize = 0;
+    pub const xCreate: usize = 8;
+    pub const xConnect: usize = 16;
+    pub const xBestIndex: usize = 24;
+    pub const xDisconnect: usize = 32;
+    pub const xDestroy: usize = 40;
+    pub const xOpen: usize = 48;
+    pub const xClose: usize = 56;
+    pub const xFilter: usize = 64;
+    pub const xNext: usize = 72;
+    pub const xEof: usize = 80;
+    pub const xColumn: usize = 88;
+    pub const xRowid: usize = 96;
+    pub const xUpdate: usize = 104;
+    pub const xBegin: usize = 112;
+    pub const xSync: usize = 120;
+    pub const xFindFunction: usize = 144;
+    pub const xRename: usize = 152;
+    pub const xSavepoint: usize = 160;
+    pub const xRelease: usize = 168;
+    pub const xRollbackTo: usize = 176;
+    pub const xShadowName: usize = 184;
+    pub const xIntegrity: usize = 192;
+}
+/// C's `sqlite3_mutex`: its fields' offsets.
+pub mod sqlite3_mutex {
+    pub const id: usize = 40;
+}
+/// C's `sqlite3_pcache_methods2`: its fields' offsets.
+pub mod sqlite3_pcache_methods2 {
+    pub const xInit: usize = 16;
+    pub const xShutdown: usize = 24;
+    pub const xCreate: usize = 32;
+    pub const xCachesize: usize = 40;
+    pub const xPagecount: usize = 48;
+    pub const xFetch: usize = 56;
+    pub const xUnpin: usize = 64;
+    pub const xRekey: usize = 72;
+    pub const xTruncate: usize = 80;
+    pub const xDestroy: usize = 88;
+    pub const xShrink: usize = 96;
+}
+/// C's `sqlite3_pcache_page`: its fields' offsets.
+pub mod sqlite3_pcache_page {
+    pub const pBuf: usize = 0;
+    pub const pExtra: usize = 8;
+}
+/// C's `sqlite3_qrf_spec`: its fields' offsets.
+pub mod sqlite3_qrf_spec {
+    pub const iVersion: usize = 0;
+    pub const eStyle: usize = 1;
+    pub const eText: usize = 3;
+    pub const eBlob: usize = 5;
+    pub const bTitles: usize = 6;
+    pub const nScreenWidth: usize = 16;
+    pub const zNull: usize = 80;
+    pub const xWrite: usize = 96;
+    pub const pWriteArg: usize = 112;
+}
+/// C's `sqlite3_rebaser`: its fields' offsets.
+pub mod sqlite3_rebaser {
+    pub const grp_pList: usize = 8;
+    pub const grp_rec_aBuf: usize = 16;
+}
+/// C's `sqlite3_recover`: its fields' offsets.
+pub mod sqlite3_recover {
+    pub const dbIn: usize = 0;
+    pub const zDb: usize = 8;
+    pub const zUri: usize = 16;
+    pub const pSqlCtx: usize = 24;
+    pub const xSql: usize = 32;
+    pub const zStateDb: usize = 40;
+    pub const zLostAndFound: usize = 48;
+    pub const bFreelistCorrupt: usize = 56;
+    pub const bRecoverRowid: usize = 60;
+    pub const bSlowIndexes: usize = 64;
+    pub const pgsz: usize = 68;
+    pub const detected_pgsz: usize = 72;
+    pub const nReserve: usize = 76;
+    pub const pPage1Disk: usize = 80;
+    pub const pPage1Cache: usize = 88;
+    pub const errCode: usize = 96;
+    pub const zErrMsg: usize = 104;
+    pub const eState: usize = 112;
+    pub const bCloseTransaction: usize = 116;
+    pub const bInSql: usize = 120;
+    pub const w1_pTbls: usize = 128;
+    pub const laf_pUsed: usize = 216;
+    pub const laf_nPg: usize = 224;
+    pub const laf_pAllAndParent: usize = 232;
+    pub const laf_pMapInsert: usize = 240;
+    pub const laf_pMaxField: usize = 248;
+    pub const laf_pUsedPages: usize = 256;
+    pub const laf_pFindRoot: usize = 264;
+    pub const laf_pInsert: usize = 272;
+    pub const laf_pAllPage: usize = 280;
+    pub const laf_pPageData: usize = 288;
+    pub const laf_apVal: usize = 296;
+    pub const laf_nMaxField: usize = 304;
+    pub const dbOut: usize = 312;
+    pub const pGetPage: usize = 320;
+    pub const pTblList: usize = 328;
+}
+/// C's `sqlite3_rtree_geometry`: its fields' offsets.
+pub mod sqlite3_rtree_geometry {
+    pub const aParam: usize = 16;
+}
+/// C's `sqlite3_rtree_query_info`: its fields' offsets.
+pub mod sqlite3_rtree_query_info {
+    pub const pContext: usize = 0;
+    pub const nParam: usize = 8;
+    pub const aParam: usize = 16;
+    pub const pUser: usize = 24;
+    pub const xDelUser: usize = 32;
+    pub const aCoord: usize = 40;
+    pub const anQueue: usize = 48;
+    pub const nCoord: usize = 56;
+    pub const iLevel: usize = 60;
+    pub const mxLevel: usize = 64;
+    pub const iRowid: usize = 72;
+    pub const rParentScore: usize = 80;
+    pub const eParentWithin: usize = 88;
+    pub const eWithin: usize = 92;
+    pub const rScore: usize = 96;
+    pub const apSqlParam: usize = 104;
+}
+/// C's `sqlite3_session`: its fields' offsets.
+pub mod sqlite3_session {
+    pub const db: usize = 0;
+    pub const zDb: usize = 8;
+    pub const bEnableSize: usize = 16;
+    pub const bEnable: usize = 20;
+    pub const bIndirect: usize = 24;
+    pub const bAutoAttach: usize = 28;
+    pub const bImplicitPK: usize = 32;
+    pub const rc: usize = 36;
+    pub const pFilterCtx: usize = 40;
+    pub const xTableFilter: usize = 48;
+    pub const nMalloc: usize = 56;
+    pub const nMaxChangesetSize: usize = 64;
+    pub const pZeroBlob: usize = 72;
+    pub const pNext: usize = 80;
+    pub const pTable: usize = 88;
+    pub const hook_pCtx: usize = 96;
+    pub const hook_xOld: usize = 104;
+    pub const hook_xNew: usize = 112;
+    pub const hook_xCount: usize = 120;
+    pub const hook_xDepth: usize = 128;
+}
+/// C's `sqlite3_str`: its fields' offsets.
+pub mod sqlite3_str {
+    pub const db: usize = 0;
+    pub const zText: usize = 8;
+    pub const nAlloc: usize = 16;
+    pub const mxAlloc: usize = 20;
+    pub const nChar: usize = 24;
+    pub const accError: usize = 28;
+    pub const printfFlags: usize = 29;
+}
+/// C's `sqlite3_tokenizer`: its fields' offsets.
+pub mod sqlite3_tokenizer {
+    pub const pModule: usize = 0;
+}
+/// C's `sqlite3_tokenizer_cursor`: its fields' offsets.
+pub mod sqlite3_tokenizer_cursor {
+    pub const pTokenizer: usize = 0;
+}
+/// C's `sqlite3_tokenizer_module`: its fields' offsets.
+pub mod sqlite3_tokenizer_module {
+    pub const iVersion: usize = 0;
+    pub const xCreate: usize = 8;
+    pub const xDestroy: usize = 16;
+    pub const xOpen: usize = 24;
+    pub const xClose: usize = 32;
+    pub const xNext: usize = 40;
+    pub const xLanguageid: usize = 48;
+}
+/// C's `sqlite3_value`: its fields' offsets.
+pub mod sqlite3_value {
+    pub const z: usize = 8;
+    pub const n: usize = 16;
+    pub const flags: usize = 20;
+    pub const enc: usize = 22;
+    pub const eSubtype: usize = 23;
+    pub const db: usize = 24;
+    pub const szMalloc: usize = 32;
+    pub const uTemp: usize = 36;
+    pub const zMalloc: usize = 40;
+    pub const xDel: usize = 48;
+}
+/// C's `sqlite3_vfs`: its fields' offsets.
+pub mod sqlite3_vfs {
+    pub const iVersion: usize = 0;
+    pub const szOsFile: usize = 4;
+    pub const mxPathname: usize = 8;
+    pub const pNext: usize = 16;
+    pub const zName: usize = 24;
+    pub const pAppData: usize = 32;
+    pub const xOpen: usize = 40;
+    pub const xDelete: usize = 48;
+    pub const xAccess: usize = 56;
+    pub const xFullPathname: usize = 64;
+    pub const xDlOpen: usize = 72;
+    pub const xDlError: usize = 80;
+    pub const xDlSym: usize = 88;
+    pub const xDlClose: usize = 96;
+    pub const xRandomness: usize = 104;
+    pub const xSleep: usize = 112;
+    pub const xCurrentTime: usize = 120;
+    pub const xGetLastError: usize = 128;
+    pub const xCurrentTimeInt64: usize = 136;
+    pub const xSetSystemCall: usize = 144;
+    pub const xGetSystemCall: usize = 152;
+    pub const xNextSystemCall: usize = 160;
+}
+/// C's `sqlite3_vtab`: its fields' offsets.
+pub mod sqlite3_vtab {
+    pub const pModule: usize = 0;
+    pub const nRef: usize = 8;
+    pub const zErrMsg: usize = 16;
+}
+/// C's `sqlite3_vtab_cursor`: its fields' offsets.
+pub mod sqlite3_vtab_cursor {
+    pub const pVtab: usize = 0;
+}
+/// C's `sqlite3expert`: its fields' offsets.
+pub mod sqlite3expert {
+    pub const iSample: usize = 0;
+    pub const db: usize = 8;
+    pub const dbm: usize = 16;
+    pub const dbv: usize = 24;
+    pub const pTable: usize = 32;
+    pub const pScan: usize = 40;
+    pub const pWrite: usize = 48;
+    pub const pStatement: usize = 56;
+    pub const bRun: usize = 64;
+    pub const pzErrmsg: usize = 72;
+    pub const zCandidates: usize = 8280;
+}
+/// C's `stat`: its fields' offsets.
+pub mod stat {
+    pub const st_dev: usize = 0;
+    pub const st_ino: usize = 8;
+    pub const st_nlink: usize = 16;
+    pub const st_mode: usize = 24;
+    pub const st_uid: usize = 28;
+    pub const st_gid: usize = 32;
+    pub const st_size: usize = 48;
+    pub const st_blksize: usize = 56;
+}
+/// C's `timespec`: its fields' offsets.
+pub mod timespec {
+    pub const tv_sec: usize = 0;
+    pub const tv_nsec: usize = 8;
+}
+/// C's `timeval`: its fields' offsets.
+pub mod timeval {
+    pub const tv_sec: usize = 0;
+    pub const tv_usec: usize = 8;
+}
+/// C's `tm`: its fields' offsets.
+pub mod tm {
+    pub const tm_sec: usize = 0;
+    pub const tm_min: usize = 4;
+    pub const tm_hour: usize = 8;
+    pub const tm_mday: usize = 12;
+    pub const tm_mon: usize = 16;
+    pub const tm_year: usize = 20;
+}
+/// C's `unicode_cursor`: its fields' offsets.
+pub mod unicode_cursor {
+    pub const base_pTokenizer: usize = 0;
+    pub const aInput: usize = 8;
+    pub const nInput: usize = 16;
+    pub const iOff: usize = 20;
+    pub const iToken: usize = 24;
+    pub const zToken: usize = 32;
+    pub const nAlloc: usize = 40;
+}
+/// C's `unicode_tokenizer`: its fields' offsets.
+pub mod unicode_tokenizer {
+    pub const eRemoveDiacritic: usize = 8;
+    pub const nException: usize = 12;
+    pub const aiException: usize = 16;
+}
+/// C's `unixFile`: its fields' offsets.
+pub mod unixFile {
+    pub const pVfs: usize = 8;
+    pub const pInode: usize = 16;
+    pub const h: usize = 24;
+    pub const eFileLock: usize = 28;
+    pub const ctrlFlags: usize = 30;
+    pub const lastErrno: usize = 32;
+    pub const lockingContext: usize = 40;
+    pub const pPreallocatedUnused: usize = 48;
+    pub const zPath: usize = 56;
+    pub const pShm: usize = 64;
+    pub const szChunk: usize = 72;
+    pub const nFetchOut: usize = 76;
+    pub const mmapSize: usize = 80;
+    pub const mmapSizeActual: usize = 88;
+    pub const mmapSizeMax: usize = 96;
+    pub const pMapRegion: usize = 104;
+    pub const sectorSize: usize = 112;
+    pub const deviceCharacteristics: usize = 116;
+}
+/// C's `unixFileId`: its fields' offsets.
+pub mod unixFileId {
+    pub const dev: usize = 0;
+    pub const ino: usize = 8;
+}
+/// C's `unixInodeInfo`: its fields' offsets.
+pub mod unixInodeInfo {
+    pub const fileId_dev: usize = 0;
+    pub const fileId_ino: usize = 8;
+    pub const pLockMutex: usize = 16;
+    pub const nShared: usize = 24;
+    pub const nLock: usize = 28;
+    pub const eFileLock: usize = 32;
+    pub const bProcessLock: usize = 33;
+    pub const pUnused: usize = 40;
+    pub const nRef: usize = 48;
+    pub const pShmNode: usize = 56;
+    pub const pNext: usize = 64;
+    pub const pPrev: usize = 72;
+}
+/// C's `unixShm`: its fields' offsets.
+pub mod unixShm {
+    pub const pShmNode: usize = 0;
+    pub const pNext: usize = 8;
+    pub const sharedMask: usize = 18;
+    pub const exclMask: usize = 20;
+}
+/// C's `unixShmNode`: its fields' offsets.
+pub mod unixShmNode {
+    pub const pInode: usize = 0;
+    pub const pShmMutex: usize = 8;
+    pub const zFilename: usize = 16;
+    pub const hShm: usize = 24;
+    pub const szRegion: usize = 28;
+    pub const nRegion: usize = 32;
+    pub const nRef: usize = 36;
+    pub const isReadonly: usize = 40;
+    pub const isUnlocked: usize = 41;
+    pub const apRegion: usize = 48;
+    pub const pFirst: usize = 56;
+}
+/// C's `unix_syscall`: its fields' offsets.
+pub mod unix_syscall {
+    pub const zName: usize = 0;
+    pub const pCurrent: usize = 8;
+    pub const pDefault: usize = 16;
+}
+/// C's `vfstrace_file`: its fields' offsets.
+pub mod vfstrace_file {
+    pub const base_pMethods: usize = 0;
+    pub const pInfo: usize = 8;
+    pub const zFName: usize = 16;
+    pub const pReal: usize = 24;
+}
+/// C's `vfstrace_info`: its fields' offsets.
+pub mod vfstrace_info {
+    pub const pRootVfs: usize = 0;
+    pub const xOut: usize = 8;
+    pub const mTrace: usize = 16;
+    pub const bOn: usize = 20;
+    pub const pOutArg: usize = 24;
+    pub const zVfsName: usize = 32;
+}
+/// C's `winsize`: its fields' offsets.
+pub mod winsize {
+    pub const ws_col: usize = 2;
+}
+/// C's `yyParser`: its fields' offsets.
+pub mod yyParser {
+    pub const yytos: usize = 0;
+    pub const pParse: usize = 8;
+    pub const yystackEnd: usize = 16;
+    pub const yystack: usize = 24;
+}
+/// C's `yyStackEntry`: its fields' offsets.
+pub mod yyStackEntry {
+    pub const stateno: usize = 0;
+    pub const major: usize = 2;
+}
+
 /// Calls through a function pointer, one function for each signature.
 pub mod call {
 #[allow(unused_imports)]
 use super::*;
 
-fn x_getcwd(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64) -> Ptr {
-    crt::c::getcwd(mem, m, a0.cv(), a1.cv()).cv()
+fn x_getcwd(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u64) -> Ptr {
+    crt::c::getcwd(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_mmap64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
-    crt::c::mmap64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
+fn x_mmap64(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
+    crt::c::mmap64(mem, rt, a0.cv(), a1.cv(), a2.cv(), a3.cv(), a4.cv(), a5.cv()).cv()
 }
-fn x_mremap(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64, a2: u64, a3: u32, va: Ptr) -> Ptr {
-    crt::c::mremap(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv(), va).cv()
+fn x_mremap(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u64, a2: u64, a3: u32, va: Ptr) -> Ptr {
+    crt::c::mremap(mem, rt, a0.cv(), a1.cv(), a2.cv(), a3.cv(), va).cv()
 }
-fn x_trunc(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::trunc(mem, m, a0.cv()).cv()
+fn x_trunc(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::trunc(mem, rt, a0.cv()).cv()
 }
-fn x_exp(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::exp(mem, m, a0.cv()).cv()
+fn x_exp(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::exp(mem, rt, a0.cv()).cv()
 }
-fn x_acos(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::acos(mem, m, a0.cv()).cv()
+fn x_acos(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::acos(mem, rt, a0.cv()).cv()
 }
-fn x_asin(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::asin(mem, m, a0.cv()).cv()
+fn x_asin(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::asin(mem, rt, a0.cv()).cv()
 }
-fn x_atan(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::atan(mem, m, a0.cv()).cv()
+fn x_atan(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::atan(mem, rt, a0.cv()).cv()
 }
-fn x_cos(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::cos(mem, m, a0.cv()).cv()
+fn x_cos(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::cos(mem, rt, a0.cv()).cv()
 }
-fn x_sin(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::sin(mem, m, a0.cv()).cv()
+fn x_sin(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::sin(mem, rt, a0.cv()).cv()
 }
-fn x_tan(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::tan(mem, m, a0.cv()).cv()
+fn x_tan(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::tan(mem, rt, a0.cv()).cv()
 }
-fn x_cosh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::cosh(mem, m, a0.cv()).cv()
+fn x_cosh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::cosh(mem, rt, a0.cv()).cv()
 }
-fn x_sinh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::sinh(mem, m, a0.cv()).cv()
+fn x_sinh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::sinh(mem, rt, a0.cv()).cv()
 }
-fn x_tanh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::tanh(mem, m, a0.cv()).cv()
+fn x_tanh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::tanh(mem, rt, a0.cv()).cv()
 }
-fn x_acosh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::acosh(mem, m, a0.cv()).cv()
+fn x_acosh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::acosh(mem, rt, a0.cv()).cv()
 }
-fn x_asinh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::asinh(mem, m, a0.cv()).cv()
+fn x_asinh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::asinh(mem, rt, a0.cv()).cv()
 }
-fn x_atanh(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::atanh(mem, m, a0.cv()).cv()
+fn x_atanh(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::atanh(mem, rt, a0.cv()).cv()
 }
-fn x_sqrt(mem: &mut [u8], m: &mut Mem, a0: f64) -> f64 {
-    crt::c::sqrt(mem, m, a0.cv()).cv()
+fn x_sqrt(mem: &mut [u8], rt: &mut Runtime, a0: f64) -> f64 {
+    crt::c::sqrt(mem, rt, a0.cv()).cv()
 }
-fn x_pow(mem: &mut [u8], m: &mut Mem, a0: f64, a1: f64) -> f64 {
-    crt::c::pow(mem, m, a0.cv(), a1.cv()).cv()
+fn x_pow(mem: &mut [u8], rt: &mut Runtime, a0: f64, a1: f64) -> f64 {
+    crt::c::pow(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_fmod(mem: &mut [u8], m: &mut Mem, a0: f64, a1: f64) -> f64 {
-    crt::c::fmod(mem, m, a0.cv(), a1.cv()).cv()
+fn x_fmod(mem: &mut [u8], rt: &mut Runtime, a0: f64, a1: f64) -> f64 {
+    crt::c::fmod(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_atan2(mem: &mut [u8], m: &mut Mem, a0: f64, a1: f64) -> f64 {
-    crt::c::atan2(mem, m, a0.cv(), a1.cv()).cv()
+fn x_atan2(mem: &mut [u8], rt: &mut Runtime, a0: f64, a1: f64) -> f64 {
+    crt::c::atan2(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_geteuid(mem: &mut [u8], m: &mut Mem) -> u32 {
-    crt::c::geteuid(mem, m).cv()
+fn x_geteuid(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    crt::c::geteuid(mem, rt).cv()
 }
-fn x_unlink(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-    crt::c::unlink(mem, m, a0.cv()).cv()
+fn x_unlink(mem: &mut [u8], rt: &mut Runtime, a0: Ptr) -> u32 {
+    crt::c::unlink(mem, rt, a0.cv()).cv()
 }
-fn x_rmdir(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-    crt::c::rmdir(mem, m, a0.cv()).cv()
+fn x_rmdir(mem: &mut [u8], rt: &mut Runtime, a0: Ptr) -> u32 {
+    crt::c::rmdir(mem, rt, a0.cv()).cv()
 }
-fn x_fclose(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-    crt::c::fclose(mem, m, a0.cv()).cv()
+fn x_fclose(mem: &mut [u8], rt: &mut Runtime, a0: Ptr) -> u32 {
+    crt::c::fclose(mem, rt, a0.cv()).cv()
 }
-fn x_pclose(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-    crt::c::pclose(mem, m, a0.cv()).cv()
+fn x_pclose(mem: &mut [u8], rt: &mut Runtime, a0: Ptr) -> u32 {
+    crt::c::pclose(mem, rt, a0.cv()).cv()
 }
-fn x_stat64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> u32 {
-    crt::c::stat64(mem, m, a0.cv(), a1.cv()).cv()
+fn x_stat64(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: Ptr) -> u32 {
+    crt::c::stat64(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_lstat64(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> u32 {
-    crt::c::lstat64(mem, m, a0.cv(), a1.cv()).cv()
+fn x_lstat64(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: Ptr) -> u32 {
+    crt::c::lstat64(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_access(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32) -> u32 {
-    crt::c::access(mem, m, a0.cv(), a1.cv()).cv()
+fn x_access(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u32) -> u32 {
+    crt::c::access(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_mkdir(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u32) -> u32 {
-    crt::c::mkdir(mem, m, a0.cv(), a1.cv()).cv()
+fn x_mkdir(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u32) -> u32 {
+    crt::c::mkdir(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_munmap(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: u64) -> u32 {
-    crt::c::munmap(mem, m, a0.cv(), a1.cv()).cv()
+fn x_munmap(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: u64) -> u32 {
+    crt::c::munmap(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_close(mem: &mut [u8], m: &mut Mem, a0: u32) -> u32 {
-    crt::c::close(mem, m, a0.cv()).cv()
+fn x_close(mem: &mut [u8], rt: &mut Runtime, a0: u32) -> u32 {
+    crt::c::close(mem, rt, a0.cv()).cv()
 }
-fn x_fstat64(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr) -> u32 {
-    crt::c::fstat64(mem, m, a0.cv(), a1.cv()).cv()
+fn x_fstat64(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: Ptr) -> u32 {
+    crt::c::fstat64(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_fchmod(mem: &mut [u8], m: &mut Mem, a0: u32, a1: u32) -> u32 {
-    crt::c::fchmod(mem, m, a0.cv(), a1.cv()).cv()
+fn x_fchmod(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: u32) -> u32 {
+    crt::c::fchmod(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_fcntl64(mem: &mut [u8], m: &mut Mem, a0: u32, a1: u32, va: Ptr) -> u32 {
-    crt::c::fcntl64(mem, m, a0.cv(), a1.cv(), va).cv()
+fn x_fcntl64(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: u32, va: Ptr) -> u32 {
+    crt::c::fcntl64(mem, rt, a0.cv(), a1.cv(), va).cv()
 }
-fn x_fchown(mem: &mut [u8], m: &mut Mem, a0: u32, a1: u32, a2: u32) -> u32 {
-    crt::c::fchown(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
+fn x_fchown(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: u32, a2: u32) -> u32 {
+    crt::c::fchown(mem, rt, a0.cv(), a1.cv(), a2.cv()).cv()
 }
-fn x_ftruncate64(mem: &mut [u8], m: &mut Mem, a0: u32, a1: u64) -> u32 {
-    crt::c::ftruncate64(mem, m, a0.cv(), a1.cv()).cv()
+fn x_ftruncate64(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: u64) -> u32 {
+    crt::c::ftruncate64(mem, rt, a0.cv(), a1.cv()).cv()
 }
-fn x_readlink(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
-    crt::c::readlink(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
+fn x_readlink(mem: &mut [u8], rt: &mut Runtime, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
+    crt::c::readlink(mem, rt, a0.cv(), a1.cv(), a2.cv()).cv()
 }
-fn x_read(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr, a2: u64) -> u64 {
-    crt::c::read(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
+fn x_read(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: Ptr, a2: u64) -> u64 {
+    crt::c::read(mem, rt, a0.cv(), a1.cv(), a2.cv()).cv()
 }
-fn x_write(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr, a2: u64) -> u64 {
-    crt::c::write(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
+fn x_write(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: Ptr, a2: u64) -> u64 {
+    crt::c::write(mem, rt, a0.cv(), a1.cv(), a2.cv()).cv()
 }
-fn x_pread64(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
-    crt::c::pread64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
+fn x_pread64(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
+    crt::c::pread64(mem, rt, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
-fn x_pwrite64(mem: &mut [u8], m: &mut Mem, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
-    crt::c::pwrite64(mem, m, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
+fn x_pwrite64(mem: &mut [u8], rt: &mut Runtime, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
+    crt::c::pwrite64(mem, rt, a0.cv(), a1.cv(), a2.cv(), a3.cv()).cv()
 }
 
 // ()()
-static T_v: [fn(&mut [u8], &mut Mem); 3] = [sqlite3_reset_auto_extension, sqlite3_thread_cleanup, abnormalExit, ];
+static T_v: [fn(&mut [u8], &mut Runtime); 3] = [sqlite3_reset_auto_extension, sqlite3_thread_cleanup, abnormalExit, ];
 #[inline]
-pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
+pub fn v(mem: &mut [u8], rt: &mut Runtime, f: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v.get(i.wrapping_sub(0) as usize) {
-            return g(mem, m);
+            return g(mem, rt);
         }
         match i {
-            f::sqlite3_libversion => { sqlite3_libversion(mem, m); return; }
-            f::sqlite3_sourceid => { sqlite3_sourceid(mem, m); return; }
-            f::sqlite3_keyword_count => { sqlite3_keyword_count(mem, m); return; }
-            f::sqlite3_libversion_number => { sqlite3_libversion_number(mem, m); return; }
-            f::sqlite3_threadsafe => { sqlite3_threadsafe(mem, m); return; }
-            f::pthreadMutexInit => { pthreadMutexInit(mem, m); return; }
-            f::pthreadMutexEnd => { pthreadMutexEnd(mem, m); return; }
-            f::noopMutexInit => { noopMutexInit(mem, m); return; }
-            f::noopMutexEnd => { noopMutexEnd(mem, m); return; }
-            f::geteuid => { x_geteuid(mem, m); return; }
-            f::unixGetpagesize => { unixGetpagesize(mem, m); return; }
-            f::sqlite3_memory_used => { sqlite3_memory_used(mem, m); return; }
+            f::sqlite3_libversion => { sqlite3_libversion(mem, rt); return; }
+            f::sqlite3_sourceid => { sqlite3_sourceid(mem, rt); return; }
+            f::sqlite3_keyword_count => { sqlite3_keyword_count(mem, rt); return; }
+            f::sqlite3_libversion_number => { sqlite3_libversion_number(mem, rt); return; }
+            f::sqlite3_threadsafe => { sqlite3_threadsafe(mem, rt); return; }
+            f::pthreadMutexInit => { pthreadMutexInit(mem, rt); return; }
+            f::pthreadMutexEnd => { pthreadMutexEnd(mem, rt); return; }
+            f::noopMutexInit => { noopMutexInit(mem, rt); return; }
+            f::noopMutexEnd => { noopMutexEnd(mem, rt); return; }
+            f::geteuid => { x_geteuid(mem, rt); return; }
+            f::unixGetpagesize => { unixGetpagesize(mem, rt); return; }
+            f::sqlite3_memory_used => { sqlite3_memory_used(mem, rt); return; }
             _ => {}
         }
     }
@@ -6719,243 +11198,243 @@ pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
 }
 
 // ()(Ptr,)
-static T_v_Ptr: [fn(&mut [u8], &mut Mem, Ptr); 85] = [sqlite3_mutex_enter, sqlite3_mutex_leave, sqlite3_mutex_free, sqlite3_free, sqlite3_str_reset, sqlite3_str_free, sqlite3_value_free, sqlite3_result_null, sqlite3_result_error_toobig, sqlite3_result_error_nomem, sqlite3RowSetClear, sqlite3_free_table, sqlite3_interrupt, sqlite3_free_filename, rtreeFreeCallback, carrayBindDel, pthreadMutexFree, pthreadMutexEnter, pthreadMutexLeave, noopMutexFree, noopMutexEnter, noopMutexLeave, unixShmBarrier, sqlite3RCStrUnref, sqlite3SchemaClear, sqlite3NoopDestructor, sqlite3VdbeFrameMemDel, sqlite3VdbeValueListFree, pageReinit, sqlite3RowSetDelete, jsonCacheDeleteGeneric, statAccumDestructor, minMaxFinalize, minMaxValue, sumFinalize, totalFinalize, avgFinalize, countFinalize, groupConcatFinalize, groupConcatValue, percentFinal, percentValue, row_numberValueFunc, dense_rankValueFunc, rankValueFunc, percent_rankValueFunc, cume_distValueFunc, ntileValueFunc, last_valueFinalizeFunc, last_valueValueFunc, nth_valueFinalizeFunc, noopValueFunc, first_valueFinalizeFunc, jsonArrayFinal, jsonArrayValue, jsonObjectFinal, jsonObjectValue, sqlite3MemFree, sqlite3MemShutdown, pcache1Shutdown, pcache1Destroy, pcache1Shrink, hashDestroy, fts3MIBufferFree, fts5ModuleDestroy, fts5TriDelete, fts5VtoVDelete, fts5UnicodeDelete, fts5AsciiDelete, fts5PorterDelete, rtreeMatchArgFree, memtraceFree, memtraceShutdown, pcachetraceShutdown, pcachetraceDestroy, pcachetraceShrink, sha3AggFinal, decimalSumFinalize, decimalSumValue, re_free_voidptr, apndShmBarrier, dummyUDFvalue, vfstraceShmBarrier, strdupFree, recoverVfsShmBarrier, ];
+static T_v_Ptr: [fn(&mut [u8], &mut Runtime, Ptr); 85] = [sqlite3_mutex_enter, sqlite3_mutex_leave, sqlite3_mutex_free, sqlite3_free, sqlite3_str_reset, sqlite3_str_free, sqlite3_value_free, sqlite3_result_null, sqlite3_result_error_toobig, sqlite3_result_error_nomem, sqlite3RowSetClear, sqlite3_free_table, sqlite3_interrupt, sqlite3_free_filename, rtreeFreeCallback, carrayBindDel, pthreadMutexFree, pthreadMutexEnter, pthreadMutexLeave, noopMutexFree, noopMutexEnter, noopMutexLeave, unixShmBarrier, sqlite3RCStrUnref, sqlite3SchemaClear, sqlite3NoopDestructor, sqlite3VdbeFrameMemDel, sqlite3VdbeValueListFree, pageReinit, sqlite3RowSetDelete, jsonCacheDeleteGeneric, statAccumDestructor, minMaxFinalize, minMaxValue, sumFinalize, totalFinalize, avgFinalize, countFinalize, groupConcatFinalize, groupConcatValue, percentFinal, percentValue, row_numberValueFunc, dense_rankValueFunc, rankValueFunc, percent_rankValueFunc, cume_distValueFunc, ntileValueFunc, last_valueFinalizeFunc, last_valueValueFunc, nth_valueFinalizeFunc, noopValueFunc, first_valueFinalizeFunc, jsonArrayFinal, jsonArrayValue, jsonObjectFinal, jsonObjectValue, sqlite3MemFree, sqlite3MemShutdown, pcache1Shutdown, pcache1Destroy, pcache1Shrink, hashDestroy, fts3MIBufferFree, fts5ModuleDestroy, fts5TriDelete, fts5VtoVDelete, fts5UnicodeDelete, fts5AsciiDelete, fts5PorterDelete, rtreeMatchArgFree, memtraceFree, memtraceShutdown, pcachetraceShutdown, pcachetraceDestroy, pcachetraceShrink, sha3AggFinal, decimalSumFinalize, decimalSumValue, re_free_voidptr, apndShmBarrier, dummyUDFvalue, vfstraceShmBarrier, strdupFree, recoverVfsShmBarrier, ];
 #[inline]
-pub fn v_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) {
+pub fn v_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr.get(i.wrapping_sub(3) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
         match i {
-            f::sqlite3_vfs_find => { sqlite3_vfs_find(mem, m, a0); return; }
-            f::sqlite3_str_value => { sqlite3_str_value(mem, m, a0); return; }
-            f::sqlite3_str_finish => { sqlite3_str_finish(mem, m, a0); return; }
-            f::sqlite3_str_new => { sqlite3_str_new(mem, m, a0); return; }
-            f::sqlite3_database_file_object => { sqlite3_database_file_object(mem, m, a0); return; }
-            f::sqlite3_value_blob => { sqlite3_value_blob(mem, m, a0); return; }
-            f::sqlite3_value_text => { sqlite3_value_text(mem, m, a0); return; }
-            f::sqlite3_value_text16 => { sqlite3_value_text16(mem, m, a0); return; }
-            f::sqlite3_value_text16be => { sqlite3_value_text16be(mem, m, a0); return; }
-            f::sqlite3_value_text16le => { sqlite3_value_text16le(mem, m, a0); return; }
-            f::sqlite3_value_dup => { sqlite3_value_dup(mem, m, a0); return; }
-            f::sqlite3_user_data => { sqlite3_user_data(mem, m, a0); return; }
-            f::sqlite3_context_db_handle => { sqlite3_context_db_handle(mem, m, a0); return; }
-            f::sqlite3_db_handle => { sqlite3_db_handle(mem, m, a0); return; }
-            f::sqlite3_sql => { sqlite3_sql(mem, m, a0); return; }
-            f::sqlite3_expanded_sql => { sqlite3_expanded_sql(mem, m, a0); return; }
-            f::sqlite3_normalized_sql => { sqlite3_normalized_sql(mem, m, a0); return; }
-            f::sqlite3_errmsg => { sqlite3_errmsg(mem, m, a0); return; }
-            f::sqlite3_db_mutex => { sqlite3_db_mutex(mem, m, a0); return; }
-            f::sqlite3_errmsg16 => { sqlite3_errmsg16(mem, m, a0); return; }
-            f::sqlite3_filename_database => { sqlite3_filename_database(mem, m, a0); return; }
-            f::sqlite3_filename_journal => { sqlite3_filename_journal(mem, m, a0); return; }
-            f::sqlite3_filename_wal => { sqlite3_filename_wal(mem, m, a0); return; }
-            f::vdbeSorterFlushThread => { vdbeSorterFlushThread(mem, m, a0); return; }
-            f::vdbeIncrPopulateThread => { vdbeIncrPopulateThread(mem, m, a0); return; }
-            f::vdbePmaReaderBgIncrInit => { vdbePmaReaderBgIncrInit(mem, m, a0); return; }
-            f::fts5ApiUserData => { fts5ApiUserData(mem, m, a0); return; }
-            f::ascii_read_one_field => { ascii_read_one_field(mem, m, a0); return; }
-            f::csv_read_one_field => { csv_read_one_field(mem, m, a0); return; }
-            f::sqlite3_value_double => { sqlite3_value_double(mem, m, a0); return; }
-            f::sqlite3_vfs_unregister => { sqlite3_vfs_unregister(mem, m, a0); return; }
-            f::sqlite3_mutex_try => { sqlite3_mutex_try(mem, m, a0); return; }
-            f::sqlite3_str_length => { sqlite3_str_length(mem, m, a0); return; }
-            f::sqlite3_str_errcode => { sqlite3_str_errcode(mem, m, a0); return; }
-            f::sqlite3_step => { sqlite3_step(mem, m, a0); return; }
-            f::sqlite3_reset => { sqlite3_reset(mem, m, a0); return; }
-            f::sqlite3_finalize => { sqlite3_finalize(mem, m, a0); return; }
-            f::sqlite3_backup_finish => { sqlite3_backup_finish(mem, m, a0); return; }
-            f::sqlite3_backup_remaining => { sqlite3_backup_remaining(mem, m, a0); return; }
-            f::sqlite3_backup_pagecount => { sqlite3_backup_pagecount(mem, m, a0); return; }
-            f::sqlite3_expired => { sqlite3_expired(mem, m, a0); return; }
-            f::sqlite3_clear_bindings => { sqlite3_clear_bindings(mem, m, a0); return; }
-            f::sqlite3_value_bytes => { sqlite3_value_bytes(mem, m, a0); return; }
-            f::sqlite3_value_bytes16 => { sqlite3_value_bytes16(mem, m, a0); return; }
-            f::sqlite3_value_int => { sqlite3_value_int(mem, m, a0); return; }
-            f::sqlite3_value_subtype => { sqlite3_value_subtype(mem, m, a0); return; }
-            f::sqlite3_value_type => { sqlite3_value_type(mem, m, a0); return; }
-            f::sqlite3_value_encoding => { sqlite3_value_encoding(mem, m, a0); return; }
-            f::sqlite3_value_nochange => { sqlite3_value_nochange(mem, m, a0); return; }
-            f::sqlite3_value_frombind => { sqlite3_value_frombind(mem, m, a0); return; }
-            f::sqlite3_vtab_nochange => { sqlite3_vtab_nochange(mem, m, a0); return; }
-            f::sqlite3_aggregate_count => { sqlite3_aggregate_count(mem, m, a0); return; }
-            f::sqlite3_column_count => { sqlite3_column_count(mem, m, a0); return; }
-            f::sqlite3_data_count => { sqlite3_data_count(mem, m, a0); return; }
-            f::sqlite3_bind_parameter_count => { sqlite3_bind_parameter_count(mem, m, a0); return; }
-            f::sqlite3_stmt_readonly => { sqlite3_stmt_readonly(mem, m, a0); return; }
-            f::sqlite3_stmt_isexplain => { sqlite3_stmt_isexplain(mem, m, a0); return; }
-            f::sqlite3_stmt_busy => { sqlite3_stmt_busy(mem, m, a0); return; }
-            f::sqlite3_value_numeric_type => { sqlite3_value_numeric_type(mem, m, a0); return; }
-            f::sqlite3_blob_close => { sqlite3_blob_close(mem, m, a0); return; }
-            f::sqlite3_blob_bytes => { sqlite3_blob_bytes(mem, m, a0); return; }
-            f::sqlite3_auto_extension => { sqlite3_auto_extension(mem, m, a0); return; }
-            f::sqlite3_cancel_auto_extension => { sqlite3_cancel_auto_extension(mem, m, a0); return; }
-            f::sqlite3_vtab_on_conflict => { sqlite3_vtab_on_conflict(mem, m, a0); return; }
-            f::sqlite3_vtab_distinct => { sqlite3_vtab_distinct(mem, m, a0); return; }
-            f::sqlite3_complete => { sqlite3_complete(mem, m, a0); return; }
-            f::sqlite3_complete16 => { sqlite3_complete16(mem, m, a0); return; }
-            f::sqlite3_db_release_memory => { sqlite3_db_release_memory(mem, m, a0); return; }
-            f::sqlite3_db_cacheflush => { sqlite3_db_cacheflush(mem, m, a0); return; }
-            f::sqlite3_changes => { sqlite3_changes(mem, m, a0); return; }
-            f::sqlite3_total_changes => { sqlite3_total_changes(mem, m, a0); return; }
-            f::sqlite3_close => { sqlite3_close(mem, m, a0); return; }
-            f::sqlite3_close_v2 => { sqlite3_close_v2(mem, m, a0); return; }
-            f::sqlite3_is_interrupted => { sqlite3_is_interrupted(mem, m, a0); return; }
-            f::sqlite3_error_offset => { sqlite3_error_offset(mem, m, a0); return; }
-            f::sqlite3_errcode => { sqlite3_errcode(mem, m, a0); return; }
-            f::sqlite3_extended_errcode => { sqlite3_extended_errcode(mem, m, a0); return; }
-            f::sqlite3_system_errno => { sqlite3_system_errno(mem, m, a0); return; }
-            f::sqlite3_get_autocommit => { sqlite3_get_autocommit(mem, m, a0); return; }
-            f::sqlite3_compileoption_used => { sqlite3_compileoption_used(mem, m, a0); return; }
-            f::pthreadMutexTry => { pthreadMutexTry(mem, m, a0); return; }
-            f::noopMutexTry => { noopMutexTry(mem, m, a0); return; }
-            f::unixClose => { unixClose(mem, m, a0); return; }
-            f::unixSectorSize => { unixSectorSize(mem, m, a0); return; }
-            f::unixDeviceCharacteristics => { unixDeviceCharacteristics(mem, m, a0); return; }
-            f::unlink => { x_unlink(mem, m, a0); return; }
-            f::rmdir => { x_rmdir(mem, m, a0); return; }
-            f::nolockClose => { nolockClose(mem, m, a0); return; }
-            f::dotlockClose => { dotlockClose(mem, m, a0); return; }
-            f::memdbClose => { memdbClose(mem, m, a0); return; }
-            f::memdbDeviceCharacteristics => { memdbDeviceCharacteristics(mem, m, a0); return; }
-            f::btreeInvokeBusyHandler => { btreeInvokeBusyHandler(mem, m, a0); return; }
-            f::memjrnlClose => { memjrnlClose(mem, m, a0); return; }
-            f::pragmaVtabDisconnect => { pragmaVtabDisconnect(mem, m, a0); return; }
-            f::pragmaVtabClose => { pragmaVtabClose(mem, m, a0); return; }
-            f::pragmaVtabNext => { pragmaVtabNext(mem, m, a0); return; }
-            f::pragmaVtabEof => { pragmaVtabEof(mem, m, a0); return; }
-            f::jsonEachDisconnect => { jsonEachDisconnect(mem, m, a0); return; }
-            f::jsonEachClose => { jsonEachClose(mem, m, a0); return; }
-            f::jsonEachNext => { jsonEachNext(mem, m, a0); return; }
-            f::jsonEachEof => { jsonEachEof(mem, m, a0); return; }
-            f::carrayDisconnect => { carrayDisconnect(mem, m, a0); return; }
-            f::carrayClose => { carrayClose(mem, m, a0); return; }
-            f::carrayNext => { carrayNext(mem, m, a0); return; }
-            f::carrayEof => { carrayEof(mem, m, a0); return; }
-            f::sqlite3MemSize => { sqlite3MemSize(mem, m, a0); return; }
-            f::sqlite3MemInit => { sqlite3MemInit(mem, m, a0); return; }
-            f::pcache1Init => { pcache1Init(mem, m, a0); return; }
-            f::pcache1Pagecount => { pcache1Pagecount(mem, m, a0); return; }
-            f::sqlite3Fts3Init => { sqlite3Fts3Init(mem, m, a0); return; }
-            f::sqlite3Fts5Init => { sqlite3Fts5Init(mem, m, a0); return; }
-            f::sqlite3RtreeInit => { sqlite3RtreeInit(mem, m, a0); return; }
-            f::sqlite3DbpageRegister => { sqlite3DbpageRegister(mem, m, a0); return; }
-            f::sqlite3DbstatRegister => { sqlite3DbstatRegister(mem, m, a0); return; }
-            f::sqlite3TestExtInit => { sqlite3TestExtInit(mem, m, a0); return; }
-            f::unicodeDestroy => { unicodeDestroy(mem, m, a0); return; }
-            f::unicodeClose => { unicodeClose(mem, m, a0); return; }
-            f::simpleDestroy => { simpleDestroy(mem, m, a0); return; }
-            f::simpleClose => { simpleClose(mem, m, a0); return; }
-            f::porterDestroy => { porterDestroy(mem, m, a0); return; }
-            f::porterClose => { porterClose(mem, m, a0); return; }
-            f::m_gt_0 => { m_gt_0(mem, m, a0); return; }
-            f::m_gt_1 => { m_gt_1(mem, m, a0); return; }
-            f::fts3DisconnectMethod => { fts3DisconnectMethod(mem, m, a0); return; }
-            f::fts3DestroyMethod => { fts3DestroyMethod(mem, m, a0); return; }
-            f::fts3CloseMethod => { fts3CloseMethod(mem, m, a0); return; }
-            f::fts3NextMethod => { fts3NextMethod(mem, m, a0); return; }
-            f::fts3EofMethod => { fts3EofMethod(mem, m, a0); return; }
-            f::fts3BeginMethod => { fts3BeginMethod(mem, m, a0); return; }
-            f::fts3SyncMethod => { fts3SyncMethod(mem, m, a0); return; }
-            f::fts3CommitMethod => { fts3CommitMethod(mem, m, a0); return; }
-            f::fts3RollbackMethod => { fts3RollbackMethod(mem, m, a0); return; }
-            f::fts3ShadowName => { fts3ShadowName(mem, m, a0); return; }
-            f::fts3tokDisconnectMethod => { fts3tokDisconnectMethod(mem, m, a0); return; }
-            f::fts3tokCloseMethod => { fts3tokCloseMethod(mem, m, a0); return; }
-            f::fts3tokNextMethod => { fts3tokNextMethod(mem, m, a0); return; }
-            f::fts3tokEofMethod => { fts3tokEofMethod(mem, m, a0); return; }
-            f::fts3auxDisconnectMethod => { fts3auxDisconnectMethod(mem, m, a0); return; }
-            f::fts3auxCloseMethod => { fts3auxCloseMethod(mem, m, a0); return; }
-            f::fts3auxNextMethod => { fts3auxNextMethod(mem, m, a0); return; }
-            f::fts3auxEofMethod => { fts3auxEofMethod(mem, m, a0); return; }
-            f::fts5DisconnectMethod => { fts5DisconnectMethod(mem, m, a0); return; }
-            f::fts5DestroyMethod => { fts5DestroyMethod(mem, m, a0); return; }
-            f::fts5CloseMethod => { fts5CloseMethod(mem, m, a0); return; }
-            f::fts5NextMethod => { fts5NextMethod(mem, m, a0); return; }
-            f::fts5EofMethod => { fts5EofMethod(mem, m, a0); return; }
-            f::fts5BeginMethod => { fts5BeginMethod(mem, m, a0); return; }
-            f::fts5SyncMethod => { fts5SyncMethod(mem, m, a0); return; }
-            f::fts5CommitMethod => { fts5CommitMethod(mem, m, a0); return; }
-            f::fts5RollbackMethod => { fts5RollbackMethod(mem, m, a0); return; }
-            f::fts5ShadowName => { fts5ShadowName(mem, m, a0); return; }
-            f::fts5ApiColumnCount => { fts5ApiColumnCount(mem, m, a0); return; }
-            f::fts5ApiPhraseCount => { fts5ApiPhraseCount(mem, m, a0); return; }
-            f::fts5VocabDisconnectMethod => { fts5VocabDisconnectMethod(mem, m, a0); return; }
-            f::fts5VocabDestroyMethod => { fts5VocabDestroyMethod(mem, m, a0); return; }
-            f::fts5VocabCloseMethod => { fts5VocabCloseMethod(mem, m, a0); return; }
-            f::fts5VocabNextMethod => { fts5VocabNextMethod(mem, m, a0); return; }
-            f::fts5VocabEofMethod => { fts5VocabEofMethod(mem, m, a0); return; }
-            f::rtreeDisconnect => { rtreeDisconnect(mem, m, a0); return; }
-            f::rtreeDestroy => { rtreeDestroy(mem, m, a0); return; }
-            f::rtreeClose => { rtreeClose(mem, m, a0); return; }
-            f::rtreeNext => { rtreeNext(mem, m, a0); return; }
-            f::rtreeEof => { rtreeEof(mem, m, a0); return; }
-            f::rtreeBeginTransaction => { rtreeBeginTransaction(mem, m, a0); return; }
-            f::rtreeEndTransaction => { rtreeEndTransaction(mem, m, a0); return; }
-            f::rtreeRollback => { rtreeRollback(mem, m, a0); return; }
-            f::rtreeShadowName => { rtreeShadowName(mem, m, a0); return; }
-            f::dbpageDisconnect => { dbpageDisconnect(mem, m, a0); return; }
-            f::dbpageClose => { dbpageClose(mem, m, a0); return; }
-            f::dbpageNext => { dbpageNext(mem, m, a0); return; }
-            f::dbpageEof => { dbpageEof(mem, m, a0); return; }
-            f::dbpageBegin => { dbpageBegin(mem, m, a0); return; }
-            f::dbpageSync => { dbpageSync(mem, m, a0); return; }
-            f::statDisconnect => { statDisconnect(mem, m, a0); return; }
-            f::statClose => { statClose(mem, m, a0); return; }
-            f::statNext => { statNext(mem, m, a0); return; }
-            f::statEof => { statEof(mem, m, a0); return; }
-            f::sessionDiffCount => { sessionDiffCount(mem, m, a0); return; }
-            f::sessionDiffDepth => { sessionDiffDepth(mem, m, a0); return; }
-            f::sessionStat1Count => { sessionStat1Count(mem, m, a0); return; }
-            f::sessionStat1Depth => { sessionStat1Depth(mem, m, a0); return; }
-            f::sessionPreupdateCount => { sessionPreupdateCount(mem, m, a0); return; }
-            f::sessionPreupdateDepth => { sessionPreupdateDepth(mem, m, a0); return; }
-            f::memtraceSize => { memtraceSize(mem, m, a0); return; }
-            f::memtraceInit => { memtraceInit(mem, m, a0); return; }
-            f::pcachetraceInit => { pcachetraceInit(mem, m, a0); return; }
-            f::pcachetracePagecount => { pcachetracePagecount(mem, m, a0); return; }
-            f::re_next_char_nocase => { re_next_char_nocase(mem, m, a0); return; }
-            f::re_next_char => { re_next_char(mem, m, a0); return; }
-            f::seriesDisconnect => { seriesDisconnect(mem, m, a0); return; }
-            f::seriesClose => { seriesClose(mem, m, a0); return; }
-            f::seriesNext => { seriesNext(mem, m, a0); return; }
-            f::seriesEof => { seriesEof(mem, m, a0); return; }
-            f::fsdirDisconnect => { fsdirDisconnect(mem, m, a0); return; }
-            f::fsdirClose => { fsdirClose(mem, m, a0); return; }
-            f::fsdirNext => { fsdirNext(mem, m, a0); return; }
-            f::fsdirEof => { fsdirEof(mem, m, a0); return; }
-            f::fclose => { x_fclose(mem, m, a0); return; }
-            f::completionDisconnect => { completionDisconnect(mem, m, a0); return; }
-            f::completionClose => { completionClose(mem, m, a0); return; }
-            f::completionNext => { completionNext(mem, m, a0); return; }
-            f::completionEof => { completionEof(mem, m, a0); return; }
-            f::apndClose => { apndClose(mem, m, a0); return; }
-            f::apndSectorSize => { apndSectorSize(mem, m, a0); return; }
-            f::apndDeviceCharacteristics => { apndDeviceCharacteristics(mem, m, a0); return; }
-            f::expertDisconnect => { expertDisconnect(mem, m, a0); return; }
-            f::expertClose => { expertClose(mem, m, a0); return; }
-            f::expertNext => { expertNext(mem, m, a0); return; }
-            f::expertEof => { expertEof(mem, m, a0); return; }
-            f::vfstraceClose => { vfstraceClose(mem, m, a0); return; }
-            f::vfstraceSectorSize => { vfstraceSectorSize(mem, m, a0); return; }
-            f::vfstraceDeviceCharacteristics => { vfstraceDeviceCharacteristics(mem, m, a0); return; }
-            f::dbdataDisconnect => { dbdataDisconnect(mem, m, a0); return; }
-            f::dbdataClose => { dbdataClose(mem, m, a0); return; }
-            f::dbdataNext => { dbdataNext(mem, m, a0); return; }
-            f::dbdataEof => { dbdataEof(mem, m, a0); return; }
-            f::recoverVfsClose => { recoverVfsClose(mem, m, a0); return; }
-            f::recoverVfsSectorSize => { recoverVfsSectorSize(mem, m, a0); return; }
-            f::recoverVfsDeviceCharacteristics => { recoverVfsDeviceCharacteristics(mem, m, a0); return; }
-            f::pclose => { x_pclose(mem, m, a0); return; }
-            f::progress_handler => { progress_handler(mem, m, a0); return; }
-            f::sqliteDisconnect => { sqliteDisconnect(mem, m, a0); return; }
-            f::sqlite3_msize => { sqlite3_msize(mem, m, a0); return; }
-            f::sqlite3_value_int64 => { sqlite3_value_int64(mem, m, a0); return; }
-            f::sqlite3_incomplete => { sqlite3_incomplete(mem, m, a0); return; }
-            f::sqlite3_last_insert_rowid => { sqlite3_last_insert_rowid(mem, m, a0); return; }
-            f::sqlite3_changes64 => { sqlite3_changes64(mem, m, a0); return; }
-            f::sqlite3_total_changes64 => { sqlite3_total_changes64(mem, m, a0); return; }
-            f::fts5ApiRowid => { fts5ApiRowid(mem, m, a0); return; }
+            f::sqlite3_vfs_find => { sqlite3_vfs_find(mem, rt, a0); return; }
+            f::sqlite3_str_value => { sqlite3_str_value(mem, rt, a0); return; }
+            f::sqlite3_str_finish => { sqlite3_str_finish(mem, rt, a0); return; }
+            f::sqlite3_str_new => { sqlite3_str_new(mem, rt, a0); return; }
+            f::sqlite3_database_file_object => { sqlite3_database_file_object(mem, rt, a0); return; }
+            f::sqlite3_value_blob => { sqlite3_value_blob(mem, rt, a0); return; }
+            f::sqlite3_value_text => { sqlite3_value_text(mem, rt, a0); return; }
+            f::sqlite3_value_text16 => { sqlite3_value_text16(mem, rt, a0); return; }
+            f::sqlite3_value_text16be => { sqlite3_value_text16be(mem, rt, a0); return; }
+            f::sqlite3_value_text16le => { sqlite3_value_text16le(mem, rt, a0); return; }
+            f::sqlite3_value_dup => { sqlite3_value_dup(mem, rt, a0); return; }
+            f::sqlite3_user_data => { sqlite3_user_data(mem, rt, a0); return; }
+            f::sqlite3_context_db_handle => { sqlite3_context_db_handle(mem, rt, a0); return; }
+            f::sqlite3_db_handle => { sqlite3_db_handle(mem, rt, a0); return; }
+            f::sqlite3_sql => { sqlite3_sql(mem, rt, a0); return; }
+            f::sqlite3_expanded_sql => { sqlite3_expanded_sql(mem, rt, a0); return; }
+            f::sqlite3_normalized_sql => { sqlite3_normalized_sql(mem, rt, a0); return; }
+            f::sqlite3_errmsg => { sqlite3_errmsg(mem, rt, a0); return; }
+            f::sqlite3_db_mutex => { sqlite3_db_mutex(mem, rt, a0); return; }
+            f::sqlite3_errmsg16 => { sqlite3_errmsg16(mem, rt, a0); return; }
+            f::sqlite3_filename_database => { sqlite3_filename_database(mem, rt, a0); return; }
+            f::sqlite3_filename_journal => { sqlite3_filename_journal(mem, rt, a0); return; }
+            f::sqlite3_filename_wal => { sqlite3_filename_wal(mem, rt, a0); return; }
+            f::vdbeSorterFlushThread => { vdbeSorterFlushThread(mem, rt, a0); return; }
+            f::vdbeIncrPopulateThread => { vdbeIncrPopulateThread(mem, rt, a0); return; }
+            f::vdbePmaReaderBgIncrInit => { vdbePmaReaderBgIncrInit(mem, rt, a0); return; }
+            f::fts5ApiUserData => { fts5ApiUserData(mem, rt, a0); return; }
+            f::ascii_read_one_field => { ascii_read_one_field(mem, rt, a0); return; }
+            f::csv_read_one_field => { csv_read_one_field(mem, rt, a0); return; }
+            f::sqlite3_value_double => { sqlite3_value_double(mem, rt, a0); return; }
+            f::sqlite3_vfs_unregister => { sqlite3_vfs_unregister(mem, rt, a0); return; }
+            f::sqlite3_mutex_try => { sqlite3_mutex_try(mem, rt, a0); return; }
+            f::sqlite3_str_length => { sqlite3_str_length(mem, rt, a0); return; }
+            f::sqlite3_str_errcode => { sqlite3_str_errcode(mem, rt, a0); return; }
+            f::sqlite3_step => { sqlite3_step(mem, rt, a0); return; }
+            f::sqlite3_reset => { sqlite3_reset(mem, rt, a0); return; }
+            f::sqlite3_finalize => { sqlite3_finalize(mem, rt, a0); return; }
+            f::sqlite3_backup_finish => { sqlite3_backup_finish(mem, rt, a0); return; }
+            f::sqlite3_backup_remaining => { sqlite3_backup_remaining(mem, rt, a0); return; }
+            f::sqlite3_backup_pagecount => { sqlite3_backup_pagecount(mem, rt, a0); return; }
+            f::sqlite3_expired => { sqlite3_expired(mem, rt, a0); return; }
+            f::sqlite3_clear_bindings => { sqlite3_clear_bindings(mem, rt, a0); return; }
+            f::sqlite3_value_bytes => { sqlite3_value_bytes(mem, rt, a0); return; }
+            f::sqlite3_value_bytes16 => { sqlite3_value_bytes16(mem, rt, a0); return; }
+            f::sqlite3_value_int => { sqlite3_value_int(mem, rt, a0); return; }
+            f::sqlite3_value_subtype => { sqlite3_value_subtype(mem, rt, a0); return; }
+            f::sqlite3_value_type => { sqlite3_value_type(mem, rt, a0); return; }
+            f::sqlite3_value_encoding => { sqlite3_value_encoding(mem, rt, a0); return; }
+            f::sqlite3_value_nochange => { sqlite3_value_nochange(mem, rt, a0); return; }
+            f::sqlite3_value_frombind => { sqlite3_value_frombind(mem, rt, a0); return; }
+            f::sqlite3_vtab_nochange => { sqlite3_vtab_nochange(mem, rt, a0); return; }
+            f::sqlite3_aggregate_count => { sqlite3_aggregate_count(mem, rt, a0); return; }
+            f::sqlite3_column_count => { sqlite3_column_count(mem, rt, a0); return; }
+            f::sqlite3_data_count => { sqlite3_data_count(mem, rt, a0); return; }
+            f::sqlite3_bind_parameter_count => { sqlite3_bind_parameter_count(mem, rt, a0); return; }
+            f::sqlite3_stmt_readonly => { sqlite3_stmt_readonly(mem, rt, a0); return; }
+            f::sqlite3_stmt_isexplain => { sqlite3_stmt_isexplain(mem, rt, a0); return; }
+            f::sqlite3_stmt_busy => { sqlite3_stmt_busy(mem, rt, a0); return; }
+            f::sqlite3_value_numeric_type => { sqlite3_value_numeric_type(mem, rt, a0); return; }
+            f::sqlite3_blob_close => { sqlite3_blob_close(mem, rt, a0); return; }
+            f::sqlite3_blob_bytes => { sqlite3_blob_bytes(mem, rt, a0); return; }
+            f::sqlite3_auto_extension => { sqlite3_auto_extension(mem, rt, a0); return; }
+            f::sqlite3_cancel_auto_extension => { sqlite3_cancel_auto_extension(mem, rt, a0); return; }
+            f::sqlite3_vtab_on_conflict => { sqlite3_vtab_on_conflict(mem, rt, a0); return; }
+            f::sqlite3_vtab_distinct => { sqlite3_vtab_distinct(mem, rt, a0); return; }
+            f::sqlite3_complete => { sqlite3_complete(mem, rt, a0); return; }
+            f::sqlite3_complete16 => { sqlite3_complete16(mem, rt, a0); return; }
+            f::sqlite3_db_release_memory => { sqlite3_db_release_memory(mem, rt, a0); return; }
+            f::sqlite3_db_cacheflush => { sqlite3_db_cacheflush(mem, rt, a0); return; }
+            f::sqlite3_changes => { sqlite3_changes(mem, rt, a0); return; }
+            f::sqlite3_total_changes => { sqlite3_total_changes(mem, rt, a0); return; }
+            f::sqlite3_close => { sqlite3_close(mem, rt, a0); return; }
+            f::sqlite3_close_v2 => { sqlite3_close_v2(mem, rt, a0); return; }
+            f::sqlite3_is_interrupted => { sqlite3_is_interrupted(mem, rt, a0); return; }
+            f::sqlite3_error_offset => { sqlite3_error_offset(mem, rt, a0); return; }
+            f::sqlite3_errcode => { sqlite3_errcode(mem, rt, a0); return; }
+            f::sqlite3_extended_errcode => { sqlite3_extended_errcode(mem, rt, a0); return; }
+            f::sqlite3_system_errno => { sqlite3_system_errno(mem, rt, a0); return; }
+            f::sqlite3_get_autocommit => { sqlite3_get_autocommit(mem, rt, a0); return; }
+            f::sqlite3_compileoption_used => { sqlite3_compileoption_used(mem, rt, a0); return; }
+            f::pthreadMutexTry => { pthreadMutexTry(mem, rt, a0); return; }
+            f::noopMutexTry => { noopMutexTry(mem, rt, a0); return; }
+            f::unixClose => { unixClose(mem, rt, a0); return; }
+            f::unixSectorSize => { unixSectorSize(mem, rt, a0); return; }
+            f::unixDeviceCharacteristics => { unixDeviceCharacteristics(mem, rt, a0); return; }
+            f::unlink => { x_unlink(mem, rt, a0); return; }
+            f::rmdir => { x_rmdir(mem, rt, a0); return; }
+            f::nolockClose => { nolockClose(mem, rt, a0); return; }
+            f::dotlockClose => { dotlockClose(mem, rt, a0); return; }
+            f::memdbClose => { memdbClose(mem, rt, a0); return; }
+            f::memdbDeviceCharacteristics => { memdbDeviceCharacteristics(mem, rt, a0); return; }
+            f::btreeInvokeBusyHandler => { btreeInvokeBusyHandler(mem, rt, a0); return; }
+            f::memjrnlClose => { memjrnlClose(mem, rt, a0); return; }
+            f::pragmaVtabDisconnect => { pragmaVtabDisconnect(mem, rt, a0); return; }
+            f::pragmaVtabClose => { pragmaVtabClose(mem, rt, a0); return; }
+            f::pragmaVtabNext => { pragmaVtabNext(mem, rt, a0); return; }
+            f::pragmaVtabEof => { pragmaVtabEof(mem, rt, a0); return; }
+            f::jsonEachDisconnect => { jsonEachDisconnect(mem, rt, a0); return; }
+            f::jsonEachClose => { jsonEachClose(mem, rt, a0); return; }
+            f::jsonEachNext => { jsonEachNext(mem, rt, a0); return; }
+            f::jsonEachEof => { jsonEachEof(mem, rt, a0); return; }
+            f::carrayDisconnect => { carrayDisconnect(mem, rt, a0); return; }
+            f::carrayClose => { carrayClose(mem, rt, a0); return; }
+            f::carrayNext => { carrayNext(mem, rt, a0); return; }
+            f::carrayEof => { carrayEof(mem, rt, a0); return; }
+            f::sqlite3MemSize => { sqlite3MemSize(mem, rt, a0); return; }
+            f::sqlite3MemInit => { sqlite3MemInit(mem, rt, a0); return; }
+            f::pcache1Init => { pcache1Init(mem, rt, a0); return; }
+            f::pcache1Pagecount => { pcache1Pagecount(mem, rt, a0); return; }
+            f::sqlite3Fts3Init => { sqlite3Fts3Init(mem, rt, a0); return; }
+            f::sqlite3Fts5Init => { sqlite3Fts5Init(mem, rt, a0); return; }
+            f::sqlite3RtreeInit => { sqlite3RtreeInit(mem, rt, a0); return; }
+            f::sqlite3DbpageRegister => { sqlite3DbpageRegister(mem, rt, a0); return; }
+            f::sqlite3DbstatRegister => { sqlite3DbstatRegister(mem, rt, a0); return; }
+            f::sqlite3TestExtInit => { sqlite3TestExtInit(mem, rt, a0); return; }
+            f::unicodeDestroy => { unicodeDestroy(mem, rt, a0); return; }
+            f::unicodeClose => { unicodeClose(mem, rt, a0); return; }
+            f::simpleDestroy => { simpleDestroy(mem, rt, a0); return; }
+            f::simpleClose => { simpleClose(mem, rt, a0); return; }
+            f::porterDestroy => { porterDestroy(mem, rt, a0); return; }
+            f::porterClose => { porterClose(mem, rt, a0); return; }
+            f::m_gt_0 => { m_gt_0(mem, rt, a0); return; }
+            f::m_gt_1 => { m_gt_1(mem, rt, a0); return; }
+            f::fts3DisconnectMethod => { fts3DisconnectMethod(mem, rt, a0); return; }
+            f::fts3DestroyMethod => { fts3DestroyMethod(mem, rt, a0); return; }
+            f::fts3CloseMethod => { fts3CloseMethod(mem, rt, a0); return; }
+            f::fts3NextMethod => { fts3NextMethod(mem, rt, a0); return; }
+            f::fts3EofMethod => { fts3EofMethod(mem, rt, a0); return; }
+            f::fts3BeginMethod => { fts3BeginMethod(mem, rt, a0); return; }
+            f::fts3SyncMethod => { fts3SyncMethod(mem, rt, a0); return; }
+            f::fts3CommitMethod => { fts3CommitMethod(mem, rt, a0); return; }
+            f::fts3RollbackMethod => { fts3RollbackMethod(mem, rt, a0); return; }
+            f::fts3ShadowName => { fts3ShadowName(mem, rt, a0); return; }
+            f::fts3tokDisconnectMethod => { fts3tokDisconnectMethod(mem, rt, a0); return; }
+            f::fts3tokCloseMethod => { fts3tokCloseMethod(mem, rt, a0); return; }
+            f::fts3tokNextMethod => { fts3tokNextMethod(mem, rt, a0); return; }
+            f::fts3tokEofMethod => { fts3tokEofMethod(mem, rt, a0); return; }
+            f::fts3auxDisconnectMethod => { fts3auxDisconnectMethod(mem, rt, a0); return; }
+            f::fts3auxCloseMethod => { fts3auxCloseMethod(mem, rt, a0); return; }
+            f::fts3auxNextMethod => { fts3auxNextMethod(mem, rt, a0); return; }
+            f::fts3auxEofMethod => { fts3auxEofMethod(mem, rt, a0); return; }
+            f::fts5DisconnectMethod => { fts5DisconnectMethod(mem, rt, a0); return; }
+            f::fts5DestroyMethod => { fts5DestroyMethod(mem, rt, a0); return; }
+            f::fts5CloseMethod => { fts5CloseMethod(mem, rt, a0); return; }
+            f::fts5NextMethod => { fts5NextMethod(mem, rt, a0); return; }
+            f::fts5EofMethod => { fts5EofMethod(mem, rt, a0); return; }
+            f::fts5BeginMethod => { fts5BeginMethod(mem, rt, a0); return; }
+            f::fts5SyncMethod => { fts5SyncMethod(mem, rt, a0); return; }
+            f::fts5CommitMethod => { fts5CommitMethod(mem, rt, a0); return; }
+            f::fts5RollbackMethod => { fts5RollbackMethod(mem, rt, a0); return; }
+            f::fts5ShadowName => { fts5ShadowName(mem, rt, a0); return; }
+            f::fts5ApiColumnCount => { fts5ApiColumnCount(mem, rt, a0); return; }
+            f::fts5ApiPhraseCount => { fts5ApiPhraseCount(mem, rt, a0); return; }
+            f::fts5VocabDisconnectMethod => { fts5VocabDisconnectMethod(mem, rt, a0); return; }
+            f::fts5VocabDestroyMethod => { fts5VocabDestroyMethod(mem, rt, a0); return; }
+            f::fts5VocabCloseMethod => { fts5VocabCloseMethod(mem, rt, a0); return; }
+            f::fts5VocabNextMethod => { fts5VocabNextMethod(mem, rt, a0); return; }
+            f::fts5VocabEofMethod => { fts5VocabEofMethod(mem, rt, a0); return; }
+            f::rtreeDisconnect => { rtreeDisconnect(mem, rt, a0); return; }
+            f::rtreeDestroy => { rtreeDestroy(mem, rt, a0); return; }
+            f::rtreeClose => { rtreeClose(mem, rt, a0); return; }
+            f::rtreeNext => { rtreeNext(mem, rt, a0); return; }
+            f::rtreeEof => { rtreeEof(mem, rt, a0); return; }
+            f::rtreeBeginTransaction => { rtreeBeginTransaction(mem, rt, a0); return; }
+            f::rtreeEndTransaction => { rtreeEndTransaction(mem, rt, a0); return; }
+            f::rtreeRollback => { rtreeRollback(mem, rt, a0); return; }
+            f::rtreeShadowName => { rtreeShadowName(mem, rt, a0); return; }
+            f::dbpageDisconnect => { dbpageDisconnect(mem, rt, a0); return; }
+            f::dbpageClose => { dbpageClose(mem, rt, a0); return; }
+            f::dbpageNext => { dbpageNext(mem, rt, a0); return; }
+            f::dbpageEof => { dbpageEof(mem, rt, a0); return; }
+            f::dbpageBegin => { dbpageBegin(mem, rt, a0); return; }
+            f::dbpageSync => { dbpageSync(mem, rt, a0); return; }
+            f::statDisconnect => { statDisconnect(mem, rt, a0); return; }
+            f::statClose => { statClose(mem, rt, a0); return; }
+            f::statNext => { statNext(mem, rt, a0); return; }
+            f::statEof => { statEof(mem, rt, a0); return; }
+            f::sessionDiffCount => { sessionDiffCount(mem, rt, a0); return; }
+            f::sessionDiffDepth => { sessionDiffDepth(mem, rt, a0); return; }
+            f::sessionStat1Count => { sessionStat1Count(mem, rt, a0); return; }
+            f::sessionStat1Depth => { sessionStat1Depth(mem, rt, a0); return; }
+            f::sessionPreupdateCount => { sessionPreupdateCount(mem, rt, a0); return; }
+            f::sessionPreupdateDepth => { sessionPreupdateDepth(mem, rt, a0); return; }
+            f::memtraceSize => { memtraceSize(mem, rt, a0); return; }
+            f::memtraceInit => { memtraceInit(mem, rt, a0); return; }
+            f::pcachetraceInit => { pcachetraceInit(mem, rt, a0); return; }
+            f::pcachetracePagecount => { pcachetracePagecount(mem, rt, a0); return; }
+            f::re_next_char_nocase => { re_next_char_nocase(mem, rt, a0); return; }
+            f::re_next_char => { re_next_char(mem, rt, a0); return; }
+            f::seriesDisconnect => { seriesDisconnect(mem, rt, a0); return; }
+            f::seriesClose => { seriesClose(mem, rt, a0); return; }
+            f::seriesNext => { seriesNext(mem, rt, a0); return; }
+            f::seriesEof => { seriesEof(mem, rt, a0); return; }
+            f::fsdirDisconnect => { fsdirDisconnect(mem, rt, a0); return; }
+            f::fsdirClose => { fsdirClose(mem, rt, a0); return; }
+            f::fsdirNext => { fsdirNext(mem, rt, a0); return; }
+            f::fsdirEof => { fsdirEof(mem, rt, a0); return; }
+            f::fclose => { x_fclose(mem, rt, a0); return; }
+            f::completionDisconnect => { completionDisconnect(mem, rt, a0); return; }
+            f::completionClose => { completionClose(mem, rt, a0); return; }
+            f::completionNext => { completionNext(mem, rt, a0); return; }
+            f::completionEof => { completionEof(mem, rt, a0); return; }
+            f::apndClose => { apndClose(mem, rt, a0); return; }
+            f::apndSectorSize => { apndSectorSize(mem, rt, a0); return; }
+            f::apndDeviceCharacteristics => { apndDeviceCharacteristics(mem, rt, a0); return; }
+            f::expertDisconnect => { expertDisconnect(mem, rt, a0); return; }
+            f::expertClose => { expertClose(mem, rt, a0); return; }
+            f::expertNext => { expertNext(mem, rt, a0); return; }
+            f::expertEof => { expertEof(mem, rt, a0); return; }
+            f::vfstraceClose => { vfstraceClose(mem, rt, a0); return; }
+            f::vfstraceSectorSize => { vfstraceSectorSize(mem, rt, a0); return; }
+            f::vfstraceDeviceCharacteristics => { vfstraceDeviceCharacteristics(mem, rt, a0); return; }
+            f::dbdataDisconnect => { dbdataDisconnect(mem, rt, a0); return; }
+            f::dbdataClose => { dbdataClose(mem, rt, a0); return; }
+            f::dbdataNext => { dbdataNext(mem, rt, a0); return; }
+            f::dbdataEof => { dbdataEof(mem, rt, a0); return; }
+            f::recoverVfsClose => { recoverVfsClose(mem, rt, a0); return; }
+            f::recoverVfsSectorSize => { recoverVfsSectorSize(mem, rt, a0); return; }
+            f::recoverVfsDeviceCharacteristics => { recoverVfsDeviceCharacteristics(mem, rt, a0); return; }
+            f::pclose => { x_pclose(mem, rt, a0); return; }
+            f::progress_handler => { progress_handler(mem, rt, a0); return; }
+            f::sqliteDisconnect => { sqliteDisconnect(mem, rt, a0); return; }
+            f::sqlite3_msize => { sqlite3_msize(mem, rt, a0); return; }
+            f::sqlite3_value_int64 => { sqlite3_value_int64(mem, rt, a0); return; }
+            f::sqlite3_incomplete => { sqlite3_incomplete(mem, rt, a0); return; }
+            f::sqlite3_last_insert_rowid => { sqlite3_last_insert_rowid(mem, rt, a0); return; }
+            f::sqlite3_changes64 => { sqlite3_changes64(mem, rt, a0); return; }
+            f::sqlite3_total_changes64 => { sqlite3_total_changes64(mem, rt, a0); return; }
+            f::fts5ApiRowid => { fts5ApiRowid(mem, rt, a0); return; }
             _ => {}
         }
     }
@@ -6963,186 +11442,186 @@ pub fn v_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) {
 }
 
 // ()(Ptr,Ptr,)
-static T_v_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr); 28] = [sqlite3_str_appendall, sqlite3DbFree, unixDlClose, sqlite3_result_value, memdbDlClose, sqlite3WalkWinDefnDummyCallback, sqlite3SelectPopWith, sqlite3ExprDeleteGeneric, selectRefLeave, selectAddSubqueryTypeInfo, agginfoFree, sqlite3ExprListDeleteGeneric, sqlite3WalkerDepthDecrease, sqlite3DeleteTableGeneric, sqlite3SelectDeleteGeneric, whereIndexedExprCleanup, sqlite3DeleteReturning, sqlite3WithDeleteGeneric, fts5IterSetOutputs_Noop, fts5IterSetOutputs_None, fts5IterSetOutputs_Nocolset, fts5IterSetOutputs_ZeroColset, fts5IterSetOutputs_Full, fts5IterSetOutputs_Col100, fts5IterSetOutputs_Col, apndDlClose, vfstraceDlClose, traceCallback, ];
+static T_v_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr); 28] = [sqlite3_str_appendall, sqlite3DbFree, unixDlClose, sqlite3_result_value, memdbDlClose, sqlite3WalkWinDefnDummyCallback, sqlite3SelectPopWith, sqlite3ExprDeleteGeneric, selectRefLeave, selectAddSubqueryTypeInfo, agginfoFree, sqlite3ExprListDeleteGeneric, sqlite3WalkerDepthDecrease, sqlite3DeleteTableGeneric, sqlite3SelectDeleteGeneric, whereIndexedExprCleanup, sqlite3DeleteReturning, sqlite3WithDeleteGeneric, fts5IterSetOutputs_Noop, fts5IterSetOutputs_None, fts5IterSetOutputs_Nocolset, fts5IterSetOutputs_ZeroColset, fts5IterSetOutputs_Full, fts5IterSetOutputs_Col100, fts5IterSetOutputs_Col, apndDlClose, vfstraceDlClose, traceCallback, ];
 #[inline]
-pub fn v_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) {
+pub fn v_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr.get(i.wrapping_sub(88) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
         match i {
-            f::sqlite3_vmprintf => { sqlite3_vmprintf(mem, m, a0, a1); return; }
-            f::unixDlOpen => { unixDlOpen(mem, m, a0, a1); return; }
-            f::unixGetSystemCall => { unixGetSystemCall(mem, m, a0, a1); return; }
-            f::unixNextSystemCall => { unixNextSystemCall(mem, m, a0, a1); return; }
-            f::sqlite3_value_pointer => { sqlite3_value_pointer(mem, m, a0, a1); return; }
-            f::sqlite3_next_stmt => { sqlite3_next_stmt(mem, m, a0, a1); return; }
-            f::sqlite3_get_clientdata => { sqlite3_get_clientdata(mem, m, a0, a1); return; }
-            f::sqlite3_uri_parameter => { sqlite3_uri_parameter(mem, m, a0, a1); return; }
-            f::sqlite3_db_filename => { sqlite3_db_filename(mem, m, a0, a1); return; }
-            f::posixIoFinderImpl => { posixIoFinderImpl(mem, m, a0, a1); return; }
-            f::nolockIoFinderImpl => { nolockIoFinderImpl(mem, m, a0, a1); return; }
-            f::dotlockIoFinderImpl => { dotlockIoFinderImpl(mem, m, a0, a1); return; }
-            f::memdbDlOpen => { memdbDlOpen(mem, m, a0, a1); return; }
-            f::apndDlOpen => { apndDlOpen(mem, m, a0, a1); return; }
-            f::apndGetSystemCall => { apndGetSystemCall(mem, m, a0, a1); return; }
-            f::apndNextSystemCall => { apndNextSystemCall(mem, m, a0, a1); return; }
-            f::vfstraceDlOpen => { vfstraceDlOpen(mem, m, a0, a1); return; }
-            f::vfstraceGetSystemCall => { vfstraceGetSystemCall(mem, m, a0, a1); return; }
-            f::vfstraceNextSystemCall => { vfstraceNextSystemCall(mem, m, a0, a1); return; }
-            f::cellSizePtrTableLeaf => { cellSizePtrTableLeaf(mem, m, a0, a1); return; }
-            f::cellSizePtrIdxLeaf => { cellSizePtrIdxLeaf(mem, m, a0, a1); return; }
-            f::cellSizePtr => { cellSizePtr(mem, m, a0, a1); return; }
-            f::cellSizePtrNoPayload => { cellSizePtrNoPayload(mem, m, a0, a1); return; }
-            f::sqlite3_stricmp => { sqlite3_stricmp(mem, m, a0, a1); return; }
-            f::unixCurrentTime => { unixCurrentTime(mem, m, a0, a1); return; }
-            f::unixCurrentTimeInt64 => { unixCurrentTimeInt64(mem, m, a0, a1); return; }
-            f::sqlite3_vtab_in_first => { sqlite3_vtab_in_first(mem, m, a0, a1); return; }
-            f::sqlite3_vtab_in_next => { sqlite3_vtab_in_next(mem, m, a0, a1); return; }
-            f::sqlite3_bind_parameter_index => { sqlite3_bind_parameter_index(mem, m, a0, a1); return; }
-            f::sqlite3_transfer_bindings => { sqlite3_transfer_bindings(mem, m, a0, a1); return; }
-            f::blobColumnRef => { blobColumnRef(mem, m, a0, a1); return; }
-            f::sqlite3_strglob => { sqlite3_strglob(mem, m, a0, a1); return; }
-            f::sqlite3_drop_modules => { sqlite3_drop_modules(mem, m, a0, a1); return; }
-            f::sqlite3_declare_vtab => { sqlite3_declare_vtab(mem, m, a0, a1); return; }
-            f::sqlite3_txn_state => { sqlite3_txn_state(mem, m, a0, a1); return; }
-            f::sqlite3_wal_checkpoint => { sqlite3_wal_checkpoint(mem, m, a0, a1); return; }
-            f::sqlite3_open => { sqlite3_open(mem, m, a0, a1); return; }
-            f::sqlite3_open16 => { sqlite3_open16(mem, m, a0, a1); return; }
-            f::sqlite3_db_readonly => { sqlite3_db_readonly(mem, m, a0, a1); return; }
-            f::unixFileSize => { unixFileSize(mem, m, a0, a1); return; }
-            f::unixCheckReservedLock => { unixCheckReservedLock(mem, m, a0, a1); return; }
-            f::stat64 => { x_stat64(mem, m, a0, a1); return; }
-            f::openDirectory => { openDirectory(mem, m, a0, a1); return; }
-            f::lstat64 => { x_lstat64(mem, m, a0, a1); return; }
-            f::nolockCheckReservedLock => { nolockCheckReservedLock(mem, m, a0, a1); return; }
-            f::dotlockCheckReservedLock => { dotlockCheckReservedLock(mem, m, a0, a1); return; }
-            f::memdbFileSize => { memdbFileSize(mem, m, a0, a1); return; }
-            f::memjrnlFileSize => { memjrnlFileSize(mem, m, a0, a1); return; }
-            f::pagerStress => { pagerStress(mem, m, a0, a1); return; }
-            f::memdbCurrentTimeInt64 => { memdbCurrentTimeInt64(mem, m, a0, a1); return; }
-            f::pragmaVtabBestIndex => { pragmaVtabBestIndex(mem, m, a0, a1); return; }
-            f::pragmaVtabOpen => { pragmaVtabOpen(mem, m, a0, a1); return; }
-            f::pragmaVtabRowid => { pragmaVtabRowid(mem, m, a0, a1); return; }
-            f::jsonEachBestIndex => { jsonEachBestIndex(mem, m, a0, a1); return; }
-            f::jsonEachOpen => { jsonEachOpen(mem, m, a0, a1); return; }
-            f::jsonEachRowid => { jsonEachRowid(mem, m, a0, a1); return; }
-            f::carrayBestIndex => { carrayBestIndex(mem, m, a0, a1); return; }
-            f::carrayOpen => { carrayOpen(mem, m, a0, a1); return; }
-            f::carrayRowid => { carrayRowid(mem, m, a0, a1); return; }
-            f::exprNodeCanReturnSubtype => { exprNodeCanReturnSubtype(mem, m, a0, a1); return; }
-            f::authFunctions => { authFunctions(mem, m, a0, a1); return; }
-            f::exprNodeIsConstant => { exprNodeIsConstant(mem, m, a0, a1); return; }
-            f::sqlite3SelectWalkFail => { sqlite3SelectWalkFail(mem, m, a0, a1); return; }
-            f::impliesNotNullRow => { impliesNotNullRow(mem, m, a0, a1); return; }
-            f::gatherSelectWindowsCallback => { gatherSelectWindowsCallback(mem, m, a0, a1); return; }
-            f::gatherSelectWindowsSelectCallback => { gatherSelectWindowsSelectCallback(mem, m, a0, a1); return; }
-            f::resolveExprStep => { resolveExprStep(mem, m, a0, a1); return; }
-            f::resolveSelectStep => { resolveSelectStep(mem, m, a0, a1); return; }
-            f::incrAggDepth => { incrAggDepth(mem, m, a0, a1); return; }
-            f::exprRefToSrcList => { exprRefToSrcList(mem, m, a0, a1); return; }
-            f::selectRefEnter => { selectRefEnter(mem, m, a0, a1); return; }
-            f::sqlite3ExprWalkNoop => { sqlite3ExprWalkNoop(mem, m, a0, a1); return; }
-            f::convertCompoundSelectToSubquery => { convertCompoundSelectToSubquery(mem, m, a0, a1); return; }
-            f::selectExpander => { selectExpander(mem, m, a0, a1); return; }
-            f::sqlite3SelectWalkNoop => { sqlite3SelectWalkNoop(mem, m, a0, a1); return; }
-            f::resolveRemoveWindowsCb => { resolveRemoveWindowsCb(mem, m, a0, a1); return; }
-            f::selectCheckOnClausesExpr => { selectCheckOnClausesExpr(mem, m, a0, a1); return; }
-            f::selectCheckOnClausesSelect => { selectCheckOnClausesSelect(mem, m, a0, a1); return; }
-            f::renameUnmapExprCb => { renameUnmapExprCb(mem, m, a0, a1); return; }
-            f::renameUnmapSelectCb => { renameUnmapSelectCb(mem, m, a0, a1); return; }
-            f::fixExprCb => { fixExprCb(mem, m, a0, a1); return; }
-            f::fixSelectCb => { fixSelectCb(mem, m, a0, a1); return; }
-            f::disallowAggregatesInOrderByCb => { disallowAggregatesInOrderByCb(mem, m, a0, a1); return; }
-            f::sqlite3WalkerDepthIncrease => { sqlite3WalkerDepthIncrease(mem, m, a0, a1); return; }
-            f::sqlite3WindowExtraAggFuncDepth => { sqlite3WindowExtraAggFuncDepth(mem, m, a0, a1); return; }
-            f::agginfoPersistExprCb => { agginfoPersistExprCb(mem, m, a0, a1); return; }
-            f::selectWindowRewriteExprCb => { selectWindowRewriteExprCb(mem, m, a0, a1); return; }
-            f::selectWindowRewriteSelectCb => { selectWindowRewriteSelectCb(mem, m, a0, a1); return; }
-            f::clearOuterOnExprCb => { clearOuterOnExprCb(mem, m, a0, a1); return; }
-            f::renumberCursorsCb => { renumberCursorsCb(mem, m, a0, a1); return; }
-            f::recomputeColumnsUsedExpr => { recomputeColumnsUsedExpr(mem, m, a0, a1); return; }
-            f::propagateConstantExprRewrite => { propagateConstantExprRewrite(mem, m, a0, a1); return; }
-            f::exprSelectWalkTableConstant => { exprSelectWalkTableConstant(mem, m, a0, a1); return; }
-            f::exprNodeIsConstantOrGroupBy => { exprNodeIsConstantOrGroupBy(mem, m, a0, a1); return; }
-            f::exprNodeIsDeterministic => { exprNodeIsDeterministic(mem, m, a0, a1); return; }
-            f::exprNodePatternLengthEst => { exprNodePatternLengthEst(mem, m, a0, a1); return; }
-            f::whereIsCoveringIndexWalkCallback => { whereIsCoveringIndexWalkCallback(mem, m, a0, a1); return; }
-            f::exprIdxCover => { exprIdxCover(mem, m, a0, a1); return; }
-            f::havingToWhereExprCb => { havingToWhereExprCb(mem, m, a0, a1); return; }
-            f::analyzeAggregate => { analyzeAggregate(mem, m, a0, a1); return; }
-            f::aggregateIdxEprRefToColCallback => { aggregateIdxEprRefToColCallback(mem, m, a0, a1); return; }
-            f::sqlite3ReturningSubqueryCorrelated => { sqlite3ReturningSubqueryCorrelated(mem, m, a0, a1); return; }
-            f::sqlite3ReturningSubqueryVarSelect => { sqlite3ReturningSubqueryVarSelect(mem, m, a0, a1); return; }
-            f::sqlite3ReturningSubqueryCorrelated1 => { sqlite3ReturningSubqueryCorrelated1(mem, m, a0, a1); return; }
-            f::checkConstraintExprNode => { checkConstraintExprNode(mem, m, a0, a1); return; }
-            f::exprColumnFlagUnion => { exprColumnFlagUnion(mem, m, a0, a1); return; }
-            f::xferCheckRowid => { xferCheckRowid(mem, m, a0, a1); return; }
-            f::renameColumnExprCb => { renameColumnExprCb(mem, m, a0, a1); return; }
-            f::renameColumnSelectCb => { renameColumnSelectCb(mem, m, a0, a1); return; }
-            f::renameTableExprCb => { renameTableExprCb(mem, m, a0, a1); return; }
-            f::renameTableSelectCb => { renameTableSelectCb(mem, m, a0, a1); return; }
-            f::renameQuotefixExprCb => { renameQuotefixExprCb(mem, m, a0, a1); return; }
-            f::fts3BestIndexMethod => { fts3BestIndexMethod(mem, m, a0, a1); return; }
-            f::fts3OpenMethod => { fts3OpenMethod(mem, m, a0, a1); return; }
-            f::fts3RowidMethod => { fts3RowidMethod(mem, m, a0, a1); return; }
-            f::fts3RenameMethod => { fts3RenameMethod(mem, m, a0, a1); return; }
-            f::fts3CompareElemByTerm => { fts3CompareElemByTerm(mem, m, a0, a1); return; }
-            f::fts3tokBestIndexMethod => { fts3tokBestIndexMethod(mem, m, a0, a1); return; }
-            f::fts3tokOpenMethod => { fts3tokOpenMethod(mem, m, a0, a1); return; }
-            f::fts3tokRowidMethod => { fts3tokRowidMethod(mem, m, a0, a1); return; }
-            f::fts3auxBestIndexMethod => { fts3auxBestIndexMethod(mem, m, a0, a1); return; }
-            f::fts3auxOpenMethod => { fts3auxOpenMethod(mem, m, a0, a1); return; }
-            f::fts3auxRowidMethod => { fts3auxRowidMethod(mem, m, a0, a1); return; }
-            f::fts5BestIndexMethod => { fts5BestIndexMethod(mem, m, a0, a1); return; }
-            f::fts5OpenMethod => { fts5OpenMethod(mem, m, a0, a1); return; }
-            f::fts5RowidMethod => { fts5RowidMethod(mem, m, a0, a1); return; }
-            f::fts5RenameMethod => { fts5RenameMethod(mem, m, a0, a1); return; }
-            f::fts5ApiRowCount => { fts5ApiRowCount(mem, m, a0, a1); return; }
-            f::fts5ApiInstCount => { fts5ApiInstCount(mem, m, a0, a1); return; }
-            f::fts5VocabBestIndexMethod => { fts5VocabBestIndexMethod(mem, m, a0, a1); return; }
-            f::fts5VocabOpenMethod => { fts5VocabOpenMethod(mem, m, a0, a1); return; }
-            f::fts5VocabRowidMethod => { fts5VocabRowidMethod(mem, m, a0, a1); return; }
-            f::rtreeBestIndex => { rtreeBestIndex(mem, m, a0, a1); return; }
-            f::rtreeOpen => { rtreeOpen(mem, m, a0, a1); return; }
-            f::rtreeRowid => { rtreeRowid(mem, m, a0, a1); return; }
-            f::rtreeRename => { rtreeRename(mem, m, a0, a1); return; }
-            f::dbpageBestIndex => { dbpageBestIndex(mem, m, a0, a1); return; }
-            f::dbpageOpen => { dbpageOpen(mem, m, a0, a1); return; }
-            f::dbpageRowid => { dbpageRowid(mem, m, a0, a1); return; }
-            f::statBestIndex => { statBestIndex(mem, m, a0, a1); return; }
-            f::statOpen => { statOpen(mem, m, a0, a1); return; }
-            f::statRowid => { statRowid(mem, m, a0, a1); return; }
-            f::seriesBestIndex => { seriesBestIndex(mem, m, a0, a1); return; }
-            f::seriesOpen => { seriesOpen(mem, m, a0, a1); return; }
-            f::seriesRowid => { seriesRowid(mem, m, a0, a1); return; }
-            f::fsdirBestIndex => { fsdirBestIndex(mem, m, a0, a1); return; }
-            f::fsdirOpen => { fsdirOpen(mem, m, a0, a1); return; }
-            f::fsdirRowid => { fsdirRowid(mem, m, a0, a1); return; }
-            f::completionBestIndex => { completionBestIndex(mem, m, a0, a1); return; }
-            f::completionOpen => { completionOpen(mem, m, a0, a1); return; }
-            f::completionRowid => { completionRowid(mem, m, a0, a1); return; }
-            f::apndCurrentTime => { apndCurrentTime(mem, m, a0, a1); return; }
-            f::apndCurrentTimeInt64 => { apndCurrentTimeInt64(mem, m, a0, a1); return; }
-            f::apndFileSize => { apndFileSize(mem, m, a0, a1); return; }
-            f::apndCheckReservedLock => { apndCheckReservedLock(mem, m, a0, a1); return; }
-            f::expertBestIndex => { expertBestIndex(mem, m, a0, a1); return; }
-            f::expertOpen => { expertOpen(mem, m, a0, a1); return; }
-            f::expertRowid => { expertRowid(mem, m, a0, a1); return; }
-            f::vfstraceCurrentTime => { vfstraceCurrentTime(mem, m, a0, a1); return; }
-            f::vfstraceCurrentTimeInt64 => { vfstraceCurrentTimeInt64(mem, m, a0, a1); return; }
-            f::vfstraceFileSize => { vfstraceFileSize(mem, m, a0, a1); return; }
-            f::vfstraceCheckReservedLock => { vfstraceCheckReservedLock(mem, m, a0, a1); return; }
-            f::dbdataBestIndex => { dbdataBestIndex(mem, m, a0, a1); return; }
-            f::dbdataOpen => { dbdataOpen(mem, m, a0, a1); return; }
-            f::dbdataRowid => { dbdataRowid(mem, m, a0, a1); return; }
-            f::recoverVfsFileSize => { recoverVfsFileSize(mem, m, a0, a1); return; }
-            f::recoverVfsCheckReservedLock => { recoverVfsCheckReservedLock(mem, m, a0, a1); return; }
-            f::vfstraceOut => { vfstraceOut(mem, m, a0, a1); return; }
-            f::session_filter => { session_filter(mem, m, a0, a1); return; }
-            f::recoverSqlCb => { recoverSqlCb(mem, m, a0, a1); return; }
-            f::sqliteGetEngineName => { sqliteGetEngineName(mem, m, a0, a1); return; }
-            f::rowCompare => { rowCompare(mem, m, a0, a1); return; }
+            f::sqlite3_vmprintf => { sqlite3_vmprintf(mem, rt, a0, a1); return; }
+            f::unixDlOpen => { unixDlOpen(mem, rt, a0, a1); return; }
+            f::unixGetSystemCall => { unixGetSystemCall(mem, rt, a0, a1); return; }
+            f::unixNextSystemCall => { unixNextSystemCall(mem, rt, a0, a1); return; }
+            f::sqlite3_value_pointer => { sqlite3_value_pointer(mem, rt, a0, a1); return; }
+            f::sqlite3_next_stmt => { sqlite3_next_stmt(mem, rt, a0, a1); return; }
+            f::sqlite3_get_clientdata => { sqlite3_get_clientdata(mem, rt, a0, a1); return; }
+            f::sqlite3_uri_parameter => { sqlite3_uri_parameter(mem, rt, a0, a1); return; }
+            f::sqlite3_db_filename => { sqlite3_db_filename(mem, rt, a0, a1); return; }
+            f::posixIoFinderImpl => { posixIoFinderImpl(mem, rt, a0, a1); return; }
+            f::nolockIoFinderImpl => { nolockIoFinderImpl(mem, rt, a0, a1); return; }
+            f::dotlockIoFinderImpl => { dotlockIoFinderImpl(mem, rt, a0, a1); return; }
+            f::memdbDlOpen => { memdbDlOpen(mem, rt, a0, a1); return; }
+            f::apndDlOpen => { apndDlOpen(mem, rt, a0, a1); return; }
+            f::apndGetSystemCall => { apndGetSystemCall(mem, rt, a0, a1); return; }
+            f::apndNextSystemCall => { apndNextSystemCall(mem, rt, a0, a1); return; }
+            f::vfstraceDlOpen => { vfstraceDlOpen(mem, rt, a0, a1); return; }
+            f::vfstraceGetSystemCall => { vfstraceGetSystemCall(mem, rt, a0, a1); return; }
+            f::vfstraceNextSystemCall => { vfstraceNextSystemCall(mem, rt, a0, a1); return; }
+            f::cellSizePtrTableLeaf => { cellSizePtrTableLeaf(mem, rt, a0, a1); return; }
+            f::cellSizePtrIdxLeaf => { cellSizePtrIdxLeaf(mem, rt, a0, a1); return; }
+            f::cellSizePtr => { cellSizePtr(mem, rt, a0, a1); return; }
+            f::cellSizePtrNoPayload => { cellSizePtrNoPayload(mem, rt, a0, a1); return; }
+            f::sqlite3_stricmp => { sqlite3_stricmp(mem, rt, a0, a1); return; }
+            f::unixCurrentTime => { unixCurrentTime(mem, rt, a0, a1); return; }
+            f::unixCurrentTimeInt64 => { unixCurrentTimeInt64(mem, rt, a0, a1); return; }
+            f::sqlite3_vtab_in_first => { sqlite3_vtab_in_first(mem, rt, a0, a1); return; }
+            f::sqlite3_vtab_in_next => { sqlite3_vtab_in_next(mem, rt, a0, a1); return; }
+            f::sqlite3_bind_parameter_index => { sqlite3_bind_parameter_index(mem, rt, a0, a1); return; }
+            f::sqlite3_transfer_bindings => { sqlite3_transfer_bindings(mem, rt, a0, a1); return; }
+            f::blobColumnRef => { blobColumnRef(mem, rt, a0, a1); return; }
+            f::sqlite3_strglob => { sqlite3_strglob(mem, rt, a0, a1); return; }
+            f::sqlite3_drop_modules => { sqlite3_drop_modules(mem, rt, a0, a1); return; }
+            f::sqlite3_declare_vtab => { sqlite3_declare_vtab(mem, rt, a0, a1); return; }
+            f::sqlite3_txn_state => { sqlite3_txn_state(mem, rt, a0, a1); return; }
+            f::sqlite3_wal_checkpoint => { sqlite3_wal_checkpoint(mem, rt, a0, a1); return; }
+            f::sqlite3_open => { sqlite3_open(mem, rt, a0, a1); return; }
+            f::sqlite3_open16 => { sqlite3_open16(mem, rt, a0, a1); return; }
+            f::sqlite3_db_readonly => { sqlite3_db_readonly(mem, rt, a0, a1); return; }
+            f::unixFileSize => { unixFileSize(mem, rt, a0, a1); return; }
+            f::unixCheckReservedLock => { unixCheckReservedLock(mem, rt, a0, a1); return; }
+            f::stat64 => { x_stat64(mem, rt, a0, a1); return; }
+            f::openDirectory => { openDirectory(mem, rt, a0, a1); return; }
+            f::lstat64 => { x_lstat64(mem, rt, a0, a1); return; }
+            f::nolockCheckReservedLock => { nolockCheckReservedLock(mem, rt, a0, a1); return; }
+            f::dotlockCheckReservedLock => { dotlockCheckReservedLock(mem, rt, a0, a1); return; }
+            f::memdbFileSize => { memdbFileSize(mem, rt, a0, a1); return; }
+            f::memjrnlFileSize => { memjrnlFileSize(mem, rt, a0, a1); return; }
+            f::pagerStress => { pagerStress(mem, rt, a0, a1); return; }
+            f::memdbCurrentTimeInt64 => { memdbCurrentTimeInt64(mem, rt, a0, a1); return; }
+            f::pragmaVtabBestIndex => { pragmaVtabBestIndex(mem, rt, a0, a1); return; }
+            f::pragmaVtabOpen => { pragmaVtabOpen(mem, rt, a0, a1); return; }
+            f::pragmaVtabRowid => { pragmaVtabRowid(mem, rt, a0, a1); return; }
+            f::jsonEachBestIndex => { jsonEachBestIndex(mem, rt, a0, a1); return; }
+            f::jsonEachOpen => { jsonEachOpen(mem, rt, a0, a1); return; }
+            f::jsonEachRowid => { jsonEachRowid(mem, rt, a0, a1); return; }
+            f::carrayBestIndex => { carrayBestIndex(mem, rt, a0, a1); return; }
+            f::carrayOpen => { carrayOpen(mem, rt, a0, a1); return; }
+            f::carrayRowid => { carrayRowid(mem, rt, a0, a1); return; }
+            f::exprNodeCanReturnSubtype => { exprNodeCanReturnSubtype(mem, rt, a0, a1); return; }
+            f::authFunctions => { authFunctions(mem, rt, a0, a1); return; }
+            f::exprNodeIsConstant => { exprNodeIsConstant(mem, rt, a0, a1); return; }
+            f::sqlite3SelectWalkFail => { sqlite3SelectWalkFail(mem, rt, a0, a1); return; }
+            f::impliesNotNullRow => { impliesNotNullRow(mem, rt, a0, a1); return; }
+            f::gatherSelectWindowsCallback => { gatherSelectWindowsCallback(mem, rt, a0, a1); return; }
+            f::gatherSelectWindowsSelectCallback => { gatherSelectWindowsSelectCallback(mem, rt, a0, a1); return; }
+            f::resolveExprStep => { resolveExprStep(mem, rt, a0, a1); return; }
+            f::resolveSelectStep => { resolveSelectStep(mem, rt, a0, a1); return; }
+            f::incrAggDepth => { incrAggDepth(mem, rt, a0, a1); return; }
+            f::exprRefToSrcList => { exprRefToSrcList(mem, rt, a0, a1); return; }
+            f::selectRefEnter => { selectRefEnter(mem, rt, a0, a1); return; }
+            f::sqlite3ExprWalkNoop => { sqlite3ExprWalkNoop(mem, rt, a0, a1); return; }
+            f::convertCompoundSelectToSubquery => { convertCompoundSelectToSubquery(mem, rt, a0, a1); return; }
+            f::selectExpander => { selectExpander(mem, rt, a0, a1); return; }
+            f::sqlite3SelectWalkNoop => { sqlite3SelectWalkNoop(mem, rt, a0, a1); return; }
+            f::resolveRemoveWindowsCb => { resolveRemoveWindowsCb(mem, rt, a0, a1); return; }
+            f::selectCheckOnClausesExpr => { selectCheckOnClausesExpr(mem, rt, a0, a1); return; }
+            f::selectCheckOnClausesSelect => { selectCheckOnClausesSelect(mem, rt, a0, a1); return; }
+            f::renameUnmapExprCb => { renameUnmapExprCb(mem, rt, a0, a1); return; }
+            f::renameUnmapSelectCb => { renameUnmapSelectCb(mem, rt, a0, a1); return; }
+            f::fixExprCb => { fixExprCb(mem, rt, a0, a1); return; }
+            f::fixSelectCb => { fixSelectCb(mem, rt, a0, a1); return; }
+            f::disallowAggregatesInOrderByCb => { disallowAggregatesInOrderByCb(mem, rt, a0, a1); return; }
+            f::sqlite3WalkerDepthIncrease => { sqlite3WalkerDepthIncrease(mem, rt, a0, a1); return; }
+            f::sqlite3WindowExtraAggFuncDepth => { sqlite3WindowExtraAggFuncDepth(mem, rt, a0, a1); return; }
+            f::agginfoPersistExprCb => { agginfoPersistExprCb(mem, rt, a0, a1); return; }
+            f::selectWindowRewriteExprCb => { selectWindowRewriteExprCb(mem, rt, a0, a1); return; }
+            f::selectWindowRewriteSelectCb => { selectWindowRewriteSelectCb(mem, rt, a0, a1); return; }
+            f::clearOuterOnExprCb => { clearOuterOnExprCb(mem, rt, a0, a1); return; }
+            f::renumberCursorsCb => { renumberCursorsCb(mem, rt, a0, a1); return; }
+            f::recomputeColumnsUsedExpr => { recomputeColumnsUsedExpr(mem, rt, a0, a1); return; }
+            f::propagateConstantExprRewrite => { propagateConstantExprRewrite(mem, rt, a0, a1); return; }
+            f::exprSelectWalkTableConstant => { exprSelectWalkTableConstant(mem, rt, a0, a1); return; }
+            f::exprNodeIsConstantOrGroupBy => { exprNodeIsConstantOrGroupBy(mem, rt, a0, a1); return; }
+            f::exprNodeIsDeterministic => { exprNodeIsDeterministic(mem, rt, a0, a1); return; }
+            f::exprNodePatternLengthEst => { exprNodePatternLengthEst(mem, rt, a0, a1); return; }
+            f::whereIsCoveringIndexWalkCallback => { whereIsCoveringIndexWalkCallback(mem, rt, a0, a1); return; }
+            f::exprIdxCover => { exprIdxCover(mem, rt, a0, a1); return; }
+            f::havingToWhereExprCb => { havingToWhereExprCb(mem, rt, a0, a1); return; }
+            f::analyzeAggregate => { analyzeAggregate(mem, rt, a0, a1); return; }
+            f::aggregateIdxEprRefToColCallback => { aggregateIdxEprRefToColCallback(mem, rt, a0, a1); return; }
+            f::sqlite3ReturningSubqueryCorrelated => { sqlite3ReturningSubqueryCorrelated(mem, rt, a0, a1); return; }
+            f::sqlite3ReturningSubqueryVarSelect => { sqlite3ReturningSubqueryVarSelect(mem, rt, a0, a1); return; }
+            f::sqlite3ReturningSubqueryCorrelated1 => { sqlite3ReturningSubqueryCorrelated1(mem, rt, a0, a1); return; }
+            f::checkConstraintExprNode => { checkConstraintExprNode(mem, rt, a0, a1); return; }
+            f::exprColumnFlagUnion => { exprColumnFlagUnion(mem, rt, a0, a1); return; }
+            f::xferCheckRowid => { xferCheckRowid(mem, rt, a0, a1); return; }
+            f::renameColumnExprCb => { renameColumnExprCb(mem, rt, a0, a1); return; }
+            f::renameColumnSelectCb => { renameColumnSelectCb(mem, rt, a0, a1); return; }
+            f::renameTableExprCb => { renameTableExprCb(mem, rt, a0, a1); return; }
+            f::renameTableSelectCb => { renameTableSelectCb(mem, rt, a0, a1); return; }
+            f::renameQuotefixExprCb => { renameQuotefixExprCb(mem, rt, a0, a1); return; }
+            f::fts3BestIndexMethod => { fts3BestIndexMethod(mem, rt, a0, a1); return; }
+            f::fts3OpenMethod => { fts3OpenMethod(mem, rt, a0, a1); return; }
+            f::fts3RowidMethod => { fts3RowidMethod(mem, rt, a0, a1); return; }
+            f::fts3RenameMethod => { fts3RenameMethod(mem, rt, a0, a1); return; }
+            f::fts3CompareElemByTerm => { fts3CompareElemByTerm(mem, rt, a0, a1); return; }
+            f::fts3tokBestIndexMethod => { fts3tokBestIndexMethod(mem, rt, a0, a1); return; }
+            f::fts3tokOpenMethod => { fts3tokOpenMethod(mem, rt, a0, a1); return; }
+            f::fts3tokRowidMethod => { fts3tokRowidMethod(mem, rt, a0, a1); return; }
+            f::fts3auxBestIndexMethod => { fts3auxBestIndexMethod(mem, rt, a0, a1); return; }
+            f::fts3auxOpenMethod => { fts3auxOpenMethod(mem, rt, a0, a1); return; }
+            f::fts3auxRowidMethod => { fts3auxRowidMethod(mem, rt, a0, a1); return; }
+            f::fts5BestIndexMethod => { fts5BestIndexMethod(mem, rt, a0, a1); return; }
+            f::fts5OpenMethod => { fts5OpenMethod(mem, rt, a0, a1); return; }
+            f::fts5RowidMethod => { fts5RowidMethod(mem, rt, a0, a1); return; }
+            f::fts5RenameMethod => { fts5RenameMethod(mem, rt, a0, a1); return; }
+            f::fts5ApiRowCount => { fts5ApiRowCount(mem, rt, a0, a1); return; }
+            f::fts5ApiInstCount => { fts5ApiInstCount(mem, rt, a0, a1); return; }
+            f::fts5VocabBestIndexMethod => { fts5VocabBestIndexMethod(mem, rt, a0, a1); return; }
+            f::fts5VocabOpenMethod => { fts5VocabOpenMethod(mem, rt, a0, a1); return; }
+            f::fts5VocabRowidMethod => { fts5VocabRowidMethod(mem, rt, a0, a1); return; }
+            f::rtreeBestIndex => { rtreeBestIndex(mem, rt, a0, a1); return; }
+            f::rtreeOpen => { rtreeOpen(mem, rt, a0, a1); return; }
+            f::rtreeRowid => { rtreeRowid(mem, rt, a0, a1); return; }
+            f::rtreeRename => { rtreeRename(mem, rt, a0, a1); return; }
+            f::dbpageBestIndex => { dbpageBestIndex(mem, rt, a0, a1); return; }
+            f::dbpageOpen => { dbpageOpen(mem, rt, a0, a1); return; }
+            f::dbpageRowid => { dbpageRowid(mem, rt, a0, a1); return; }
+            f::statBestIndex => { statBestIndex(mem, rt, a0, a1); return; }
+            f::statOpen => { statOpen(mem, rt, a0, a1); return; }
+            f::statRowid => { statRowid(mem, rt, a0, a1); return; }
+            f::seriesBestIndex => { seriesBestIndex(mem, rt, a0, a1); return; }
+            f::seriesOpen => { seriesOpen(mem, rt, a0, a1); return; }
+            f::seriesRowid => { seriesRowid(mem, rt, a0, a1); return; }
+            f::fsdirBestIndex => { fsdirBestIndex(mem, rt, a0, a1); return; }
+            f::fsdirOpen => { fsdirOpen(mem, rt, a0, a1); return; }
+            f::fsdirRowid => { fsdirRowid(mem, rt, a0, a1); return; }
+            f::completionBestIndex => { completionBestIndex(mem, rt, a0, a1); return; }
+            f::completionOpen => { completionOpen(mem, rt, a0, a1); return; }
+            f::completionRowid => { completionRowid(mem, rt, a0, a1); return; }
+            f::apndCurrentTime => { apndCurrentTime(mem, rt, a0, a1); return; }
+            f::apndCurrentTimeInt64 => { apndCurrentTimeInt64(mem, rt, a0, a1); return; }
+            f::apndFileSize => { apndFileSize(mem, rt, a0, a1); return; }
+            f::apndCheckReservedLock => { apndCheckReservedLock(mem, rt, a0, a1); return; }
+            f::expertBestIndex => { expertBestIndex(mem, rt, a0, a1); return; }
+            f::expertOpen => { expertOpen(mem, rt, a0, a1); return; }
+            f::expertRowid => { expertRowid(mem, rt, a0, a1); return; }
+            f::vfstraceCurrentTime => { vfstraceCurrentTime(mem, rt, a0, a1); return; }
+            f::vfstraceCurrentTimeInt64 => { vfstraceCurrentTimeInt64(mem, rt, a0, a1); return; }
+            f::vfstraceFileSize => { vfstraceFileSize(mem, rt, a0, a1); return; }
+            f::vfstraceCheckReservedLock => { vfstraceCheckReservedLock(mem, rt, a0, a1); return; }
+            f::dbdataBestIndex => { dbdataBestIndex(mem, rt, a0, a1); return; }
+            f::dbdataOpen => { dbdataOpen(mem, rt, a0, a1); return; }
+            f::dbdataRowid => { dbdataRowid(mem, rt, a0, a1); return; }
+            f::recoverVfsFileSize => { recoverVfsFileSize(mem, rt, a0, a1); return; }
+            f::recoverVfsCheckReservedLock => { recoverVfsCheckReservedLock(mem, rt, a0, a1); return; }
+            f::vfstraceOut => { vfstraceOut(mem, rt, a0, a1); return; }
+            f::session_filter => { session_filter(mem, rt, a0, a1); return; }
+            f::recoverSqlCb => { recoverSqlCb(mem, rt, a0, a1); return; }
+            f::sqliteGetEngineName => { sqliteGetEngineName(mem, rt, a0, a1); return; }
+            f::rowCompare => { rowCompare(mem, rt, a0, a1); return; }
             _ => {}
         }
     }
@@ -7150,34 +11629,34 @@ pub fn v_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) {
 }
 
 // ()(Ptr,Ptr,Ptr,)
-static T_v_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr); 8] = [sqlite3_str_vappendf, btreeParseCellPtr, btreeParseCellPtrIndex, btreeParseCellPtrNoPayload, fts5SegIterNext_Reverse, fts5SegIterNext_None, fts5SegIterNext, fts5ApiPhraseNextColumn, ];
+static T_v_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr); 8] = [sqlite3_str_vappendf, btreeParseCellPtr, btreeParseCellPtrIndex, btreeParseCellPtrNoPayload, fts5SegIterNext_Reverse, fts5SegIterNext_None, fts5SegIterNext, fts5ApiPhraseNextColumn, ];
 #[inline]
-pub fn v_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
+pub fn v_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_Ptr.get(i.wrapping_sub(117) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
         match i {
-            f::unixDlSym => { unixDlSym(mem, m, a0, a1, a2); return; }
-            f::sqlite3_trace => { sqlite3_trace(mem, m, a0, a1, a2); return; }
-            f::sqlite3_profile => { sqlite3_profile(mem, m, a0, a1, a2); return; }
-            f::sqlite3_commit_hook => { sqlite3_commit_hook(mem, m, a0, a1, a2); return; }
-            f::sqlite3_update_hook => { sqlite3_update_hook(mem, m, a0, a1, a2); return; }
-            f::sqlite3_rollback_hook => { sqlite3_rollback_hook(mem, m, a0, a1, a2); return; }
-            f::sqlite3_wal_hook => { sqlite3_wal_hook(mem, m, a0, a1, a2); return; }
-            f::memdbDlSym => { memdbDlSym(mem, m, a0, a1, a2); return; }
-            f::apndDlSym => { apndDlSym(mem, m, a0, a1, a2); return; }
-            f::vfstraceDlSym => { vfstraceDlSym(mem, m, a0, a1, a2); return; }
-            f::unixSetSystemCall => { unixSetSystemCall(mem, m, a0, a1, a2); return; }
-            f::sqlite3_set_authorizer => { sqlite3_set_authorizer(mem, m, a0, a1, a2); return; }
-            f::sqlite3_busy_handler => { sqlite3_busy_handler(mem, m, a0, a1, a2); return; }
-            f::sqlite3_collation_needed => { sqlite3_collation_needed(mem, m, a0, a1, a2); return; }
-            f::sqlite3_collation_needed16 => { sqlite3_collation_needed16(mem, m, a0, a1, a2); return; }
-            f::sqlite3_unlock_notify => { sqlite3_unlock_notify(mem, m, a0, a1, a2); return; }
-            f::fts5ApiSetAuxdata => { fts5ApiSetAuxdata(mem, m, a0, a1, a2); return; }
-            f::fts5CountCb => { fts5CountCb(mem, m, a0, a1, a2); return; }
-            f::apndSetSystemCall => { apndSetSystemCall(mem, m, a0, a1, a2); return; }
-            f::vfstraceSetSystemCall => { vfstraceSetSystemCall(mem, m, a0, a1, a2); return; }
+            f::unixDlSym => { unixDlSym(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_trace => { sqlite3_trace(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_profile => { sqlite3_profile(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_commit_hook => { sqlite3_commit_hook(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_update_hook => { sqlite3_update_hook(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_rollback_hook => { sqlite3_rollback_hook(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_wal_hook => { sqlite3_wal_hook(mem, rt, a0, a1, a2); return; }
+            f::memdbDlSym => { memdbDlSym(mem, rt, a0, a1, a2); return; }
+            f::apndDlSym => { apndDlSym(mem, rt, a0, a1, a2); return; }
+            f::vfstraceDlSym => { vfstraceDlSym(mem, rt, a0, a1, a2); return; }
+            f::unixSetSystemCall => { unixSetSystemCall(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_set_authorizer => { sqlite3_set_authorizer(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_busy_handler => { sqlite3_busy_handler(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_collation_needed => { sqlite3_collation_needed(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_collation_needed16 => { sqlite3_collation_needed16(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_unlock_notify => { sqlite3_unlock_notify(mem, rt, a0, a1, a2); return; }
+            f::fts5ApiSetAuxdata => { fts5ApiSetAuxdata(mem, rt, a0, a1, a2); return; }
+            f::fts5CountCb => { fts5CountCb(mem, rt, a0, a1, a2); return; }
+            f::apndSetSystemCall => { apndSetSystemCall(mem, rt, a0, a1, a2); return; }
+            f::vfstraceSetSystemCall => { vfstraceSetSystemCall(mem, rt, a0, a1, a2); return; }
             _ => {}
         }
     }
@@ -7185,28 +11664,28 @@ pub fn v_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: 
 }
 
 // ()(Ptr,Ptr,Ptr,Ptr,u32,)
-static T_v_Ptr_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, u32); 2] = [prefixIterSetupCb, prefixIterSetupTokendataCb, ];
+static T_v_Ptr_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, u32); 2] = [prefixIterSetupCb, prefixIterSetupTokendataCb, ];
 #[inline]
-pub fn v_Ptr_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: u32) {
+pub fn v_Ptr_Ptr_Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: u32) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_Ptr_Ptr_u32.get(i.wrapping_sub(127) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // ()(Ptr,Ptr,Ptr,u32,)
-static T_v_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, u32); 4] = [fts5MergeChunkCallback, fts5PoslistCallback, fts5PoslistFilterCallback, fts5PoslistOffsetsCallback, ];
+static T_v_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, u32); 4] = [fts5MergeChunkCallback, fts5PoslistCallback, fts5PoslistFilterCallback, fts5PoslistOffsetsCallback, ];
 #[inline]
-pub fn v_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) {
+pub fn v_Ptr_Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_Ptr_u32.get(i.wrapping_sub(129) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
         match i {
-            f::sqlite3_serialize => { sqlite3_serialize(mem, m, a0, a1, a2, a3); return; }
-            f::sqlite3WalDefaultHook => { sqlite3WalDefaultHook(mem, m, a0, a1, a2, a3); return; }
+            f::sqlite3_serialize => { sqlite3_serialize(mem, rt, a0, a1, a2, a3); return; }
+            f::sqlite3WalDefaultHook => { sqlite3WalDefaultHook(mem, rt, a0, a1, a2, a3); return; }
             _ => {}
         }
     }
@@ -7214,22 +11693,22 @@ pub fn v_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, 
 }
 
 // ()(Ptr,Ptr,Ptr,u32,Ptr,)
-static T_v_Ptr_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, u32, Ptr); 4] = [fts5SnippetFunction, fts5HighlightFunction, fts5Bm25Function, fts5GetLocaleFunction, ];
+static T_v_Ptr_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, u32, Ptr); 4] = [fts5SnippetFunction, fts5HighlightFunction, fts5Bm25Function, fts5GetLocaleFunction, ];
 #[inline]
-pub fn v_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) {
+pub fn v_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_Ptr_u32_Ptr.get(i.wrapping_sub(133) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
         match i {
-            f::sqlite3_create_filename => { sqlite3_create_filename(mem, m, a0, a1, a2, a3, a4); return; }
-            f::unixOpen => { unixOpen(mem, m, a0, a1, a2, a3, a4); return; }
-            f::memdbOpen => { memdbOpen(mem, m, a0, a1, a2, a3, a4); return; }
-            f::fts3IntegrityMethod => { fts3IntegrityMethod(mem, m, a0, a1, a2, a3, a4); return; }
-            f::fts5IntegrityMethod => { fts5IntegrityMethod(mem, m, a0, a1, a2, a3, a4); return; }
-            f::rtreeIntegrity => { rtreeIntegrity(mem, m, a0, a1, a2, a3, a4); return; }
-            f::apndOpen => { apndOpen(mem, m, a0, a1, a2, a3, a4); return; }
-            f::vfstraceOpen => { vfstraceOpen(mem, m, a0, a1, a2, a3, a4); return; }
+            f::sqlite3_create_filename => { sqlite3_create_filename(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::unixOpen => { unixOpen(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::memdbOpen => { memdbOpen(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::fts3IntegrityMethod => { fts3IntegrityMethod(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::fts5IntegrityMethod => { fts5IntegrityMethod(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::rtreeIntegrity => { rtreeIntegrity(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::apndOpen => { apndOpen(mem, rt, a0, a1, a2, a3, a4); return; }
+            f::vfstraceOpen => { vfstraceOpen(mem, rt, a0, a1, a2, a3, a4); return; }
             _ => {}
         }
     }
@@ -7237,39 +11716,39 @@ pub fn v_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: P
 }
 
 // ()(Ptr,Ptr,u32,)
-static T_v_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32); 6] = [sqlite3_str_append, sqlite3_result_error, sqlite3_result_error16, sqlite3_result_str, pcache1Unpin, pcachetraceUnpin, ];
+static T_v_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32); 6] = [sqlite3_str_append, sqlite3_result_error, sqlite3_result_error16, sqlite3_result_str, pcache1Unpin, pcachetraceUnpin, ];
 #[inline]
-pub fn v_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) {
+pub fn v_Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_u32.get(i.wrapping_sub(137) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
         match i {
-            f::sqlite3_strnicmp => { sqlite3_strnicmp(mem, m, a0, a1, a2); return; }
-            f::unixDelete => { unixDelete(mem, m, a0, a1, a2); return; }
-            f::sqlite3_strlike => { sqlite3_strlike(mem, m, a0, a1, a2); return; }
-            f::sqlite3_overload_function => { sqlite3_overload_function(mem, m, a0, a1, a2); return; }
-            f::sqlite3_uri_boolean => { sqlite3_uri_boolean(mem, m, a0, a1, a2); return; }
-            f::pragmaVtabColumn => { pragmaVtabColumn(mem, m, a0, a1, a2); return; }
-            f::jsonEachColumn => { jsonEachColumn(mem, m, a0, a1, a2); return; }
-            f::carrayColumn => { carrayColumn(mem, m, a0, a1, a2); return; }
-            f::fts3ColumnMethod => { fts3ColumnMethod(mem, m, a0, a1, a2); return; }
-            f::fts3tokColumnMethod => { fts3tokColumnMethod(mem, m, a0, a1, a2); return; }
-            f::fts3auxColumnMethod => { fts3auxColumnMethod(mem, m, a0, a1, a2); return; }
-            f::fts5ColumnMethod => { fts5ColumnMethod(mem, m, a0, a1, a2); return; }
-            f::fts5VocabColumnMethod => { fts5VocabColumnMethod(mem, m, a0, a1, a2); return; }
-            f::rtreeColumn => { rtreeColumn(mem, m, a0, a1, a2); return; }
-            f::dbpageColumn => { dbpageColumn(mem, m, a0, a1, a2); return; }
-            f::statColumn => { statColumn(mem, m, a0, a1, a2); return; }
-            f::seriesColumn => { seriesColumn(mem, m, a0, a1, a2); return; }
-            f::fsdirColumn => { fsdirColumn(mem, m, a0, a1, a2); return; }
-            f::completionColumn => { completionColumn(mem, m, a0, a1, a2); return; }
-            f::apndDelete => { apndDelete(mem, m, a0, a1, a2); return; }
-            f::expertColumn => { expertColumn(mem, m, a0, a1, a2); return; }
-            f::vfstraceDelete => { vfstraceDelete(mem, m, a0, a1, a2); return; }
-            f::dbdataColumn => { dbdataColumn(mem, m, a0, a1, a2); return; }
-            f::sqliteStatement => { sqliteStatement(mem, m, a0, a1, a2); return; }
-            f::sqliteFreeResults => { sqliteFreeResults(mem, m, a0, a1, a2); return; }
+            f::sqlite3_strnicmp => { sqlite3_strnicmp(mem, rt, a0, a1, a2); return; }
+            f::unixDelete => { unixDelete(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_strlike => { sqlite3_strlike(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_overload_function => { sqlite3_overload_function(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_uri_boolean => { sqlite3_uri_boolean(mem, rt, a0, a1, a2); return; }
+            f::pragmaVtabColumn => { pragmaVtabColumn(mem, rt, a0, a1, a2); return; }
+            f::jsonEachColumn => { jsonEachColumn(mem, rt, a0, a1, a2); return; }
+            f::carrayColumn => { carrayColumn(mem, rt, a0, a1, a2); return; }
+            f::fts3ColumnMethod => { fts3ColumnMethod(mem, rt, a0, a1, a2); return; }
+            f::fts3tokColumnMethod => { fts3tokColumnMethod(mem, rt, a0, a1, a2); return; }
+            f::fts3auxColumnMethod => { fts3auxColumnMethod(mem, rt, a0, a1, a2); return; }
+            f::fts5ColumnMethod => { fts5ColumnMethod(mem, rt, a0, a1, a2); return; }
+            f::fts5VocabColumnMethod => { fts5VocabColumnMethod(mem, rt, a0, a1, a2); return; }
+            f::rtreeColumn => { rtreeColumn(mem, rt, a0, a1, a2); return; }
+            f::dbpageColumn => { dbpageColumn(mem, rt, a0, a1, a2); return; }
+            f::statColumn => { statColumn(mem, rt, a0, a1, a2); return; }
+            f::seriesColumn => { seriesColumn(mem, rt, a0, a1, a2); return; }
+            f::fsdirColumn => { fsdirColumn(mem, rt, a0, a1, a2); return; }
+            f::completionColumn => { completionColumn(mem, rt, a0, a1, a2); return; }
+            f::apndDelete => { apndDelete(mem, rt, a0, a1, a2); return; }
+            f::expertColumn => { expertColumn(mem, rt, a0, a1, a2); return; }
+            f::vfstraceDelete => { vfstraceDelete(mem, rt, a0, a1, a2); return; }
+            f::dbdataColumn => { dbdataColumn(mem, rt, a0, a1, a2); return; }
+            f::sqliteStatement => { sqliteStatement(mem, rt, a0, a1, a2); return; }
+            f::sqliteFreeResults => { sqliteFreeResults(mem, rt, a0, a1, a2); return; }
             _ => {}
         }
     }
@@ -7277,32 +11756,32 @@ pub fn v_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: 
 }
 
 // ()(Ptr,Ptr,u32,Ptr,)
-static T_v_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr); 8] = [sqlite3_result_blob, sqlite3_result_text, sqlite3_result_text16, sqlite3_result_text16be, sqlite3_result_text16le, fts5MergeRowidLists, fts5MergePrefixLists, useDummyCS, ];
+static T_v_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr); 8] = [sqlite3_result_blob, sqlite3_result_text, sqlite3_result_text16, sqlite3_result_text16be, sqlite3_result_text16le, fts5MergeRowidLists, fts5MergePrefixLists, useDummyCS, ];
 #[inline]
-pub fn v_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) {
+pub fn v_Ptr_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_u32_Ptr.get(i.wrapping_sub(143) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
         match i {
-            f::unixAccess => { unixAccess(mem, m, a0, a1, a2, a3); return; }
-            f::unixFullPathname => { unixFullPathname(mem, m, a0, a1, a2, a3); return; }
-            f::sqlite3_open_v2 => { sqlite3_open_v2(mem, m, a0, a1, a2, a3); return; }
-            f::sqlite3_file_control => { sqlite3_file_control(mem, m, a0, a1, a2, a3); return; }
-            f::memdbAccess => { memdbAccess(mem, m, a0, a1, a2, a3); return; }
-            f::memdbFullPathname => { memdbFullPathname(mem, m, a0, a1, a2, a3); return; }
-            f::unicodeOpen => { unicodeOpen(mem, m, a0, a1, a2, a3); return; }
-            f::simpleOpen => { simpleOpen(mem, m, a0, a1, a2, a3); return; }
-            f::porterOpen => { porterOpen(mem, m, a0, a1, a2, a3); return; }
-            f::fts5TriCreate => { fts5TriCreate(mem, m, a0, a1, a2, a3); return; }
-            f::fts5VtoVCreate => { fts5VtoVCreate(mem, m, a0, a1, a2, a3); return; }
-            f::fts5UnicodeCreate => { fts5UnicodeCreate(mem, m, a0, a1, a2, a3); return; }
-            f::fts5AsciiCreate => { fts5AsciiCreate(mem, m, a0, a1, a2, a3); return; }
-            f::fts5PorterCreate => { fts5PorterCreate(mem, m, a0, a1, a2, a3); return; }
-            f::apndAccess => { apndAccess(mem, m, a0, a1, a2, a3); return; }
-            f::apndFullPathname => { apndFullPathname(mem, m, a0, a1, a2, a3); return; }
-            f::vfstraceAccess => { vfstraceAccess(mem, m, a0, a1, a2, a3); return; }
-            f::vfstraceFullPathname => { vfstraceFullPathname(mem, m, a0, a1, a2, a3); return; }
+            f::unixAccess => { unixAccess(mem, rt, a0, a1, a2, a3); return; }
+            f::unixFullPathname => { unixFullPathname(mem, rt, a0, a1, a2, a3); return; }
+            f::sqlite3_open_v2 => { sqlite3_open_v2(mem, rt, a0, a1, a2, a3); return; }
+            f::sqlite3_file_control => { sqlite3_file_control(mem, rt, a0, a1, a2, a3); return; }
+            f::memdbAccess => { memdbAccess(mem, rt, a0, a1, a2, a3); return; }
+            f::memdbFullPathname => { memdbFullPathname(mem, rt, a0, a1, a2, a3); return; }
+            f::unicodeOpen => { unicodeOpen(mem, rt, a0, a1, a2, a3); return; }
+            f::simpleOpen => { simpleOpen(mem, rt, a0, a1, a2, a3); return; }
+            f::porterOpen => { porterOpen(mem, rt, a0, a1, a2, a3); return; }
+            f::fts5TriCreate => { fts5TriCreate(mem, rt, a0, a1, a2, a3); return; }
+            f::fts5VtoVCreate => { fts5VtoVCreate(mem, rt, a0, a1, a2, a3); return; }
+            f::fts5UnicodeCreate => { fts5UnicodeCreate(mem, rt, a0, a1, a2, a3); return; }
+            f::fts5AsciiCreate => { fts5AsciiCreate(mem, rt, a0, a1, a2, a3); return; }
+            f::fts5PorterCreate => { fts5PorterCreate(mem, rt, a0, a1, a2, a3); return; }
+            f::apndAccess => { apndAccess(mem, rt, a0, a1, a2, a3); return; }
+            f::apndFullPathname => { apndFullPathname(mem, rt, a0, a1, a2, a3); return; }
+            f::vfstraceAccess => { vfstraceAccess(mem, rt, a0, a1, a2, a3); return; }
+            f::vfstraceFullPathname => { vfstraceFullPathname(mem, rt, a0, a1, a2, a3); return; }
             _ => {}
         }
     }
@@ -7310,28 +11789,28 @@ pub fn v_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, 
 }
 
 // ()(Ptr,Ptr,u32,Ptr,Ptr,u64,u64,)
-static T_v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr, Ptr, u64, u64); 1] = [xPreUpdate, ];
+static T_v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr, Ptr, u64, u64); 1] = [xPreUpdate, ];
 #[inline]
-pub fn v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: u64, a6: u64) {
+pub fn v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: u64, a6: u64) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_u32_Ptr_Ptr_u64_u64.get(i.wrapping_sub(151) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5, a6);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5, a6);
         }
     }
     crt::bad_call(f)
 }
 
 // ()(Ptr,Ptr,u32,u32,)
-static T_v_Ptr_Ptr_u32_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u32); 4] = [sqlite3ExprIfFalse, sqlite3ExprIfTrue, pcache1Rekey, pcachetraceRekey, ];
+static T_v_Ptr_Ptr_u32_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u32); 4] = [sqlite3ExprIfFalse, sqlite3ExprIfTrue, pcache1Rekey, pcachetraceRekey, ];
 #[inline]
-pub fn v_Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
+pub fn v_Ptr_Ptr_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_Ptr_u32_u32.get(i.wrapping_sub(152) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
         match i {
-            f::sqlite3_blob_read => { sqlite3_blob_read(mem, m, a0, a1, a2, a3); return; }
-            f::sqlite3_blob_write => { sqlite3_blob_write(mem, m, a0, a1, a2, a3); return; }
+            f::sqlite3_blob_read => { sqlite3_blob_read(mem, rt, a0, a1, a2, a3); return; }
+            f::sqlite3_blob_write => { sqlite3_blob_write(mem, rt, a0, a1, a2, a3); return; }
             _ => {}
         }
     }
@@ -7340,12 +11819,12 @@ pub fn v_Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, 
 
 // ()(Ptr,Ptr,u64,)
 #[inline]
-pub fn v_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
+pub fn v_Ptr_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) {
     if let Some(i) = f.func_index() {
         match i {
-            f::shellWriteQR => { shellWriteQR(mem, m, a0, a1, a2); return; }
-            f::sqlite3_uri_int64 => { sqlite3_uri_int64(mem, m, a0, a1, a2); return; }
-            f::readlink => { x_readlink(mem, m, a0, a1, a2); return; }
+            f::shellWriteQR => { shellWriteQR(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_uri_int64 => { sqlite3_uri_int64(mem, rt, a0, a1, a2); return; }
+            f::readlink => { x_readlink(mem, rt, a0, a1, a2); return; }
             _ => {}
         }
     }
@@ -7353,92 +11832,92 @@ pub fn v_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: 
 }
 
 // ()(Ptr,u32,)
-static T_v_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, u32); 9] = [sqlite3_str_truncate, sqlite3_result_int, sqlite3_result_subtype, sqlite3_result_zeroblob, sqlite3_result_error_code, pcache1Cachesize, pcache1Truncate, pcachetraceCachesize, pcachetraceTruncate, ];
+static T_v_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32); 9] = [sqlite3_str_truncate, sqlite3_result_int, sqlite3_result_subtype, sqlite3_result_zeroblob, sqlite3_result_error_code, pcache1Cachesize, pcache1Truncate, pcachetraceCachesize, pcachetraceTruncate, ];
 #[inline]
-pub fn v_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) {
+pub fn v_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_u32.get(i.wrapping_sub(159) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
         match i {
-            f::sqlite3_realloc => { sqlite3_realloc(mem, m, a0, a1); return; }
-            f::sqlite3_aggregate_context => { sqlite3_aggregate_context(mem, m, a0, a1); return; }
-            f::sqlite3_get_auxdata => { sqlite3_get_auxdata(mem, m, a0, a1); return; }
-            f::sqlite3_column_blob => { sqlite3_column_blob(mem, m, a0, a1); return; }
-            f::sqlite3_column_text => { sqlite3_column_text(mem, m, a0, a1); return; }
-            f::sqlite3_column_value => { sqlite3_column_value(mem, m, a0, a1); return; }
-            f::sqlite3_column_text16 => { sqlite3_column_text16(mem, m, a0, a1); return; }
-            f::sqlite3_column_name => { sqlite3_column_name(mem, m, a0, a1); return; }
-            f::sqlite3_column_name16 => { sqlite3_column_name16(mem, m, a0, a1); return; }
-            f::sqlite3_column_decltype => { sqlite3_column_decltype(mem, m, a0, a1); return; }
-            f::sqlite3_column_decltype16 => { sqlite3_column_decltype16(mem, m, a0, a1); return; }
-            f::sqlite3_column_database_name => { sqlite3_column_database_name(mem, m, a0, a1); return; }
-            f::sqlite3_column_database_name16 => { sqlite3_column_database_name16(mem, m, a0, a1); return; }
-            f::sqlite3_column_table_name => { sqlite3_column_table_name(mem, m, a0, a1); return; }
-            f::sqlite3_column_table_name16 => { sqlite3_column_table_name16(mem, m, a0, a1); return; }
-            f::sqlite3_column_origin_name => { sqlite3_column_origin_name(mem, m, a0, a1); return; }
-            f::sqlite3_column_origin_name16 => { sqlite3_column_origin_name16(mem, m, a0, a1); return; }
-            f::sqlite3_bind_parameter_name => { sqlite3_bind_parameter_name(mem, m, a0, a1); return; }
-            f::sqlite3_vtab_collation => { sqlite3_vtab_collation(mem, m, a0, a1); return; }
-            f::sqlite3_uri_key => { sqlite3_uri_key(mem, m, a0, a1); return; }
-            f::sqlite3_db_name => { sqlite3_db_name(mem, m, a0, a1); return; }
-            f::sqlite3MemRealloc => { sqlite3MemRealloc(mem, m, a0, a1); return; }
-            f::fts5ApiGetAuxdata => { fts5ApiGetAuxdata(mem, m, a0, a1); return; }
-            f::memtraceRealloc => { memtraceRealloc(mem, m, a0, a1); return; }
-            f::sqlite3_column_double => { sqlite3_column_double(mem, m, a0, a1); return; }
-            f::sqlite3_vfs_register => { sqlite3_vfs_register(mem, m, a0, a1); return; }
-            f::unixSleep => { unixSleep(mem, m, a0, a1); return; }
-            f::sqlite3_column_int => { sqlite3_column_int(mem, m, a0, a1); return; }
-            f::sqlite3_backup_step => { sqlite3_backup_step(mem, m, a0, a1); return; }
-            f::sqlite3_column_bytes => { sqlite3_column_bytes(mem, m, a0, a1); return; }
-            f::sqlite3_column_bytes16 => { sqlite3_column_bytes16(mem, m, a0, a1); return; }
-            f::sqlite3_column_type => { sqlite3_column_type(mem, m, a0, a1); return; }
-            f::sqlite3_bind_null => { sqlite3_bind_null(mem, m, a0, a1); return; }
-            f::sqlite3_stmt_explain => { sqlite3_stmt_explain(mem, m, a0, a1); return; }
-            f::sqlite3_keyword_check => { sqlite3_keyword_check(mem, m, a0, a1); return; }
-            f::sqlite3_busy_timeout => { sqlite3_busy_timeout(mem, m, a0, a1); return; }
-            f::sqliteDefaultBusyCallback => { sqliteDefaultBusyCallback(mem, m, a0, a1); return; }
-            f::sqlite3_wal_autocheckpoint => { sqlite3_wal_autocheckpoint(mem, m, a0, a1); return; }
-            f::sqlite3_extended_result_codes => { sqlite3_extended_result_codes(mem, m, a0, a1); return; }
-            f::unixSync => { unixSync(mem, m, a0, a1); return; }
-            f::unixLock => { unixLock(mem, m, a0, a1); return; }
-            f::unixUnlock => { unixUnlock(mem, m, a0, a1); return; }
-            f::unixShmUnmap => { unixShmUnmap(mem, m, a0, a1); return; }
-            f::access => { x_access(mem, m, a0, a1); return; }
-            f::mkdir => { x_mkdir(mem, m, a0, a1); return; }
-            f::nolockLock => { nolockLock(mem, m, a0, a1); return; }
-            f::nolockUnlock => { nolockUnlock(mem, m, a0, a1); return; }
-            f::dotlockLock => { dotlockLock(mem, m, a0, a1); return; }
-            f::dotlockUnlock => { dotlockUnlock(mem, m, a0, a1); return; }
-            f::memdbSync => { memdbSync(mem, m, a0, a1); return; }
-            f::memdbLock => { memdbLock(mem, m, a0, a1); return; }
-            f::memdbUnlock => { memdbUnlock(mem, m, a0, a1); return; }
-            f::memjrnlSync => { memjrnlSync(mem, m, a0, a1); return; }
-            f::memdbSleep => { memdbSleep(mem, m, a0, a1); return; }
-            f::fts3SavepointMethod => { fts3SavepointMethod(mem, m, a0, a1); return; }
-            f::fts3ReleaseMethod => { fts3ReleaseMethod(mem, m, a0, a1); return; }
-            f::fts3RollbackToMethod => { fts3RollbackToMethod(mem, m, a0, a1); return; }
-            f::fts5SavepointMethod => { fts5SavepointMethod(mem, m, a0, a1); return; }
-            f::fts5ReleaseMethod => { fts5ReleaseMethod(mem, m, a0, a1); return; }
-            f::fts5RollbackToMethod => { fts5RollbackToMethod(mem, m, a0, a1); return; }
-            f::fts5ApiPhraseSize => { fts5ApiPhraseSize(mem, m, a0, a1); return; }
-            f::rtreeSavepoint => { rtreeSavepoint(mem, m, a0, a1); return; }
-            f::dbpageRollbackTo => { dbpageRollbackTo(mem, m, a0, a1); return; }
-            f::apndSleep => { apndSleep(mem, m, a0, a1); return; }
-            f::apndSync => { apndSync(mem, m, a0, a1); return; }
-            f::apndLock => { apndLock(mem, m, a0, a1); return; }
-            f::apndUnlock => { apndUnlock(mem, m, a0, a1); return; }
-            f::apndShmUnmap => { apndShmUnmap(mem, m, a0, a1); return; }
-            f::vfstraceSleep => { vfstraceSleep(mem, m, a0, a1); return; }
-            f::vfstraceSync => { vfstraceSync(mem, m, a0, a1); return; }
-            f::vfstraceLock => { vfstraceLock(mem, m, a0, a1); return; }
-            f::vfstraceUnlock => { vfstraceUnlock(mem, m, a0, a1); return; }
-            f::vfstraceShmUnmap => { vfstraceShmUnmap(mem, m, a0, a1); return; }
-            f::recoverVfsSync => { recoverVfsSync(mem, m, a0, a1); return; }
-            f::recoverVfsLock => { recoverVfsLock(mem, m, a0, a1); return; }
-            f::recoverVfsUnlock => { recoverVfsUnlock(mem, m, a0, a1); return; }
-            f::recoverVfsShmUnmap => { recoverVfsShmUnmap(mem, m, a0, a1); return; }
-            f::sqlite3_column_int64 => { sqlite3_column_int64(mem, m, a0, a1); return; }
+            f::sqlite3_realloc => { sqlite3_realloc(mem, rt, a0, a1); return; }
+            f::sqlite3_aggregate_context => { sqlite3_aggregate_context(mem, rt, a0, a1); return; }
+            f::sqlite3_get_auxdata => { sqlite3_get_auxdata(mem, rt, a0, a1); return; }
+            f::sqlite3_column_blob => { sqlite3_column_blob(mem, rt, a0, a1); return; }
+            f::sqlite3_column_text => { sqlite3_column_text(mem, rt, a0, a1); return; }
+            f::sqlite3_column_value => { sqlite3_column_value(mem, rt, a0, a1); return; }
+            f::sqlite3_column_text16 => { sqlite3_column_text16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_name => { sqlite3_column_name(mem, rt, a0, a1); return; }
+            f::sqlite3_column_name16 => { sqlite3_column_name16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_decltype => { sqlite3_column_decltype(mem, rt, a0, a1); return; }
+            f::sqlite3_column_decltype16 => { sqlite3_column_decltype16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_database_name => { sqlite3_column_database_name(mem, rt, a0, a1); return; }
+            f::sqlite3_column_database_name16 => { sqlite3_column_database_name16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_table_name => { sqlite3_column_table_name(mem, rt, a0, a1); return; }
+            f::sqlite3_column_table_name16 => { sqlite3_column_table_name16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_origin_name => { sqlite3_column_origin_name(mem, rt, a0, a1); return; }
+            f::sqlite3_column_origin_name16 => { sqlite3_column_origin_name16(mem, rt, a0, a1); return; }
+            f::sqlite3_bind_parameter_name => { sqlite3_bind_parameter_name(mem, rt, a0, a1); return; }
+            f::sqlite3_vtab_collation => { sqlite3_vtab_collation(mem, rt, a0, a1); return; }
+            f::sqlite3_uri_key => { sqlite3_uri_key(mem, rt, a0, a1); return; }
+            f::sqlite3_db_name => { sqlite3_db_name(mem, rt, a0, a1); return; }
+            f::sqlite3MemRealloc => { sqlite3MemRealloc(mem, rt, a0, a1); return; }
+            f::fts5ApiGetAuxdata => { fts5ApiGetAuxdata(mem, rt, a0, a1); return; }
+            f::memtraceRealloc => { memtraceRealloc(mem, rt, a0, a1); return; }
+            f::sqlite3_column_double => { sqlite3_column_double(mem, rt, a0, a1); return; }
+            f::sqlite3_vfs_register => { sqlite3_vfs_register(mem, rt, a0, a1); return; }
+            f::unixSleep => { unixSleep(mem, rt, a0, a1); return; }
+            f::sqlite3_column_int => { sqlite3_column_int(mem, rt, a0, a1); return; }
+            f::sqlite3_backup_step => { sqlite3_backup_step(mem, rt, a0, a1); return; }
+            f::sqlite3_column_bytes => { sqlite3_column_bytes(mem, rt, a0, a1); return; }
+            f::sqlite3_column_bytes16 => { sqlite3_column_bytes16(mem, rt, a0, a1); return; }
+            f::sqlite3_column_type => { sqlite3_column_type(mem, rt, a0, a1); return; }
+            f::sqlite3_bind_null => { sqlite3_bind_null(mem, rt, a0, a1); return; }
+            f::sqlite3_stmt_explain => { sqlite3_stmt_explain(mem, rt, a0, a1); return; }
+            f::sqlite3_keyword_check => { sqlite3_keyword_check(mem, rt, a0, a1); return; }
+            f::sqlite3_busy_timeout => { sqlite3_busy_timeout(mem, rt, a0, a1); return; }
+            f::sqliteDefaultBusyCallback => { sqliteDefaultBusyCallback(mem, rt, a0, a1); return; }
+            f::sqlite3_wal_autocheckpoint => { sqlite3_wal_autocheckpoint(mem, rt, a0, a1); return; }
+            f::sqlite3_extended_result_codes => { sqlite3_extended_result_codes(mem, rt, a0, a1); return; }
+            f::unixSync => { unixSync(mem, rt, a0, a1); return; }
+            f::unixLock => { unixLock(mem, rt, a0, a1); return; }
+            f::unixUnlock => { unixUnlock(mem, rt, a0, a1); return; }
+            f::unixShmUnmap => { unixShmUnmap(mem, rt, a0, a1); return; }
+            f::access => { x_access(mem, rt, a0, a1); return; }
+            f::mkdir => { x_mkdir(mem, rt, a0, a1); return; }
+            f::nolockLock => { nolockLock(mem, rt, a0, a1); return; }
+            f::nolockUnlock => { nolockUnlock(mem, rt, a0, a1); return; }
+            f::dotlockLock => { dotlockLock(mem, rt, a0, a1); return; }
+            f::dotlockUnlock => { dotlockUnlock(mem, rt, a0, a1); return; }
+            f::memdbSync => { memdbSync(mem, rt, a0, a1); return; }
+            f::memdbLock => { memdbLock(mem, rt, a0, a1); return; }
+            f::memdbUnlock => { memdbUnlock(mem, rt, a0, a1); return; }
+            f::memjrnlSync => { memjrnlSync(mem, rt, a0, a1); return; }
+            f::memdbSleep => { memdbSleep(mem, rt, a0, a1); return; }
+            f::fts3SavepointMethod => { fts3SavepointMethod(mem, rt, a0, a1); return; }
+            f::fts3ReleaseMethod => { fts3ReleaseMethod(mem, rt, a0, a1); return; }
+            f::fts3RollbackToMethod => { fts3RollbackToMethod(mem, rt, a0, a1); return; }
+            f::fts5SavepointMethod => { fts5SavepointMethod(mem, rt, a0, a1); return; }
+            f::fts5ReleaseMethod => { fts5ReleaseMethod(mem, rt, a0, a1); return; }
+            f::fts5RollbackToMethod => { fts5RollbackToMethod(mem, rt, a0, a1); return; }
+            f::fts5ApiPhraseSize => { fts5ApiPhraseSize(mem, rt, a0, a1); return; }
+            f::rtreeSavepoint => { rtreeSavepoint(mem, rt, a0, a1); return; }
+            f::dbpageRollbackTo => { dbpageRollbackTo(mem, rt, a0, a1); return; }
+            f::apndSleep => { apndSleep(mem, rt, a0, a1); return; }
+            f::apndSync => { apndSync(mem, rt, a0, a1); return; }
+            f::apndLock => { apndLock(mem, rt, a0, a1); return; }
+            f::apndUnlock => { apndUnlock(mem, rt, a0, a1); return; }
+            f::apndShmUnmap => { apndShmUnmap(mem, rt, a0, a1); return; }
+            f::vfstraceSleep => { vfstraceSleep(mem, rt, a0, a1); return; }
+            f::vfstraceSync => { vfstraceSync(mem, rt, a0, a1); return; }
+            f::vfstraceLock => { vfstraceLock(mem, rt, a0, a1); return; }
+            f::vfstraceUnlock => { vfstraceUnlock(mem, rt, a0, a1); return; }
+            f::vfstraceShmUnmap => { vfstraceShmUnmap(mem, rt, a0, a1); return; }
+            f::recoverVfsSync => { recoverVfsSync(mem, rt, a0, a1); return; }
+            f::recoverVfsLock => { recoverVfsLock(mem, rt, a0, a1); return; }
+            f::recoverVfsUnlock => { recoverVfsUnlock(mem, rt, a0, a1); return; }
+            f::recoverVfsShmUnmap => { recoverVfsShmUnmap(mem, rt, a0, a1); return; }
+            f::sqlite3_column_int64 => { sqlite3_column_int64(mem, rt, a0, a1); return; }
             _ => {}
         }
     }
@@ -7446,47 +11925,47 @@ pub fn v_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) {
 }
 
 // ()(Ptr,u32,Ptr,)
-static T_v_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr); 182] = [unixDlError, sqlite3InvalidFunction, geomCallback, memdbDlError, noopStepFunc, likeFunc, attachFunc, detachFunc, statInit, statPush, statGet, versionFunc, soundexFunc, loadExt, compileoptionusedFunc, compileoptiongetFunc, trimFunc, minmaxFunc, minmaxStep, typeofFunc, subtypeFunc, lengthFunc, bytelengthFunc, instrFunc, printfFunc, unicodeFunc, charFunc, absFunc, roundFunc, upperFunc, lowerFunc, hexFunc, unhexFunc, concatFunc, concatwsFunc, randomFunc, randomBlob, nullifFunc, sourceidFunc, errlogFunc, unistrFunc, quoteFunc, last_insert_rowid, changes, total_changes, replaceFunc, zeroblobFunc, substrFunc, sumStep, sumInverse, countStep, countInverse, groupConcatStep, groupConcatInverse, percentStep, percentInverse, ceilingFunc, logFunc, math1Func, math2Func, piFunc, signFunc, checkTypeFunc, renameColumnFunc, renameTableFunc, renameTableTest, dropColumnFunc, renameQuotefixFunc, dropConstraintFunc, failConstraintFunc, addConstraintFunc, findConstraintFunc, row_numberStepFunc, dense_rankStepFunc, rankStepFunc, percent_rankStepFunc, percent_rankInvFunc, cume_distStepFunc, cume_distInvFunc, ntileStepFunc, ntileInvFunc, last_valueStepFunc, last_valueInvFunc, nth_valueStepFunc, first_valueStepFunc, juliandayFunc, unixepochFunc, dateFunc, timeFunc, datetimeFunc, strftimeFunc, timediffFunc, ctimeFunc, ctimestampFunc, cdateFunc, jsonRemoveFunc, jsonArrayFunc, jsonSetFunc, jsonArrayLengthFunc, jsonErrorFunc, jsonExtractFunc, jsonObjectFunc, jsonPatchFunc, jsonPrettyFunc, jsonQuoteFunc, jsonReplaceFunc, jsonTypeFunc, jsonValidFunc, jsonArrayStep, jsonGroupInverse, jsonObjectStep, fts3TokenizerFunc, fts3SnippetFunc, fts3OffsetsFunc, fts3OptimizeFunc, fts3MatchinfoFunc, fts5Fts5Func, fts5SourceIdFunc, fts5LocaleFunc, fts5InsttokenFunc, fts5ApiCallback, rtreenode, rtreedepth, rtreecheck, sha3Func, sha3AggStep, sha3QueryFunc, sha1Func, sha1QueryFunc, decimalSumStep, decimalSumInverse, decimalFunc, decimalCmpFunc, decimalAddFunc, decimalSubFunc, decimalMulFunc, decimalPow2Func, base64, is_base85, base85, ieee754func, ieee754func_to_blob, ieee754func_from_blob, ieee754func_to_int, ieee754func_from_int, ieee754inc, re_sql_func, tryEvalFunc, expireFunc, readfileFunc, writefileFunc, lsModeFunc, realpathFunc, apndDlError, dummyUDF, idxRemFunc, idxSampleFunc, intckParseCreateIndexFunc, stmtrandFunc, vfstraceDlError, diskusedFunc, strdupfunc, recoverGetPage, recoverPageIsUsed, recoverReadI32, recoverEscapeCrlf, shellLog, shellFkeyCollateClause, shellCapable, shellStrtod, shellDtostr, shellAddSchemaName, shellModuleSchema, shellPutsFunc, shellFormatSchema, shell_complete_sql, shellUSleepFunc, shellDualRepFunc, editFunc, shellExpandPrompt, shellTempFilenameFunc, randomFunc_2463, ];
+static T_v_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr); 182] = [unixDlError, sqlite3InvalidFunction, geomCallback, memdbDlError, noopStepFunc, likeFunc, attachFunc, detachFunc, statInit, statPush, statGet, versionFunc, soundexFunc, loadExt, compileoptionusedFunc, compileoptiongetFunc, trimFunc, minmaxFunc, minmaxStep, typeofFunc, subtypeFunc, lengthFunc, bytelengthFunc, instrFunc, printfFunc, unicodeFunc, charFunc, absFunc, roundFunc, upperFunc, lowerFunc, hexFunc, unhexFunc, concatFunc, concatwsFunc, randomFunc, randomBlob, nullifFunc, sourceidFunc, errlogFunc, unistrFunc, quoteFunc, last_insert_rowid, changes, total_changes, replaceFunc, zeroblobFunc, substrFunc, sumStep, sumInverse, countStep, countInverse, groupConcatStep, groupConcatInverse, percentStep, percentInverse, ceilingFunc, logFunc, math1Func, math2Func, piFunc, signFunc, checkTypeFunc, renameColumnFunc, renameTableFunc, renameTableTest, dropColumnFunc, renameQuotefixFunc, dropConstraintFunc, failConstraintFunc, addConstraintFunc, findConstraintFunc, row_numberStepFunc, dense_rankStepFunc, rankStepFunc, percent_rankStepFunc, percent_rankInvFunc, cume_distStepFunc, cume_distInvFunc, ntileStepFunc, ntileInvFunc, last_valueStepFunc, last_valueInvFunc, nth_valueStepFunc, first_valueStepFunc, juliandayFunc, unixepochFunc, dateFunc, timeFunc, datetimeFunc, strftimeFunc, timediffFunc, ctimeFunc, ctimestampFunc, cdateFunc, jsonRemoveFunc, jsonArrayFunc, jsonSetFunc, jsonArrayLengthFunc, jsonErrorFunc, jsonExtractFunc, jsonObjectFunc, jsonPatchFunc, jsonPrettyFunc, jsonQuoteFunc, jsonReplaceFunc, jsonTypeFunc, jsonValidFunc, jsonArrayStep, jsonGroupInverse, jsonObjectStep, fts3TokenizerFunc, fts3SnippetFunc, fts3OffsetsFunc, fts3OptimizeFunc, fts3MatchinfoFunc, fts5Fts5Func, fts5SourceIdFunc, fts5LocaleFunc, fts5InsttokenFunc, fts5ApiCallback, rtreenode, rtreedepth, rtreecheck, sha3Func, sha3AggStep, sha3QueryFunc, sha1Func, sha1QueryFunc, decimalSumStep, decimalSumInverse, decimalFunc, decimalCmpFunc, decimalAddFunc, decimalSubFunc, decimalMulFunc, decimalPow2Func, base64, is_base85, base85, ieee754func, ieee754func_to_blob, ieee754func_from_blob, ieee754func_to_int, ieee754func_from_int, ieee754inc, re_sql_func, tryEvalFunc, expireFunc, readfileFunc, writefileFunc, lsModeFunc, realpathFunc, apndDlError, dummyUDF, idxRemFunc, idxSampleFunc, intckParseCreateIndexFunc, stmtrandFunc, vfstraceDlError, diskusedFunc, strdupfunc, recoverGetPage, recoverPageIsUsed, recoverReadI32, recoverEscapeCrlf, shellLog, shellFkeyCollateClause, shellCapable, shellStrtod, shellDtostr, shellAddSchemaName, shellModuleSchema, shellPutsFunc, shellFormatSchema, shell_complete_sql, shellUSleepFunc, shellDualRepFunc, editFunc, shellExpandPrompt, shellTempFilenameFunc, randomFunc_2463, ];
 #[inline]
-pub fn v_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) {
+pub fn v_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_u32_Ptr.get(i.wrapping_sub(168) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
         match i {
-            f::unixRandomness => { unixRandomness(mem, m, a0, a1, a2); return; }
-            f::unixGetLastError => { unixGetLastError(mem, m, a0, a1, a2); return; }
-            f::sqlite3_bind_value => { sqlite3_bind_value(mem, m, a0, a1, a2); return; }
-            f::sqlite3_vtab_rhs_value => { sqlite3_vtab_rhs_value(mem, m, a0, a1, a2); return; }
-            f::sqlite3_set_errmsg => { sqlite3_set_errmsg(mem, m, a0, a1, a2); return; }
-            f::unixFileControl => { unixFileControl(mem, m, a0, a1, a2); return; }
-            f::memdbFileControl => { memdbFileControl(mem, m, a0, a1, a2); return; }
-            f::memdbRandomness => { memdbRandomness(mem, m, a0, a1, a2); return; }
-            f::memdbGetLastError => { memdbGetLastError(mem, m, a0, a1, a2); return; }
-            f::fts3SnippetFindPositions => { fts3SnippetFindPositions(mem, m, a0, a1, a2); return; }
-            f::fts3ExprLoadDoclistsCb => { fts3ExprLoadDoclistsCb(mem, m, a0, a1, a2); return; }
-            f::fts3ExprRestartIfCb => { fts3ExprRestartIfCb(mem, m, a0, a1, a2); return; }
-            f::fts3ExprTermOffsetInit => { fts3ExprTermOffsetInit(mem, m, a0, a1, a2); return; }
-            f::fts3ExprPhraseCountCb => { fts3ExprPhraseCountCb(mem, m, a0, a1, a2); return; }
-            f::fts3ExprGlobalHitsCb => { fts3ExprGlobalHitsCb(mem, m, a0, a1, a2); return; }
-            f::fts3ExprLocalHitsCb => { fts3ExprLocalHitsCb(mem, m, a0, a1, a2); return; }
-            f::fts3MatchinfoLcsCb => { fts3MatchinfoLcsCb(mem, m, a0, a1, a2); return; }
-            f::fts3AllocateMSI => { fts3AllocateMSI(mem, m, a0, a1, a2); return; }
-            f::fts5ApiColumnTotalSize => { fts5ApiColumnTotalSize(mem, m, a0, a1, a2); return; }
-            f::fts5ApiColumnSize => { fts5ApiColumnSize(mem, m, a0, a1, a2); return; }
-            f::sessionDiffOld => { sessionDiffOld(mem, m, a0, a1, a2); return; }
-            f::sessionDiffNew => { sessionDiffNew(mem, m, a0, a1, a2); return; }
-            f::sessionStat1New => { sessionStat1New(mem, m, a0, a1, a2); return; }
-            f::sessionStat1Old => { sessionStat1Old(mem, m, a0, a1, a2); return; }
-            f::sessionPreupdateOld => { sessionPreupdateOld(mem, m, a0, a1, a2); return; }
-            f::sessionPreupdateNew => { sessionPreupdateNew(mem, m, a0, a1, a2); return; }
-            f::apndRandomness => { apndRandomness(mem, m, a0, a1, a2); return; }
-            f::apndGetLastError => { apndGetLastError(mem, m, a0, a1, a2); return; }
-            f::apndFileControl => { apndFileControl(mem, m, a0, a1, a2); return; }
-            f::vfstraceRandomness => { vfstraceRandomness(mem, m, a0, a1, a2); return; }
-            f::vfstraceGetLastError => { vfstraceGetLastError(mem, m, a0, a1, a2); return; }
-            f::vfstraceFileControl => { vfstraceFileControl(mem, m, a0, a1, a2); return; }
-            f::recoverVfsFileControl => { recoverVfsFileControl(mem, m, a0, a1, a2); return; }
+            f::unixRandomness => { unixRandomness(mem, rt, a0, a1, a2); return; }
+            f::unixGetLastError => { unixGetLastError(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_bind_value => { sqlite3_bind_value(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_vtab_rhs_value => { sqlite3_vtab_rhs_value(mem, rt, a0, a1, a2); return; }
+            f::sqlite3_set_errmsg => { sqlite3_set_errmsg(mem, rt, a0, a1, a2); return; }
+            f::unixFileControl => { unixFileControl(mem, rt, a0, a1, a2); return; }
+            f::memdbFileControl => { memdbFileControl(mem, rt, a0, a1, a2); return; }
+            f::memdbRandomness => { memdbRandomness(mem, rt, a0, a1, a2); return; }
+            f::memdbGetLastError => { memdbGetLastError(mem, rt, a0, a1, a2); return; }
+            f::fts3SnippetFindPositions => { fts3SnippetFindPositions(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprLoadDoclistsCb => { fts3ExprLoadDoclistsCb(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprRestartIfCb => { fts3ExprRestartIfCb(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprTermOffsetInit => { fts3ExprTermOffsetInit(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprPhraseCountCb => { fts3ExprPhraseCountCb(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprGlobalHitsCb => { fts3ExprGlobalHitsCb(mem, rt, a0, a1, a2); return; }
+            f::fts3ExprLocalHitsCb => { fts3ExprLocalHitsCb(mem, rt, a0, a1, a2); return; }
+            f::fts3MatchinfoLcsCb => { fts3MatchinfoLcsCb(mem, rt, a0, a1, a2); return; }
+            f::fts3AllocateMSI => { fts3AllocateMSI(mem, rt, a0, a1, a2); return; }
+            f::fts5ApiColumnTotalSize => { fts5ApiColumnTotalSize(mem, rt, a0, a1, a2); return; }
+            f::fts5ApiColumnSize => { fts5ApiColumnSize(mem, rt, a0, a1, a2); return; }
+            f::sessionDiffOld => { sessionDiffOld(mem, rt, a0, a1, a2); return; }
+            f::sessionDiffNew => { sessionDiffNew(mem, rt, a0, a1, a2); return; }
+            f::sessionStat1New => { sessionStat1New(mem, rt, a0, a1, a2); return; }
+            f::sessionStat1Old => { sessionStat1Old(mem, rt, a0, a1, a2); return; }
+            f::sessionPreupdateOld => { sessionPreupdateOld(mem, rt, a0, a1, a2); return; }
+            f::sessionPreupdateNew => { sessionPreupdateNew(mem, rt, a0, a1, a2); return; }
+            f::apndRandomness => { apndRandomness(mem, rt, a0, a1, a2); return; }
+            f::apndGetLastError => { apndGetLastError(mem, rt, a0, a1, a2); return; }
+            f::apndFileControl => { apndFileControl(mem, rt, a0, a1, a2); return; }
+            f::vfstraceRandomness => { vfstraceRandomness(mem, rt, a0, a1, a2); return; }
+            f::vfstraceGetLastError => { vfstraceGetLastError(mem, rt, a0, a1, a2); return; }
+            f::vfstraceFileControl => { vfstraceFileControl(mem, rt, a0, a1, a2); return; }
+            f::recoverVfsFileControl => { recoverVfsFileControl(mem, rt, a0, a1, a2); return; }
             _ => {}
         }
     }
@@ -7495,367 +11974,367 @@ pub fn v_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: 
 
 // ()(Ptr,u32,Ptr,Ptr,u64,)
 #[inline]
-pub fn v_Ptr_u32_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: u64) {
+pub fn v_Ptr_u32_Ptr_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: u64) {
     if let Some(i) = f.func_index() {
     }
     crt::bad_call(f)
 }
 
 // ()(Ptr,u64,Ptr,Ptr,)
-static T_v_Ptr_u64_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u64, Ptr, Ptr); 2] = [fts5AppendRowid, fts5AppendPoslist, ];
+static T_v_Ptr_u64_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u64, Ptr, Ptr); 2] = [fts5AppendRowid, fts5AppendPoslist, ];
 #[inline]
-pub fn v_Ptr_u64_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
+pub fn v_Ptr_u64_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: Ptr, a3: Ptr) {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_v_Ptr_u64_Ptr_Ptr.get(i.wrapping_sub(355) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,)
-static T_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr) -> Ptr; 29] = [sqlite3_vfs_find, sqlite3_str_value, sqlite3_str_finish, sqlite3_str_new, sqlite3_database_file_object, sqlite3_value_blob, sqlite3_value_text, sqlite3_value_text16, sqlite3_value_text16be, sqlite3_value_text16le, sqlite3_value_dup, sqlite3_user_data, sqlite3_context_db_handle, sqlite3_db_handle, sqlite3_sql, sqlite3_expanded_sql, sqlite3_normalized_sql, sqlite3_errmsg, sqlite3_db_mutex, sqlite3_errmsg16, sqlite3_filename_database, sqlite3_filename_journal, sqlite3_filename_wal, vdbeSorterFlushThread, vdbeIncrPopulateThread, vdbePmaReaderBgIncrInit, fts5ApiUserData, ascii_read_one_field, csv_read_one_field, ];
+static T_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr) -> Ptr; 29] = [sqlite3_vfs_find, sqlite3_str_value, sqlite3_str_finish, sqlite3_str_new, sqlite3_database_file_object, sqlite3_value_blob, sqlite3_value_text, sqlite3_value_text16, sqlite3_value_text16be, sqlite3_value_text16le, sqlite3_value_dup, sqlite3_user_data, sqlite3_context_db_handle, sqlite3_db_handle, sqlite3_sql, sqlite3_expanded_sql, sqlite3_normalized_sql, sqlite3_errmsg, sqlite3_db_mutex, sqlite3_errmsg16, sqlite3_filename_database, sqlite3_filename_journal, sqlite3_filename_wal, vdbeSorterFlushThread, vdbeIncrPopulateThread, vdbePmaReaderBgIncrInit, fts5ApiUserData, ascii_read_one_field, csv_read_one_field, ];
 #[inline]
-pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
+pub fn Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr.get(i.wrapping_sub(364) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,Ptr,)
-static T_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr) -> Ptr; 19] = [sqlite3_vmprintf, unixDlOpen, unixGetSystemCall, unixNextSystemCall, sqlite3_value_pointer, sqlite3_next_stmt, sqlite3_get_clientdata, sqlite3_uri_parameter, sqlite3_db_filename, posixIoFinderImpl, nolockIoFinderImpl, dotlockIoFinderImpl, memdbDlOpen, apndDlOpen, apndGetSystemCall, apndNextSystemCall, vfstraceDlOpen, vfstraceGetSystemCall, vfstraceNextSystemCall, ];
+static T_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> Ptr; 19] = [sqlite3_vmprintf, unixDlOpen, unixGetSystemCall, unixNextSystemCall, sqlite3_value_pointer, sqlite3_next_stmt, sqlite3_get_clientdata, sqlite3_uri_parameter, sqlite3_db_filename, posixIoFinderImpl, nolockIoFinderImpl, dotlockIoFinderImpl, memdbDlOpen, apndDlOpen, apndGetSystemCall, apndNextSystemCall, vfstraceDlOpen, vfstraceGetSystemCall, vfstraceNextSystemCall, ];
 #[inline]
-pub fn Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
+pub fn Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_Ptr.get(i.wrapping_sub(394) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,Ptr,Ptr,)
-static T_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> Ptr; 10] = [unixDlSym, sqlite3_trace, sqlite3_profile, sqlite3_commit_hook, sqlite3_update_hook, sqlite3_rollback_hook, sqlite3_wal_hook, memdbDlSym, apndDlSym, vfstraceDlSym, ];
+static T_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> Ptr; 10] = [unixDlSym, sqlite3_trace, sqlite3_profile, sqlite3_commit_hook, sqlite3_update_hook, sqlite3_rollback_hook, sqlite3_wal_hook, memdbDlSym, apndDlSym, vfstraceDlSym, ];
 #[inline]
-pub fn Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
+pub fn Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_Ptr_Ptr.get(i.wrapping_sub(413) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,u32,)
-static T_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, u32) -> Ptr; 24] = [sqlite3_realloc, sqlite3_aggregate_context, sqlite3_get_auxdata, sqlite3_column_blob, sqlite3_column_text, sqlite3_column_value, sqlite3_column_text16, sqlite3_column_name, sqlite3_column_name16, sqlite3_column_decltype, sqlite3_column_decltype16, sqlite3_column_database_name, sqlite3_column_database_name16, sqlite3_column_table_name, sqlite3_column_table_name16, sqlite3_column_origin_name, sqlite3_column_origin_name16, sqlite3_bind_parameter_name, sqlite3_vtab_collation, sqlite3_uri_key, sqlite3_db_name, sqlite3MemRealloc, fts5ApiGetAuxdata, memtraceRealloc, ];
+static T_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32) -> Ptr; 24] = [sqlite3_realloc, sqlite3_aggregate_context, sqlite3_get_auxdata, sqlite3_column_blob, sqlite3_column_text, sqlite3_column_value, sqlite3_column_text16, sqlite3_column_name, sqlite3_column_name16, sqlite3_column_decltype, sqlite3_column_decltype16, sqlite3_column_database_name, sqlite3_column_database_name16, sqlite3_column_table_name, sqlite3_column_table_name16, sqlite3_column_origin_name, sqlite3_column_origin_name16, sqlite3_bind_parameter_name, sqlite3_vtab_collation, sqlite3_uri_key, sqlite3_db_name, sqlite3MemRealloc, fts5ApiGetAuxdata, memtraceRealloc, ];
 #[inline]
-pub fn Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) -> Ptr {
+pub fn Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_u32.get(i.wrapping_sub(426) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,u32,u32,)
-static T_Ptr_Ptr_u32_u32: [fn(&mut [u8], &mut Mem, Ptr, u32, u32) -> Ptr; 2] = [pcache1Fetch, pcachetraceFetch, ];
+static T_Ptr_Ptr_u32_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32, u32) -> Ptr; 2] = [pcache1Fetch, pcachetraceFetch, ];
 #[inline]
-pub fn Ptr_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> Ptr {
+pub fn Ptr_Ptr_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_u32_u32.get(i.wrapping_sub(450) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,u64,)
-static T_Ptr_Ptr_u64: [fn(&mut [u8], &mut Mem, Ptr, u64) -> Ptr; 2] = [sqlite3_realloc64, x_getcwd, ];
+static T_Ptr_Ptr_u64: [fn(&mut [u8], &mut Runtime, Ptr, u64) -> Ptr; 2] = [sqlite3_realloc64, x_getcwd, ];
 #[inline]
-pub fn Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
+pub fn Ptr_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_u64.get(i.wrapping_sub(452) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,u64,u32,u32,u32,u64,)
-static T_Ptr_Ptr_u64_u32_u32_u32_u64: [fn(&mut [u8], &mut Mem, Ptr, u64, u32, u32, u32, u64) -> Ptr; 1] = [x_mmap64, ];
+static T_Ptr_Ptr_u64_u32_u32_u32_u64: [fn(&mut [u8], &mut Runtime, Ptr, u64, u32, u32, u32, u64) -> Ptr; 1] = [x_mmap64, ];
 #[inline]
-pub fn Ptr_Ptr_u64_u32_u32_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
+pub fn Ptr_Ptr_u64_u32_u32_u32_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: u32, a4: u32, a5: u64) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_u64_u32_u32_u32_u64.get(i.wrapping_sub(454) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(Ptr,u64,u64,u32,...)
-static T_Ptr_Ptr_u64_u64_u32_va: [fn(&mut [u8], &mut Mem, Ptr, u64, u64, u32, Ptr) -> Ptr; 1] = [x_mremap, ];
+static T_Ptr_Ptr_u64_u64_u32_va: [fn(&mut [u8], &mut Runtime, Ptr, u64, u64, u32, Ptr) -> Ptr; 1] = [x_mremap, ];
 #[inline]
-pub fn Ptr_Ptr_u64_u64_u32_va(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u64, a3: u32, va: Ptr) -> Ptr {
+pub fn Ptr_Ptr_u64_u64_u32_va(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u64, a3: u32, va: Ptr) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_Ptr_u64_u64_u32_va.get(i.wrapping_sub(455) as usize) {
-            return g(mem, m, a0, a1, a2, a3, va);
+            return g(mem, rt, a0, a1, a2, a3, va);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(u32,)
-static T_Ptr_u32: [fn(&mut [u8], &mut Mem, u32) -> Ptr; 8] = [sqlite3_mutex_alloc, sqlite3_malloc, sqlite3_errstr, sqlite3_compileoption_get, pthreadMutexAlloc, noopMutexAlloc, sqlite3MemMalloc, memtraceMalloc, ];
+static T_Ptr_u32: [fn(&mut [u8], &mut Runtime, u32) -> Ptr; 8] = [sqlite3_mutex_alloc, sqlite3_malloc, sqlite3_errstr, sqlite3_compileoption_get, pthreadMutexAlloc, noopMutexAlloc, sqlite3MemMalloc, memtraceMalloc, ];
 #[inline]
-pub fn Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32) -> Ptr {
+pub fn Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_u32.get(i.wrapping_sub(456) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
     }
     crt::bad_call(f)
 }
 
 // Ptr(u32,u32,u32,)
-static T_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Mem, u32, u32, u32) -> Ptr; 2] = [pcache1Create, pcachetraceCreate, ];
+static T_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Runtime, u32, u32, u32) -> Ptr; 2] = [pcache1Create, pcachetraceCreate, ];
 #[inline]
-pub fn Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32, a2: u32) -> Ptr {
+pub fn Ptr_u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: u32, a2: u32) -> Ptr {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_Ptr_u32_u32_u32.get(i.wrapping_sub(466) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // f64(f64,)
-static T_f64_f64: [fn(&mut [u8], &mut Mem, f64) -> f64; 19] = [xCeil, xFloor, x_trunc, x_exp, x_acos, x_asin, x_atan, x_cos, x_sin, x_tan, x_cosh, x_sinh, x_tanh, x_acosh, x_asinh, x_atanh, x_sqrt, degToRad, radToDeg, ];
+static T_f64_f64: [fn(&mut [u8], &mut Runtime, f64) -> f64; 19] = [xCeil, xFloor, x_trunc, x_exp, x_acos, x_asin, x_atan, x_cos, x_sin, x_tan, x_cosh, x_sinh, x_tanh, x_acosh, x_asinh, x_atanh, x_sqrt, degToRad, radToDeg, ];
 #[inline]
-pub fn f64_f64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64) -> f64 {
+pub fn f64_f64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: f64) -> f64 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_f64_f64.get(i.wrapping_sub(471) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
     }
     crt::bad_call(f)
 }
 
 // f64(f64,f64,)
-static T_f64_f64_f64: [fn(&mut [u8], &mut Mem, f64, f64) -> f64; 3] = [x_pow, x_fmod, x_atan2, ];
+static T_f64_f64_f64: [fn(&mut [u8], &mut Runtime, f64, f64) -> f64; 3] = [x_pow, x_fmod, x_atan2, ];
 #[inline]
-pub fn f64_f64_f64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: f64, a1: f64) -> f64 {
+pub fn f64_f64_f64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: f64, a1: f64) -> f64 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_f64_f64_f64.get(i.wrapping_sub(490) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u16(Ptr,Ptr,)
-static T_u16_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr) -> u16; 4] = [cellSizePtrTableLeaf, cellSizePtrIdxLeaf, cellSizePtr, cellSizePtrNoPayload, ];
+static T_u16_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> u16; 4] = [cellSizePtrTableLeaf, cellSizePtrIdxLeaf, cellSizePtr, cellSizePtrNoPayload, ];
 #[inline]
-pub fn u16_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
+pub fn u16_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u16 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u16_Ptr_Ptr.get(i.wrapping_sub(493) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32()
-static T_u32: [fn(&mut [u8], &mut Mem) -> u32; 9] = [sqlite3_keyword_count, sqlite3_libversion_number, sqlite3_threadsafe, pthreadMutexInit, pthreadMutexEnd, noopMutexInit, noopMutexEnd, x_geteuid, unixGetpagesize, ];
+static T_u32: [fn(&mut [u8], &mut Runtime) -> u32; 9] = [sqlite3_keyword_count, sqlite3_libversion_number, sqlite3_threadsafe, pthreadMutexInit, pthreadMutexEnd, noopMutexInit, noopMutexEnd, x_geteuid, unixGetpagesize, ];
 #[inline]
-pub fn u32(mem: &mut [u8], m: &mut Mem, f: Ptr) -> u32 {
+pub fn u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32.get(i.wrapping_sub(497) as usize) {
-            return g(mem, m);
+            return g(mem, rt);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,)
-static T_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr) -> u32; 192] = [sqlite3_vfs_unregister, sqlite3_mutex_try, sqlite3_str_length, sqlite3_str_errcode, sqlite3_step, sqlite3_reset, sqlite3_finalize, sqlite3_backup_finish, sqlite3_backup_remaining, sqlite3_backup_pagecount, sqlite3_expired, sqlite3_clear_bindings, sqlite3_value_bytes, sqlite3_value_bytes16, sqlite3_value_int, sqlite3_value_subtype, sqlite3_value_type, sqlite3_value_encoding, sqlite3_value_nochange, sqlite3_value_frombind, sqlite3_vtab_nochange, sqlite3_aggregate_count, sqlite3_column_count, sqlite3_data_count, sqlite3_bind_parameter_count, sqlite3_stmt_readonly, sqlite3_stmt_isexplain, sqlite3_stmt_busy, sqlite3_value_numeric_type, sqlite3_blob_close, sqlite3_blob_bytes, sqlite3_auto_extension, sqlite3_cancel_auto_extension, sqlite3_vtab_on_conflict, sqlite3_vtab_distinct, sqlite3_complete, sqlite3_complete16, sqlite3_db_release_memory, sqlite3_db_cacheflush, sqlite3_changes, sqlite3_total_changes, sqlite3_close, sqlite3_close_v2, sqlite3_is_interrupted, sqlite3_error_offset, sqlite3_errcode, sqlite3_extended_errcode, sqlite3_system_errno, sqlite3_get_autocommit, sqlite3_compileoption_used, pthreadMutexTry, noopMutexTry, unixClose, unixSectorSize, unixDeviceCharacteristics, x_unlink, x_rmdir, nolockClose, dotlockClose, memdbClose, memdbDeviceCharacteristics, btreeInvokeBusyHandler, memjrnlClose, pragmaVtabDisconnect, pragmaVtabClose, pragmaVtabNext, pragmaVtabEof, jsonEachDisconnect, jsonEachClose, jsonEachNext, jsonEachEof, carrayDisconnect, carrayClose, carrayNext, carrayEof, sqlite3MemSize, sqlite3MemInit, pcache1Init, pcache1Pagecount, sqlite3Fts3Init, sqlite3Fts5Init, sqlite3RtreeInit, sqlite3DbpageRegister, sqlite3DbstatRegister, sqlite3TestExtInit, unicodeDestroy, unicodeClose, simpleDestroy, simpleClose, porterDestroy, porterClose, m_gt_0, m_gt_1, fts3DisconnectMethod, fts3DestroyMethod, fts3CloseMethod, fts3NextMethod, fts3EofMethod, fts3BeginMethod, fts3SyncMethod, fts3CommitMethod, fts3RollbackMethod, fts3ShadowName, fts3tokDisconnectMethod, fts3tokCloseMethod, fts3tokNextMethod, fts3tokEofMethod, fts3auxDisconnectMethod, fts3auxCloseMethod, fts3auxNextMethod, fts3auxEofMethod, fts5DisconnectMethod, fts5DestroyMethod, fts5CloseMethod, fts5NextMethod, fts5EofMethod, fts5BeginMethod, fts5SyncMethod, fts5CommitMethod, fts5RollbackMethod, fts5ShadowName, fts5ApiColumnCount, fts5ApiPhraseCount, fts5VocabDisconnectMethod, fts5VocabDestroyMethod, fts5VocabCloseMethod, fts5VocabNextMethod, fts5VocabEofMethod, rtreeDisconnect, rtreeDestroy, rtreeClose, rtreeNext, rtreeEof, rtreeBeginTransaction, rtreeEndTransaction, rtreeRollback, rtreeShadowName, dbpageDisconnect, dbpageClose, dbpageNext, dbpageEof, dbpageBegin, dbpageSync, statDisconnect, statClose, statNext, statEof, sessionDiffCount, sessionDiffDepth, sessionStat1Count, sessionStat1Depth, sessionPreupdateCount, sessionPreupdateDepth, memtraceSize, memtraceInit, pcachetraceInit, pcachetracePagecount, re_next_char_nocase, re_next_char, seriesDisconnect, seriesClose, seriesNext, seriesEof, fsdirDisconnect, fsdirClose, fsdirNext, fsdirEof, x_fclose, completionDisconnect, completionClose, completionNext, completionEof, apndClose, apndSectorSize, apndDeviceCharacteristics, expertDisconnect, expertClose, expertNext, expertEof, vfstraceClose, vfstraceSectorSize, vfstraceDeviceCharacteristics, dbdataDisconnect, dbdataClose, dbdataNext, dbdataEof, recoverVfsClose, recoverVfsSectorSize, recoverVfsDeviceCharacteristics, x_pclose, progress_handler, sqliteDisconnect, ];
+static T_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr) -> u32; 192] = [sqlite3_vfs_unregister, sqlite3_mutex_try, sqlite3_str_length, sqlite3_str_errcode, sqlite3_step, sqlite3_reset, sqlite3_finalize, sqlite3_backup_finish, sqlite3_backup_remaining, sqlite3_backup_pagecount, sqlite3_expired, sqlite3_clear_bindings, sqlite3_value_bytes, sqlite3_value_bytes16, sqlite3_value_int, sqlite3_value_subtype, sqlite3_value_type, sqlite3_value_encoding, sqlite3_value_nochange, sqlite3_value_frombind, sqlite3_vtab_nochange, sqlite3_aggregate_count, sqlite3_column_count, sqlite3_data_count, sqlite3_bind_parameter_count, sqlite3_stmt_readonly, sqlite3_stmt_isexplain, sqlite3_stmt_busy, sqlite3_value_numeric_type, sqlite3_blob_close, sqlite3_blob_bytes, sqlite3_auto_extension, sqlite3_cancel_auto_extension, sqlite3_vtab_on_conflict, sqlite3_vtab_distinct, sqlite3_complete, sqlite3_complete16, sqlite3_db_release_memory, sqlite3_db_cacheflush, sqlite3_changes, sqlite3_total_changes, sqlite3_close, sqlite3_close_v2, sqlite3_is_interrupted, sqlite3_error_offset, sqlite3_errcode, sqlite3_extended_errcode, sqlite3_system_errno, sqlite3_get_autocommit, sqlite3_compileoption_used, pthreadMutexTry, noopMutexTry, unixClose, unixSectorSize, unixDeviceCharacteristics, x_unlink, x_rmdir, nolockClose, dotlockClose, memdbClose, memdbDeviceCharacteristics, btreeInvokeBusyHandler, memjrnlClose, pragmaVtabDisconnect, pragmaVtabClose, pragmaVtabNext, pragmaVtabEof, jsonEachDisconnect, jsonEachClose, jsonEachNext, jsonEachEof, carrayDisconnect, carrayClose, carrayNext, carrayEof, sqlite3MemSize, sqlite3MemInit, pcache1Init, pcache1Pagecount, sqlite3Fts3Init, sqlite3Fts5Init, sqlite3RtreeInit, sqlite3DbpageRegister, sqlite3DbstatRegister, sqlite3TestExtInit, unicodeDestroy, unicodeClose, simpleDestroy, simpleClose, porterDestroy, porterClose, m_gt_0, m_gt_1, fts3DisconnectMethod, fts3DestroyMethod, fts3CloseMethod, fts3NextMethod, fts3EofMethod, fts3BeginMethod, fts3SyncMethod, fts3CommitMethod, fts3RollbackMethod, fts3ShadowName, fts3tokDisconnectMethod, fts3tokCloseMethod, fts3tokNextMethod, fts3tokEofMethod, fts3auxDisconnectMethod, fts3auxCloseMethod, fts3auxNextMethod, fts3auxEofMethod, fts5DisconnectMethod, fts5DestroyMethod, fts5CloseMethod, fts5NextMethod, fts5EofMethod, fts5BeginMethod, fts5SyncMethod, fts5CommitMethod, fts5RollbackMethod, fts5ShadowName, fts5ApiColumnCount, fts5ApiPhraseCount, fts5VocabDisconnectMethod, fts5VocabDestroyMethod, fts5VocabCloseMethod, fts5VocabNextMethod, fts5VocabEofMethod, rtreeDisconnect, rtreeDestroy, rtreeClose, rtreeNext, rtreeEof, rtreeBeginTransaction, rtreeEndTransaction, rtreeRollback, rtreeShadowName, dbpageDisconnect, dbpageClose, dbpageNext, dbpageEof, dbpageBegin, dbpageSync, statDisconnect, statClose, statNext, statEof, sessionDiffCount, sessionDiffDepth, sessionStat1Count, sessionStat1Depth, sessionPreupdateCount, sessionPreupdateDepth, memtraceSize, memtraceInit, pcachetraceInit, pcachetracePagecount, re_next_char_nocase, re_next_char, seriesDisconnect, seriesClose, seriesNext, seriesEof, fsdirDisconnect, fsdirClose, fsdirNext, fsdirEof, x_fclose, completionDisconnect, completionClose, completionNext, completionEof, apndClose, apndSectorSize, apndDeviceCharacteristics, expertDisconnect, expertClose, expertNext, expertEof, vfstraceClose, vfstraceSectorSize, vfstraceDeviceCharacteristics, dbdataDisconnect, dbdataClose, dbdataNext, dbdataEof, recoverVfsClose, recoverVfsSectorSize, recoverVfsDeviceCharacteristics, x_pclose, progress_handler, sqliteDisconnect, ];
 #[inline]
-pub fn u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> u32 {
+pub fn u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr.get(i.wrapping_sub(506) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,)
-static T_u32_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr) -> u32; 149] = [sqlite3_stricmp, unixCurrentTime, unixCurrentTimeInt64, sqlite3_vtab_in_first, sqlite3_vtab_in_next, sqlite3_bind_parameter_index, sqlite3_transfer_bindings, blobColumnRef, sqlite3_strglob, sqlite3_drop_modules, sqlite3_declare_vtab, sqlite3_txn_state, sqlite3_wal_checkpoint, sqlite3_open, sqlite3_open16, sqlite3_db_readonly, unixFileSize, unixCheckReservedLock, x_stat64, openDirectory, x_lstat64, nolockCheckReservedLock, dotlockCheckReservedLock, memdbFileSize, memjrnlFileSize, pagerStress, memdbCurrentTimeInt64, pragmaVtabBestIndex, pragmaVtabOpen, pragmaVtabRowid, jsonEachBestIndex, jsonEachOpen, jsonEachRowid, carrayBestIndex, carrayOpen, carrayRowid, exprNodeCanReturnSubtype, authFunctions, exprNodeIsConstant, sqlite3SelectWalkFail, impliesNotNullRow, gatherSelectWindowsCallback, gatherSelectWindowsSelectCallback, resolveExprStep, resolveSelectStep, incrAggDepth, exprRefToSrcList, selectRefEnter, sqlite3ExprWalkNoop, convertCompoundSelectToSubquery, selectExpander, sqlite3SelectWalkNoop, resolveRemoveWindowsCb, selectCheckOnClausesExpr, selectCheckOnClausesSelect, renameUnmapExprCb, renameUnmapSelectCb, fixExprCb, fixSelectCb, disallowAggregatesInOrderByCb, sqlite3WalkerDepthIncrease, sqlite3WindowExtraAggFuncDepth, agginfoPersistExprCb, selectWindowRewriteExprCb, selectWindowRewriteSelectCb, clearOuterOnExprCb, renumberCursorsCb, recomputeColumnsUsedExpr, propagateConstantExprRewrite, exprSelectWalkTableConstant, exprNodeIsConstantOrGroupBy, exprNodeIsDeterministic, exprNodePatternLengthEst, whereIsCoveringIndexWalkCallback, exprIdxCover, havingToWhereExprCb, analyzeAggregate, aggregateIdxEprRefToColCallback, sqlite3ReturningSubqueryCorrelated, sqlite3ReturningSubqueryVarSelect, sqlite3ReturningSubqueryCorrelated1, checkConstraintExprNode, exprColumnFlagUnion, xferCheckRowid, renameColumnExprCb, renameColumnSelectCb, renameTableExprCb, renameTableSelectCb, renameQuotefixExprCb, fts3BestIndexMethod, fts3OpenMethod, fts3RowidMethod, fts3RenameMethod, fts3CompareElemByTerm, fts3tokBestIndexMethod, fts3tokOpenMethod, fts3tokRowidMethod, fts3auxBestIndexMethod, fts3auxOpenMethod, fts3auxRowidMethod, fts5BestIndexMethod, fts5OpenMethod, fts5RowidMethod, fts5RenameMethod, fts5ApiRowCount, fts5ApiInstCount, fts5VocabBestIndexMethod, fts5VocabOpenMethod, fts5VocabRowidMethod, rtreeBestIndex, rtreeOpen, rtreeRowid, rtreeRename, dbpageBestIndex, dbpageOpen, dbpageRowid, statBestIndex, statOpen, statRowid, seriesBestIndex, seriesOpen, seriesRowid, fsdirBestIndex, fsdirOpen, fsdirRowid, completionBestIndex, completionOpen, completionRowid, apndCurrentTime, apndCurrentTimeInt64, apndFileSize, apndCheckReservedLock, expertBestIndex, expertOpen, expertRowid, vfstraceCurrentTime, vfstraceCurrentTimeInt64, vfstraceFileSize, vfstraceCheckReservedLock, dbdataBestIndex, dbdataOpen, dbdataRowid, recoverVfsFileSize, recoverVfsCheckReservedLock, vfstraceOut, session_filter, recoverSqlCb, sqliteGetEngineName, rowCompare, ];
+static T_u32_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> u32; 149] = [sqlite3_stricmp, unixCurrentTime, unixCurrentTimeInt64, sqlite3_vtab_in_first, sqlite3_vtab_in_next, sqlite3_bind_parameter_index, sqlite3_transfer_bindings, blobColumnRef, sqlite3_strglob, sqlite3_drop_modules, sqlite3_declare_vtab, sqlite3_txn_state, sqlite3_wal_checkpoint, sqlite3_open, sqlite3_open16, sqlite3_db_readonly, unixFileSize, unixCheckReservedLock, x_stat64, openDirectory, x_lstat64, nolockCheckReservedLock, dotlockCheckReservedLock, memdbFileSize, memjrnlFileSize, pagerStress, memdbCurrentTimeInt64, pragmaVtabBestIndex, pragmaVtabOpen, pragmaVtabRowid, jsonEachBestIndex, jsonEachOpen, jsonEachRowid, carrayBestIndex, carrayOpen, carrayRowid, exprNodeCanReturnSubtype, authFunctions, exprNodeIsConstant, sqlite3SelectWalkFail, impliesNotNullRow, gatherSelectWindowsCallback, gatherSelectWindowsSelectCallback, resolveExprStep, resolveSelectStep, incrAggDepth, exprRefToSrcList, selectRefEnter, sqlite3ExprWalkNoop, convertCompoundSelectToSubquery, selectExpander, sqlite3SelectWalkNoop, resolveRemoveWindowsCb, selectCheckOnClausesExpr, selectCheckOnClausesSelect, renameUnmapExprCb, renameUnmapSelectCb, fixExprCb, fixSelectCb, disallowAggregatesInOrderByCb, sqlite3WalkerDepthIncrease, sqlite3WindowExtraAggFuncDepth, agginfoPersistExprCb, selectWindowRewriteExprCb, selectWindowRewriteSelectCb, clearOuterOnExprCb, renumberCursorsCb, recomputeColumnsUsedExpr, propagateConstantExprRewrite, exprSelectWalkTableConstant, exprNodeIsConstantOrGroupBy, exprNodeIsDeterministic, exprNodePatternLengthEst, whereIsCoveringIndexWalkCallback, exprIdxCover, havingToWhereExprCb, analyzeAggregate, aggregateIdxEprRefToColCallback, sqlite3ReturningSubqueryCorrelated, sqlite3ReturningSubqueryVarSelect, sqlite3ReturningSubqueryCorrelated1, checkConstraintExprNode, exprColumnFlagUnion, xferCheckRowid, renameColumnExprCb, renameColumnSelectCb, renameTableExprCb, renameTableSelectCb, renameQuotefixExprCb, fts3BestIndexMethod, fts3OpenMethod, fts3RowidMethod, fts3RenameMethod, fts3CompareElemByTerm, fts3tokBestIndexMethod, fts3tokOpenMethod, fts3tokRowidMethod, fts3auxBestIndexMethod, fts3auxOpenMethod, fts3auxRowidMethod, fts5BestIndexMethod, fts5OpenMethod, fts5RowidMethod, fts5RenameMethod, fts5ApiRowCount, fts5ApiInstCount, fts5VocabBestIndexMethod, fts5VocabOpenMethod, fts5VocabRowidMethod, rtreeBestIndex, rtreeOpen, rtreeRowid, rtreeRename, dbpageBestIndex, dbpageOpen, dbpageRowid, statBestIndex, statOpen, statRowid, seriesBestIndex, seriesOpen, seriesRowid, fsdirBestIndex, fsdirOpen, fsdirRowid, completionBestIndex, completionOpen, completionRowid, apndCurrentTime, apndCurrentTimeInt64, apndFileSize, apndCheckReservedLock, expertBestIndex, expertOpen, expertRowid, vfstraceCurrentTime, vfstraceCurrentTimeInt64, vfstraceFileSize, vfstraceCheckReservedLock, dbdataBestIndex, dbdataOpen, dbdataRowid, recoverVfsFileSize, recoverVfsCheckReservedLock, vfstraceOut, session_filter, recoverSqlCb, sqliteGetEngineName, rowCompare, ];
 #[inline]
-pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr.get(i.wrapping_sub(698) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr) -> u32; 10] = [unixSetSystemCall, sqlite3_set_authorizer, sqlite3_busy_handler, sqlite3_collation_needed, sqlite3_collation_needed16, sqlite3_unlock_notify, fts5ApiSetAuxdata, fts5CountCb, apndSetSystemCall, vfstraceSetSystemCall, ];
+static T_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> u32; 10] = [unixSetSystemCall, sqlite3_set_authorizer, sqlite3_busy_handler, sqlite3_collation_needed, sqlite3_collation_needed16, sqlite3_unlock_notify, fts5ApiSetAuxdata, fts5CountCb, apndSetSystemCall, vfstraceSetSystemCall, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr.get(i.wrapping_sub(847) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr) -> u32; 7] = [sqlite3_load_extension, sqlite3_create_module, sqlite3_autovacuum_pages, sqlite3_set_clientdata, fts5FindTokenizer, fts5FindTokenizer_v2, sqliteConnect, ];
+static T_u32_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr) -> u32; 7] = [sqlite3_load_extension, sqlite3_create_module, sqlite3_autovacuum_pages, sqlite3_set_clientdata, fts5FindTokenizer, fts5FindTokenizer_v2, sqliteConnect, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_Ptr.get(i.wrapping_sub(857) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr) -> u32; 6] = [sqlite3_exec, sqlite3_create_module_v2, fts5CreateAux, fts5CreateTokenizer, fts5CreateTokenizer_v2, sqliteQuery, ];
+static T_u32_Ptr_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr) -> u32; 6] = [sqlite3_exec, sqlite3_create_module_v2, fts5CreateAux, fts5CreateTokenizer, fts5CreateTokenizer_v2, sqliteQuery, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_Ptr_Ptr.get(i.wrapping_sub(864) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> u32; 4] = [sqlite3_get_table, unicodeNext, simpleNext, porterNext, ];
+static T_u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, Ptr, Ptr, Ptr) -> u32; 4] = [sqlite3_get_table, unicodeNext, simpleNext, porterNext, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr.get(i.wrapping_sub(870) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,u32,)
-static T_u32_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, u32) -> u32; 1] = [sqlite3WalDefaultHook, ];
+static T_u32_Ptr_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, u32) -> u32; 1] = [sqlite3WalDefaultHook, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_u32.get(i.wrapping_sub(876) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,u32,Ptr,)
-static T_u32_Ptr_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, u32, Ptr) -> u32; 7] = [unixOpen, memdbOpen, fts3IntegrityMethod, fts5IntegrityMethod, rtreeIntegrity, apndOpen, vfstraceOpen, ];
+static T_u32_Ptr_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, u32, Ptr) -> u32; 7] = [unixOpen, memdbOpen, fts3IntegrityMethod, fts5IntegrityMethod, rtreeIntegrity, apndOpen, vfstraceOpen, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_u32_Ptr.get(i.wrapping_sub(877) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,Ptr,u32,Ptr,u32,)
-static T_u32_Ptr_Ptr_Ptr_u32_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, Ptr, u32, Ptr, u32) -> u32; 4] = [vdbeSorterCompareInt, vdbeSorterCompareText, vdbeSorterCompareReal, vdbeSorterCompare, ];
+static T_u32_Ptr_Ptr_Ptr_u32_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, u32, Ptr, u32) -> u32; 4] = [vdbeSorterCompareInt, vdbeSorterCompareText, vdbeSorterCompareReal, vdbeSorterCompare, ];
 #[inline]
-pub fn u32_Ptr_Ptr_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr, a5: u32) -> u32 {
+pub fn u32_Ptr_Ptr_Ptr_u32_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: Ptr, a3: u32, a4: Ptr, a5: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_Ptr_u32_Ptr_u32.get(i.wrapping_sub(884) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,)
-static T_u32_Ptr_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32) -> u32; 25] = [sqlite3_strnicmp, unixDelete, sqlite3_strlike, sqlite3_overload_function, sqlite3_uri_boolean, pragmaVtabColumn, jsonEachColumn, carrayColumn, fts3ColumnMethod, fts3tokColumnMethod, fts3auxColumnMethod, fts5ColumnMethod, fts5VocabColumnMethod, rtreeColumn, dbpageColumn, statColumn, seriesColumn, fsdirColumn, completionColumn, apndDelete, expertColumn, vfstraceDelete, dbdataColumn, sqliteStatement, sqliteFreeResults, ];
+static T_u32_Ptr_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32) -> u32; 25] = [sqlite3_strnicmp, unixDelete, sqlite3_strlike, sqlite3_overload_function, sqlite3_uri_boolean, pragmaVtabColumn, jsonEachColumn, carrayColumn, fts3ColumnMethod, fts3tokColumnMethod, fts3auxColumnMethod, fts5ColumnMethod, fts5VocabColumnMethod, rtreeColumn, dbpageColumn, statColumn, seriesColumn, fsdirColumn, completionColumn, apndDelete, expertColumn, vfstraceDelete, dbdataColumn, sqliteStatement, sqliteFreeResults, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) -> u32 {
+pub fn u32_Ptr_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32.get(i.wrapping_sub(889) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,Ptr,)
-static T_u32_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr) -> u32; 18] = [unixAccess, unixFullPathname, sqlite3_open_v2, sqlite3_file_control, memdbAccess, memdbFullPathname, unicodeOpen, simpleOpen, porterOpen, fts5TriCreate, fts5VtoVCreate, fts5UnicodeCreate, fts5AsciiCreate, fts5PorterCreate, apndAccess, apndFullPathname, vfstraceAccess, vfstraceFullPathname, ];
+static T_u32_Ptr_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr) -> u32; 18] = [unixAccess, unixFullPathname, sqlite3_open_v2, sqlite3_file_control, memdbAccess, memdbFullPathname, unicodeOpen, simpleOpen, porterOpen, fts5TriCreate, fts5VtoVCreate, fts5UnicodeCreate, fts5AsciiCreate, fts5PorterCreate, apndAccess, apndFullPathname, vfstraceAccess, vfstraceFullPathname, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_Ptr.get(i.wrapping_sub(914) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr, Ptr, Ptr) -> u32; 21] = [sqlite3_create_collation_v2, pragmaVtabConnect, jsonEachConnect, carrayConnect, fts3CreateMethod, fts3ConnectMethod, fts3tokConnectMethod, fts3auxConnectMethod, fts5CreateMethod, fts5ConnectMethod, fts5VocabCreateMethod, fts5VocabConnectMethod, rtreeCreate, rtreeConnect, dbpageConnect, statConnect, seriesConnect, fsdirConnect, completionConnect, expertConnect, dbdataConnect, ];
+static T_u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr, Ptr, Ptr) -> u32; 21] = [sqlite3_create_collation_v2, pragmaVtabConnect, jsonEachConnect, carrayConnect, fts3CreateMethod, fts3ConnectMethod, fts3tokConnectMethod, fts3auxConnectMethod, fts5CreateMethod, fts5ConnectMethod, fts5VocabCreateMethod, fts5VocabConnectMethod, rtreeCreate, rtreeConnect, dbpageConnect, statConnect, seriesConnect, fsdirConnect, completionConnect, expertConnect, dbdataConnect, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_Ptr_Ptr_Ptr.get(i.wrapping_sub(940) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,Ptr,u32,Ptr,)
-static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr, u32, Ptr) -> u32; 4] = [fts5V1toV2Tokenize, fts5UnicodeTokenize, fts5AsciiTokenize, fts5TriTokenize, ];
+static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr, u32, Ptr) -> u32; 4] = [fts5V1toV2Tokenize, fts5UnicodeTokenize, fts5AsciiTokenize, fts5TriTokenize, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr.get(i.wrapping_sub(961) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,Ptr,u32,Ptr,Ptr,)
-static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr, u32, Ptr, Ptr) -> u32; 1] = [fts5ApiTokenize_v2, ];
+static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr, u32, Ptr, Ptr) -> u32; 1] = [fts5ApiTokenize_v2, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_Ptr.get(i.wrapping_sub(965) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5, a6);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5, a6);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,Ptr,u32,Ptr,u32,Ptr,)
-static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, Ptr, u32, Ptr, u32, Ptr) -> u32; 2] = [fts5V2toV1Tokenize, fts5PorterTokenize, ];
+static T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, Ptr, u32, Ptr, u32, Ptr) -> u32; 2] = [fts5V2toV1Tokenize, fts5PorterTokenize, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: u32, a7: Ptr) -> u32 {
+pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: Ptr, a4: u32, a5: Ptr, a6: u32, a7: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr.get(i.wrapping_sub(966) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5, a6, a7);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5, a6, a7);
         }
     }
     crt::bad_call(f)
@@ -7863,343 +12342,343 @@ pub fn u32_Ptr_Ptr_u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, 
 
 // u32(Ptr,Ptr,u32,u32,u32,)
 #[inline]
-pub fn u32_Ptr_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
+pub fn u32_Ptr_Ptr_u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u32, a4: u32) -> u32 {
     if let Some(i) = f.func_index() {
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u32,u64,)
-static T_u32_Ptr_Ptr_u32_u64: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u32, u64) -> u32; 17] = [unixRead, unixWrite, memdbRead, memdbWrite, memjrnlRead, memjrnlWrite, fts5ExprNodeNext_TERM, fts5ExprNodeNext_STRING, fts5ExprNodeNext_OR, fts5ExprNodeNext_AND, fts5ExprNodeNext_NOT, apndRead, apndWrite, vfstraceRead, vfstraceWrite, recoverVfsRead, recoverVfsWrite, ];
+static T_u32_Ptr_Ptr_u32_u64: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u32, u64) -> u32; 17] = [unixRead, unixWrite, memdbRead, memdbWrite, memjrnlRead, memjrnlWrite, fts5ExprNodeNext_TERM, fts5ExprNodeNext_STRING, fts5ExprNodeNext_OR, fts5ExprNodeNext_AND, fts5ExprNodeNext_NOT, apndRead, apndWrite, vfstraceRead, vfstraceWrite, recoverVfsRead, recoverVfsWrite, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u64) -> u32 {
+pub fn u32_Ptr_Ptr_u32_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u32, a3: u64) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u32_u64.get(i.wrapping_sub(976) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,Ptr,u64,)
-static T_u32_Ptr_Ptr_u64: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u64) -> u32; 1] = [shellWriteQR, ];
+static T_u32_Ptr_Ptr_u64: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u64) -> u32; 1] = [shellWriteQR, ];
 #[inline]
-pub fn u32_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u32 {
+pub fn u32_Ptr_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_Ptr_u64.get(i.wrapping_sub(993) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,)
-static T_u32_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, u32) -> u32; 52] = [sqlite3_vfs_register, unixSleep, sqlite3_column_int, sqlite3_backup_step, sqlite3_column_bytes, sqlite3_column_bytes16, sqlite3_column_type, sqlite3_bind_null, sqlite3_stmt_explain, sqlite3_keyword_check, sqlite3_busy_timeout, sqliteDefaultBusyCallback, sqlite3_wal_autocheckpoint, sqlite3_extended_result_codes, unixSync, unixLock, unixUnlock, unixShmUnmap, x_access, x_mkdir, nolockLock, nolockUnlock, dotlockLock, dotlockUnlock, memdbSync, memdbLock, memdbUnlock, memjrnlSync, memdbSleep, fts3SavepointMethod, fts3ReleaseMethod, fts3RollbackToMethod, fts5SavepointMethod, fts5ReleaseMethod, fts5RollbackToMethod, fts5ApiPhraseSize, rtreeSavepoint, dbpageRollbackTo, apndSleep, apndSync, apndLock, apndUnlock, apndShmUnmap, vfstraceSleep, vfstraceSync, vfstraceLock, vfstraceUnlock, vfstraceShmUnmap, recoverVfsSync, recoverVfsLock, recoverVfsUnlock, recoverVfsShmUnmap, ];
+static T_u32_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32) -> u32; 52] = [sqlite3_vfs_register, unixSleep, sqlite3_column_int, sqlite3_backup_step, sqlite3_column_bytes, sqlite3_column_bytes16, sqlite3_column_type, sqlite3_bind_null, sqlite3_stmt_explain, sqlite3_keyword_check, sqlite3_busy_timeout, sqliteDefaultBusyCallback, sqlite3_wal_autocheckpoint, sqlite3_extended_result_codes, unixSync, unixLock, unixUnlock, unixShmUnmap, x_access, x_mkdir, nolockLock, nolockUnlock, dotlockLock, dotlockUnlock, memdbSync, memdbLock, memdbUnlock, memjrnlSync, memdbSleep, fts3SavepointMethod, fts3ReleaseMethod, fts3RollbackToMethod, fts5SavepointMethod, fts5ReleaseMethod, fts5RollbackToMethod, fts5ApiPhraseSize, rtreeSavepoint, dbpageRollbackTo, apndSleep, apndSync, apndLock, apndUnlock, apndShmUnmap, vfstraceSleep, vfstraceSync, vfstraceLock, vfstraceUnlock, vfstraceShmUnmap, recoverVfsSync, recoverVfsLock, recoverVfsUnlock, recoverVfsShmUnmap, ];
 #[inline]
-pub fn u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32) -> u32 {
+pub fn u32_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32.get(i.wrapping_sub(994) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,)
-static T_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr) -> u32; 33] = [unixRandomness, unixGetLastError, sqlite3_bind_value, sqlite3_vtab_rhs_value, sqlite3_set_errmsg, unixFileControl, memdbFileControl, memdbRandomness, memdbGetLastError, fts3SnippetFindPositions, fts3ExprLoadDoclistsCb, fts3ExprRestartIfCb, fts3ExprTermOffsetInit, fts3ExprPhraseCountCb, fts3ExprGlobalHitsCb, fts3ExprLocalHitsCb, fts3MatchinfoLcsCb, fts3AllocateMSI, fts5ApiColumnTotalSize, fts5ApiColumnSize, sessionDiffOld, sessionDiffNew, sessionStat1New, sessionStat1Old, sessionPreupdateOld, sessionPreupdateNew, apndRandomness, apndGetLastError, apndFileControl, vfstraceRandomness, vfstraceGetLastError, vfstraceFileControl, recoverVfsFileControl, ];
+static T_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr) -> u32; 33] = [unixRandomness, unixGetLastError, sqlite3_bind_value, sqlite3_vtab_rhs_value, sqlite3_set_errmsg, unixFileControl, memdbFileControl, memdbRandomness, memdbGetLastError, fts3SnippetFindPositions, fts3ExprLoadDoclistsCb, fts3ExprRestartIfCb, fts3ExprTermOffsetInit, fts3ExprPhraseCountCb, fts3ExprGlobalHitsCb, fts3ExprLocalHitsCb, fts3MatchinfoLcsCb, fts3AllocateMSI, fts5ApiColumnTotalSize, fts5ApiColumnSize, sessionDiffOld, sessionDiffNew, sessionStat1New, sessionStat1Old, sessionPreupdateOld, sessionPreupdateNew, apndRandomness, apndGetLastError, apndFileControl, vfstraceRandomness, vfstraceGetLastError, vfstraceFileControl, recoverVfsFileControl, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) -> u32 {
+pub fn u32_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr.get(i.wrapping_sub(1048) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,Ptr,)
-static T_u32_Ptr_u32_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, Ptr) -> u32; 18] = [sqlite3_get_table_cb, sqlite3_trace_v2, sqlite3InitCallback, analysisLoader, fts3UpdateMethod, fts5UpdateMethod, fts5ApiColumnText, fts5ApiQueryPhrase, fts5ApiPhraseFirstColumn, fts5ApiColumnLocale, rtreeUpdate, dbpageUpdate, expertUpdate, countNonzeros, captureOutputCallback, dump_callback, xsliceGeometryCallback, xCompileOptions, ];
+static T_u32_Ptr_u32_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, Ptr) -> u32; 18] = [sqlite3_get_table_cb, sqlite3_trace_v2, sqlite3InitCallback, analysisLoader, fts3UpdateMethod, fts5UpdateMethod, fts5ApiColumnText, fts5ApiQueryPhrase, fts5ApiPhraseFirstColumn, fts5ApiColumnLocale, rtreeUpdate, dbpageUpdate, expertUpdate, countNonzeros, captureOutputCallback, dump_callback, xsliceGeometryCallback, xCompileOptions, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> u32 {
+pub fn u32_Ptr_u32_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_Ptr.get(i.wrapping_sub(1081) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, Ptr, Ptr) -> u32; 5] = [sqlite3_bind_pointer, fts3FindFunctionMethod, fts5FindFunctionMethod, fts5ApiInst, fts5ApiPhraseFirst, ];
+static T_u32_Ptr_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, Ptr, Ptr) -> u32; 5] = [sqlite3_bind_pointer, fts3FindFunctionMethod, fts5FindFunctionMethod, fts5ApiInst, fts5ApiPhraseFirst, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
+pub fn u32_Ptr_u32_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_Ptr_Ptr.get(i.wrapping_sub(1099) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,Ptr,Ptr,Ptr,)
-static T_u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, Ptr, Ptr, Ptr) -> u32; 3] = [idxAuthCallback, shellAuth, safeModeAuth, ];
+static T_u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, Ptr, Ptr, Ptr) -> u32; 3] = [idxAuthCallback, shellAuth, safeModeAuth, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
+pub fn u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: Ptr, a4: Ptr, a5: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_Ptr_Ptr_Ptr.get(i.wrapping_sub(1104) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,u32,)
-static T_u32_Ptr_u32_Ptr_u32: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, u32) -> u32; 3] = [getPageError, getPageMMap, getPageNormal, ];
+static T_u32_Ptr_u32_Ptr_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, u32) -> u32; 3] = [getPageError, getPageMMap, getPageNormal, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32) -> u32 {
+pub fn u32_Ptr_u32_Ptr_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_u32.get(i.wrapping_sub(1109) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,u32,Ptr,)
-static T_u32_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, u32, Ptr) -> u32; 25] = [sqlite3_bind_blob, sqlite3_bind_text, sqlite3_bind_text16, sqlite3BinaryCompare, pragmaVtabFilter, jsonEachFilter, carrayFilter, nocaseCollatingFunc, rtrimCollFunc, fts3FilterMethod, fts3tokFilterMethod, fts3auxFilterMethod, fts5FilterMethod, fts5VocabFilterMethod, rtreeFilter, dbpageFilter, statFilter, uintCollFunc, decimalCollFunc, seriesFilter, fsdirFilter, completionFilter, expertFilter, dummyCompare, dbdataFilter, ];
+static T_u32_Ptr_u32_Ptr_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, u32, Ptr) -> u32; 25] = [sqlite3_bind_blob, sqlite3_bind_text, sqlite3_bind_text16, sqlite3BinaryCompare, pragmaVtabFilter, jsonEachFilter, carrayFilter, nocaseCollatingFunc, rtrimCollFunc, fts3FilterMethod, fts3tokFilterMethod, fts3auxFilterMethod, fts5FilterMethod, fts5VocabFilterMethod, rtreeFilter, dbpageFilter, statFilter, uintCollFunc, decimalCollFunc, seriesFilter, fsdirFilter, completionFilter, expertFilter, dummyCompare, dbdataFilter, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
+pub fn u32_Ptr_u32_Ptr_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_u32_Ptr.get(i.wrapping_sub(1112) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,Ptr,u32,u32,u32,)
-static T_u32_Ptr_u32_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Mem, Ptr, u32, Ptr, u32, u32, u32) -> u32; 8] = [fts5ParseTokenize, fts5ExprPopulatePoslistsCb, fts5ColumnSizeCb, fts5StorageInsertCallback, fts5StorageIntegrityCallback, fts5SentenceFinderCb, fts5HighlightCb, fts5PorterCb, ];
+static T_u32_Ptr_u32_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32, Ptr, u32, u32, u32) -> u32; 8] = [fts5ParseTokenize, fts5ExprPopulatePoslistsCb, fts5ColumnSizeCb, fts5StorageInsertCallback, fts5StorageIntegrityCallback, fts5SentenceFinderCb, fts5HighlightCb, fts5PorterCb, ];
 #[inline]
-pub fn u32_Ptr_u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: u32, a5: u32) -> u32 {
+pub fn u32_Ptr_u32_Ptr_u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: Ptr, a3: u32, a4: u32, a5: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_Ptr_u32_u32_u32.get(i.wrapping_sub(1139) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4, a5);
+            return g(mem, rt, a0, a1, a2, a3, a4, a5);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,u32,)
-static T_u32_Ptr_u32_u32: [fn(&mut [u8], &mut Mem, Ptr, u32, u32) -> u32; 7] = [sqlite3_bind_int, sqlite3_bind_zeroblob, sqlite3_stmt_status, sqlite3_vtab_in, sqlite3_setlk_timeout, sqlite3_limit, posixOpen, ];
+static T_u32_Ptr_u32_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32, u32) -> u32; 7] = [sqlite3_bind_int, sqlite3_bind_zeroblob, sqlite3_stmt_status, sqlite3_vtab_in, sqlite3_setlk_timeout, sqlite3_limit, posixOpen, ];
 #[inline]
-pub fn u32_Ptr_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> u32 {
+pub fn u32_Ptr_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_u32.get(i.wrapping_sub(1150) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,u32,Ptr,)
-static T_u32_Ptr_u32_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, u32, Ptr) -> u32; 2] = [sqlite3BtreePayloadChecked, sqlite3BtreePutData, ];
+static T_u32_Ptr_u32_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, u32, Ptr) -> u32; 2] = [sqlite3BtreePayloadChecked, sqlite3BtreePutData, ];
 #[inline]
-pub fn u32_Ptr_u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> u32 {
+pub fn u32_Ptr_u32_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_u32_Ptr.get(i.wrapping_sub(1157) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,u32,u32,)
-static T_u32_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Mem, Ptr, u32, u32, u32) -> u32; 4] = [unixShmLock, apndShmLock, vfstraceShmLock, recoverVfsShmLock, ];
+static T_u32_Ptr_u32_u32_u32: [fn(&mut [u8], &mut Runtime, Ptr, u32, u32, u32) -> u32; 4] = [unixShmLock, apndShmLock, vfstraceShmLock, recoverVfsShmLock, ];
 #[inline]
-pub fn u32_Ptr_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32) -> u32 {
+pub fn u32_Ptr_u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_u32_u32.get(i.wrapping_sub(1161) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u32,u32,u32,Ptr,)
-static T_u32_Ptr_u32_u32_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u32, u32, u32, Ptr) -> u32; 4] = [unixShmMap, apndShmMap, vfstraceShmMap, recoverVfsShmMap, ];
+static T_u32_Ptr_u32_u32_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u32, u32, u32, Ptr) -> u32; 4] = [unixShmMap, apndShmMap, vfstraceShmMap, recoverVfsShmMap, ];
 #[inline]
-pub fn u32_Ptr_u32_u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32, a4: Ptr) -> u32 {
+pub fn u32_Ptr_u32_u32_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u32, a2: u32, a3: u32, a4: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u32_u32_u32_Ptr.get(i.wrapping_sub(1165) as usize) {
-            return g(mem, m, a0, a1, a2, a3, a4);
+            return g(mem, rt, a0, a1, a2, a3, a4);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u64,)
-static T_u32_Ptr_u64: [fn(&mut [u8], &mut Mem, Ptr, u64) -> u32; 9] = [sqlite3_result_zeroblob64, sqlite3_blob_reopen, unixTruncate, x_munmap, memdbTruncate, memjrnlTruncate, apndTruncate, vfstraceTruncate, recoverVfsTruncate, ];
+static T_u32_Ptr_u64: [fn(&mut [u8], &mut Runtime, Ptr, u64) -> u32; 9] = [sqlite3_result_zeroblob64, sqlite3_blob_reopen, unixTruncate, x_munmap, memdbTruncate, memjrnlTruncate, apndTruncate, vfstraceTruncate, recoverVfsTruncate, ];
 #[inline]
-pub fn u32_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64) -> u32 {
+pub fn u32_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u64.get(i.wrapping_sub(1171) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u64,Ptr,)
-static T_u32_Ptr_u64_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u64, Ptr) -> u32; 5] = [unixUnfetch, memdbUnfetch, apndUnfetch, vfstraceUnfetch, recoverVfsUnfetch, ];
+static T_u32_Ptr_u64_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u64, Ptr) -> u32; 5] = [unixUnfetch, memdbUnfetch, apndUnfetch, vfstraceUnfetch, recoverVfsUnfetch, ];
 #[inline]
-pub fn u32_Ptr_u64_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: Ptr) -> u32 {
+pub fn u32_Ptr_u64_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u64_Ptr.get(i.wrapping_sub(1180) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(Ptr,u64,u32,Ptr,)
-static T_u32_Ptr_u64_u32_Ptr: [fn(&mut [u8], &mut Mem, Ptr, u64, u32, Ptr) -> u32; 5] = [unixFetch, memdbFetch, apndFetch, vfstraceFetch, recoverVfsFetch, ];
+static T_u32_Ptr_u64_u32_Ptr: [fn(&mut [u8], &mut Runtime, Ptr, u64, u32, Ptr) -> u32; 5] = [unixFetch, memdbFetch, apndFetch, vfstraceFetch, recoverVfsFetch, ];
 #[inline]
-pub fn u32_Ptr_u64_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: Ptr) -> u32 {
+pub fn u32_Ptr_u64_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: u64, a2: u32, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_Ptr_u64_u32_Ptr.get(i.wrapping_sub(1185) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,)
-static T_u32_u32: [fn(&mut [u8], &mut Mem, u32) -> u32; 7] = [sqlite3_release_memory, sqlite3_enable_shared_cache, sqlite3_sleep, x_close, sqlite3MemRoundup, memtraceRoundup, faultsim_callback, ];
+static T_u32_u32: [fn(&mut [u8], &mut Runtime, u32) -> u32; 7] = [sqlite3_release_memory, sqlite3_enable_shared_cache, sqlite3_sleep, x_close, sqlite3MemRoundup, memtraceRoundup, faultsim_callback, ];
 #[inline]
-pub fn u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32) -> u32 {
+pub fn u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32.get(i.wrapping_sub(1190) as usize) {
-            return g(mem, m, a0);
+            return g(mem, rt, a0);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,Ptr,)
-static T_u32_u32_Ptr: [fn(&mut [u8], &mut Mem, u32, Ptr) -> u32; 1] = [x_fstat64, ];
+static T_u32_u32_Ptr: [fn(&mut [u8], &mut Runtime, u32, Ptr) -> u32; 1] = [x_fstat64, ];
 #[inline]
-pub fn u32_u32_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr) -> u32 {
+pub fn u32_u32_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_Ptr.get(i.wrapping_sub(1198) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,Ptr,Ptr,)
-static T_u32_u32_Ptr_Ptr: [fn(&mut [u8], &mut Mem, u32, Ptr, Ptr) -> u32; 7] = [sqlite3_keyword_name, sqlite3VdbeRecordCompare, vdbeRecordCompareInt, vdbeRecordCompareString, unicodeCreate, simpleCreate, porterCreate, ];
+static T_u32_u32_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, u32, Ptr, Ptr) -> u32; 7] = [sqlite3_keyword_name, sqlite3VdbeRecordCompare, vdbeRecordCompareInt, vdbeRecordCompareString, unicodeCreate, simpleCreate, porterCreate, ];
 #[inline]
-pub fn u32_u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: Ptr) -> u32 {
+pub fn u32_u32_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_Ptr_Ptr.get(i.wrapping_sub(1199) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,Ptr,Ptr,Ptr,)
-static T_u32_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Mem, u32, Ptr, Ptr, Ptr) -> u32; 1] = [sql_trace_callback, ];
+static T_u32_u32_Ptr_Ptr_Ptr: [fn(&mut [u8], &mut Runtime, u32, Ptr, Ptr, Ptr) -> u32; 1] = [sql_trace_callback, ];
 #[inline]
-pub fn u32_u32_Ptr_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
+pub fn u32_u32_Ptr_Ptr_Ptr(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: Ptr, a3: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_Ptr_Ptr_Ptr.get(i.wrapping_sub(1206) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,u32,)
-static T_u32_u32_u32: [fn(&mut [u8], &mut Mem, u32, u32) -> u32; 1] = [x_fchmod, ];
+static T_u32_u32_u32: [fn(&mut [u8], &mut Runtime, u32, u32) -> u32; 1] = [x_fchmod, ];
 #[inline]
-pub fn u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32) -> u32 {
+pub fn u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_u32.get(i.wrapping_sub(1209) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,u32,...)
-static T_u32_u32_u32_va: [fn(&mut [u8], &mut Mem, u32, u32, Ptr) -> u32; 1] = [x_fcntl64, ];
+static T_u32_u32_u32_va: [fn(&mut [u8], &mut Runtime, u32, u32, Ptr) -> u32; 1] = [x_fcntl64, ];
 #[inline]
-pub fn u32_u32_u32_va(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32, va: Ptr) -> u32 {
+pub fn u32_u32_u32_va(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: u32, va: Ptr) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_u32_va.get(i.wrapping_sub(1210) as usize) {
-            return g(mem, m, a0, a1, va);
+            return g(mem, rt, a0, a1, va);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,u32,u32,)
-static T_u32_u32_u32_u32: [fn(&mut [u8], &mut Mem, u32, u32, u32) -> u32; 1] = [x_fchown, ];
+static T_u32_u32_u32_u32: [fn(&mut [u8], &mut Runtime, u32, u32, u32) -> u32; 1] = [x_fchown, ];
 #[inline]
-pub fn u32_u32_u32_u32(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u32, a2: u32) -> u32 {
+pub fn u32_u32_u32_u32(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: u32, a2: u32) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_u32_u32.get(i.wrapping_sub(1211) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u32(u32,u64,)
-static T_u32_u32_u64: [fn(&mut [u8], &mut Mem, u32, u64) -> u32; 1] = [x_ftruncate64, ];
+static T_u32_u32_u64: [fn(&mut [u8], &mut Runtime, u32, u64) -> u32; 1] = [x_ftruncate64, ];
 #[inline]
-pub fn u32_u32_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: u64) -> u32 {
+pub fn u32_u32_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: u64) -> u32 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u32_u32_u64.get(i.wrapping_sub(1212) as usize) {
-            return g(mem, m, a0, a1);
+            return g(mem, rt, a0, a1);
         }
     }
     crt::bad_call(f)
 }
 
 // u64(Ptr,Ptr,u64,)
-static T_u64_Ptr_Ptr_u64: [fn(&mut [u8], &mut Mem, Ptr, Ptr, u64) -> u64; 2] = [sqlite3_uri_int64, x_readlink, ];
+static T_u64_Ptr_Ptr_u64: [fn(&mut [u8], &mut Runtime, Ptr, Ptr, u64) -> u64; 2] = [sqlite3_uri_int64, x_readlink, ];
 #[inline]
-pub fn u64_Ptr_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
+pub fn u64_Ptr_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr, a2: u64) -> u64 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u64_Ptr_Ptr_u64.get(i.wrapping_sub(1221) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u64(u32,Ptr,u64,)
-static T_u64_u32_Ptr_u64: [fn(&mut [u8], &mut Mem, u32, Ptr, u64) -> u64; 2] = [x_read, x_write, ];
+static T_u64_u32_Ptr_u64: [fn(&mut [u8], &mut Runtime, u32, Ptr, u64) -> u64; 2] = [x_read, x_write, ];
 #[inline]
-pub fn u64_u32_Ptr_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: u64) -> u64 {
+pub fn u64_u32_Ptr_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: u64) -> u64 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u64_u32_Ptr_u64.get(i.wrapping_sub(1225) as usize) {
-            return g(mem, m, a0, a1, a2);
+            return g(mem, rt, a0, a1, a2);
         }
     }
     crt::bad_call(f)
 }
 
 // u64(u32,Ptr,u64,u64,)
-static T_u64_u32_Ptr_u64_u64: [fn(&mut [u8], &mut Mem, u32, Ptr, u64, u64) -> u64; 2] = [x_pread64, x_pwrite64, ];
+static T_u64_u32_Ptr_u64_u64: [fn(&mut [u8], &mut Runtime, u32, Ptr, u64, u64) -> u64; 2] = [x_pread64, x_pwrite64, ];
 #[inline]
-pub fn u64_u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
+pub fn u64_u32_Ptr_u64_u64(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a0: u32, a1: Ptr, a2: u64, a3: u64) -> u64 {
     if let Some(i) = f.func_index() {
         if let Some(g) = T_u64_u32_Ptr_u64_u64.get(i.wrapping_sub(1227) as usize) {
-            return g(mem, m, a0, a1, a2, a3);
+            return g(mem, rt, a0, a1, a2, a3);
         }
     }
     crt::bad_call(f)
@@ -8207,8 +12686,8 @@ pub fn u64_u32_Ptr_u64_u64(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: u32, a1: Ptr
 
 }
 
-fn hook_cmp(mem: &mut [u8], m: &mut Mem, f: Ptr, a: Ptr, b: Ptr) -> i32 {
-    call::u32_Ptr_Ptr(mem, m, f, a, b) as i32
+fn hook_cmp(mem: &mut [u8], rt: &mut Runtime, f: Ptr, a: Ptr, b: Ptr) -> i32 {
+    call::u32_Ptr_Ptr(mem, rt, f, a, b) as i32
 }
 
 pub static GLOBALS: [Global; 5202] = [
@@ -13718,23 +18197,23 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 210144, size: 12, init: &[32, 67, 79, 76, 76, 65, 84, 69, 32, 37, 115], relocs: &[] },
     // .str.503.384
     Global { addr: 210160, size: 6, init: &[32, 68, 69, 83, 67], relocs: &[] },
-    // .str.505.353
+    // .str.505.349
     Global { addr: 210176, size: 114, init: &[83, 69, 76, 69, 67, 84, 32, 115, 46, 114, 111, 119, 105, 100, 44, 32, 115, 46, 110, 97, 109, 101, 44, 32, 108, 46, 110, 97, 109, 101, 32, 70, 82, 79, 77, 32, 32, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 65, 83, 32, 115, 44, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 115, 46, 110, 97, 109, 101, 41, 32, 65, 83, 32, 108, 32, 87, 72, 69, 82, 69, 32, 115, 46, 116, 121, 112, 101, 32, 61, 32, 39, 116, 97, 98, 108, 101, 39], relocs: &[] },
-    // .str.506.354
+    // .str.506.350
     Global { addr: 210304, size: 55, init: &[83, 69, 76, 69, 67, 84, 32, 110, 97, 109, 101, 44, 32, 99, 111, 108, 108, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 63, 41, 32, 87, 72, 69, 82, 69, 32, 107, 101, 121], relocs: &[] },
-    // .str.507.355
+    // .str.507.351
     Global { addr: 210368, size: 41, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 115, 113, 108, 105, 116, 101, 95, 115, 116, 97, 116, 49, 32, 86, 65, 76, 85, 69, 83, 40, 63, 44, 32, 63, 44, 32, 63, 41], relocs: &[] },
-    // .str.508.350
+    // .str.508.353
     Global { addr: 210416, size: 34, init: &[65, 78, 65, 76, 89, 90, 69, 59, 32, 80, 82, 65, 71, 77, 65, 32, 119, 114, 105, 116, 97, 98, 108, 101, 95, 115, 99, 104, 101, 109, 97, 61, 49], relocs: &[] },
-    // .str.509.351
+    // .str.509.354
     Global { addr: 210464, size: 18, init: &[115, 113, 108, 105, 116, 101, 95, 101, 120, 112, 101, 114, 116, 95, 114, 101, 109], relocs: &[] },
-    // .str.510.352
+    // .str.510.355
     Global { addr: 210496, size: 21, init: &[115, 113, 108, 105, 116, 101, 95, 101, 120, 112, 101, 114, 116, 95, 115, 97, 109, 112, 108, 101], relocs: &[] },
     // .str.511.356
     Global { addr: 210528, size: 64, init: &[68, 82, 79, 80, 32, 84, 65, 66, 76, 69, 32, 73, 70, 32, 69, 88, 73, 83, 84, 83, 32, 116, 101, 109, 112, 46, 116, 53, 57, 50, 54, 57, 48, 57, 49, 54, 55, 50, 49, 48, 53, 51, 57, 53, 51, 56, 48, 53, 55, 48, 49, 54, 50, 55, 57, 50, 49, 50, 50, 55, 55, 55, 54], relocs: &[] },
     // .str.512.365
     Global { addr: 210592, size: 22, init: &[65, 78, 65, 76, 89, 90, 69, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
-    // .str.513.349
+    // .str.513.352
     Global { addr: 210624, size: 137, init: &[83, 69, 76, 69, 67, 84, 32, 109, 97, 120, 40, 105, 46, 115, 101, 113, 110, 111, 41, 32, 70, 82, 79, 77, 32, 32, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 65, 83, 32, 115, 44, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 115, 46, 110, 97, 109, 101, 41, 32, 65, 83, 32, 108, 44, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 105, 110, 102, 111, 40, 108, 46, 110, 97, 109, 101, 41, 32, 65, 83, 32, 105, 32, 87, 72, 69, 82, 69, 32, 115, 46, 116, 121, 112, 101, 32, 61, 32, 39, 116, 97, 98, 108, 101, 39], relocs: &[] },
     // .str.514.371
     Global { addr: 210768, size: 8, init: &[97, 114, 103, 99, 61, 61, 50], relocs: &[] },
@@ -13788,13 +18267,13 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 211920, size: 3, init: &[62, 61], relocs: &[] },
     // .str.538.391
     Global { addr: 211936, size: 2, init: &[62], relocs: &[] },
-    // .str.539.402
+    // .str.539.398
     Global { addr: 211952, size: 2432, init: &[44, 32, 119, 105, 116, 104, 111, 117, 116, 95, 114, 111, 119, 105, 100, 40, 98, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 69, 88, 73, 83, 84, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 116, 97, 98, 110, 97, 109, 101, 44, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 116, 97, 98, 44, 32, 100, 98, 41, 32, 65, 83, 32, 108, 32, 32, 32, 32, 32, 32, 87, 72, 69, 82, 69, 32, 111, 114, 105, 103, 105, 110, 61, 39, 112, 107, 39, 32, 32, 32, 32, 32, 32, 32, 65, 78, 68, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 32, 40, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 108, 46, 110, 97, 109, 101, 41, 32, 32, 41, 41, 44, 32, 105, 100, 120, 95, 99, 111, 108, 115, 40, 105, 100, 120, 95, 110, 97, 109, 101, 44, 32, 105, 100, 120, 95, 105, 115, 112, 107, 44, 32, 99, 111, 108, 95, 110, 97, 109, 101, 44, 32, 99, 111, 108, 95, 101, 120, 112, 114, 44, 32, 99, 111, 108, 95, 97, 108, 105, 97, 115, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 108, 46, 110, 97, 109, 101, 44, 32, 40, 108, 46, 111, 114, 105, 103, 105, 110, 61, 61, 39, 112, 107, 39, 32, 65, 78, 68, 32, 119, 46, 98, 41, 44, 32, 105, 46, 110, 97, 109, 101, 44, 32, 67, 79, 65, 76, 69, 83, 67, 69, 40, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 115, 101, 95, 99, 114, 101, 97, 116, 101, 95, 105, 110, 100, 101, 120, 40, 115, 113, 108, 44, 32, 105, 46, 115, 101, 113, 110, 111, 41, 32, 70, 82, 79, 77, 32, 32, 32, 32, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 32, 61, 32, 108, 46, 110, 97, 109, 101, 32, 32, 41, 44, 32, 102, 111, 114, 109, 97, 116, 40, 39, 34, 37, 119, 34, 39, 44, 32, 105, 46, 110, 97, 109, 101, 41, 32, 124, 124, 32, 39, 32, 67, 79, 76, 76, 65, 84, 69, 32, 39, 32, 124, 124, 32, 113, 117, 111, 116, 101, 40, 105, 46, 99, 111, 108, 108, 41, 41, 44, 32, 32, 39, 99, 39, 32, 124, 124, 32, 114, 111, 119, 95, 110, 117, 109, 98, 101, 114, 40, 41, 32, 79, 86, 69, 82, 32, 40, 41, 32, 32, 70, 82, 79, 77, 32, 32, 32, 32, 32, 32, 32, 116, 97, 98, 110, 97, 109, 101, 32, 116, 44, 32, 32, 32, 32, 32, 32, 119, 105, 116, 104, 111, 117, 116, 95, 114, 111, 119, 105, 100, 32, 119, 44, 32, 32, 32, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 116, 46, 116, 97, 98, 44, 32, 116, 46, 100, 98, 41, 32, 108, 44, 32, 32, 32, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 108, 46, 110, 97, 109, 101, 41, 32, 105, 32, 32, 32, 32, 32, 32, 87, 72, 69, 82, 69, 32, 105, 46, 107, 101, 121, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 39, 44, 32, 49, 44, 32, 39, 95, 114, 111, 119, 105, 100, 95, 39, 44, 32, 39, 95, 114, 111, 119, 105, 100, 95, 39, 44, 32, 39, 114, 49, 39, 32, 70, 82, 79, 77, 32, 119, 105, 116, 104, 111, 117, 116, 95, 114, 111, 119, 105, 100, 32, 87, 72, 69, 82, 69, 32, 98, 61, 48, 41, 44, 32, 116, 97, 98, 112, 107, 40, 100, 98, 44, 32, 116, 97, 98, 44, 32, 105, 100, 120, 44, 32, 111, 95, 112, 107, 44, 32, 105, 95, 112, 107, 44, 32, 113, 95, 112, 107, 44, 32, 101, 113, 95, 112, 107, 44, 32, 112, 115, 95, 112, 107, 44, 32, 112, 107, 95, 112, 107, 44, 32, 110, 95, 112, 107, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 87, 73, 84, 72, 32, 112, 107, 102, 105, 101, 108, 100, 115, 40, 102, 44, 32, 97, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 105, 46, 99, 111, 108, 95, 110, 97, 109, 101, 44, 32, 105, 46, 99, 111, 108, 95, 97, 108, 105, 97, 115, 32, 70, 82, 79, 77, 32, 105, 100, 120, 95, 99, 111, 108, 115, 32, 105, 32, 87, 72, 69, 82, 69, 32, 105, 46, 105, 100, 120, 95, 105, 115, 112, 107, 32, 32, 32, 32, 41, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 116, 46, 100, 98, 44, 32, 116, 46, 116, 97, 98, 44, 32, 116, 46, 105, 100, 120, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 97, 44, 32, 39, 44, 32, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 105, 46, 39, 124, 124, 113, 117, 111, 116, 101, 40, 102, 41, 44, 32, 39, 44, 32, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 113, 117, 111, 116, 101, 40, 111, 46, 39, 124, 124, 97, 124, 124, 39, 41, 39, 44, 32, 39, 32, 124, 124, 32, 39, 39, 44, 39, 39, 32, 124, 124, 32, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 102, 111, 114, 109, 97, 116, 40, 39, 40, 37, 115, 41, 61, 61, 40, 37, 115, 41, 39, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 111, 46, 39, 124, 124, 97, 44, 32, 39, 44, 32, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 102, 111, 114, 109, 97, 116, 40, 39, 34, 37, 119, 34, 39, 44, 32, 102, 41, 44, 32, 39, 44, 32, 39, 41, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 37, 115, 39, 44, 32, 39, 44, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 113, 117, 111, 116, 101, 40, 39, 124, 124, 97, 124, 124, 39, 41, 39, 44, 32, 39, 44, 32, 39, 41, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 32, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 110, 97, 109, 101, 32, 116, 44, 32, 112, 107, 102, 105, 101, 108, 100, 115, 41, 44, 32, 105, 100, 120, 40, 110, 97, 109, 101, 44, 32, 109, 97, 116, 99, 104, 95, 101, 120, 112, 114, 44, 32, 112, 97, 114, 116, 105, 97, 108, 44, 32, 112, 97, 114, 116, 105, 97, 108, 95, 97, 108, 105, 97, 115, 44, 32, 105, 100, 120, 95, 112, 115, 44, 32, 105, 100, 120, 95, 105, 100, 120, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 105, 100, 120, 95, 110, 97, 109, 101, 44, 32, 32, 32, 32, 102, 111, 114, 109, 97, 116, 40, 39, 40, 37, 115, 44, 37, 115, 41, 32, 73, 83, 32, 40, 37, 115, 44, 37, 115, 41, 39, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 105, 46, 99, 111, 108, 95, 101, 120, 112, 114, 44, 32, 39, 44, 32, 39, 41, 44, 32, 105, 95, 112, 107, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 111, 46, 39, 124, 124, 105, 46, 99, 111, 108, 95, 97, 108, 105, 97, 115, 44, 32, 39, 44, 32, 39, 41, 44, 32, 111, 95, 112, 107, 32, 32, 32, 32, 41, 44, 32, 32, 32, 32, 32, 112, 97, 114, 115, 101, 95, 99, 114, 101, 97, 116, 101, 95, 105, 110, 100, 101, 120, 40, 32, 32, 32, 32, 32, 32, 32, 32, 40, 83, 69, 76, 69, 67, 84, 32, 115, 113, 108, 32, 70, 82, 79, 77, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 105, 100, 120, 95, 110, 97, 109, 101, 41, 44, 32, 45, 49, 32, 32, 32, 32, 41, 44, 32, 32, 32, 32, 39, 99, 111, 110, 100, 39, 32, 124, 124, 32, 114, 111, 119, 95, 110, 117, 109, 98, 101, 114, 40, 41, 32, 79, 86, 69, 82, 32, 40, 41, 32, 32, 32, 32, 44, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 37, 115, 39, 44, 32, 39, 44, 39, 41, 32, 32, 32, 32, 44, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 113, 117, 111, 116, 101, 40, 39, 124, 124, 105, 46, 99, 111, 108, 95, 97, 108, 105, 97, 115, 124, 124, 39, 41, 39, 44, 32, 39, 44, 32, 39, 41, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 112, 107, 32, 116, 44, 32, 32, 32, 32, 32, 32, 32, 32, 119, 105, 116, 104, 111, 117, 116, 95, 114, 111, 119, 105, 100, 32, 119, 44, 32, 32, 32, 32, 32, 32, 32, 105, 100, 120, 95, 99, 111, 108, 115, 32, 105, 32, 32, 87, 72, 69, 82, 69, 32, 105, 46, 105, 100, 120, 95, 105, 115, 112, 107, 61, 61, 48, 32, 32, 32, 71, 82, 79, 85, 80, 32, 66, 89, 32, 105, 100, 120, 95, 110, 97, 109, 101, 41, 44, 32, 119, 114, 97, 112, 112, 101, 114, 95, 119, 105, 116, 104, 40, 115, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 105, 110, 116, 99, 107, 95, 119, 114, 97, 112, 112, 101, 114, 32, 65, 83, 32, 40, 10, 32, 32, 83, 69, 76, 69, 67, 84, 10, 32, 32, 32, 32, 39, 32, 124, 124, 32, 40, 32, 32, 32, 32, 32, 32, 87, 73, 84, 72, 32, 102, 40, 97, 44, 32, 98, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 99, 111, 108, 95, 101, 120, 112, 114, 44, 32, 99, 111, 108, 95, 97, 108, 105, 97, 115, 32, 70, 82, 79, 77, 32, 105, 100, 120, 95, 99, 111, 108, 115, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 32, 32, 32, 32, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 112, 97, 114, 116, 105, 97, 108, 44, 32, 112, 97, 114, 116, 105, 97, 108, 95, 97, 108, 105, 97, 115, 32, 70, 82, 79, 77, 32, 105, 100, 120, 32, 87, 72, 69, 82, 69, 32, 112, 97, 114, 116, 105, 97, 108, 32, 73, 83, 32, 78, 79, 84, 32, 78, 85, 76, 76, 32, 32, 32, 32, 32, 32, 41, 32, 32, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 102, 111, 114, 109, 97, 116, 40, 39, 37, 115, 32, 65, 83, 32, 37, 115, 39, 44, 32, 97, 44, 32, 98, 41, 44, 32, 39, 44, 10, 32, 32, 32, 32, 39, 41, 32, 70, 82, 79, 77, 32, 102, 32, 32, 32, 32, 41, 32, 32, 32, 32, 124, 124, 32, 102, 111, 114, 109, 97, 116, 40, 39, 10, 32, 32, 70, 82, 79, 77, 32, 37, 81, 46, 37, 81, 32, 39, 44, 32, 116, 46, 100, 98, 44, 32, 116, 46, 116, 97, 98, 41, 32, 32, 32, 32, 124, 124, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 116, 46, 105, 100, 120, 32, 73, 83, 32, 78, 85, 76, 76, 32, 84, 72, 69, 78, 32, 32, 32, 32, 32, 32, 32, 32, 32, 39, 78, 79, 84, 32, 73, 78, 68, 69, 88, 69, 68, 39, 32, 32, 32, 32, 32, 32, 32, 69, 76, 83, 69, 32, 32, 32, 32, 32, 32, 32, 32, 102, 111, 114, 109, 97, 116, 40, 39, 73, 78, 68, 69, 88, 69, 68, 32, 66, 89, 32, 37, 81, 37, 115, 39, 44, 32, 116, 46, 105, 100, 120, 44, 32, 39, 32, 87, 72, 69, 82, 69, 32, 39, 124, 124, 105, 46, 112, 97, 114, 116, 105, 97, 108, 41, 32, 32, 32, 32, 32, 32, 32, 69, 78, 68, 32, 32, 32, 32, 124, 124, 32, 39, 10, 41, 39, 32, 32, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 110, 97, 109, 101, 32, 116, 32, 76, 69, 70, 84, 32, 74, 79, 73, 78, 32, 105, 100, 120, 32, 105, 32, 79, 78, 32, 40, 105, 46, 110, 97, 109, 101, 61, 116, 46, 105, 100, 120, 41, 41], relocs: &[] },
-    // .str.540.398
+    // .str.540.399
     Global { addr: 214384, size: 27, init: &[80, 82, 65, 71, 77, 65, 32, 97, 117, 116, 111, 109, 97, 116, 105, 99, 95, 105, 110, 100, 101, 120, 32, 61, 32, 48], relocs: &[] },
-    // .str.541.401
+    // .str.541.402
     Global { addr: 214416, size: 1241, init: &[87, 73, 84, 72, 32, 116, 97, 98, 110, 97, 109, 101, 40, 100, 98, 44, 32, 116, 97, 98, 44, 32, 105, 100, 120, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 37, 81, 44, 32, 40, 83, 69, 76, 69, 67, 84, 32, 116, 98, 108, 95, 110, 97, 109, 101, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 37, 81, 41, 44, 32, 37, 81, 32, 41, 44, 32, 119, 104, 101, 114, 101, 99, 108, 97, 117, 115, 101, 40, 119, 95, 99, 41, 32, 65, 83, 32, 40, 37, 115, 41, 37, 115, 44, 32, 99, 97, 115, 101, 95, 115, 116, 97, 116, 101, 109, 101, 110, 116, 40, 99, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 32, 32, 32, 32, 39, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 40, 39, 32, 124, 124, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 99, 111, 108, 95, 97, 108, 105, 97, 115, 44, 32, 39, 44, 32, 39, 41, 32, 124, 124, 32, 39, 44, 32, 49, 41, 32, 73, 83, 32, 40, 10, 39, 32, 32, 32, 32, 32, 124, 124, 32, 39, 32, 32, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 32, 124, 124, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 99, 111, 108, 95, 101, 120, 112, 114, 44, 32, 39, 44, 32, 39, 41, 32, 124, 124, 32, 39, 44, 32, 49, 32, 70, 82, 79, 77, 32, 39, 32, 32, 32, 32, 124, 124, 32, 102, 111, 114, 109, 97, 116, 40, 39, 37, 37, 81, 46, 37, 37, 81, 32, 78, 79, 84, 32, 73, 78, 68, 69, 88, 69, 68, 32, 87, 72, 69, 82, 69, 32, 37, 37, 115, 10, 39, 44, 32, 116, 46, 100, 98, 44, 32, 116, 46, 116, 97, 98, 44, 32, 112, 46, 101, 113, 95, 112, 107, 41, 32, 32, 32, 32, 124, 124, 32, 39, 32, 32, 32, 32, 41, 10, 32, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 10, 32, 32, 32, 32, 39, 32, 32, 32, 32, 124, 124, 32, 39, 69, 76, 83, 69, 32, 102, 111, 114, 109, 97, 116, 40, 39, 39, 115, 117, 114, 112, 108, 117, 115, 32, 101, 110, 116, 114, 121, 32, 40, 39, 32, 32, 32, 32, 124, 124, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 37, 37, 115, 39, 44, 32, 39, 44, 39, 41, 32, 124, 124, 32, 39, 44, 39, 32, 124, 124, 32, 112, 46, 112, 115, 95, 112, 107, 32, 32, 32, 32, 124, 124, 32, 39, 41, 32, 105, 110, 32, 105, 110, 100, 101, 120, 32, 39, 32, 124, 124, 32, 116, 46, 105, 100, 120, 32, 124, 124, 32, 39, 39, 39, 44, 32, 39, 32, 32, 32, 32, 32, 124, 124, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 113, 117, 111, 116, 101, 40, 39, 124, 124, 105, 46, 99, 111, 108, 95, 97, 108, 105, 97, 115, 124, 124, 39, 41, 39, 44, 32, 39, 44, 32, 39, 41, 32, 124, 124, 32, 39, 44, 32, 39, 32, 124, 124, 32, 112, 46, 112, 107, 95, 112, 107, 32, 32, 32, 32, 124, 124, 32, 39, 41, 39, 32, 32, 32, 32, 124, 124, 32, 39, 10, 32, 32, 69, 78, 68, 32, 65, 83, 32, 101, 114, 114, 111, 114, 95, 109, 101, 115, 115, 97, 103, 101, 39, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 110, 97, 109, 101, 32, 116, 44, 32, 116, 97, 98, 112, 107, 32, 112, 44, 32, 105, 100, 120, 95, 99, 111, 108, 115, 32, 105, 32, 87, 72, 69, 82, 69, 32, 105, 46, 105, 100, 120, 95, 110, 97, 109, 101, 61, 116, 46, 105, 100, 120, 41, 44, 32, 116, 104, 105, 115, 107, 101, 121, 40, 107, 44, 32, 110, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 105, 46, 99, 111, 108, 95, 97, 108, 105, 97, 115, 44, 32, 39, 44, 32, 39, 41, 32, 124, 124, 32, 39, 44, 32, 39, 32, 124, 124, 32, 112, 46, 111, 95, 112, 107, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 99, 111, 117, 110, 116, 40, 42, 41, 32, 43, 32, 112, 46, 110, 95, 112, 107, 32, 32, 32, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 112, 107, 32, 112, 44, 32, 105, 100, 120, 95, 99, 111, 108, 115, 32, 105, 32, 87, 72, 69, 82, 69, 32, 105, 46, 105, 100, 120, 95, 110, 97, 109, 101, 61, 112, 46, 105, 100, 120, 41, 44, 32, 109, 97, 105, 110, 95, 115, 101, 108, 101, 99, 116, 40, 109, 44, 32, 110, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 102, 111, 114, 109, 97, 116, 40, 32, 32, 32, 32, 32, 32, 39, 87, 73, 84, 72, 32, 37, 37, 115, 10, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 39, 44, 32, 105, 100, 120, 95, 99, 104, 101, 99, 107, 101, 114, 32, 65, 83, 32, 40, 10, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 39, 32, 32, 83, 69, 76, 69, 67, 84, 32, 37, 37, 115, 44, 10, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 39, 32, 32, 37, 37, 115, 10, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 32, 39, 32, 32, 70, 82, 79, 77, 32, 105, 110, 116, 99, 107, 95, 119, 114, 97, 112, 112, 101, 114, 32, 65, 83, 32, 111, 10, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 39, 41, 10, 39, 44, 32, 32, 32, 32, 32, 32, 119, 119, 46, 115, 44, 32, 99, 44, 32, 116, 46, 107, 32, 32, 41, 44, 32, 116, 46, 110, 32, 32, 70, 82, 79, 77, 32, 99, 97, 115, 101, 95, 115, 116, 97, 116, 101, 109, 101, 110, 116, 44, 32, 119, 114, 97, 112, 112, 101, 114, 95, 119, 105, 116, 104, 32, 119, 119, 44, 32, 116, 104, 105, 115, 107, 101, 121, 32, 116, 41, 83, 69, 76, 69, 67, 84, 32, 109, 32, 124, 124, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 105, 100, 120, 95, 99, 104, 101, 99, 107, 101, 114, 32, 39, 32, 124, 124, 32, 119, 95, 99, 44, 32, 39, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 39, 41, 44, 32, 110, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 95, 115, 101, 108, 101, 99, 116, 44, 32, 119, 104, 101, 114, 101, 99, 108, 97, 117, 115, 101, 32], relocs: &[] },
-    // .str.542.400
+    // .str.542.401
     Global { addr: 215664, size: 11, init: &[86, 65, 76, 85, 69, 83, 40, 39, 39, 41], relocs: &[] },
     // .str.543.403
     Global { addr: 215680, size: 1491, init: &[87, 73, 84, 72, 32, 116, 97, 98, 110, 97, 109, 101, 40, 100, 98, 44, 32, 116, 97, 98, 44, 32, 105, 100, 120, 44, 32, 112, 114, 101, 118, 41, 32, 65, 83, 32, 40, 83, 69, 76, 69, 67, 84, 32, 37, 81, 44, 32, 37, 81, 44, 32, 78, 85, 76, 76, 44, 32, 37, 81, 41, 37, 115, 44, 32, 101, 120, 112, 114, 40, 101, 44, 32, 112, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 102, 111, 114, 109, 97, 116, 40, 39, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 69, 88, 73, 83, 84, 83, 32, 10, 32, 32, 32, 32, 40, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 37, 37, 81, 46, 37, 37, 81, 32, 65, 83, 32, 105, 32, 73, 78, 68, 69, 88, 69, 68, 32, 66, 89, 32, 37, 37, 81, 32, 87, 72, 69, 82, 69, 32, 37, 37, 115, 37, 37, 115, 41, 10, 32, 32, 32, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 10, 32, 32, 32, 32, 69, 76, 83, 69, 32, 102, 111, 114, 109, 97, 116, 40, 39, 39, 101, 110, 116, 114, 121, 32, 40, 37, 37, 115, 44, 37, 37, 115, 41, 32, 109, 105, 115, 115, 105, 110, 103, 32, 102, 114, 111, 109, 32, 105, 110, 100, 101, 120, 32, 37, 37, 115, 39, 39, 44, 32, 37, 37, 115, 44, 32, 37, 37, 115, 41, 10, 32, 32, 69, 78, 68, 10, 39, 32, 32, 32, 32, 44, 32, 116, 46, 100, 98, 44, 32, 116, 46, 116, 97, 98, 44, 32, 105, 46, 110, 97, 109, 101, 44, 32, 105, 46, 109, 97, 116, 99, 104, 95, 101, 120, 112, 114, 44, 32, 39, 32, 65, 78, 68, 32, 40, 39, 32, 124, 124, 32, 112, 97, 114, 116, 105, 97, 108, 32, 124, 124, 32, 39, 41, 39, 44, 32, 32, 32, 32, 32, 32, 105, 46, 105, 100, 120, 95, 112, 115, 44, 32, 116, 46, 112, 115, 95, 112, 107, 44, 32, 105, 46, 110, 97, 109, 101, 44, 32, 105, 46, 105, 100, 120, 95, 105, 100, 120, 44, 32, 116, 46, 112, 107, 95, 112, 107, 41, 44, 32, 32, 32, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 112, 97, 114, 116, 105, 97, 108, 32, 73, 83, 32, 78, 85, 76, 76, 32, 84, 72, 69, 78, 32, 78, 85, 76, 76, 32, 69, 76, 83, 69, 32, 105, 46, 112, 97, 114, 116, 105, 97, 108, 95, 97, 108, 105, 97, 115, 32, 69, 78, 68, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 112, 107, 32, 116, 44, 32, 105, 100, 120, 32, 105, 41, 44, 32, 110, 117, 109, 98, 101, 114, 101, 100, 40, 105, 105, 44, 32, 99, 111, 110, 100, 44, 32, 101, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 48, 44, 32, 39, 110, 46, 105, 105, 61, 48, 39, 44, 32, 39, 78, 85, 76, 76, 39, 32, 32, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 114, 111, 119, 95, 110, 117, 109, 98, 101, 114, 40, 41, 32, 79, 86, 69, 82, 32, 40, 41, 44, 32, 32, 32, 32, 32, 32, 39, 40, 110, 46, 105, 105, 61, 39, 124, 124, 114, 111, 119, 95, 110, 117, 109, 98, 101, 114, 40, 41, 32, 79, 86, 69, 82, 32, 40, 41, 124, 124, 67, 79, 65, 76, 69, 83, 67, 69, 40, 39, 32, 65, 78, 68, 32, 39, 124, 124, 112, 124, 124, 39, 41, 39, 44, 32, 39, 41, 39, 41, 44, 32, 101, 32, 32, 70, 82, 79, 77, 32, 101, 120, 112, 114, 41, 44, 32, 99, 111, 117, 110, 116, 101, 114, 95, 119, 105, 116, 104, 40, 119, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 87, 73, 84, 72, 32, 105, 110, 116, 99, 107, 95, 99, 111, 117, 110, 116, 101, 114, 40, 105, 105, 41, 32, 65, 83, 32, 40, 10, 32, 32, 39, 32, 124, 124, 32, 32, 32, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 39, 83, 69, 76, 69, 67, 84, 32, 39, 124, 124, 105, 105, 44, 32, 39, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 10, 32, 32, 39, 41, 32, 32, 32, 32, 32, 124, 124, 32, 39, 10, 41, 39, 32, 70, 82, 79, 77, 32, 110, 117, 109, 98, 101, 114, 101, 100, 41, 44, 32, 99, 97, 115, 101, 95, 115, 116, 97, 116, 101, 109, 101, 110, 116, 40, 99, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 67, 65, 83, 69, 32, 39, 32, 124, 124, 32, 32, 32, 32, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 102, 111, 114, 109, 97, 116, 40, 39, 10, 32, 32, 87, 72, 69, 78, 32, 37, 37, 115, 32, 84, 72, 69, 78, 32, 40, 37, 37, 115, 41, 39, 44, 32, 99, 111, 110, 100, 44, 32, 101, 41, 44, 32, 39, 39, 41, 32, 124, 124, 32, 32, 32, 32, 39, 10, 69, 78, 68, 32, 65, 83, 32, 101, 114, 114, 111, 114, 95, 109, 101, 115, 115, 97, 103, 101, 39, 32, 32, 32, 32, 70, 82, 79, 77, 32, 110, 117, 109, 98, 101, 114, 101, 100, 41, 44, 32, 116, 104, 105, 115, 107, 101, 121, 40, 107, 44, 32, 110, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 111, 95, 112, 107, 32, 124, 124, 32, 39, 44, 32, 105, 105, 39, 44, 32, 110, 95, 112, 107, 43, 49, 32, 70, 82, 79, 77, 32, 116, 97, 98, 112, 107, 41, 44, 32, 119, 104, 101, 114, 101, 99, 108, 97, 117, 115, 101, 40, 119, 95, 99, 41, 32, 65, 83, 32, 40, 32, 32, 32, 32, 83, 69, 76, 69, 67, 84, 32, 67, 65, 83, 69, 32, 87, 72, 69, 78, 32, 112, 114, 101, 118, 33, 61, 39, 39, 32, 84, 72, 69, 78, 32, 32, 32, 32, 32, 39, 10, 87, 72, 69, 82, 69, 32, 40, 39, 32, 124, 124, 32, 111, 95, 112, 107, 32, 124, 124, 39, 44, 32, 110, 46, 105, 105, 41, 32, 62, 32, 39, 32, 124, 124, 32, 112, 114, 101, 118, 32, 32, 32, 32, 69, 76, 83, 69, 32, 39, 39, 32, 32, 32, 32, 69, 78, 68, 32, 32, 32, 32, 70, 82, 79, 77, 32, 116, 97, 98, 112, 107, 44, 32, 116, 97, 98, 110, 97, 109, 101, 41, 44, 32, 109, 97, 105, 110, 95, 115, 101, 108, 101, 99, 116, 40, 109, 44, 32, 110, 41, 32, 65, 83, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 102, 111, 114, 109, 97, 116, 40, 32, 32, 32, 32, 32, 32, 39, 37, 37, 115, 44, 32, 37, 37, 115, 10, 83, 69, 76, 69, 67, 84, 32, 37, 37, 115, 44, 10, 37, 37, 115, 10, 70, 82, 79, 77, 32, 105, 110, 116, 99, 107, 95, 119, 114, 97, 112, 112, 101, 114, 32, 65, 83, 32, 111, 44, 32, 105, 110, 116, 99, 107, 95, 99, 111, 117, 110, 116, 101, 114, 32, 65, 83, 32, 110, 37, 37, 115, 10, 79, 82, 68, 69, 82, 32, 66, 89, 32, 37, 37, 115, 39, 44, 32, 32, 32, 32, 32, 32, 32, 119, 44, 32, 119, 119, 46, 115, 44, 32, 99, 44, 32, 116, 104, 105, 115, 107, 101, 121, 46, 107, 44, 32, 119, 104, 101, 114, 101, 99, 108, 97, 117, 115, 101, 46, 119, 95, 99, 44, 32, 116, 46, 111, 95, 112, 107, 32, 32, 41, 44, 32, 116, 104, 105, 115, 107, 101, 121, 46, 110, 32, 32, 70, 82, 79, 77, 32, 99, 97, 115, 101, 95, 115, 116, 97, 116, 101, 109, 101, 110, 116, 44, 32, 116, 97, 98, 112, 107, 32, 116, 44, 32, 99, 111, 117, 110, 116, 101, 114, 95, 119, 105, 116, 104, 44, 32, 32, 32, 32, 32, 32, 32, 32, 119, 114, 97, 112, 112, 101, 114, 95, 119, 105, 116, 104, 32, 119, 119, 44, 32, 116, 104, 105, 115, 107, 101, 121, 44, 32, 119, 104, 101, 114, 101, 99, 108, 97, 117, 115, 101, 41, 83, 69, 76, 69, 67, 84, 32, 109, 44, 32, 110, 32, 70, 82, 79, 77, 32, 109, 97, 105, 110, 95, 115, 101, 108, 101, 99, 116], relocs: &[] },
@@ -13802,7 +18281,7 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 217184, size: 27, init: &[80, 82, 65, 71, 77, 65, 32, 97, 117, 116, 111, 109, 97, 116, 105, 99, 95, 105, 110, 100, 101, 120, 32, 61, 32, 49], relocs: &[] },
     // .str.545.397
     Global { addr: 217216, size: 23, init: &[80, 82, 65, 71, 77, 65, 32, 97, 117, 116, 111, 109, 97, 116, 105, 99, 95, 105, 110, 100, 101, 120], relocs: &[] },
-    // .str.546.399
+    // .str.546.400
     Global { addr: 217248, size: 62, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 37, 81, 32, 65, 78, 68, 32, 116, 121, 112, 101, 61, 39, 105, 110, 100, 101, 120, 39], relocs: &[] },
     // .str.547.396
     Global { addr: 217312, size: 8, init: &[112, 82, 101, 116, 61, 61, 48], relocs: &[] },
@@ -13814,9 +18293,9 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 217440, size: 647, init: &[87, 73, 84, 72, 32, 120, 32, 65, 83, 32, 40, 83, 69, 76, 69, 67, 84, 32, 42, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 37, 81, 44, 32, 37, 81, 41, 41, 32, 83, 69, 76, 69, 67, 84, 32, 103, 114, 111, 117, 112, 95, 99, 111, 110, 99, 97, 116, 40, 100, 44, 32, 39, 39, 41, 32, 70, 82, 79, 77, 32, 40, 32, 32, 83, 69, 76, 69, 67, 84, 32, 120, 46, 100, 101, 115, 99, 32, 65, 83, 32, 100, 44, 32, 48, 32, 65, 83, 32, 103, 44, 32, 120, 46, 115, 101, 113, 110, 111, 32, 65, 83, 32, 111, 32, 70, 82, 79, 77, 32, 120, 32, 87, 72, 69, 82, 69, 32, 120, 46, 107, 101, 121, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 32, 83, 69, 76, 69, 67, 84, 32, 39, 48, 39, 44, 32, 49, 44, 32, 48, 32, 70, 82, 79, 77, 32, 120, 32, 87, 72, 69, 82, 69, 32, 120, 46, 99, 105, 100, 61, 45, 49, 32, 32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 32, 83, 69, 76, 69, 67, 84, 32, 107, 46, 100, 101, 115, 99, 44, 32, 49, 44, 32, 107, 46, 115, 101, 113, 110, 111, 32, 32, 32, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 115, 44, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 115, 46, 116, 98, 108, 95, 110, 97, 109, 101, 44, 32, 37, 81, 41, 32, 108, 44, 32, 32, 32, 32, 32, 32, 32, 32, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 108, 46, 110, 97, 109, 101, 44, 32, 37, 81, 41, 32, 107, 32, 32, 32, 87, 72, 69, 82, 69, 32, 115, 46, 116, 121, 112, 101, 61, 39, 116, 97, 98, 108, 101, 39, 32, 65, 78, 68, 32, 115, 46, 110, 97, 109, 101, 61, 40, 83, 69, 76, 69, 67, 84, 32, 116, 98, 108, 95, 110, 97, 109, 101, 32, 70, 82, 79, 77, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 116, 121, 112, 101, 61, 39, 105, 110, 100, 101, 120, 39, 32, 65, 78, 68, 32, 110, 97, 109, 101, 61, 37, 81, 41, 32, 32, 32, 32, 32, 65, 78, 68, 32, 108, 46, 111, 114, 105, 103, 105, 110, 61, 39, 112, 107, 39, 32, 65, 78, 68, 32, 107, 46, 107, 101, 121, 32, 32, 32, 32, 32, 65, 78, 68, 32, 78, 79, 84, 32, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 120, 32, 87, 72, 69, 82, 69, 32, 120, 46, 99, 105, 100, 61, 45, 49, 41, 32, 32, 79, 82, 68, 69, 82, 32, 66, 89, 32, 50, 44, 32, 51, 41, 32, 87, 72, 69, 82, 69, 32, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 37, 81, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 87, 72, 69, 82, 69, 32, 116, 121, 112, 101, 61, 39, 105, 110, 100, 101, 120, 39, 32, 65, 78, 68, 32, 110, 97, 109, 101, 61, 37, 81, 41], relocs: &[] },
     // .str.551.406
     Global { addr: 218096, size: 41, init: &[122, 68, 105, 114, 61, 61, 48, 32, 124, 124, 32, 40, 105, 110, 116, 41, 115, 116, 114, 108, 101, 110, 40, 122, 68, 105, 114, 41, 61, 61, 112, 45, 62, 110, 75, 101, 121, 86, 97, 108], relocs: &[] },
-    // .str.552.408
+    // .str.552.407
     Global { addr: 218144, size: 15, init: &[83, 69, 76, 69, 67, 84, 32, 39, 40, 39, 32, 124, 124, 32], relocs: &[] },
-    // .str.553.407
+    // .str.553.408
     Global { addr: 218160, size: 13, init: &[37, 122, 37, 115, 113, 117, 111, 116, 101, 40, 63, 41], relocs: &[] },
     // .str.554.409
     Global { addr: 218176, size: 13, init: &[32, 124, 124, 32, 39, 44, 32, 39, 32, 124, 124, 32], relocs: &[] },
@@ -13852,7 +18331,7 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 218576, size: 7, init: &[60, 116, 101, 109, 112, 62], relocs: &[] },
     // .str.570.499
     Global { addr: 218592, size: 24, init: &[37, 115, 46, 120, 79, 112, 101, 110, 40, 37, 115, 44, 102, 108, 97, 103, 115, 61, 48, 120, 37, 120, 41], relocs: &[] },
-    // .str.571.441
+    // .str.571.439
     Global { addr: 218624, size: 7, init: &[32, 45, 62, 32, 37, 115], relocs: &[] },
     // .str.572.500
     Global { addr: 218640, size: 17, init: &[44, 32, 111, 117, 116, 70, 108, 97, 103, 115, 61, 48, 120, 37, 120, 10], relocs: &[] },
@@ -13902,29 +18381,29 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 219104, size: 10, init: &[44, 32, 111, 117, 116, 61, 37, 100, 10], relocs: &[] },
     // .str.598.559
     Global { addr: 219120, size: 10, init: &[76, 79, 67, 75, 83, 84, 65, 84, 69], relocs: &[] },
-    // .str.599.528
+    // .str.599.520
     Global { addr: 219136, size: 18, init: &[71, 69, 84, 95, 76, 79, 67, 75, 80, 82, 79, 88, 89, 70, 73, 76, 69], relocs: &[] },
-    // .str.600.529
+    // .str.600.521
     Global { addr: 219168, size: 18, init: &[83, 69, 84, 95, 76, 79, 67, 75, 80, 82, 79, 88, 89, 70, 73, 76, 69], relocs: &[] },
-    // .str.601.530
+    // .str.601.522
     Global { addr: 219200, size: 11, init: &[76, 65, 83, 84, 95, 69, 82, 82, 78, 79], relocs: &[] },
-    // .str.602.520
+    // .str.602.523
     Global { addr: 219216, size: 15, init: &[83, 73, 90, 69, 95, 72, 73, 78, 84, 44, 37, 108, 108, 100], relocs: &[] },
-    // .str.603.521
+    // .str.603.524
     Global { addr: 219232, size: 14, init: &[67, 72, 85, 78, 75, 95, 83, 73, 90, 69, 44, 37, 100], relocs: &[] },
-    // .str.604.531
+    // .str.604.525
     Global { addr: 219248, size: 13, init: &[70, 73, 76, 69, 95, 80, 79, 73, 78, 84, 69, 82], relocs: &[] },
-    // .str.605.532
+    // .str.605.526
     Global { addr: 219264, size: 15, init: &[87, 73, 78, 51, 50, 95, 65, 86, 95, 82, 69, 84, 82, 89], relocs: &[] },
-    // .str.606.522
+    // .str.606.527
     Global { addr: 219280, size: 15, init: &[80, 69, 82, 83, 73, 83, 84, 95, 87, 65, 76, 44, 37, 100], relocs: &[] },
-    // .str.607.533
+    // .str.607.528
     Global { addr: 219296, size: 10, init: &[79, 86, 69, 82, 87, 82, 73, 84, 69], relocs: &[] },
-    // .str.608.534
+    // .str.608.529
     Global { addr: 219312, size: 8, init: &[86, 70, 83, 78, 65, 77, 69], relocs: &[] },
-    // .str.609.535
+    // .str.609.530
     Global { addr: 219328, size: 20, init: &[80, 79, 87, 69, 82, 83, 65, 70, 69, 95, 79, 86, 69, 82, 87, 82, 73, 84, 69], relocs: &[] },
-    // .str.610.523
+    // .str.610.531
     Global { addr: 219360, size: 9, init: &[118, 102, 115, 116, 114, 97, 99, 101], relocs: &[] },
     // vfstraceFileControl.aKw
     Global { addr: 219376, size: 496, init: &[0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16], relocs: &[Reloc { off: 0, to: Target::Global(219872), add: 0 }, Reloc { off: 16, to: Target::Global(219888), add: 0 }, Reloc { off: 32, to: Target::Global(219904), add: 0 }, Reloc { off: 48, to: Target::Global(219920), add: 0 }, Reloc { off: 64, to: Target::Global(219936), add: 0 }, Reloc { off: 80, to: Target::Global(219952), add: 0 }, Reloc { off: 96, to: Target::Global(219968), add: 0 }, Reloc { off: 112, to: Target::Global(219984), add: 0 }, Reloc { off: 128, to: Target::Global(220000), add: 0 }, Reloc { off: 144, to: Target::Global(220016), add: 0 }, Reloc { off: 160, to: Target::Global(220048), add: 0 }, Reloc { off: 176, to: Target::Global(220064), add: 0 }, Reloc { off: 192, to: Target::Global(220080), add: 0 }, Reloc { off: 208, to: Target::Global(220112), add: 0 }, Reloc { off: 224, to: Target::Global(220128), add: 0 }, Reloc { off: 240, to: Target::Global(220144), add: 0 }, Reloc { off: 256, to: Target::Global(220160), add: 0 }, Reloc { off: 272, to: Target::Global(220176), add: 0 }, Reloc { off: 288, to: Target::Global(220192), add: 0 }, Reloc { off: 304, to: Target::Global(220208), add: 0 }, Reloc { off: 320, to: Target::Global(220224), add: 0 }, Reloc { off: 336, to: Target::Global(220240), add: 0 }, Reloc { off: 352, to: Target::Global(220256), add: 0 }, Reloc { off: 368, to: Target::Global(220272), add: 0 }, Reloc { off: 384, to: Target::Global(220288), add: 0 }, Reloc { off: 400, to: Target::Global(220304), add: 0 }, Reloc { off: 416, to: Target::Global(220320), add: 0 }, Reloc { off: 432, to: Target::Global(220336), add: 0 }, Reloc { off: 448, to: Target::Global(220352), add: 0 }, Reloc { off: 464, to: Target::Global(220384), add: 0 }, Reloc { off: 480, to: Target::Global(220400), add: 0 }, ] },
@@ -13990,63 +18469,63 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 220384, size: 13, init: &[103, 101, 116, 108, 97, 115, 116, 101, 114, 114, 111, 114], relocs: &[] },
     // .str.641.592
     Global { addr: 220400, size: 6, init: &[102, 101, 116, 99, 104], relocs: &[] },
-    // .str.642.524
+    // .str.642.532
     Global { addr: 220416, size: 15, init: &[80, 82, 65, 71, 77, 65, 44, 91, 37, 115, 44, 37, 115, 93], relocs: &[] },
-    // .str.643.536
+    // .str.643.533
     Global { addr: 220432, size: 12, init: &[66, 85, 83, 89, 72, 65, 78, 68, 76, 69, 82], relocs: &[] },
-    // .str.644.537
+    // .str.644.534
     Global { addr: 220448, size: 13, init: &[84, 69, 77, 80, 70, 73, 76, 69, 78, 65, 77, 69], relocs: &[] },
-    // .str.645.525
+    // .str.645.535
     Global { addr: 220464, size: 15, init: &[77, 77, 65, 80, 95, 83, 73, 90, 69, 44, 37, 108, 108, 100], relocs: &[] },
-    // .str.646.538
+    // .str.646.536
     Global { addr: 220480, size: 6, init: &[84, 82, 65, 67, 69], relocs: &[] },
-    // .str.647.539
+    // .str.647.537
     Global { addr: 220496, size: 10, init: &[72, 65, 83, 95, 77, 79, 86, 69, 68], relocs: &[] },
-    // .str.648.540
+    // .str.648.538
     Global { addr: 220512, size: 5, init: &[83, 89, 78, 67], relocs: &[] },
-    // .str.649.541
+    // .str.649.539
     Global { addr: 220528, size: 16, init: &[67, 79, 77, 77, 73, 84, 95, 80, 72, 65, 83, 69, 84, 87, 79], relocs: &[] },
-    // .str.650.542
+    // .str.650.540
     Global { addr: 220544, size: 17, init: &[87, 73, 78, 51, 50, 95, 83, 69, 84, 95, 72, 65, 78, 68, 76, 69], relocs: &[] },
-    // .str.651.543
+    // .str.651.541
     Global { addr: 220576, size: 10, init: &[87, 65, 76, 95, 66, 76, 79, 67, 75], relocs: &[] },
     // .str.652
     Global { addr: 220592, size: 7, init: &[90, 73, 80, 86, 70, 83], relocs: &[] },
     // .str.653
     Global { addr: 220608, size: 4, init: &[82, 66, 85], relocs: &[] },
-    // .str.654.544
+    // .str.654.542
     Global { addr: 220624, size: 12, init: &[86, 70, 83, 95, 80, 79, 73, 78, 84, 69, 82], relocs: &[] },
-    // .str.655.545
+    // .str.655.543
     Global { addr: 220640, size: 16, init: &[74, 79, 85, 82, 78, 65, 76, 95, 80, 79, 73, 78, 84, 69, 82], relocs: &[] },
-    // .str.656.546
+    // .str.656.544
     Global { addr: 220656, size: 17, init: &[87, 73, 78, 51, 50, 95, 71, 69, 84, 95, 72, 65, 78, 68, 76, 69], relocs: &[] },
-    // .str.657.547
+    // .str.657.545
     Global { addr: 220688, size: 4, init: &[80, 68, 66], relocs: &[] },
-    // .str.658.548
+    // .str.658.546
     Global { addr: 220704, size: 19, init: &[66, 69, 71, 73, 78, 95, 65, 84, 79, 77, 73, 67, 95, 87, 82, 73, 84, 69], relocs: &[] },
-    // .str.659.549
+    // .str.659.547
     Global { addr: 220736, size: 20, init: &[67, 79, 77, 77, 73, 84, 95, 65, 84, 79, 77, 73, 67, 95, 87, 82, 73, 84, 69], relocs: &[] },
-    // .str.660.550
+    // .str.660.548
     Global { addr: 220768, size: 22, init: &[82, 79, 76, 76, 66, 65, 67, 75, 95, 65, 84, 79, 77, 73, 67, 95, 87, 82, 73, 84, 69], relocs: &[] },
-    // .str.661.526
+    // .str.661.549
     Global { addr: 220800, size: 16, init: &[76, 79, 67, 75, 95, 84, 73, 77, 69, 79, 85, 84, 44, 37, 100], relocs: &[] },
-    // .str.662.551
+    // .str.662.550
     Global { addr: 220816, size: 13, init: &[68, 65, 84, 65, 95, 86, 69, 82, 83, 73, 79, 78], relocs: &[] },
-    // .str.663.552
+    // .str.663.551
     Global { addr: 220832, size: 11, init: &[83, 73, 90, 69, 95, 76, 73, 77, 73, 84], relocs: &[] },
-    // .str.664.553
+    // .str.664.552
     Global { addr: 220848, size: 10, init: &[67, 75, 80, 84, 95, 68, 79, 78, 69], relocs: &[] },
-    // .str.665.554
+    // .str.665.553
     Global { addr: 220864, size: 15, init: &[82, 69, 83, 69, 82, 86, 69, 68, 95, 66, 89, 84, 69, 83], relocs: &[] },
-    // .str.666.555
+    // .str.666.554
     Global { addr: 220880, size: 11, init: &[67, 75, 80, 84, 95, 83, 84, 65, 82, 84], relocs: &[] },
-    // .str.667.556
+    // .str.667.555
     Global { addr: 220896, size: 16, init: &[69, 88, 84, 69, 82, 78, 65, 76, 95, 82, 69, 65, 68, 69, 82], relocs: &[] },
-    // .str.668.557
+    // .str.668.556
     Global { addr: 220912, size: 10, init: &[67, 75, 83, 77, 95, 70, 73, 76, 69], relocs: &[] },
-    // .str.669.558
+    // .str.669.557
     Global { addr: 220928, size: 12, init: &[82, 69, 83, 69, 84, 95, 67, 65, 67, 72, 69], relocs: &[] },
-    // .str.670.527
+    // .str.670.558
     Global { addr: 220944, size: 13, init: &[68, 66, 95, 85, 78, 67, 72, 65, 78, 71, 69, 68], relocs: &[] },
     // .str.671
     Global { addr: 220960, size: 3, init: &[37, 100], relocs: &[] },
@@ -14094,9 +18573,9 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 221520, size: 37, init: &[37, 115, 46, 120, 70, 101, 116, 99, 104, 40, 37, 115, 44, 105, 79, 102, 102, 61, 37, 108, 108, 100, 44, 110, 65, 109, 116, 61, 37, 100, 44, 112, 61, 37, 112, 41], relocs: &[] },
     // .str.696
     Global { addr: 221568, size: 31, init: &[37, 115, 46, 120, 85, 110, 102, 101, 116, 99, 104, 40, 37, 115, 44, 105, 79, 102, 102, 61, 37, 108, 108, 100, 44, 112, 61, 37, 112, 41], relocs: &[] },
-    // .str.697.439
+    // .str.697.440
     Global { addr: 221600, size: 10, init: &[37, 115, 32, 124, 32, 48, 120, 37, 120], relocs: &[] },
-    // .str.698.440
+    // .str.698.441
     Global { addr: 221616, size: 10, init: &[37, 100, 32, 40, 48, 120, 37, 120, 41], relocs: &[] },
     // .str.699.443
     Global { addr: 221632, size: 10, init: &[83, 81, 76, 73, 84, 69, 95, 79, 75], relocs: &[] },
@@ -14690,19 +19169,19 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 237680, size: 41, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 87, 72, 69, 82, 69, 32, 110, 97, 109, 101, 61, 63], relocs: &[] },
     // .str.977.796
     Global { addr: 237728, size: 6, init: &[37, 115, 95, 37, 100], relocs: &[] },
-    // .str.978.798
+    // .str.978.797
     Global { addr: 237744, size: 61, init: &[114, 111, 111, 116, 112, 103, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 112, 103, 110, 111, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 110, 102, 105, 101, 108, 100, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32, 105, 100, 32, 73, 78, 84, 69, 71, 69, 82, 44, 32], relocs: &[] },
-    // .str.979.797
+    // .str.979.798
     Global { addr: 237808, size: 8, init: &[37, 122, 37, 115, 99, 37, 100], relocs: &[] },
     // .str.980.799
     Global { addr: 237824, size: 20, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 115, 40, 37, 115, 41], relocs: &[] },
     // .str.981.800
     Global { addr: 237856, size: 33, init: &[102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 99, 114, 101, 97, 116, 101, 32, 37, 115, 32, 111, 117, 116, 112, 117, 116, 32, 116, 97, 98, 108, 101], relocs: &[] },
-    // .str.982.801
+    // .str.982.802
     Global { addr: 237904, size: 6, init: &[37, 122, 37, 115, 63], relocs: &[] },
-    // .str.983.802
+    // .str.983.803
     Global { addr: 237920, size: 26, init: &[73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 115, 32, 86, 65, 76, 85, 69, 83, 40, 37, 115, 41], relocs: &[] },
-    // .str.984.803
+    // .str.984.801
     Global { addr: 237952, size: 11, init: &[124, 124, 32, 39, 44, 32, 39, 32, 124, 124], relocs: &[] },
     // .str.985.804
     Global { addr: 237968, size: 45, init: &[83, 69, 76, 69, 67, 84, 32, 39, 73, 78, 83, 69, 82, 84, 32, 73, 78, 84, 79, 32, 37, 115, 32, 86, 65, 76, 85, 69, 83, 40, 39, 32, 124, 124, 32, 37, 115, 32, 124, 124, 32, 39, 41, 39], relocs: &[] },
@@ -14904,7 +19383,7 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 241568, size: 5, init: &[69, 78, 68, 59], relocs: &[] },
     // .str.1073.1418
     Global { addr: 241584, size: 6, init: &[59, 69, 78, 68, 59], relocs: &[] },
-    // .str.1074.1253
+    // .str.1074.1243
     Global { addr: 241600, size: 2, init: &[40], relocs: &[] },
     // .str.1075.1864
     Global { addr: 241616, size: 27, init: &[80, 82, 65, 71, 77, 65, 32, 34, 37, 119, 34, 46, 116, 97, 98, 108, 101, 95, 105, 110, 102, 111, 61, 37, 81, 59], relocs: &[] },
@@ -14922,7 +19401,7 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 241856, size: 14, init: &[67, 82, 69, 65, 84, 69, 32, 73, 78, 68, 69, 88, 37], relocs: &[] },
     // .str.1080.1859
     Global { addr: 241872, size: 21, init: &[67, 82, 69, 65, 84, 69, 32, 85, 78, 73, 81, 85, 69, 32, 73, 78, 68, 69, 88, 37], relocs: &[] },
-    // .str.1081.1146
+    // .str.1081.1141
     Global { addr: 241904, size: 6, init: &[87, 72, 69, 82, 69], relocs: &[] },
     // .str.1082.1147
     Global { addr: 241920, size: 4, init: &[65, 78, 68], relocs: &[] },
@@ -15372,15 +19851,15 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 252096, size: 8, init: &[105, 110, 100, 105, 99, 101, 115], relocs: &[] },
     // .str.1305.1140
     Global { addr: 252112, size: 8, init: &[105, 110, 100, 101, 120, 101, 115], relocs: &[] },
-    // .str.1306.1141
+    // .str.1306.1142
     Global { addr: 252128, size: 4, init: &[115, 121, 115], relocs: &[] },
-    // .str.1307.1142
+    // .str.1307.1143
     Global { addr: 252144, size: 5, init: &[101, 120, 112, 114], relocs: &[] },
-    // .str.1308.1143
+    // .str.1308.1144
     Global { addr: 252160, size: 6, init: &[100, 101, 98, 117, 103], relocs: &[] },
-    // .str.1309.1144
+    // .str.1309.1145
     Global { addr: 252176, size: 120, init: &[83, 69, 76, 69, 67, 84, 32, 105, 102, 40, 116, 46, 115, 99, 104, 101, 109, 97, 61, 39, 109, 97, 105, 110, 39, 44, 105, 46, 110, 97, 109, 101, 44, 116, 46, 115, 99, 104, 101, 109, 97, 124, 124, 39, 46, 39, 124, 124, 105, 46, 110, 97, 109, 101, 41, 10, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 116, 97, 98, 108, 101, 95, 108, 105, 115, 116, 32, 116, 44, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 108, 105, 115, 116, 40, 116, 46, 110, 97, 109, 101, 44, 116, 46, 115, 99, 104, 101, 109, 97, 41, 32, 105, 10], relocs: &[] },
-    // .str.1310.1145
+    // .str.1310.1146
     Global { addr: 252304, size: 204, init: &[37, 115, 32, 40, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 120, 105, 110, 102, 111, 40, 105, 46, 110, 97, 109, 101, 41, 32, 87, 72, 69, 82, 69, 32, 99, 105, 100, 61, 45, 50, 41, 10, 32, 32, 32, 32, 32, 32, 32, 79, 82, 10, 32, 32, 32, 32, 32, 32, 32, 69, 88, 73, 83, 84, 83, 40, 83, 69, 76, 69, 67, 84, 32, 99, 105, 100, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 116, 97, 98, 108, 101, 95, 120, 105, 110, 102, 111, 40, 116, 46, 110, 97, 109, 101, 41, 32, 87, 72, 69, 82, 69, 32, 104, 105, 100, 100, 101, 110, 61, 50, 32, 73, 78, 84, 69, 82, 83, 69, 67, 84, 32, 32, 83, 69, 76, 69, 67, 84, 32, 99, 105, 100, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 105, 110, 100, 101, 120, 95, 105, 110, 102, 111, 40, 105, 46, 110, 97, 109, 101, 41, 41, 41, 10], relocs: &[] },
     // .str.1311.1148
     Global { addr: 252512, size: 51, init: &[37, 115, 32, 105, 46, 110, 97, 109, 101, 32, 76, 73, 75, 69, 32, 39, 115, 113, 108, 105, 116, 101, 95, 95, 97, 117, 116, 111, 105, 110, 100, 101, 120, 95, 95, 37, 37, 39, 32, 69, 83, 67, 65, 80, 69, 32, 39, 95, 39, 10], relocs: &[] },
@@ -15604,35 +20083,35 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 255440, size: 50, init: &[87, 97, 114, 110, 105, 110, 103, 58, 32, 46, 115, 99, 97, 110, 115, 116, 97, 116, 115, 32, 110, 111, 116, 32, 97, 118, 97, 105, 108, 97, 98, 108, 101, 32, 105, 110, 32, 116, 104, 105, 115, 32, 98, 117, 105, 108, 100, 46, 10], relocs: &[] },
     // .str.1422
     Global { addr: 255504, size: 30, init: &[85, 115, 97, 103, 101, 58, 32, 46, 115, 99, 97, 110, 115, 116, 97, 116, 115, 32, 111, 110, 124, 111, 102, 102, 124, 101, 115, 116, 10], relocs: &[] },
-    // .str.1423.1243
+    // .str.1423.1244
     Global { addr: 255536, size: 22, init: &[85, 110, 107, 110, 111, 119, 110, 32, 111, 112, 116, 105, 111, 110, 58, 32, 34, 37, 115, 34, 10], relocs: &[] },
-    // .str.1424.1244
+    // .str.1424.1245
     Global { addr: 255568, size: 52, init: &[85, 115, 97, 103, 101, 58, 32, 46, 115, 99, 104, 101, 109, 97, 32, 63, 45, 45, 105, 110, 100, 101, 110, 116, 63, 32, 63, 45, 45, 110, 111, 115, 121, 115, 63, 32, 63, 76, 73, 75, 69, 45, 80, 65, 84, 84, 69, 82, 78, 63, 10], relocs: &[] },
-    // .str.1425.1245
+    // .str.1425.1246
     Global { addr: 255632, size: 14, init: &[115, 113, 108, 105, 116, 101, 95, 109, 97, 115, 116, 101, 114], relocs: &[] },
-    // .str.1426.1246
+    // .str.1426.1247
     Global { addr: 255648, size: 14, init: &[115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
-    // .str.1427.1247
+    // .str.1427.1248
     Global { addr: 255664, size: 19, init: &[115, 113, 108, 105, 116, 101, 95, 116, 101, 109, 112, 95, 109, 97, 115, 116, 101, 114], relocs: &[] },
-    // .str.1428.1248
+    // .str.1428.1249
     Global { addr: 255696, size: 19, init: &[115, 113, 108, 105, 116, 101, 95, 116, 101, 109, 112, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
-    // .str.1429.1251
+    // .str.1429.1252
     Global { addr: 255728, size: 109, init: &[67, 82, 69, 65, 84, 69, 32, 84, 65, 66, 76, 69, 32, 37, 115, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 40, 10, 32, 32, 116, 121, 112, 101, 32, 116, 101, 120, 116, 44, 10, 32, 32, 110, 97, 109, 101, 32, 116, 101, 120, 116, 44, 10, 32, 32, 116, 98, 108, 95, 110, 97, 109, 101, 32, 116, 101, 120, 116, 44, 10, 32, 32, 114, 111, 111, 116, 112, 97, 103, 101, 32, 105, 110, 116, 101, 103, 101, 114, 44, 10, 32, 32, 115, 113, 108, 32, 116, 101, 120, 116, 10, 41, 59, 10], relocs: &[] },
-    // .str.1430.1249
+    // .str.1430.1250
     Global { addr: 255840, size: 10, init: &[115, 113, 108, 105, 116, 101, 95, 116, 37], relocs: &[] },
-    // .str.1431.1250
+    // .str.1431.1251
     Global { addr: 255856, size: 6, init: &[116, 101, 109, 112, 46], relocs: &[] },
-    // .str.1432.1252
+    // .str.1432.1253
     Global { addr: 255872, size: 38, init: &[83, 69, 76, 69, 67, 84, 32, 115, 104, 101, 108, 108, 95, 99, 111, 109, 112, 108, 101, 116, 101, 95, 115, 113, 108, 40, 115, 113, 108, 44, 49, 41, 32, 70, 82, 79, 77], relocs: &[] },
-    // .str.1433.1258
+    // .str.1433.1254
     Global { addr: 255920, size: 12, init: &[32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32], relocs: &[] },
-    // .str.1434.1255
+    // .str.1434.1256
     Global { addr: 255936, size: 63, init: &[83, 69, 76, 69, 67, 84, 32, 115, 104, 101, 108, 108, 95, 102, 111, 114, 109, 97, 116, 95, 115, 99, 104, 101, 109, 97, 40, 115, 104, 101, 108, 108, 95, 97, 100, 100, 95, 115, 99, 104, 101, 109, 97, 40, 115, 113, 108, 44, 78, 85, 76, 76, 44, 110, 97, 109, 101, 41, 44, 37, 100, 41], relocs: &[] },
-    // .str.1435.1254
+    // .str.1435.1255
     Global { addr: 256000, size: 61, init: &[83, 69, 76, 69, 67, 84, 32, 115, 104, 101, 108, 108, 95, 102, 111, 114, 109, 97, 116, 95, 115, 99, 104, 101, 109, 97, 40, 115, 104, 101, 108, 108, 95, 97, 100, 100, 95, 115, 99, 104, 101, 109, 97, 40, 115, 113, 108, 44, 37, 81, 44, 110, 97, 109, 101, 41, 44, 37, 100, 41], relocs: &[] },
-    // .str.1436.1256
+    // .str.1436.1257
     Global { addr: 256064, size: 62, init: &[32, 65, 83, 32, 115, 113, 108, 44, 32, 116, 121, 112, 101, 44, 32, 116, 98, 108, 95, 110, 97, 109, 101, 44, 32, 110, 97, 109, 101, 44, 32, 114, 111, 119, 105, 100, 44, 32, 37, 100, 32, 65, 83, 32, 115, 110, 117, 109, 44, 32, 37, 81, 32, 97, 115, 32, 115, 110, 97, 109, 101], relocs: &[] },
-    // .str.1437.1257
+    // .str.1437.1258
     Global { addr: 256128, size: 25, init: &[32, 70, 82, 79, 77, 32, 34, 37, 119, 34, 46, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97], relocs: &[] },
     // .str.1438.1259
     Global { addr: 256160, size: 110, init: &[32, 85, 78, 73, 79, 78, 32, 65, 76, 76, 32, 83, 69, 76, 69, 67, 84, 32, 115, 104, 101, 108, 108, 95, 109, 111, 100, 117, 108, 101, 95, 115, 99, 104, 101, 109, 97, 40, 110, 97, 109, 101, 41, 44, 32, 39, 116, 97, 98, 108, 101, 39, 44, 32, 110, 97, 109, 101, 44, 32, 110, 97, 109, 101, 44, 32, 110, 97, 109, 101, 44, 32, 57, 101, 43, 57, 57, 44, 32, 39, 109, 97, 105, 110, 39, 32, 70, 82, 79, 77, 32, 112, 114, 97, 103, 109, 97, 95, 109, 111, 100, 117, 108, 101, 95, 108, 105, 115, 116], relocs: &[] },
@@ -16038,11 +20517,11 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 263520, size: 33, init: &[85, 110, 107, 110, 111, 119, 110, 32, 111, 112, 116, 105, 111, 110, 32, 34, 37, 115, 34, 32, 111, 110, 32, 34, 46, 116, 114, 97, 99, 101, 34, 10], relocs: &[] },
     // .str.1634.1365
     Global { addr: 263568, size: 8, init: &[118, 101, 114, 115, 105, 111, 110], relocs: &[] },
-    // .str.1635.1368
+    // .str.1635.1366
     Global { addr: 263584, size: 7, init: &[54, 52, 45, 98, 105, 116], relocs: &[] },
-    // .str.1636.1366
+    // .str.1636.1367
     Global { addr: 263600, size: 14, init: &[83, 81, 76, 105, 116, 101, 32, 37, 115, 32, 37, 115, 10], relocs: &[] },
-    // .str.1637.1367
+    // .str.1637.1368
     Global { addr: 263616, size: 19, init: &[99, 108, 97, 110, 103, 45, 50, 52, 46, 48, 46, 48, 32, 40, 37, 115, 41, 10], relocs: &[] },
     // .str.1638.1369
     Global { addr: 263648, size: 8, init: &[118, 102, 115, 105, 110, 102, 111], relocs: &[] },
@@ -16140,13 +20619,13 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 264896, size: 10, init: &[83, 65, 86, 69, 80, 79, 73, 78, 84], relocs: &[] },
     // .str.1684.1808
     Global { addr: 264912, size: 10, init: &[82, 69, 67, 85, 82, 83, 73, 86, 69], relocs: &[] },
-    // .str.1685.1773
+    // .str.1685.1771
     Global { addr: 264928, size: 3, init: &[79, 75], relocs: &[] },
-    // .str.1686.1771
+    // .str.1686.1772
     Global { addr: 264944, size: 15, init: &[37, 115, 32, 37, 81, 32, 37, 81, 32, 37, 81, 32, 37, 81], relocs: &[] },
     // .str.1687.1774
     Global { addr: 264960, size: 5, init: &[68, 69, 78, 89], relocs: &[] },
-    // .str.1688.1772
+    // .str.1688.1773
     Global { addr: 264976, size: 7, init: &[73, 71, 78, 79, 82, 69], relocs: &[] },
     // .str.1689.1775
     Global { addr: 264992, size: 22, init: &[97, 117, 116, 104, 111, 114, 105, 122, 101, 114, 58, 32, 37, 115, 32, 45, 62, 32, 37, 115, 10], relocs: &[] },
@@ -16426,35 +20905,35 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 269216, size: 12, init: &[47, 112, 114, 111, 99, 47, 37, 100, 47, 105, 111], relocs: &[] },
     // displayLinuxIoStats.aTrans
     Global { addr: 269232, size: 112, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(269344), add: 0 }, Reloc { off: 8, to: Target::Global(269360), add: 0 }, Reloc { off: 16, to: Target::Global(269392), add: 0 }, Reloc { off: 24, to: Target::Global(269408), add: 0 }, Reloc { off: 32, to: Target::Global(269440), add: 0 }, Reloc { off: 40, to: Target::Global(269456), add: 0 }, Reloc { off: 48, to: Target::Global(269488), add: 0 }, Reloc { off: 56, to: Target::Global(269504), add: 0 }, Reloc { off: 64, to: Target::Global(269536), add: 0 }, Reloc { off: 72, to: Target::Global(269552), add: 0 }, Reloc { off: 80, to: Target::Global(269584), add: 0 }, Reloc { off: 88, to: Target::Global(269600), add: 0 }, Reloc { off: 96, to: Target::Global(269632), add: 0 }, Reloc { off: 104, to: Target::Global(269664), add: 0 }, ] },
-    // .str.1816.989
+    // .str.1816.988
     Global { addr: 269344, size: 8, init: &[114, 99, 104, 97, 114, 58, 32], relocs: &[] },
-    // .str.1817.990
+    // .str.1817.996
     Global { addr: 269360, size: 26, init: &[66, 121, 116, 101, 115, 32, 114, 101, 99, 101, 105, 118, 101, 100, 32, 98, 121, 32, 114, 101, 97, 100, 40, 41, 58], relocs: &[] },
-    // .str.1818.991
+    // .str.1818.989
     Global { addr: 269392, size: 8, init: &[119, 99, 104, 97, 114, 58, 32], relocs: &[] },
-    // .str.1819.992
+    // .str.1819.997
     Global { addr: 269408, size: 23, init: &[66, 121, 116, 101, 115, 32, 115, 101, 110, 116, 32, 116, 111, 32, 119, 114, 105, 116, 101, 40, 41, 58], relocs: &[] },
-    // .str.1820.993
+    // .str.1820.990
     Global { addr: 269440, size: 8, init: &[115, 121, 115, 99, 114, 58, 32], relocs: &[] },
-    // .str.1821.994
+    // .str.1821.998
     Global { addr: 269456, size: 21, init: &[82, 101, 97, 100, 40, 41, 32, 115, 121, 115, 116, 101, 109, 32, 99, 97, 108, 108, 115, 58], relocs: &[] },
-    // .str.1822.995
+    // .str.1822.991
     Global { addr: 269488, size: 8, init: &[115, 121, 115, 99, 119, 58, 32], relocs: &[] },
-    // .str.1823.996
+    // .str.1823.999
     Global { addr: 269504, size: 22, init: &[87, 114, 105, 116, 101, 40, 41, 32, 115, 121, 115, 116, 101, 109, 32, 99, 97, 108, 108, 115, 58], relocs: &[] },
-    // .str.1824.997
+    // .str.1824.992
     Global { addr: 269536, size: 13, init: &[114, 101, 97, 100, 95, 98, 121, 116, 101, 115, 58, 32], relocs: &[] },
-    // .str.1825.998
+    // .str.1825.1000
     Global { addr: 269552, size: 25, init: &[66, 121, 116, 101, 115, 32, 114, 101, 97, 100, 32, 102, 114, 111, 109, 32, 115, 116, 111, 114, 97, 103, 101, 58], relocs: &[] },
-    // .str.1826.999
+    // .str.1826.993
     Global { addr: 269584, size: 14, init: &[119, 114, 105, 116, 101, 95, 98, 121, 116, 101, 115, 58, 32], relocs: &[] },
-    // .str.1827.1000
+    // .str.1827.1001
     Global { addr: 269600, size: 26, init: &[66, 121, 116, 101, 115, 32, 119, 114, 105, 116, 116, 101, 110, 32, 116, 111, 32, 115, 116, 111, 114, 97, 103, 101, 58], relocs: &[] },
-    // .str.1828.1001
+    // .str.1828.994
     Global { addr: 269632, size: 24, init: &[99, 97, 110, 99, 101, 108, 108, 101, 100, 95, 119, 114, 105, 116, 101, 95, 98, 121, 116, 101, 115, 58, 32], relocs: &[] },
     // .str.1829.1002
     Global { addr: 269664, size: 23, init: &[67, 97, 110, 99, 101, 108, 108, 101, 100, 32, 119, 114, 105, 116, 101, 32, 98, 121, 116, 101, 115, 58], relocs: &[] },
-    // .str.1830.988
+    // .str.1830.995
     Global { addr: 269696, size: 9, init: &[37, 45, 51, 54, 115, 32, 37, 115], relocs: &[] },
     // .str.1831.1675
     Global { addr: 269712, size: 79, init: &[83, 69, 76, 69, 67, 84, 32, 49, 32, 70, 82, 79, 77, 32, 115, 113, 108, 105, 116, 101, 95, 115, 99, 104, 101, 109, 97, 32, 111, 32, 87, 72, 69, 82, 69, 32, 115, 113, 108, 32, 76, 73, 75, 69, 32, 39, 67, 82, 69, 65, 84, 69, 32, 86, 73, 82, 84, 85, 65, 76, 32, 84, 65, 66, 76, 69, 37, 37, 39, 32, 65, 78, 68, 32, 40, 37, 115, 41], relocs: &[] },
@@ -18100,29 +22579,29 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 344320, size: 48, init: &[106, 115, 111, 110, 95, 105, 110, 115, 101, 114, 116, 40, 41, 47, 115, 101, 116, 40, 41, 47, 114, 101, 109, 111, 118, 101, 40, 41, 32, 111, 110, 32, 101, 118, 101, 114, 121, 32, 114, 111, 119, 32, 111, 102, 32, 74, 50], relocs: &[] },
     // .str.268.2383
     Global { addr: 344368, size: 151, init: &[66, 69, 71, 73, 78, 59, 10, 85, 80, 68, 65, 84, 69, 32, 106, 50, 32, 83, 69, 84, 32, 120, 61, 106, 115, 111, 110, 95, 105, 110, 115, 101, 114, 116, 40, 120, 44, 39, 36, 46, 103, 39, 44, 40, 120, 45, 62, 62, 39, 102, 39, 41, 43, 49, 41, 59, 10, 85, 80, 68, 65, 84, 69, 32, 106, 50, 32, 83, 69, 84, 32, 120, 61, 106, 115, 111, 110, 95, 115, 101, 116, 40, 120, 44, 39, 36, 46, 101, 39, 44, 40, 120, 45, 62, 62, 39, 102, 39, 41, 45, 49, 41, 59, 10, 85, 80, 68, 65, 84, 69, 32, 106, 50, 32, 83, 69, 84, 32, 120, 61, 106, 115, 111, 110, 95, 114, 101, 109, 111, 118, 101, 40, 120, 44, 39, 36, 46, 100, 39, 41, 59, 10, 67, 79, 77, 77, 73, 84, 59, 10], relocs: &[] },
-    // .str.269.2385
+    // .str.269.2384
     Global { addr: 344528, size: 39, init: &[83, 69, 76, 69, 67, 84, 32, 49, 44, 32, 49, 50, 44, 32, 49, 50, 51, 44, 32, 49, 50, 51, 52, 44, 32, 49, 50, 51, 52, 53, 44, 32, 49, 50, 51, 52, 53, 54], relocs: &[] },
-    // .str.270.2387
+    // .str.270.2385
     Global { addr: 344576, size: 132, init: &[83, 69, 76, 69, 67, 84, 32, 56, 50, 50, 55, 50, 53, 54, 54, 52, 51, 56, 52, 52, 57, 55, 53, 54, 49, 54, 44, 32, 55, 57, 51, 50, 50, 48, 56, 54, 49, 50, 53, 54, 51, 56, 54, 48, 52, 56, 48, 44, 32, 50, 48, 49, 48, 55, 51, 48, 54, 54, 49, 56, 55, 49, 48, 51, 50, 56, 51, 50, 44, 32, 57, 49, 51, 56, 52, 54, 51, 48, 54, 55, 52, 48, 52, 48, 50, 49, 55, 54, 48, 44, 32, 50, 53, 53, 55, 54, 49, 54, 49, 53, 51, 54, 54, 52, 55, 52, 54, 52, 57, 54, 44, 32, 50, 53, 53, 55, 54, 49, 54, 49, 53, 51, 54, 54, 52, 55, 52, 54, 52, 57, 54], relocs: &[] },
-    // .str.271.2389
+    // .str.271.2386
     Global { addr: 344720, size: 46, init: &[83, 69, 76, 69, 67, 84, 32, 49, 46, 48, 44, 32, 49, 46, 50, 44, 32, 49, 46, 50, 51, 44, 32, 49, 50, 51, 46, 52, 44, 32, 49, 46, 50, 51, 52, 53, 44, 32, 49, 46, 50, 51, 52, 53, 54], relocs: &[] },
-    // .str.272.2391
+    // .str.272.2387
     Global { addr: 344768, size: 138, init: &[83, 69, 76, 69, 67, 84, 32, 56, 46, 50, 50, 55, 50, 53, 54, 54, 52, 51, 56, 52, 52, 57, 55, 53, 54, 49, 54, 44, 32, 55, 46, 57, 51, 50, 50, 48, 56, 54, 49, 50, 53, 54, 51, 56, 54, 48, 52, 56, 48, 44, 32, 50, 46, 48, 49, 48, 55, 51, 48, 54, 54, 49, 56, 55, 49, 48, 51, 50, 56, 51, 50, 44, 32, 57, 46, 49, 51, 56, 52, 54, 51, 48, 54, 55, 52, 48, 52, 48, 50, 49, 55, 54, 48, 44, 32, 50, 46, 53, 53, 55, 54, 49, 54, 49, 53, 51, 54, 54, 52, 55, 52, 54, 52, 57, 54, 44, 32, 50, 46, 53, 53, 55, 54, 49, 54, 49, 53, 51, 54, 54, 52, 55, 52, 54, 52, 57, 54], relocs: &[] },
-    // .str.273.2384
+    // .str.273.2388
     Global { addr: 344912, size: 26, init: &[112, 97, 114, 115, 105, 110, 103, 32, 37, 100, 32, 115, 109, 97, 108, 108, 32, 105, 110, 116, 101, 103, 101, 114, 115], relocs: &[] },
-    // .str.274.2386
+    // .str.274.2389
     Global { addr: 344944, size: 26, init: &[112, 97, 114, 115, 105, 110, 103, 32, 37, 100, 32, 108, 97, 114, 103, 101, 32, 105, 110, 116, 101, 103, 101, 114, 115], relocs: &[] },
-    // .str.275.2388
+    // .str.275.2390
     Global { addr: 344976, size: 23, init: &[112, 97, 114, 115, 105, 110, 103, 32, 37, 100, 32, 115, 109, 97, 108, 108, 32, 114, 101, 97, 108, 115], relocs: &[] },
-    // .str.276.2390
+    // .str.276.2391
     Global { addr: 345008, size: 23, init: &[112, 97, 114, 115, 105, 110, 103, 32, 37, 100, 32, 108, 97, 114, 103, 101, 32, 114, 101, 97, 108, 115], relocs: &[] },
-    // .str.277.2394
+    // .str.277.2392
     Global { addr: 345040, size: 5, init: &[109, 105, 120, 49], relocs: &[] },
     // oxlift_speedtest1_main.zMix1Tests
     Global { addr: 345056, size: 70, init: &[109, 97, 105, 110, 44, 111, 114, 109, 47, 50, 53, 44, 99, 116, 101, 47, 50, 48, 44, 106, 115, 111, 110, 44, 102, 112, 47, 51, 44, 112, 97, 114, 115, 101, 110, 117, 109, 98, 101, 114, 47, 50, 53, 44, 111, 114, 105, 110, 100, 101, 120, 44, 114, 116, 114, 101, 101, 47, 49, 48, 44, 115, 116, 97, 114, 44, 97, 112, 112], relocs: &[] },
-    // .str.278.2392
+    // .str.278.2393
     Global { addr: 345136, size: 35, init: &[45, 45, 32, 83, 112, 101, 101, 100, 116, 101, 115, 116, 49, 32, 102, 111, 114, 32, 83, 81, 76, 105, 116, 101, 32, 37, 115, 32, 37, 46, 52, 56, 115, 10], relocs: &[] },
-    // .str.279.2393
+    // .str.279.2394
     Global { addr: 345184, size: 7, init: &[85, 78, 73, 81, 85, 69], relocs: &[] },
     // .str.280.2395
     Global { addr: 345200, size: 11, init: &[97, 117, 116, 111, 118, 97, 99, 117, 117, 109], relocs: &[] },
@@ -18467,7 +22946,7 @@ pub static GLOBALS: [Global; 5202] = [
     // .str.1.2556
     Global { addr: 363712, size: 24, init: &[111, 117, 116, 32, 111, 102, 32, 109, 101, 109, 111, 114, 121, 32, 97, 116, 32, 37, 115, 58, 37, 100, 10], relocs: &[] },
     // .str.2.2557
-    Global { addr: 363744, size: 75, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 50, 49, 45, 48, 54, 52, 48, 53, 55, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 113, 108, 108, 111, 103, 105, 99, 116, 101, 115, 116, 46, 99], relocs: &[] },
+    Global { addr: 363744, size: 75, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 50, 49, 45, 49, 51, 48, 56, 50, 56, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 113, 108, 108, 111, 103, 105, 99, 116, 101, 115, 116, 46, 99], relocs: &[] },
     // .str.3.2577
     Global { addr: 363824, size: 36, init: &[37, 115, 58, 32, 78, 111, 32, 114, 101, 103, 105, 115, 116, 101, 114, 101, 100, 32, 100, 97, 116, 97, 98, 97, 115, 101, 32, 101, 110, 103, 105, 110, 101, 115, 10], relocs: &[] },
     // .str.4.2579
@@ -18585,7 +23064,7 @@ pub static GLOBALS: [Global; 5202] = [
     // .str.73.2566
     Global { addr: 365616, size: 3, init: &[37, 115], relocs: &[] },
     // .str.74.2567
-    Global { addr: 365632, size: 73, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 50, 49, 45, 48, 54, 52, 48, 53, 55, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 108, 116, 95, 115, 113, 108, 105, 116, 101, 46, 99], relocs: &[] },
+    Global { addr: 365632, size: 73, init: &[47, 111, 120, 108, 105, 102, 116, 47, 98, 117, 105, 108, 100, 47, 103, 97, 116, 101, 115, 47, 50, 48, 50, 54, 49, 50, 50, 49, 45, 49, 51, 48, 56, 50, 56, 47, 115, 97, 102, 101, 95, 112, 114, 111, 103, 115, 47, 117, 110, 105, 116, 115, 47, 100, 114, 105, 118, 101, 114, 47, 115, 108, 116, 95, 115, 113, 108, 105, 116, 101, 46, 99], relocs: &[] },
     // .str.75.2559
     Global { addr: 365712, size: 36, init: &[109, 101, 109, 111, 114, 121, 32, 108, 101, 97, 107, 32, 97, 102, 116, 101, 114, 32, 99, 111, 110, 110, 101, 99, 116, 105, 111, 110, 32, 99, 108, 111, 115, 101, 10], relocs: &[] },
     // .str.76.2620
@@ -18618,21 +23097,21 @@ pub static GLOBALS: [Global; 5202] = [
     Global { addr: 374656, size: 60, init: &[112, 114, 111, 103, 115, 58, 32, 114, 117, 110, 32, 97, 115, 32, 115, 113, 108, 105, 116, 101, 51, 44, 32, 115, 112, 101, 101, 100, 116, 101, 115, 116, 49, 32, 111, 114, 32, 115, 113, 108, 108, 111, 103, 105, 99, 116, 101, 115, 116, 32, 40, 110, 111, 116, 32, 37, 115, 41, 10], relocs: &[] },
 ];
 
-pub fn new_mem() -> (Vec<u8>, Mem) {
-    let (mem, mut m) = Mem::new(&GLOBALS);
-    m.hooks.cmp = Some(hook_cmp);
-    m.hooks.void0 = Some(call::v);
-    m.hooks.thread = Some(call::Ptr_Ptr);
-    (mem, m)
+pub fn new_mem() -> (Vec<u8>, Runtime) {
+    let (mem, mut rt) = Runtime::new(&GLOBALS);
+    rt.hooks.cmp = Some(hook_cmp);
+    rt.hooks.void0 = Some(call::v);
+    rt.hooks.thread = Some(call::Ptr_Ptr);
+    (mem, rt)
 }
 
 fn main() {
-    let (mut mem, mut m) = new_mem();
+    let (mut mem, mut rt) = new_mem();
     let mem = &mut mem[..];
-    let (argc, argv, envp) = crt::c::args(mem, &mut m);
+    let (argc, argv, envp) = crt::c::args(mem, &mut rt);
     let _ = (argc, argv, envp);
-    let r = c_main(mem, &mut m, argc as u32, argv);
-    crt::c::exit(mem, &mut m, r as i32)
+    let r = c_main(mem, &mut rt, argc as u32, argv);
+    crt::c::exit(mem, &mut rt, r as i32)
 }
 
 // (the functions, in parts)
@@ -18732,24 +23211,3 @@ pub use self::f30::*;
 #[path = "fns/f31.rs"]
 mod f31;
 pub use self::f31::*;
-#[path = "fns/f32.rs"]
-mod f32;
-pub use self::f32::*;
-#[path = "fns/f33.rs"]
-mod f33;
-pub use self::f33::*;
-#[path = "fns/f34.rs"]
-mod f34;
-pub use self::f34::*;
-#[path = "fns/f35.rs"]
-mod f35;
-pub use self::f35::*;
-#[path = "fns/f36.rs"]
-mod f36;
-pub use self::f36::*;
-#[path = "fns/f37.rs"]
-mod f37;
-pub use self::f37::*;
-#[path = "fns/f38.rs"]
-mod f38;
-pub use self::f38::*;

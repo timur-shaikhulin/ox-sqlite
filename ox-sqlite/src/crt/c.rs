@@ -554,7 +554,7 @@ pub fn flush_all(mem: &mut [u8], m: &mut Core) {
     fflush(m.mem, m.core, Ptr::NULL);
 }
 
-pub fn exit(mem: &mut [u8], m: &mut super::Mem, code: i32) -> ! {
+pub fn exit(mem: &mut [u8], m: &mut super::Runtime, code: i32) -> ! {
     super::posix::run_atexit(mem, m);
     flush_all(mem, &mut m.core);
     if std::env::var_os("CRT_STATS").is_some() {

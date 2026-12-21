@@ -2,66 +2,73 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let fp = m.alloca(mem, 100);
-let v0: Ptr = fp;
-let v1: Ptr = o(fp, 80i64);
-let v2: Ptr = o(fp, 84i64);
-let v3: Ptr = o(fp, 88i64);
-let v4: Ptr = o(fp, 92i64);
-let v5: Ptr = o(fp, 96i64);
-let mut v11: u64 = 0u64;
-{ let t = mem.ld_rec::<72>(Ptr::global(g::__const_main_v)); mem.st_rec(v0, &t); }
-let v6: f32 = mem.ld::<f32>(Ptr::global(g::__const_main_w));
-sth::<_, 20>(mem, fp, 80, 0, v6);
-let v7: f32 = mem.ld::<f32>(o(Ptr::global(g::__const_main_w), 4i64));
-sth::<_, 20>(mem, fp, 80, 4, v7);
-let v8: f32 = mem.ld::<f32>(o(Ptr::global(g::__const_main_w), 8i64));
-sth::<_, 20>(mem, fp, 80, 8, v8);
-let v9: f32 = mem.ld::<f32>(o(Ptr::global(g::__const_main_w), 12i64));
-sth::<_, 20>(mem, fp, 80, 12, v9);
-let v10: f32 = mem.ld::<f32>(o(Ptr::global(g::__const_main_w), 16i64));
-sth::<_, 20>(mem, fp, 80, 16, v10);
-v11 = 0u64;
-'l2: loop {
-let v13: f64 = ldo::<f64>(mem, o(v0, ((v11 as i64) as i64).wrapping_mul(8i64)), 0);
-let v16: f64 = v13.abs();
-let v17: bool = v16 == f64::from_bits(9218868437227405312u64);
-let v22: bool = fpclass64(v13, 264);
-let v34: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v13.is_nan() || f64::from_bits(0u64).is_nan()) as u32) as u64), Va::U((v17 as u32) as u64), Va::U(((v16 < f64::from_bits(9218868437227405312u64) || v16 > f64::from_bits(9218868437227405312u64)) as u32) as u64), Va::U((v22 as u32) as u64), Va::U((v13.to_bits().wrapping_shr(63u64 as u32) as u32) as u64), Va::U((((v16 < f64::from_bits(4503599627370496u64)) & (((!(v13 < f64::from_bits(0u64) || v13 > f64::from_bits(0u64))) | v17) ^ true)) as u32) as u64), Va::U(((v13 == f64::from_bits(0u64)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str).cv(), va).cv(); m.stack_release(mk); r };
-let v35: u64 = v11.wrapping_add(1u64);
-if !(v35 == 9u64) {
-v11 = v35;
-continue 'l2;
-}
-let v37: f32 = ldh::<f32, 20>(mem, fp, 80, 0);
-let v40: f32 = v37.abs();
-let v41: bool = v40 == f32::from_bits(2139095040u32);
-let v45: bool = fpclass32(v37, 264);
-let v53: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v37.is_nan() || f32::from_bits(0u32).is_nan()) as u32) as u64), Va::U((v41 as u32) as u64), Va::U(((v40 < f32::from_bits(2139095040u32) || v40 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v45 as u32) as u64), Va::U((((v40 < f32::from_bits(8388608u32)) & (((!(v37 < f32::from_bits(0u32) || v37 > f32::from_bits(0u32))) | v41) ^ true)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v54: f32 = ldh::<f32, 20>(mem, fp, 80, 4);
-let v57: f32 = v54.abs();
-let v58: bool = v57 == f32::from_bits(2139095040u32);
-let v62: bool = fpclass32(v54, 264);
-let v70: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v54.is_nan() || f32::from_bits(0u32).is_nan()) as u32) as u64), Va::U((v58 as u32) as u64), Va::U(((v57 < f32::from_bits(2139095040u32) || v57 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v62 as u32) as u64), Va::U((((v57 < f32::from_bits(8388608u32)) & (((!(v54 < f32::from_bits(0u32) || v54 > f32::from_bits(0u32))) | v58) ^ true)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v71: f32 = ldh::<f32, 20>(mem, fp, 80, 8);
-let v74: f32 = v71.abs();
-let v75: bool = v74 == f32::from_bits(2139095040u32);
-let v79: bool = fpclass32(v71, 264);
-let v87: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v71.is_nan() || f32::from_bits(0u32).is_nan()) as u32) as u64), Va::U((v75 as u32) as u64), Va::U(((v74 < f32::from_bits(2139095040u32) || v74 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v79 as u32) as u64), Va::U((((v74 < f32::from_bits(8388608u32)) & (((!(v71 < f32::from_bits(0u32) || v71 > f32::from_bits(0u32))) | v75) ^ true)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v88: f32 = ldh::<f32, 20>(mem, fp, 80, 12);
-let v91: f32 = v88.abs();
-let v92: bool = v91 == f32::from_bits(2139095040u32);
-let v96: bool = fpclass32(v88, 264);
-let v104: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v88.is_nan() || f32::from_bits(0u32).is_nan()) as u32) as u64), Va::U((v92 as u32) as u64), Va::U(((v91 < f32::from_bits(2139095040u32) || v91 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v96 as u32) as u64), Va::U((((v91 < f32::from_bits(8388608u32)) & (((!(v88 < f32::from_bits(0u32) || v88 > f32::from_bits(0u32))) | v92) ^ true)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v105: f32 = ldh::<f32, 20>(mem, fp, 80, 16);
-let v108: f32 = v105.abs();
-let v109: bool = v108 == f32::from_bits(2139095040u32);
-let v113: bool = fpclass32(v105, 264);
-let v121: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(((v105.is_nan() || f32::from_bits(0u32).is_nan()) as u32) as u64), Va::U((v109 as u32) as u64), Va::U(((v108 < f32::from_bits(2139095040u32) || v108 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v113 as u32) as u64), Va::U((((v108 < f32::from_bits(8388608u32)) & (((!(v105 < f32::from_bits(0u32) || v105 > f32::from_bits(0u32))) | v109) ^ true)) as u32) as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-}
-})
+/// floats.c:5
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const v: usize = 0;
+            pub const w: usize = 80;
+            pub const w_2: usize = 84;
+            pub const w_3: usize = 88;
+            pub const w_4: usize = 92;
+            pub const w_5: usize = 96;
+        }
+        let fp = rt.alloca(mem, 100);
+        let v_addr: Ptr = fp;
+        let w_addr: Ptr = fp + 80;
+        let w_addr_2: Ptr = fp + 84;
+        let w_addr_3: Ptr = fp + 88;
+        let w_addr_4: Ptr = fp + 92;
+        let w_addr_5: Ptr = fp + 96;
+        { let t__ = mem.ld_rec::<72>(Ptr::global(g::__const_main_v)); mem.st_rec(v_addr, &t__); }
+        let w: f32 = mem.read(Ptr::global(g::__const_main_w), 0);
+        mem.write(fp, frame::w, w);
+        let w_2: f32 = mem.read(Ptr::global(g::__const_main_w), 4);
+        mem.write(fp, frame::w_2, w_2);
+        let w_3: f32 = mem.read(Ptr::global(g::__const_main_w), 8);
+        mem.write(fp, frame::w_3, w_3);
+        let w_4: f32 = mem.read(Ptr::global(g::__const_main_w), 12);
+        mem.write(fp, frame::w_4, w_4);
+        let w_5: f32 = mem.read(Ptr::global(g::__const_main_w), 16);
+        mem.write(fp, frame::w_5, w_5);
+        let mut i: u64 = 0;
+        loop {
+            let x: f64 = mem.read(v_addr + (i as i64).wrapping_mul(8), 0);
+            let v: f64 = x.abs();
+            let isinf: bool = v == f64::from_bits(9218868437227405312u64);
+            let v_2: bool = fpclass64(x, 264);
+            va_call(mem, rt, &[Va::U(((x.is_nan() || 0.0f64.is_nan()) as u32) as u64), Va::U((isinf as u32) as u64), Va::U(((v < f64::from_bits(9218868437227405312u64) || v > f64::from_bits(9218868437227405312u64)) as u32) as u64), Va::U((v_2 as u32) as u64), Va::U((x.to_bits().wrapping_shr(63) as u32) as u64), Va::U((((v < f64::from_bits(4503599627370496u64)) & (((!(x < 0.0f64 || x > 0.0f64)) | isinf) ^ true)) as u32) as u64), Va::U(((x == 0.0f64) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str), va__));
+            i = i.wrapping_add(1);
+            if i != 9 {
+                continue;
+            }
+            let x_2: f32 = mem.read(fp, frame::w);
+            let v_3: f32 = x_2.abs();
+            let isinf_2: bool = v_3 == f32::from_bits(2139095040u32);
+            let v_4: bool = fpclass32(x_2, 264);
+            va_call(mem, rt, &[Va::U(((x_2.is_nan() || 0.0f32.is_nan()) as u32) as u64), Va::U((isinf_2 as u32) as u64), Va::U(((v_3 < f32::from_bits(2139095040u32) || v_3 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v_4 as u32) as u64), Va::U((((v_3 < f32::from_bits(8388608u32)) & (((!(x_2 < 0.0f32 || x_2 > 0.0f32)) | isinf_2) ^ true)) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            let x_3: f32 = mem.read(fp, frame::w_2);
+            let v_5: f32 = x_3.abs();
+            let isinf_3: bool = v_5 == f32::from_bits(2139095040u32);
+            let v_6: bool = fpclass32(x_3, 264);
+            va_call(mem, rt, &[Va::U(((x_3.is_nan() || 0.0f32.is_nan()) as u32) as u64), Va::U((isinf_3 as u32) as u64), Va::U(((v_5 < f32::from_bits(2139095040u32) || v_5 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v_6 as u32) as u64), Va::U((((v_5 < f32::from_bits(8388608u32)) & (((!(x_3 < 0.0f32 || x_3 > 0.0f32)) | isinf_3) ^ true)) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            let x_4: f32 = mem.read(fp, frame::w_3);
+            let v_7: f32 = x_4.abs();
+            let isinf_4: bool = v_7 == f32::from_bits(2139095040u32);
+            let v_8: bool = fpclass32(x_4, 264);
+            va_call(mem, rt, &[Va::U(((x_4.is_nan() || 0.0f32.is_nan()) as u32) as u64), Va::U((isinf_4 as u32) as u64), Va::U(((v_7 < f32::from_bits(2139095040u32) || v_7 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v_8 as u32) as u64), Va::U((((v_7 < f32::from_bits(8388608u32)) & (((!(x_4 < 0.0f32 || x_4 > 0.0f32)) | isinf_4) ^ true)) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            let x_5: f32 = mem.read(fp, frame::w_4);
+            let v_9: f32 = x_5.abs();
+            let isinf_5: bool = v_9 == f32::from_bits(2139095040u32);
+            let v_10: bool = fpclass32(x_5, 264);
+            va_call(mem, rt, &[Va::U(((x_5.is_nan() || 0.0f32.is_nan()) as u32) as u64), Va::U((isinf_5 as u32) as u64), Va::U(((v_9 < f32::from_bits(2139095040u32) || v_9 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v_10 as u32) as u64), Va::U((((v_9 < f32::from_bits(8388608u32)) & (((!(x_5 < 0.0f32 || x_5 > 0.0f32)) | isinf_5) ^ true)) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            let x_6: f32 = mem.read(fp, frame::w_5);
+            let v_11: f32 = x_6.abs();
+            let isinf_6: bool = v_11 == f32::from_bits(2139095040u32);
+            let v_12: bool = fpclass32(x_6, 264);
+            va_call(mem, rt, &[Va::U(((x_6.is_nan() || 0.0f32.is_nan()) as u32) as u64), Va::U((isinf_6 as u32) as u64), Va::U(((v_11 < f32::from_bits(2139095040u32) || v_11 > f32::from_bits(2139095040u32)) as u32) as u64), Va::U((v_12 as u32) as u64), Va::U((((v_11 < f32::from_bits(8388608u32)) & (((!(x_6 < 0.0f32 || x_6 > 0.0f32)) | isinf_6) ^ true)) as u32) as u64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+            return 0;
+        }
+    })
 }
 

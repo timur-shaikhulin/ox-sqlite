@@ -6,7 +6,7 @@ NAME = "c"
 # the driver: sources to Rust, a program or (--lib) crates
 TRANSLATE = "lang/c/translate.py"
 # its own suites (`oxlift run NAME`)
-SUITES = {"c-tests": "lang/c/test.sh"}
+SUITES = {"c-tests": "lang/c/test.sh", "examples": "examples/run.sh"}
 # its lit tests' folders: the core rules' and, as C rules, the libraries'
 LIT = ("lang/c/rules", "libs")
 # what its translation reads besides the translator's own commit (the
@@ -16,12 +16,15 @@ INPUTS = ("lang/c/translate.py", "lang/c/env.sh", "lang/c/rules")
 
 def jobs(J, SMOKE, S, END):
     """Its gates: the rules' lit tests, the runtime's tests (the run's
-    snapshot of it), the translator's C tests."""
+    snapshot of it), the translator's C tests, the examples (as their C
+    builds, and their Rust the committed one: a test of the translator)."""
     return [
         J("lit", "./oxlift run lit", 1, 0.5, 5, tiers=SMOKE),
         J("crt", '(cd "$G/snap/runtime" && CARGO_TARGET_DIR=$G/crt-target cargo test --release)', 1, 1, 15,
           tiers=SMOKE, jobs=2),
         J("safe", "./oxlift run c-tests", 2, 3, 40, tiers=SMOKE, jobs=4, inputs=("lang/c/tests",)),
+        J("examples", "EXAMPLES_OUT=$G/examples ./oxlift run examples", 2, 3, 40, tiers=SMOKE, jobs=4,
+          inputs=("examples", "README.md")),
     ]
 
 

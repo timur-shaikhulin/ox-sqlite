@@ -1,6 +1,6 @@
 #!/bin/bash
 # The translator's C tests (docs/safe.md): each lang/c/tests/*.c translated
-# (the whole program in safe Rust over crt::Mem) must behave as its C
+# (the whole program in safe Rust over crt::Runtime) must behave as its C
 # build (output and exit code). In parallel (JOBS). Output in
 # build/safe_test/NAME. A test's `// env: VAR=VALUE ...` line sets the
 # translation's environment.

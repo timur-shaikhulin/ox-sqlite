@@ -17,48 +17,48 @@ use crt::Record as _;
 use crt::Memory as _;
 
 /// The program's memory: crt's checked memory.
-pub type Mem = crt::Mem;
+pub type Runtime = crt::Runtime;
 
-pub fn th_hash(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
+pub fn th_hash(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> u32 {
     ir::th_hash(mem, m, a0.cv()).cv()
 }
 
-pub fn th_open(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+pub fn th_open(mem: &mut [u8], m: &mut Runtime, a0: i32) -> Ptr {
     ir::th_open(mem, m, a0.cv()).cv()
 }
 
-pub fn th_close(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+pub fn th_close(mem: &mut [u8], m: &mut Runtime, a0: Ptr) {
     ir::th_close(mem, m, a0.cv());
 }
 
-pub fn th_put(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i64) -> i32 {
+pub fn th_put(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i64) -> i32 {
     ir::th_put(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn th_get(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+pub fn th_get(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
     ir::th_get(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn th_del(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+pub fn th_del(mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr) -> i32 {
     ir::th_del(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn th_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+pub fn th_count(mem: &mut [u8], m: &mut Runtime, a0: Ptr) -> i32 {
     ir::th_count(mem, m, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type ().
-pub fn call_1(mem: &mut [u8], m: &mut Mem, f: Ptr) {
+pub fn call_1(mem: &mut [u8], m: &mut Runtime, f: Ptr) {
     ir::call::v(mem, m, f);
 }
 
 /// Calls through a function pointer of type (Ptr) -> Ptr.
-pub fn call_2(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
+pub fn call_2(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
     ir::call::Ptr_Ptr(mem, m, f, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type (Ptr, Ptr) -> i32.
-pub fn call_0(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> i32 {
+pub fn call_0(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> i32 {
     ir::call::u32_Ptr_Ptr(mem, m, f, a0.cv(), a1.cv()).cv()
 }
 
@@ -68,16 +68,16 @@ pub mod obj {
     #[allow(unused_imports)]
     use super::*;
     /// ()()
-    pub fn v(mem: &mut [u8], m: &mut Mem, f: Ptr) {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem) + Send, dyn Fn(&mut [u8], &mut Mem) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m), |mem, m, c| c(mem, m))
+    pub fn v(mem: &mut [u8], m: &mut Runtime, f: Ptr) {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime) + Send, dyn Fn(&mut [u8], &mut Runtime) + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m), |mem, m, c| c(mem, m))
     }
     /// Ptr(Ptr,)
-    pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr) -> Ptr {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Mem, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
+    pub fn Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr) -> Ptr {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr) -> Ptr + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr) -> Ptr + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv()).cv(), |mem, m, c| c(mem, m, a0.cv()).cv())
     }
     /// u32(Ptr,Ptr,)
-    pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Mem, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
-        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Mem, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
+    pub fn u32_Ptr_Ptr(mem: &mut [u8], m: &mut Runtime, f: Ptr, a0: Ptr, a1: Ptr) -> u32 {
+        crt::call_object_any::<dyn FnMut(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send, dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync, _>(mem, m, f, |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv(), |mem, m, c| c(mem, m, a0.cv(), a1.cv()).cv())
     }
 }
 
@@ -95,7 +95,7 @@ pub use self::ir::{f, g, new_mem, GLOBALS};
 /// `Library`, which owns the library's memory, with C's names.
 #[forbid(unsafe_code)]
 mod capi {
-    use crate::engine::{self, Mem};
+    use crate::engine::{self, Runtime};
     use crate::Ptr;
     #[allow(unused_imports)]
     use crt::Memory as _;
@@ -193,7 +193,7 @@ mod capi {
 
     /// The arguments in the library's memory: 8 bytes each (text and the
     /// places written are copies, `va_done` frees them).
-    fn va_area(mem: &mut [u8], m: &mut Mem, args: &mut [Arg<'_>]) -> Ptr {
+    fn va_area(mem: &mut [u8], m: &mut Runtime, args: &mut [Arg<'_>]) -> Ptr {
         let area = m.malloc(mem, 8 * args.len().max(1) as u64);
         for (i, a) in args.iter().enumerate() {
             let at = area.add(8 * i as i64);
@@ -211,7 +211,7 @@ mod capi {
     }
 
     /// After the call: the places written read back, the copies freed.
-    fn va_done(mem: &mut [u8], m: &mut Mem, area: Ptr, args: &mut [Arg<'_>], keep_text: bool) {
+    fn va_done(mem: &mut [u8], m: &mut Runtime, area: Ptr, args: &mut [Arg<'_>], keep_text: bool) {
         for (i, a) in args.iter_mut().enumerate() {
             let p: Ptr = mem.ld(area.add(8 * i as i64));
             match a {
@@ -255,10 +255,10 @@ mod capi {
     /// The library: its memory, its globals and the C library's state. (Its
     /// lifetime is `'static` for one a program makes; a closure the library
     /// calls is given one that borrows.)
-    pub struct Library<'m> { pub(crate) buf: Buf<'m>, pub(crate) m: Mem }
+    pub struct Library<'m> { pub(crate) buf: Buf<'m>, pub(crate) m: Runtime }
 
     /// A library lent on (`Library::relend`).
-    pub struct Relent<'a> { lib: Library<'a>, home: &'a mut Mem }
+    pub struct Relent<'a> { lib: Library<'a>, home: &'a mut Runtime }
     impl<'a> std::ops::Deref for Relent<'a> { type Target = Library<'a>; fn deref(&self) -> &Library<'a> { &self.lib } }
     impl<'a> std::ops::DerefMut for Relent<'a> { fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
     impl Drop for Relent<'_> { fn drop(&mut self) { std::mem::swap(self.home, &mut self.lib.m); } }
@@ -275,7 +275,7 @@ mod capi {
         /// memory is grown first when more than half of it is in use: it cannot
         /// grow during a call.
         #[inline]
-        pub(crate) fn parts(&mut self) -> (&mut [u8], &mut Mem) {
+        pub(crate) fn parts(&mut self) -> (&mut [u8], &mut Runtime) {
             match &mut self.buf {
                 Buf::Own(v) => { self.m.grown(v); (&mut v[..], &mut self.m) }
                 Buf::Fixed(v) => (&mut v[..], &mut self.m),
@@ -289,16 +289,16 @@ mod capi {
 
         /// The library over the memory and state a closure of it is called with
         /// (the state is taken, and given back by `given_back`).
-        pub(crate) fn lent(mem: &'m mut [u8], m: &mut Mem) -> Library<'m> { Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Mem::empty()) } }
+        pub(crate) fn lent(mem: &'m mut [u8], m: &mut Runtime) -> Library<'m> { Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Runtime::empty()) } }
 
-        pub(crate) fn given_back(self, m: &mut Mem) { *m = self.m; }
+        pub(crate) fn given_back(self, m: &mut Runtime) { *m = self.m; }
 
         /// A library of its own with this one's memory copied and its state taken:
         /// what stands for this one where a library that owns its memory is
         /// needed while this one is lent. Its memory does not grow; `rejoin`
         /// brings it back.
         pub fn detach(&mut self) -> Library<'static> {
-            Library { buf: Buf::Fixed(self.mem().to_vec()), m: std::mem::replace(&mut self.m, Mem::empty()) }
+            Library { buf: Buf::Fixed(self.mem().to_vec()), m: std::mem::replace(&mut self.m, Runtime::empty()) }
         }
 
         /// The memory and the state of `d`, which `detach` gave, back in this library.
@@ -318,7 +318,7 @@ mod capi {
         pub fn relend(&mut self) -> Relent<'_> {
             let Library { buf, m } = self;
             let mem: &mut [u8] = match buf { Buf::Own(v) | Buf::Fixed(v) => &mut v[..], Buf::Lent(s) => &mut **s };
-            Relent { lib: Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Mem::empty()) }, home: m }
+            Relent { lib: Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Runtime::empty()) }, home: m }
         }
 
         /// The zero-terminated text a pointer of the library points to.

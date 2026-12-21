@@ -22,6 +22,40 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `28cb9e08f2`, translator `db625c29c2` (the previous version: oxlift `ec70a9e156`, translator `3b2e830e67`).
+- Changes in oxlift:
+  - backlog: D67's state is published (ox-sqlite pull request 8, merged)
+  - README: an example that is what its name says, from the present engine
+  - README: its first paragraph says how the C is read now (LLVM IR; ClangIR for a library's API)
+  - README: the example is a linked list's sum
+  - Project management restarts: the plans are archived, the queue is the GitHub project
+  - The work queue's address: the GitHub project oxlift exists (projects/1)
+  - AGENTS.md: agents other than Claude find the rules and the work queue
+  - The old way of working is history; docs/history says it is not in force
+  - Decisions: D26 and D64 leave for the history; D29 in today's words
+  - The engine's Rust is readable (C's names, one variable for a loop's value)
+  - The state is `rt: &mut Runtime`; a function that uses none takes only the memory
+  - `while` where clang's two tests of a loop are one; examples/; the README shows a whole program
+  - bench.md: the readable engine measured against the one before, in turns
+- Changes in the translator:
+  - ir-rust: the Rust it writes is readable (C's names, variables, early returns)
+  - ir-rust, cir-rust: the state is `rt: &mut Runtime`; a function without it takes only the memory
+  - ir-rust: C's `while` where the optimizer's two tests of a loop are one
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `ec70a9e156`, translator `3b2e830e67` (the previous version: oxlift `85cf573f89`, translator `023b2cf63f`).
 - Changes in oxlift:
   - platforms: record merged ox-sqlite PR #7 and 4-OS CI verification

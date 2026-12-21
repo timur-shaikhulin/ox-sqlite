@@ -9,7 +9,7 @@
 //! of every `call_N`). Each slot has a generation: a pointer to a freed slot
 //! is caught.
 
-use super::{Mem, Ptr};
+use super::{Runtime, Ptr};
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -63,7 +63,7 @@ impl Ptr {
     }
 }
 
-impl Mem {
+impl Runtime {
     /// A slot for an object (filled by `set_object`): a closure that frees
     /// itself knows its own pointer before it exists.
     pub fn reserve_object(&mut self) -> Ptr {
@@ -216,7 +216,7 @@ impl Mem {
 /// (`int` and `unsigned` parameters), its dispatch asks before it calls.
 /// A closure that is running, or no object: false (the call then panics
 /// with its own message).
-pub fn object_is<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static>(m: &mut Mem, f: Ptr) -> bool {
+pub fn object_is<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static>(m: &mut Runtime, f: Ptr) -> bool {
     let k = m.slot(f);
     match &m.objects.slots[k].1 {
         Slot::Full(b) => b.downcast_ref::<Box<F>>().is_some(),
@@ -229,7 +229,7 @@ pub fn object_is<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static>(m: &mut
 /// `call_N`): taken out of its slot for the call, so it gets the memory; a
 /// call of a closure that is running panics (C would recurse into it), as
 /// does one of another type. Restores slot state on panic unwind.
-pub fn call_object<F: ?Sized + 'static, R>(m: &mut Mem, f: Ptr, call: impl FnOnce(&mut Mem, &mut F) -> R) -> R {
+pub fn call_object<F: ?Sized + 'static, R>(m: &mut Runtime, f: Ptr, call: impl FnOnce(&mut Runtime, &mut F) -> R) -> R {
     let k = m.slot(f);
     let mut b = match std::mem::replace(&mut m.objects.slots[k].1, Slot::Taken) {
         Slot::Full(b) => b,
@@ -263,10 +263,10 @@ pub fn call_object<F: ?Sized + 'static, R>(m: &mut Mem, f: Ptr, call: impl FnOnc
 /// and exclusive (`FnMut + Send`) closures.
 pub fn call_object_any<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static, R>(
     mem: &mut [u8],
-    m: &mut Mem,
+    m: &mut Runtime,
     f: Ptr,
-    call_mut: impl FnOnce(&mut [u8], &mut Mem, &mut F) -> R,
-    call_shared: impl FnOnce(&mut [u8], &mut Mem, &S) -> R,
+    call_mut: impl FnOnce(&mut [u8], &mut Runtime, &mut F) -> R,
+    call_shared: impl FnOnce(&mut [u8], &mut Runtime, &S) -> R,
 ) -> R {
     let k = m.slot(f);
     let arc = if let Slot::Shared { obj, freed: false, .. } = &m.objects.slots[k].1 {
@@ -308,14 +308,14 @@ pub fn call_object_any<F: ?Sized + 'static, S: ?Sized + Send + Sync + 'static, R
 mod tests {
     use super::*;
 
-    type F = dyn FnMut(&mut Mem, i32) -> i32 + Send;
+    type F = dyn FnMut(&mut Runtime, i32) -> i32 + Send;
 
     #[test]
     fn closures_and_values() {
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let (_mem, m) = (&mut mem_[..], &mut state_);
         let mut n = 0;
-        let f = m.new_object(Box::new(Box::new(move |_: &mut Mem, x: i32| {
+        let f = m.new_object(Box::new(Box::new(move |_: &mut Runtime, x: i32| {
             n += x;
             n
         }) as Box<F>));
@@ -323,7 +323,7 @@ mod tests {
         assert_eq!(call_object::<F, _>(m, f, |m, c| c(m, 3)), 5);
         // a closure that frees itself (a destructor): dropped after its call
         let d = m.reserve_object();
-        m.set_object(d, Box::new(Box::new(move |m: &mut Mem, _: i32| {
+        m.set_object(d, Box::new(Box::new(move |m: &mut Runtime, _: i32| {
             m.free_object(d);
             0
         }) as Box<F>));
@@ -342,7 +342,7 @@ mod tests {
         assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| m.object_mut(v).is_none())).is_err());
         // another type, or a recursive call, panics
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object::<dyn FnMut(&mut Mem) + Send, _>(m, f, |m, c| c(m))
+            call_object::<dyn FnMut(&mut Runtime) + Send, _>(m, f, |m, c| c(m))
         }));
         assert!(r.is_err());
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -355,8 +355,8 @@ mod tests {
     fn shared_objects_support_recursion_deferred_free_and_unwind() {
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-        type MutF = dyn FnMut(&mut Mem, i32) -> i32 + Send;
-        type SharedF = dyn Fn(&mut Mem, i32) -> i32 + Send + Sync;
+        type MutF = dyn FnMut(&mut Runtime, i32) -> i32 + Send;
+        type SharedF = dyn Fn(&mut Runtime, i32) -> i32 + Send + Sync;
 
         #[derive(Clone)]
         struct DropFlag(Arc<AtomicBool>);
@@ -366,13 +366,13 @@ mod tests {
             }
         }
 
-        let (mut mem_, mut state_) = Mem::new(&[]);
+        let (mut mem_, mut state_) = Runtime::new(&[]);
         let (_mem, m) = (&mut mem_[..], &mut state_);
         // 1. 3-level recursive re-entry via call_object_any.
         let calls = Arc::new(AtomicUsize::new(0));
         let c1 = calls.clone();
         let slot = m.reserve_object();
-        let shared: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Mem, depth: i32| {
+        let shared: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Runtime, depth: i32| {
             c1.fetch_add(1, Ordering::SeqCst);
             if depth <= 0 {
                 return 0;
@@ -391,7 +391,7 @@ mod tests {
 
         // 2. Wrong-type call panics without leaking active count; subsequent call succeeds.
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            call_object_any::<dyn FnMut(&mut Mem) + Send, dyn Fn(&mut Mem) + Send + Sync, _>(&mut [], m,
+            call_object_any::<dyn FnMut(&mut Runtime) + Send, dyn Fn(&mut Runtime) + Send + Sync, _>(&mut [], m,
                 slot,
                 |_, _, _| unreachable!(),
                 |_, m, c| c(m),
@@ -405,7 +405,7 @@ mod tests {
 
         // 3. Panic unwind from depth 2 restores active count to 0 cleanly.
         let s2 = m.reserve_object();
-        let panic_fn: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Mem, depth: i32| {
+        let panic_fn: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Runtime, depth: i32| {
             if depth < 0 {
                 return depth;
             }
@@ -434,7 +434,7 @@ mod tests {
         let d_check = d_still_alive_at_depth1.clone();
         let d_flag = dropped.clone();
         let s3 = m.reserve_object();
-        let f3: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Mem, depth: i32| {
+        let f3: Arc<dyn Any + Send + Sync> = Arc::new(Box::new(move |m: &mut Runtime, depth: i32| {
             let _keep = &flag;
             if depth == 2 {
                 m.free_object(s3);

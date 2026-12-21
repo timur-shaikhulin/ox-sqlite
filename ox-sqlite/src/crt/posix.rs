@@ -2398,7 +2398,7 @@ pub fn atexit(mem: &mut [u8], m: &mut Core, f: Ptr) -> i32 {
     0
 }
 /// The functions atexit registered, last first (exit runs them).
-pub(super) fn run_atexit(mem: &mut [u8], m: &mut super::Mem) {
+pub(super) fn run_atexit(mem: &mut [u8], m: &mut super::Runtime) {
     while let Some(f) = m.posix.atexit.pop() {
         if let Some(call) = m.hooks.void0 {
             call(mem, m, f);
@@ -2546,7 +2546,7 @@ pub fn mremap(mem: &mut [u8], m: &mut Core, _a: Ptr, _o: u64, _n: u64, _f: i32, 
 
 // ---- qsort (through the program's comparison dispatch)
 
-pub fn qsort(mem: &mut [u8], m: &mut super::Mem, base: Ptr, n: u64, size: u64, cmp: Ptr) {
+pub fn qsort(mem: &mut [u8], m: &mut super::Runtime, base: Ptr, n: u64, size: u64, cmp: Ptr) {
     if n < 2 || size == 0 {
         return;
     }

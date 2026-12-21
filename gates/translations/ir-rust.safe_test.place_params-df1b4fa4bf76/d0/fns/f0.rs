@@ -2,13 +2,14 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn c_main(mem: &mut [u8], m: &mut Mem) -> u32 {
-m.framed(|m| {
-let v0: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(8021u64 as u64), Va::U(8021u64 as u64), Va::U(18446744073709551615u64 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str).cv(), va).cv(); m.stack_release(mk); r };
-let v1: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::F(f64::from_bits(4602678819172646912u64)), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_1).cv(), va).cv(); m.stack_release(mk); r };
-let v2: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(2147483647u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_2).cv(), va).cv(); m.stack_release(mk); r };
-let v3: u32 = { let mk = m.stack_mark(); let va = m.va(mem, &[Va::U(42u32 as u64), Va::U(16u32 as u64), ]); let r = crt::c::printf(mem, m, Ptr::global(g::_str_3).cv(), va).cv(); m.stack_release(mk); r };
-return 0u32;
-})
+/// place_params.c:51
+pub fn c_main(mem: &mut [u8], rt: &mut Runtime) -> u32 {
+    rt.framed(|rt| {
+        va_call(mem, rt, &[Va::U(8021), Va::U(8021), Va::U(18446744073709551615)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str), va__));
+        va_call(mem, rt, &[Va::F(0.5f64)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_1), va__));
+        va_call(mem, rt, &[Va::U(2147483647)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_2), va__));
+        va_call(mem, rt, &[Va::U(42), Va::U(16)], |mem, rt, va__| crt::c::printf(mem, rt, Ptr::global(g::_str_3), va__));
+        return 0;
+    })
 }
 

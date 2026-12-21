@@ -2,532 +2,304 @@
 #[allow(unused_imports)]
 use super::*;
 
-pub fn th_hash(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-let mut v2: u8 = 0u8;
-let mut v3: u32 = 0u32;
-let mut v4: Ptr = Ptr::NULL;
-let mut v11: u32 = 0u32;
-let v0: u8 = ldo::<u8>(mem, a0, 0);
-'b3: {
-if v0 == 0u8 {
-v11 = 2166136261u32;
-break 'b3;
-}
-v2 = v0;
-v3 = 2166136261u32;
-v4 = a0;
-'l2: loop {
-let v5: Ptr = o(v4, 1i64);
-let v8: u32 = (v3 ^ (v2 as u32)).wrapping_mul(16777619u32);
-let v9: u8 = ldo::<u8>(mem, v4, 1);
-if v9 == 0u8 {
-v11 = v8;
-break 'b3;
-}
-v2 = v9;
-v3 = v8;
-v4 = v5;
-continue 'l2;
-}
-}
-return v11;
+/// tinyhash.c:17
+pub fn th_hash(mem: &mut [u8], rt: &mut Runtime, mut s: Ptr) -> u32 {
+    let mut v: u8 = mem.read(s, 0);
+    let mut h: u32 = 2166136261;
+    while v != 0 {
+        let s_2: Ptr = s + 1;
+        h = (h ^ (v as u32)).wrapping_mul(16777619);
+        v = mem.read(s, 1);
+        s = s_2;
+    }
+    return h;
 }
 
-pub fn th_open(mem: &mut [u8], m: &mut Mem, a0: u32) -> Ptr {
-let mut v3: u32 = 0u32;
-let mut v12: Ptr = Ptr::NULL;
-let v0: Ptr = crt::c::malloc(mem, m, 24u64.cv()).cv();
-'b7: {
-if v0 == Ptr::NULL {
-v12 = Ptr::NULL;
-break 'b7;
-}
-let v2: u32 = a0.wrapping_shl(1u32 as u32);
-v3 = 8u32;
-'l3: loop {
-let v5: u32 = v3.wrapping_shl(1u32 as u32);
-if (v3 as i32) < (v2 as i32) {
-v3 = v5;
-continue 'l3;
-}
-let v7: Ptr = crt::c::calloc(mem, m, (v3 as u64).cv(), 16u64.cv()).cv();
-sth::<_, 20>(mem, v0, 0, 0, v7);
-if v7 == Ptr::NULL {
-crt::c::free(mem, m, v0.cv());
-v12 = Ptr::NULL;
-break 'b7;
-}
-sth::<_, 20>(mem, v0, 0, 8, v3);
-sth::<_, 20>(mem, v0, 0, 12, 0u32);
-sth::<_, 20>(mem, v0, 0, 16, 0u32);
-v12 = v0;
-break 'b7;
-}
-}
-return v12;
+/// tinyhash.c:26
+pub fn th_open(mem: &mut [u8], rt: &mut Runtime, n: u32) -> Ptr {
+    let t: Ptr = crt::c::malloc(mem, rt, 24);
+    if t.is_null() {
+        return Ptr::NULL;
+    }
+    let mul: u32 = n.wrapping_shl(1);
+    let mut cap: u32 = 8;
+    loop {
+        let cap_2: u32 = cap.wrapping_shl(1);
+        if (cap as i32) < (mul as i32) {
+            cap = cap_2;
+            continue;
+        }
+        let call_: Ptr = crt::c::calloc(mem, rt, (cap as u64).cv(), 16);
+        mem.write(t, th_table::e, call_);
+        if call_.is_null() {
+            crt::c::free(mem, rt, t);
+            return Ptr::NULL;
+        }
+        mem.write(t, th_table::cap, cap);
+        mem.write(t, th_table::n, 0u32);
+        mem.write(t, th_table::used, 0u32);
+        return t;
+    }
 }
 
-pub fn th_close(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
-let mut v4: u32 = 0u32;
-let mut v5: u64 = 0u64;
-let mut v13: u32 = 0u32;
-'b7: {
-if a0 == Ptr::NULL {
-break 'b7;
-}
-let v1: Ptr = o(a0, 8i64);
-let v2: u32 = ldh::<u32, 12>(mem, a0, 0, 8);
-'b6: {
-if !((v2 as i32) > (0u32 as i32)) {
-break 'b6;
-}
-v4 = v2;
-v5 = 0u64;
-'l3: loop {
-let v6: Ptr = ldh::<Ptr, 12>(mem, a0, 0, 0);
-let v8: Ptr = ldo::<Ptr>(mem, o(v6, ((v5 as i64) as i64).wrapping_mul(16i64)), 0);
-'b5: {
-if (v8 == Ptr::NULL) | (v8 == Ptr::global(g::deleted_mark)) {
-v13 = v4;
-break 'b5;
-}
-crt::c::free(mem, m, v8.cv());
-let v12: u32 = ldh::<u32, 12>(mem, a0, 0, 8);
-v13 = v12;
-break 'b5;
-}
-let v14: u64 = v5.wrapping_add(1u64);
-if (v14 as i64) < (((v13 as i32) as i64 as u64) as i64) {
-v4 = v13;
-v5 = v14;
-continue 'l3;
-}
-break 'b6;
-}
-}
-let v17: Ptr = ldh::<Ptr, 12>(mem, a0, 0, 0);
-crt::c::free(mem, m, v17.cv());
-crt::c::free(mem, m, a0.cv());
-break 'b7;
-}
-return;
+/// tinyhash.c:37
+pub fn th_close(mem: &mut [u8], rt: &mut Runtime, t: Ptr) {
+    let mut i: u64;
+    if t.is_null() {
+        return;
+    }
+    let mut cap: u32 = mem.read(t, th_table::cap);
+    'for_end: {
+        if (cap as i32) <= 0 {
+            break 'for_end;
+        }
+        i = 0;
+        loop {
+            let e: Ptr = mem.read(t, th_table::e);
+            let key: Ptr = mem.read(e + (i as i64).wrapping_mul(16), th_entry::key);
+            'for_inc: {
+                if key.is_null() | (key == Ptr::global(g::deleted_mark)) {
+                    break 'for_inc;
+                }
+                crt::c::free(mem, rt, key);
+                cap = mem.read(t, th_table::cap);
+            }
+            i = i.wrapping_add(1);
+            if (i as i64) < (((cap as i32) as i64 as u64) as i64) {
+                continue;
+            }
+            break 'for_end;
+        }
+    }
+    let e_2: Ptr = mem.read(t, th_table::e);
+    crt::c::free(mem, rt, e_2);
+    crt::c::free(mem, rt, t);
+    return;
 }
 
-pub fn th_put(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: u64) -> u32 {
-let mut v17: u64 = 0u64;
-let mut v25: u8 = 0u8;
-let mut v26: u32 = 0u32;
-let mut v27: Ptr = Ptr::NULL;
-let mut v34: u32 = 0u32;
-let mut v43: Ptr = Ptr::NULL;
-let mut v44: Ptr = Ptr::NULL;
-let mut v47: Ptr = Ptr::NULL;
-let mut v48: Ptr = Ptr::NULL;
-let mut v49: u32 = 0u32;
-let mut v50: Ptr = Ptr::NULL;
-let mut v56: Ptr = Ptr::NULL;
-let mut v63: Ptr = Ptr::NULL;
-let mut v68: u8 = 0u8;
-let mut v69: u32 = 0u32;
-let mut v70: Ptr = Ptr::NULL;
-let mut v77: u32 = 0u32;
-let mut v86: Ptr = Ptr::NULL;
-let mut v87: Ptr = Ptr::NULL;
-let mut v91: Ptr = Ptr::NULL;
-let mut v92: Ptr = Ptr::NULL;
-let mut v93: u32 = 0u32;
-let mut v94: Ptr = Ptr::NULL;
-let mut v100: Ptr = Ptr::NULL;
-let mut v107: Ptr = Ptr::NULL;
-let mut v108: Ptr = Ptr::NULL;
-let mut v124: u32 = 0u32;
-let v0: Ptr = o(a0, 16i64);
-let v1: u32 = ldh::<u32, 20>(mem, a0, 0, 16);
-let v4: Ptr = o(a0, 8i64);
-let v5: u32 = ldh::<u32, 20>(mem, a0, 0, 8);
-'b32: {
-'b17: {
-if !((v1.wrapping_shl(1u32 as u32).wrapping_add(2u32) as i32) > (v5 as i32)) {
-break 'b17;
-}
-let v7: Ptr = ldh::<Ptr, 20>(mem, a0, 0, 0);
-let v10: Ptr = crt::c::calloc(mem, m, ((v5 as i32) as i64 as u64).wrapping_shl(1u64 as u32).cv(), 16u64.cv()).cv();
-sth::<_, 20>(mem, a0, 0, 0, v10);
-if v10 == Ptr::NULL {
-sth::<_, 20>(mem, a0, 0, 0, v7);
-v124 = 4294967295u32;
-break 'b32;
-}
-sth::<_, 20>(mem, a0, 0, 8, v5.wrapping_shl(1u32 as u32));
-let v14: u32 = ldh::<u32, 20>(mem, a0, 0, 12);
-sth::<_, 20>(mem, a0, 0, 16, v14);
-'b16: {
-if !((v5 as i32) > (0u32 as i32)) {
-break 'b16;
-}
-let v16: u64 = v5 as u64;
-v17 = 0u64;
-'l5: loop {
-let v18: Ptr = o(v7, ((v17 as i64) as i64).wrapping_mul(16i64));
-let v19: Ptr = ldo::<Ptr>(mem, v18, 0);
-'b15: {
-if (v19 == Ptr::NULL) | (v19 == Ptr::global(g::deleted_mark)) {
-break 'b15;
-}
-let v23: u8 = ldo::<u8>(mem, v19, 0);
-'b8: {
-if v23 == 0u8 {
-v34 = 2166136261u32;
-break 'b8;
-}
-v25 = v23;
-v26 = 2166136261u32;
-v27 = v19;
-'l7: loop {
-let v28: Ptr = o(v27, 1i64);
-let v31: u32 = (v26 ^ (v25 as u32)).wrapping_mul(16777619u32);
-let v32: u8 = ldo::<u8>(mem, v27, 1);
-if v32 == 0u8 {
-v34 = v31;
-break 'b8;
-}
-v25 = v32;
-v26 = v31;
-v27 = v28;
-continue 'l7;
-}
-}
-let v35: u32 = ldh::<u32, 20>(mem, a0, 0, 8);
-let v36: u32 = v35.wrapping_add(4294967295u32);
-let v37: Ptr = ldh::<Ptr, 20>(mem, a0, 0, 0);
-let v38: u32 = v36 & v34;
-let v40: Ptr = o(v37, (((v38 as u64) as i64) as i64).wrapping_mul(16i64));
-let v41: Ptr = ldo::<Ptr>(mem, v40, 0);
-'b14: {
-'b13: {
-if v41 == Ptr::NULL {
-v43 = Ptr::NULL;
-v44 = v40;
-break 'b13;
-}
-v47 = v41;
-v48 = v40;
-v49 = v38;
-v50 = Ptr::NULL;
-'l9: loop {
-'b12: {
-if v47 == Ptr::global(g::deleted_mark) {
-let v53: Ptr = if v50 == Ptr::NULL { v48 } else { v50 };
-v56 = v53;
-break 'b12;
-}
-let v54: u32 = crt::c::strcmp(mem, m, v47.cv(), v19.cv()).cv();
-if v54 == 0u32 {
-v63 = v48;
-break 'b14;
-}
-v56 = v50;
-break 'b12;
-}
-let v58: u32 = v49.wrapping_add(1u32) & v36;
-let v60: Ptr = o(v37, (((v58 as u64) as i64) as i64).wrapping_mul(16i64));
-let v61: Ptr = ldo::<Ptr>(mem, v60, 0);
-if v61 == Ptr::NULL {
-v43 = v56;
-v44 = v60;
-break 'b13;
-}
-v47 = v61;
-v48 = v60;
-v49 = v58;
-v50 = v56;
-continue 'l9;
-}
-}
-let v46: Ptr = if v43 == Ptr::NULL { v44 } else { v43 };
-v63 = v46;
-break 'b14;
-}
-{ let t = mem.ld_rec::<16>(v18); mem.st_rec(v63, &t); }
-break 'b15;
-}
-let v64: u64 = v17.wrapping_add(1u64);
-if v64 == v16 {
-break 'b16;
-}
-v17 = v64;
-continue 'l5;
-}
-}
-crt::c::free(mem, m, v7.cv());
-break 'b17;
-}
-let v66: u8 = ldo::<u8>(mem, a1, 0);
-'b19: {
-if v66 == 0u8 {
-v77 = 2166136261u32;
-break 'b19;
-}
-v68 = v66;
-v69 = 2166136261u32;
-v70 = a1;
-'l18: loop {
-let v71: Ptr = o(v70, 1i64);
-let v74: u32 = (v69 ^ (v68 as u32)).wrapping_mul(16777619u32);
-let v75: u8 = ldo::<u8>(mem, v70, 1);
-if v75 == 0u8 {
-v77 = v74;
-break 'b19;
-}
-v68 = v75;
-v69 = v74;
-v70 = v71;
-continue 'l18;
-}
-}
-let v78: u32 = ldh::<u32, 20>(mem, a0, 0, 8);
-let v79: u32 = v78.wrapping_add(4294967295u32);
-let v80: Ptr = ldh::<Ptr, 20>(mem, a0, 0, 0);
-let v81: u32 = v79 & v77;
-let v83: Ptr = o(v80, (((v81 as u64) as i64) as i64).wrapping_mul(16i64));
-let v84: Ptr = ldo::<Ptr>(mem, v83, 0);
-'b25: {
-'b24: {
-if v84 == Ptr::NULL {
-v86 = Ptr::NULL;
-v87 = v83;
-break 'b24;
-}
-v91 = v84;
-v92 = v83;
-v93 = v81;
-v94 = Ptr::NULL;
-'l20: loop {
-'b23: {
-if v91 == Ptr::global(g::deleted_mark) {
-let v97: Ptr = if v94 == Ptr::NULL { v92 } else { v94 };
-v100 = v97;
-break 'b23;
-}
-let v98: u32 = crt::c::strcmp(mem, m, v91.cv(), a1.cv()).cv();
-if v98 == 0u32 {
-v107 = v91;
-v108 = v92;
-break 'b25;
-}
-v100 = v94;
-break 'b23;
-}
-let v102: u32 = v93.wrapping_add(1u32) & v79;
-let v104: Ptr = o(v80, (((v102 as u64) as i64) as i64).wrapping_mul(16i64));
-let v105: Ptr = ldo::<Ptr>(mem, v104, 0);
-if v105 == Ptr::NULL {
-v86 = v100;
-v87 = v104;
-break 'b24;
-}
-v91 = v105;
-v92 = v104;
-v93 = v102;
-v94 = v100;
-continue 'l20;
-}
-}
-let v89: Ptr = if v86 == Ptr::NULL { v87 } else { v86 };
-let v90: Ptr = ldo::<Ptr>(mem, v89, 0);
-v107 = v90;
-v108 = v89;
-break 'b25;
-}
-let v109: bool = v107 == Ptr::NULL;
-if !(v109 | (v107 == Ptr::global(g::deleted_mark))) {
-sth::<_, 16>(mem, v108, 0, 8, a2);
-v124 = 0u32;
-break 'b32;
-}
-'b29: {
-if !v109 {
-break 'b29;
-}
-let v113: u32 = ldh::<u32, 20>(mem, a0, 0, 16);
-sth::<_, 20>(mem, a0, 0, 16, v113.wrapping_add(1u32));
-break 'b29;
-}
-let v115: u64 = crt::c::strlen(mem, m, a1.cv()).cv();
-let v117: Ptr = crt::c::malloc(mem, m, v115.wrapping_add(1u64).cv()).cv();
-sth::<_, 16>(mem, v108, 0, 0, v117);
-if v117 == Ptr::NULL {
-v124 = 4294967295u32;
-break 'b32;
-}
-let v119: Ptr = crt::c::strcpy(mem, m, v117.cv(), a1.cv()).cv();
-sth::<_, 16>(mem, v108, 0, 8, a2);
-let v121: Ptr = o(a0, 12i64);
-let v122: u32 = ldh::<u32, 20>(mem, a0, 0, 12);
-sth::<_, 20>(mem, a0, 0, 12, v122.wrapping_add(1u32));
-v124 = 1u32;
-break 'b32;
-}
-return v124;
+/// tinyhash.c:73
+pub fn th_put(mem: &mut [u8], rt: &mut Runtime, t: Ptr, key: Ptr, value: u64) -> u32 {
+    let mut i: u64;
+    let mut v: u8;
+    let mut h: u32;
+    let mut s: Ptr;
+    let mut i_2: u32;
+    let mut e: Ptr;
+    let mut key_2: Ptr;
+    let mut tomb: Ptr;
+    let mut tomb_2: Ptr;
+    let used: u32 = mem.read(t, th_table::used);
+    let oldcap: u32 = mem.read(t, th_table::cap);
+    'if_end: {
+        if (used.wrapping_shl(1).wrapping_add(2) as i32) <= (oldcap as i32) {
+            break 'if_end;
+        }
+        let old: Ptr = mem.read(t, th_table::e);
+        let call_: Ptr = crt::c::calloc(mem, rt, ((oldcap as i32) as i64 as u64).wrapping_shl(1).cv(), 16);
+        mem.write(t, th_table::e, call_);
+        if call_.is_null() {
+            mem.write(t, th_table::e, old);
+            return 4294967295;
+        }
+        mem.write(t, th_table::cap, oldcap.wrapping_shl(1));
+        let n: u32 = mem.read(t, th_table::n);
+        mem.write(t, th_table::used, n);
+        'grow_exit_thread: {
+            if (oldcap as i32) <= 0 {
+                break 'grow_exit_thread;
+            }
+            let wide: u64 = oldcap as u64;
+            i = 0;
+            loop {
+                let arrayidx: Ptr = old + (i as i64).wrapping_mul(16);
+                let key_4: Ptr = mem.read(arrayidx, th_entry::key);
+                'for_inc_i: {
+                    if key_4.is_null() | (key_4 == Ptr::global(g::deleted_mark)) {
+                        break 'for_inc_i;
+                    }
+                    v = mem.read(key_4, 0);
+                    h = 2166136261;
+                    s = key_4;
+                    while v != 0 {
+                        let s_3: Ptr = s + 1;
+                        h = (h ^ (v as u32)).wrapping_mul(16777619);
+                        v = mem.read(s, 1);
+                        s = s_3;
+                    }
+                    let cap: u32 = mem.read(t, th_table::cap);
+                    let sub: u32 = cap.wrapping_sub(1);
+                    let e_3: Ptr = mem.read(t, th_table::e);
+                    i_2 = sub & h;
+                    e = e_3 + (i_2 as i64).wrapping_mul(16);
+                    key_2 = mem.read(e, th_entry::key);
+                    'find_exit_i: {
+                        tomb = Ptr::NULL;
+                        while !key_2.is_null() {
+                            'cleanup_i_i: {
+                                if key_2 == Ptr::global(g::deleted_mark) {
+                                    tomb = if tomb.is_null() { e } else { tomb };
+                                    break 'cleanup_i_i;
+                                }
+                                let call_2: u32 = crt::c::strcmp(mem, rt, key_2, key_4).cv();
+                                if call_2 == 0 {
+                                    break 'find_exit_i;
+                                }
+                            }
+                            i_2 = i_2.wrapping_add(1) & sub;
+                            e = e_3 + (i_2 as i64).wrapping_mul(16);
+                            key_2 = mem.read(e, th_entry::key);
+                        }
+                        e = if tomb.is_null() { e } else { tomb };
+                    }
+                    { let t__ = mem.ld_rec::<16>(arrayidx); mem.st_rec(e, &t__); }
+                }
+                i = i.wrapping_add(1);
+                if i == wide {
+                    break 'grow_exit_thread;
+                }
+            }
+        }
+        crt::c::free(mem, rt, old);
+    }
+    let mut v_2: u8 = mem.read(key, 0);
+    let mut h_2: u32 = 2166136261;
+    let mut s_2: Ptr = key;
+    while v_2 != 0 {
+        let s_4: Ptr = s_2 + 1;
+        h_2 = (h_2 ^ (v_2 as u32)).wrapping_mul(16777619);
+        v_2 = mem.read(s_2, 1);
+        s_2 = s_4;
+    }
+    let cap_2: u32 = mem.read(t, th_table::cap);
+    let sub_2: u32 = cap_2.wrapping_sub(1);
+    let e_4: Ptr = mem.read(t, th_table::e);
+    let mut i_3: u32 = sub_2 & h_2;
+    let mut e_2: Ptr = e_4 + (i_3 as i64).wrapping_mul(16);
+    let mut key_3: Ptr = mem.read(e_2, th_entry::key);
+    'find_exit: {
+        tomb_2 = Ptr::NULL;
+        while !key_3.is_null() {
+            'cleanup_i: {
+                if key_3 == Ptr::global(g::deleted_mark) {
+                    tomb_2 = if tomb_2.is_null() { e_2 } else { tomb_2 };
+                    break 'cleanup_i;
+                }
+                let call_3: u32 = crt::c::strcmp(mem, rt, key_3, key).cv();
+                if call_3 == 0 {
+                    break 'find_exit;
+                }
+            }
+            i_3 = i_3.wrapping_add(1) & sub_2;
+            e_2 = e_4 + (i_3 as i64).wrapping_mul(16);
+            key_3 = mem.read(e_2, th_entry::key);
+        }
+        e_2 = if tomb_2.is_null() { e_2 } else { tomb_2 };
+        key_3 = mem.read(e_2, th_entry::key);
+    }
+    let tobool: bool = key_3.is_null();
+    if !(tobool | (key_3 == Ptr::global(g::deleted_mark))) {
+        mem.write(e_2, th_entry::value, value);
+        return 0;
+    }
+    'if_end14: {
+        if !tobool {
+            break 'if_end14;
+        }
+        let used_2: u32 = mem.read(t, th_table::used);
+        mem.write(t, th_table::used, used_2.wrapping_add(1));
+    }
+    let call_4: u64 = crt::c::strlen(mem, rt, key).cv();
+    let call_5: Ptr = crt::c::malloc(mem, rt, call_4.wrapping_add(1).cv());
+    mem.write(e_2, th_entry::key, call_5);
+    if call_5.is_null() {
+        return 4294967295;
+    }
+    crt::c::strcpy(mem, rt, call_5, key);
+    mem.write(e_2, th_entry::value, value);
+    let n_2: u32 = mem.read(t, th_table::n);
+    mem.write(t, th_table::n, n_2.wrapping_add(1));
+    return 1;
 }
 
-pub fn th_get(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> u32 {
-let mut v2: u8 = 0u8;
-let mut v3: u32 = 0u32;
-let mut v4: Ptr = Ptr::NULL;
-let mut v11: u32 = 0u32;
-let mut v21: Ptr = Ptr::NULL;
-let mut v22: u64 = 0u64;
-let mut v23: u32 = 0u32;
-let mut v36: u32 = 0u32;
-let v0: u8 = ldo::<u8>(mem, a1, 0);
-'b3: {
-if v0 == 0u8 {
-v11 = 2166136261u32;
-break 'b3;
-}
-v2 = v0;
-v3 = 2166136261u32;
-v4 = a1;
-'l2: loop {
-let v5: Ptr = o(v4, 1i64);
-let v8: u32 = (v3 ^ (v2 as u32)).wrapping_mul(16777619u32);
-let v9: u8 = ldo::<u8>(mem, v4, 1);
-if v9 == 0u8 {
-v11 = v8;
-break 'b3;
-}
-v2 = v9;
-v3 = v8;
-v4 = v5;
-continue 'l2;
-}
-}
-let v13: u32 = ldh::<u32, 12>(mem, a0, 0, 8);
-let v14: u32 = v13.wrapping_add(4294967295u32);
-let v15: Ptr = ldh::<Ptr, 12>(mem, a0, 0, 0);
-let v16: u32 = v14 & v11;
-let v17: u64 = v16 as u64;
-let v19: Ptr = ldo::<Ptr>(mem, o(v15, ((v17 as i64) as i64).wrapping_mul(16i64)), 0);
-'b8: {
-if v19 == Ptr::NULL {
-v36 = 0u32;
-break 'b8;
-}
-v21 = v19;
-v22 = v17;
-v23 = v16;
-'l4: loop {
-'b7: {
-if v21 == Ptr::global(g::deleted_mark) {
-break 'b7;
-}
-let v25: u32 = crt::c::strcmp(mem, m, v21.cv(), a1.cv()).cv();
-if !(v25 == 0u32) {
-break 'b7;
-}
-let v35: u64 = ldo::<u64>(mem, o(v15, ((v22 as i64) as i64).wrapping_mul(16i64)), 8);
-sto(mem, a2, 0, v35);
-v36 = 1u32;
-break 'b8;
-}
-let v28: u32 = v23.wrapping_add(1u32) & v14;
-let v29: u64 = v28 as u64;
-let v31: Ptr = ldo::<Ptr>(mem, o(v15, ((v29 as i64) as i64).wrapping_mul(16i64)), 0);
-if v31 == Ptr::NULL {
-v36 = 0u32;
-break 'b8;
-}
-v21 = v31;
-v22 = v29;
-v23 = v28;
-continue 'l4;
-}
-}
-return v36;
+/// tinyhash.c:87
+pub fn th_get(mem: &mut [u8], rt: &mut Runtime, t: Ptr, key: Ptr, out: Ptr) -> u32 {
+    let mut v: u8 = mem.read(key, 0);
+    let mut h: u32 = 2166136261;
+    let mut s: Ptr = key;
+    while v != 0 {
+        let s_2: Ptr = s + 1;
+        h = (h ^ (v as u32)).wrapping_mul(16777619);
+        v = mem.read(s, 1);
+        s = s_2;
+    }
+    let cap: u32 = mem.read(t, th_table::cap);
+    let sub: u32 = cap.wrapping_sub(1);
+    let e: Ptr = mem.read(t, th_table::e);
+    let mut i: u32 = sub & h;
+    let mut idxprom: u64 = i as u64;
+    let mut key_2: Ptr = mem.read(e + (idxprom as i64).wrapping_mul(16), th_entry::key);
+    while !key_2.is_null() {
+        'cleanup_i: {
+            if key_2 == Ptr::global(g::deleted_mark) {
+                break 'cleanup_i;
+            }
+            let call_: u32 = crt::c::strcmp(mem, rt, key_2, key).cv();
+            if call_ != 0 {
+                break 'cleanup_i;
+            }
+            let value: u64 = mem.read(e + (idxprom as i64).wrapping_mul(16), th_entry::value);
+            mem.write(out, 0, value);
+            return 1;
+        }
+        i = i.wrapping_add(1) & sub;
+        idxprom = i as u64;
+        key_2 = mem.read(e + (idxprom as i64).wrapping_mul(16), th_entry::key);
+    }
+    return 0;
 }
 
-pub fn th_del(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> u32 {
-let mut v2: u8 = 0u8;
-let mut v3: u32 = 0u32;
-let mut v4: Ptr = Ptr::NULL;
-let mut v11: u32 = 0u32;
-let mut v21: Ptr = Ptr::NULL;
-let mut v22: Ptr = Ptr::NULL;
-let mut v23: u32 = 0u32;
-let mut v36: u32 = 0u32;
-let v0: u8 = ldo::<u8>(mem, a1, 0);
-'b3: {
-if v0 == 0u8 {
-v11 = 2166136261u32;
-break 'b3;
-}
-v2 = v0;
-v3 = 2166136261u32;
-v4 = a1;
-'l2: loop {
-let v5: Ptr = o(v4, 1i64);
-let v8: u32 = (v3 ^ (v2 as u32)).wrapping_mul(16777619u32);
-let v9: u8 = ldo::<u8>(mem, v4, 1);
-if v9 == 0u8 {
-v11 = v8;
-break 'b3;
-}
-v2 = v9;
-v3 = v8;
-v4 = v5;
-continue 'l2;
-}
-}
-let v13: u32 = ldh::<u32, 16>(mem, a0, 0, 8);
-let v14: u32 = v13.wrapping_add(4294967295u32);
-let v15: Ptr = ldh::<Ptr, 16>(mem, a0, 0, 0);
-let v16: u32 = v14 & v11;
-let v18: Ptr = o(v15, (((v16 as u64) as i64) as i64).wrapping_mul(16i64));
-let v19: Ptr = ldo::<Ptr>(mem, v18, 0);
-'b8: {
-if v19 == Ptr::NULL {
-v36 = 0u32;
-break 'b8;
-}
-v21 = v19;
-v22 = v18;
-v23 = v16;
-'l4: loop {
-'b7: {
-if v21 == Ptr::global(g::deleted_mark) {
-break 'b7;
-}
-let v25: u32 = crt::c::strcmp(mem, m, v21.cv(), a1.cv()).cv();
-if !(v25 == 0u32) {
-break 'b7;
-}
-crt::c::free(mem, m, v21.cv());
-sto(mem, v22, 0, Ptr::global(g::deleted_mark));
-let v33: Ptr = o(a0, 12i64);
-let v34: u32 = ldh::<u32, 16>(mem, a0, 0, 12);
-sth::<_, 16>(mem, a0, 0, 12, v34.wrapping_add(4294967295u32));
-v36 = 1u32;
-break 'b8;
-}
-let v28: u32 = v23.wrapping_add(1u32) & v14;
-let v30: Ptr = o(v15, (((v28 as u64) as i64) as i64).wrapping_mul(16i64));
-let v31: Ptr = ldo::<Ptr>(mem, v30, 0);
-if v31 == Ptr::NULL {
-v36 = 0u32;
-break 'b8;
-}
-v21 = v31;
-v22 = v30;
-v23 = v28;
-continue 'l4;
-}
-}
-return v36;
+/// tinyhash.c:94
+pub fn th_del(mem: &mut [u8], rt: &mut Runtime, t: Ptr, key: Ptr) -> u32 {
+    let mut v: u8 = mem.read(key, 0);
+    let mut h: u32 = 2166136261;
+    let mut s: Ptr = key;
+    while v != 0 {
+        let s_2: Ptr = s + 1;
+        h = (h ^ (v as u32)).wrapping_mul(16777619);
+        v = mem.read(s, 1);
+        s = s_2;
+    }
+    let cap: u32 = mem.read(t, th_table::cap);
+    let sub: u32 = cap.wrapping_sub(1);
+    let e_2: Ptr = mem.read(t, th_table::e);
+    let mut i: u32 = sub & h;
+    let mut e: Ptr = e_2 + (i as i64).wrapping_mul(16);
+    let mut key_2: Ptr = mem.read(e, th_entry::key);
+    while !key_2.is_null() {
+        'cleanup_i: {
+            if key_2 == Ptr::global(g::deleted_mark) {
+                break 'cleanup_i;
+            }
+            let call_: u32 = crt::c::strcmp(mem, rt, key_2, key).cv();
+            if call_ != 0 {
+                break 'cleanup_i;
+            }
+            crt::c::free(mem, rt, key_2);
+            mem.write(e, th_entry::key, Ptr::global(g::deleted_mark));
+            let n: u32 = mem.read(t, th_table::n);
+            mem.write(t, th_table::n, n.wrapping_sub(1));
+            return 1;
+        }
+        i = i.wrapping_add(1) & sub;
+        e = e_2 + (i as i64).wrapping_mul(16);
+        key_2 = mem.read(e, th_entry::key);
+    }
+    return 0;
 }
 
-pub fn th_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
-let v1: u32 = ldo::<u32>(mem, a0, 12);
-return v1;
+/// tinyhash.c:103
+pub fn th_count(mem: &mut [u8], rt: &mut Runtime, t: Ptr) -> u32 {
+    let n: u32 = mem.read(t, th_table::n);
+    return n;
 }
 

@@ -19,7 +19,7 @@ without the translator (the ox-sqlite repository's CI), takes it from there
 and runs everything else as it is: the builds of the translated code, the
 C builds they are compared with (the language's compiler on the machine),
 every test. The gates that test the translator itself
-are not replayed (REPLAY_SKIP: lit, det).
+are not replayed (REPLAY_SKIP: lit, det, examples).
 
 Each job reserves cores and memory, and starts when both fit; it is told
 how many cores to use (JOBS and the scripts' own knobs), which may be more
@@ -81,7 +81,7 @@ BENCH = os.path.join(ROOT, "build", "benches")
 # backlog's phase 4 sets the bar)
 BENCH_MAX = None
 # the gates of the translator itself: a replayed run has none to run
-REPLAY_SKIP = ("lit", "det")
+REPLAY_SKIP = ("lit", "det", "examples")
 
 
 def libraries():

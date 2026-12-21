@@ -35,8 +35,13 @@ export CIR_RUST=${OXLIFT_TRANSLATOR:-$LLVM_BUILD/bin/cir-rust}
 # gates' snapshot)
 export IR_RUST=${OXLIFT_TRANSLATOR_2:-$LLVM_BUILD/bin/ir-rust}
 # what clang is given for it beside -O2: no vector types, no tables of
-# relative addresses, the C library's character tests as calls
-IRFLAGS="-O2 -fno-vectorize -fno-slp-vectorize -fno-pic -D__NO_CTYPE -emit-llvm"
+# relative addresses, the C library's character tests as calls; and C's
+# names kept (-g: variables, fields and lines as debug information;
+# -fno-discard-value-names: the compiler's own for temporaries), which
+# ir-rust writes its Rust with. They change nothing in the optimized
+# program (SQLite's IR with and without them is the same once the debug
+# records are stripped: docs/history/readability-2026-12.md).
+IRFLAGS="-O2 -fno-vectorize -fno-slp-vectorize -fno-pic -D__NO_CTYPE -g -fno-discard-value-names -emit-llvm"
 # bindgen (lang/c/setup.sh) with the pinned LLVM's libclang: a packaged
 # library's declarations from its public header (oxlift c --lib)
 BINDGEN=$WORK/tools/bindgen-$BINDGEN_VERSION/bin/bindgen
