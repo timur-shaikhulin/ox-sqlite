@@ -2594,7 +2594,6 @@ method ox_sqlite::sqlite3_vfs_view_mut::set_xRandomness(self: &mut Self, v: Opti
 method ox_sqlite::sqlite3_vfs_view_mut::set_xSetSystemCall(self: &mut Self, v: Option<Handle<Func>>)
 method ox_sqlite::sqlite3_vfs_view_mut::set_xSleep(self: &mut Self, v: Option<Handle<Func>>)
 method ox_sqlite::sqlite3_vfs_view_mut::set_zName(self: &mut Self, v: Option<Handle<Text>>)
-method ox_sqlite::sqlite3_vtab::zErrMsg: i64
 method ox_sqlite::sqlite3_vtab_cursor_view::pVtab(self: &Self) -> Option<Handle<sqlite3_vtab>>
 method ox_sqlite::sqlite3_vtab_cursor_view_mut::set_pVtab(self: &mut Self, v: Option<Handle<sqlite3_vtab>>)
 method ox_sqlite::sqlite3_vtab_view::nRef(self: &Self) -> i32

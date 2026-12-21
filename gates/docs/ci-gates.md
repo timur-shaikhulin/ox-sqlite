@@ -17,8 +17,8 @@ the SQLite its suite needs (one translation per set of compile options:
 the shell, speedtest1 and sqllogictest's driver; fuzzcheck; dbfuzz), and
 small C tests. Every call of the
 translator goes through lang/c/translate.py, and there through `tstore.memo`
-(core/tstore.py): compiling C to ClangIR, `cir-rust` (the translation,
-`--check-rules`), the pinned clang's reading of a
+(core/tstore.py): compiling C to LLVM IR and ClangIR, `ir-rust` (the
+functions), `cir-rust` (a library's API, `--check-rules`), the pinned clang's reading of a
 header and its target, bindgen on a header. With `OXLIFT_TSTORE=DIR`:
 
 - `record`: each call runs; what it wrote (the translator's kinds of file:

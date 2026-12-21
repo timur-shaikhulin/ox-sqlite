@@ -22,6 +22,29 @@ SQLite 3.55.0.
 
 ### Translator
 
+- Made with oxlift `ec70a9e156`, translator `3b2e830e67` (the previous version: oxlift `85cf573f89`, translator `023b2cf63f`).
+- Changes in oxlift:
+  - platforms: record merged ox-sqlite PR #7 and 4-OS CI verification
+  - D67: the old emitter is out of cir-rust (LLVM branch); the API lock
+  - docs: the top level holds what is true now; the dated research is docs/history
+- Changes in the translator:
+  - D67: the old emitter is out of cir-rust
+  - ir-rust: its report's path in oxlift (docs/history/opt-ir-2026-12.md)
+
+## 0.1.0+sqlite.3.55.0
+
+**SQLite 3.55.0** (released 2026-12-07), translated again by a newer translator.
+
+### ox-sqlite
+
+- No change to its C API (`capi`).
+
+### ox-rusqlite
+
+- rusqlite's own tests: 312 of the 312 that apply pass.
+
+### Translator
+
 - Made with oxlift `85cf573f89`, translator `023b2cf63f` (the previous version: oxlift `55f3fcd8dc`, translator `21390e1d07`).
 - Changes in oxlift:
   - opt-ir: the ox-sqlite repository holds the IR engine (pull request 5, merged)

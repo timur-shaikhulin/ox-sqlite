@@ -31,7 +31,7 @@ CLANG_C=${OXLIFT_CLANG_C:-$LLVM_BUILD/bin/clang}
 export CIR_RUST=${OXLIFT_TRANSLATOR:-$LLVM_BUILD/bin/cir-rust}
 # the translator of the optimized program (clang/tools/ir-rust, D66): the
 # functions are made from clang -O2's LLVM IR with it
-# (docs/opt-ir-2026-12.md). OXLIFT_TRANSLATOR_2: another build of it (the
+# (docs/history/opt-ir-2026-12.md). OXLIFT_TRANSLATOR_2: another build of it (the
 # gates' snapshot)
 export IR_RUST=${OXLIFT_TRANSLATOR_2:-$LLVM_BUILD/bin/ir-rust}
 # what clang is given for it beside -O2: no vector types, no tables of

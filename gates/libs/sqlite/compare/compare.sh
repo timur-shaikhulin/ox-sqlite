@@ -1,5 +1,5 @@
 #!/bin/bash
-# The comparison of SQLite-compatible engines (docs/compare-2026-12.md):
+# The comparison of SQLite-compatible engines (docs/history/compare-2026-12.md):
 # SQLite's C (the baseline), ox-sqlite (this project's translation), Turso,
 # FrankenSQLite (fsqlite) and graphitesql, each at a pinned commit, on two
 # benchmarks: speedtest1's `main` test set (SQLite's own benchmark) and the

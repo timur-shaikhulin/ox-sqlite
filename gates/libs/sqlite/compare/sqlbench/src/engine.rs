@@ -1,4 +1,4 @@
-//! One interface over every engine compared (libs/sqlite/compare, docs/compare-2026-12.md).
+//! One interface over every engine compared (libs/sqlite/compare, docs/history/compare-2026-12.md).
 //! Exactly one feature `e_<engine>` is on per build.
 
 /// A value bound or read.

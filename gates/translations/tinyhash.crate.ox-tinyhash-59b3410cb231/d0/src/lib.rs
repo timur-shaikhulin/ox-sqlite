@@ -19,32 +19,32 @@ use crt::Memory as _;
 /// The program's memory: crt's checked memory.
 pub type Mem = crt::Mem;
 
-pub fn th_hash(mem: &mut [u8], m: &mut Mem, mut s: Ptr) -> u32 {
-    ir::th_hash(mem, m, s.cv()).cv()
+pub fn th_hash(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> u32 {
+    ir::th_hash(mem, m, a0.cv()).cv()
 }
 
-pub fn th_open(mem: &mut [u8], m: &mut Mem, n: i32) -> Ptr {
-    ir::th_open(mem, m, n.cv()).cv()
+pub fn th_open(mem: &mut [u8], m: &mut Mem, a0: i32) -> Ptr {
+    ir::th_open(mem, m, a0.cv()).cv()
 }
 
-pub fn th_close(mem: &mut [u8], m: &mut Mem, t: Ptr) {
-    ir::th_close(mem, m, t.cv());
+pub fn th_close(mem: &mut [u8], m: &mut Mem, a0: Ptr) {
+    ir::th_close(mem, m, a0.cv());
 }
 
-pub fn th_put(mem: &mut [u8], m: &mut Mem, mut t: Ptr, key: Ptr, value: i64) -> i32 {
-    ir::th_put(mem, m, t.cv(), key.cv(), value.cv()).cv()
+pub fn th_put(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: i64) -> i32 {
+    ir::th_put(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn th_get(mem: &mut [u8], m: &mut Mem, mut t: Ptr, key: Ptr, mut out: Ptr) -> i32 {
-    ir::th_get(mem, m, t.cv(), key.cv(), out.cv()).cv()
+pub fn th_get(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr, a2: Ptr) -> i32 {
+    ir::th_get(mem, m, a0.cv(), a1.cv(), a2.cv()).cv()
 }
 
-pub fn th_del(mem: &mut [u8], m: &mut Mem, mut t: Ptr, key: Ptr) -> i32 {
-    ir::th_del(mem, m, t.cv(), key.cv()).cv()
+pub fn th_del(mem: &mut [u8], m: &mut Mem, a0: Ptr, a1: Ptr) -> i32 {
+    ir::th_del(mem, m, a0.cv(), a1.cv()).cv()
 }
 
-pub fn th_count(mem: &mut [u8], m: &mut Mem, t: Ptr) -> i32 {
-    ir::th_count(mem, m, t.cv()).cv()
+pub fn th_count(mem: &mut [u8], m: &mut Mem, a0: Ptr) -> i32 {
+    ir::th_count(mem, m, a0.cv()).cv()
 }
 
 /// Calls through a function pointer of type ().
@@ -87,98 +87,6 @@ pub mod ir;
 #[allow(unused_imports)]
 use self::ir::Cv;
 pub use self::ir::{f, g, new_mem, GLOBALS};
-
-/// C's `th_entry`: its members' offsets; its fields read and written through its views.
-pub struct th_entry {}
-impl crt::Record for th_entry {
-    const SIZE: usize = 16;
-    type View<'a> = th_entry_view<'a>;
-    type ViewMut<'a> = th_entry_view_mut<'a>;
-    #[inline(always)]
-    fn view(b: &[u8]) -> th_entry_view<'_> {
-        th_entry_view(b)
-    }
-    #[inline(always)]
-    fn view_mut(b: &mut [u8]) -> th_entry_view_mut<'_> {
-        th_entry_view_mut(b)
-    }
-}
-pub struct th_entry_view<'a>(&'a [u8]);
-impl th_entry_view<'_> {
-    #[inline(always)]
-    pub fn key(&self) -> Ptr {
-        crt::get(self.0, 0)
-    }
-    #[inline(always)]
-    pub fn value(&self) -> i64 {
-        crt::get(self.0, 8)
-    }
-}
-pub struct th_entry_view_mut<'a>(&'a mut [u8]);
-impl th_entry_view_mut<'_> {
-    #[inline(always)]
-    pub fn set_key(&mut self, v: Ptr) {
-        crt::set(self.0, 0, v)
-    }
-    #[inline(always)]
-    pub fn set_value(&mut self, v: i64) {
-        crt::set(self.0, 8, v)
-    }
-}
-
-/// C's `th_table`: its members' offsets; its fields read and written through its views.
-pub struct th_table {}
-impl crt::Record for th_table {
-    const SIZE: usize = 24;
-    type View<'a> = th_table_view<'a>;
-    type ViewMut<'a> = th_table_view_mut<'a>;
-    #[inline(always)]
-    fn view(b: &[u8]) -> th_table_view<'_> {
-        th_table_view(b)
-    }
-    #[inline(always)]
-    fn view_mut(b: &mut [u8]) -> th_table_view_mut<'_> {
-        th_table_view_mut(b)
-    }
-}
-pub struct th_table_view<'a>(&'a [u8]);
-impl th_table_view<'_> {
-    #[inline(always)]
-    pub fn cap(&self) -> i32 {
-        crt::get(self.0, 8)
-    }
-    #[inline(always)]
-    pub fn e(&self) -> Ptr {
-        crt::get(self.0, 0)
-    }
-    #[inline(always)]
-    pub fn n(&self) -> i32 {
-        crt::get(self.0, 12)
-    }
-    #[inline(always)]
-    pub fn used(&self) -> i32 {
-        crt::get(self.0, 16)
-    }
-}
-pub struct th_table_view_mut<'a>(&'a mut [u8]);
-impl th_table_view_mut<'_> {
-    #[inline(always)]
-    pub fn set_cap(&mut self, v: i32) {
-        crt::set(self.0, 8, v)
-    }
-    #[inline(always)]
-    pub fn set_e(&mut self, v: Ptr) {
-        crt::set(self.0, 0, v)
-    }
-    #[inline(always)]
-    pub fn set_n(&mut self, v: i32) {
-        crt::set(self.0, 12, v)
-    }
-    #[inline(always)]
-    pub fn set_used(&mut self, v: i32) {
-        crt::set(self.0, 16, v)
-    }
-}
 
 } // mod engine
 

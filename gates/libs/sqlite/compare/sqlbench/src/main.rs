@@ -1,5 +1,5 @@
 //! sqlbench: the benchmarks of the comparison of SQLite-compatible engines
-//! (libs/sqlite/compare/compare.sh, docs/compare-2026-12.md), one binary per engine.
+//! (libs/sqlite/compare/compare.sh, docs/history/compare-2026-12.md), one binary per engine.
 //!
 //!   sqlbench speedtest1 [--size N] [--memdb] [--verify] [--skip N,..] [DB]
 //!       speedtest1's `main` test set (src/speedtest1.rs)
