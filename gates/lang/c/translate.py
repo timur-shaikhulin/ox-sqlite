@@ -395,7 +395,7 @@ def main():
     cirs, c_objs = [], []
     tasks, cir_options = [], []
     # The functions come from the optimized LLVM IR by ir-rust (D66,
-    # docs/history/opt-ir-2026-12.md). A program is ir-rust's whole; a library also
+    # docs/safe.md). A program is ir-rust's whole; a library also
     # has cir-rust's side, which knows C's types (its API layers, each
     # function there a call of ir-rust's), so its units are compiled to
     # ClangIR too.

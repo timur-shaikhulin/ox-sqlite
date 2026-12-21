@@ -1,4 +1,8 @@
-# ox-sqlite
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ox-sqlite-lockup-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ox-sqlite-lockup-light.svg">
+  <img alt="ox-sqlite" src="assets/ox-sqlite-lockup-light.svg" width="260">
+</picture>
 
 [SQLite](https://sqlite.org) 3.55.0, translated to safe Rust. This
 repository holds two crates made from the same C source:
@@ -103,7 +107,8 @@ produced by oxlift, a
 translator from C to Rust, from SQLite's released source. The repository
 changes only when SQLite or the translator changes, and each commit names
 the versions it was made from. Even [CHANGELOG.md](CHANGELOG.md) is
-computed, by comparing each version with the one before. oxlift's source is not public yet. To
+computed, by comparing each version with the one before. oxlift is at
+[github.com/timur-shaikhulin/oxlift](https://github.com/timur-shaikhulin/oxlift). To
 report a problem, open an issue in [this repository](https://github.com/timur-shaikhulin/ox-sqlite/issues); its fix
 is made in oxlift and reaches this repository with the next regeneration.
 
@@ -120,8 +125,8 @@ This version was made from:
 | Input | Version |
 | --- | --- |
 | SQLite | 3.55.0 (the amalgamation, SHA3-256 `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`) |
-| oxlift | `cb6d745d3c9bd959622714f935abdaeafe9317e1` |
-| the translator (oxlift's LLVM branch) | `3302f141b5b4a400ad4ae43b36ee6dd0f8ce389c`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
+| oxlift | `fcec7b59938f50cd406a8d4a3d5755b70f0a9b5f` |
+| the translator (oxlift's LLVM branch) | `d4df301efee296f20e601666481e313b4cb641aa`, on LLVM `a3139c6e269bfa03c89f6ab1091c5dc83313984a` |
 | rustc | 1.100.0 |
 
 ## What is where

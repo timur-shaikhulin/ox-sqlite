@@ -7,7 +7,7 @@
 #   4. oom_ioerr: sqlite3_hard_heap_limit64 OOM sweeps + safe VFS IOERR_WRITE/FULL/SHORT_READ fault sweeps
 #   5. fuzzcheck_deep: 5-mode FUZZCHECK_DEEP=1 (231,955 cases matched vs C)
 #   6. feature_matrix: --no-default-features, each of 8 optional features individually, and --all-features --release
-# Sharded (CLAUDE.md, "Shard everything"): the groups run at once, each to
+# Sharded (docs/gates-design.md): the groups run at once, each to
 # its own files, reported in this order; what needs no runner (fuzzcheck_deep,
 # the dbfuzz translations, the feature builds, each with its own target
 # directory) starts before the runner is built. Builds take their memory

@@ -163,6 +163,9 @@ def assemble(safe_out, out, previous=None):
     tsrc = os.environ.get("LANG_SRC") or sys.exit("repo.py: LANG_SRC (core/env.sh)")
     fill(os.path.join(TEMPLATES, "README.md"), os.path.join(out, "README.md"),
          {"OXLIFT_COMMIT": head(ROOT), "LLVM_BRANCH_COMMIT": head(tsrc)})
+    assets_src = os.path.join(TEMPLATES, "assets")
+    if os.path.isdir(assets_src):
+        shutil.copytree(assets_src, os.path.join(out, "assets"))
     for n in ("LICENSE-MIT", "LICENSE-APACHE"):
         shutil.copy(os.path.join(ROOT, n), os.path.join(out, n))
     if LIB.NOTICE:
@@ -193,9 +196,10 @@ def assemble(safe_out, out, previous=None):
 
 def check_public(tree, paths):
     """An error message if the public tree names a private repository (a
-    link to the owner's GitHub other than REPO_URL) or a path of the machine
-    that made it; None if it does not."""
+    link to the owner's GitHub other than REPO_URL and oxlift's own, which
+    is public) or a path of the machine that made it; None if it does not."""
     owner = REPO_URL.rsplit("/", 1)[0] + "/"
+    public = (REPO_URL, owner + "oxlift")
     link = re.compile(re.escape(owner).encode() + rb"[\w.-]+")
     paths = [p.rstrip("/").encode() + b"/" for p in paths if p and p != "/"]
     bad = []
@@ -205,7 +209,7 @@ def check_public(tree, paths):
             f = os.path.join(d, n)
             b = open(f, "rb").read()
             for m in link.finditer(b):
-                if m.group(0).decode() != REPO_URL:
+                if m.group(0).decode() not in public:
                     bad.append(f"{os.path.relpath(f, tree)} links to {m.group(0).decode()}")
             for p in paths:
                 if p in b:
