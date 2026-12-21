@@ -1,0 +1,6 @@
+ox-rusqlite
+Copyright 2026 Timur Shaikhulin and oxlift contributors
+https://github.com/timur-shaikhulin/ox-sqlite
+
+Translated from SQLite 3.55.0 by oxlift (https://github.com/timur-shaikhulin/oxlift).
+Not affiliated with or endorsed by the SQLite developers.

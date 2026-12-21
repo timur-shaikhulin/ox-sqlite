@@ -9,6 +9,7 @@ description = "SQLite 3.55.0 translated to safe Rust by oxlift, with SQLite's ow
 repository = "https://github.com/timur-shaikhulin/ox-sqlite"
 keywords = ["sqlite", "database", "sql", "safe", "translation"]
 categories = ["database"]
+authors = ["Timur Shaikhulin and oxlift contributors"]
 
 [dependencies]
 # the operating system: nix on Unix for what std lacks (the file lock on Linux,
