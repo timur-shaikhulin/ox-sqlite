@@ -36,7 +36,10 @@ crates.io yet, and their APIs may still change.
   single call there cannot use more than is left when it starts.
 - Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the
   first use of the file, as SQLite does where the system cannot map files,
-  and the file is read and written as usual.
+  and the file is read and written as usual. Results are the same; a
+  program that counts on mapping for its speed reads more slowly here. A
+  larger `PRAGMA cache_size` wins part of that back for lookups, not for
+  full scans.
 - 64-bit little-endian targets only; the others are refused at compile
   time.
 
