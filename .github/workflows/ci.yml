@@ -14,7 +14,7 @@ permissions:
   issues: read
 jobs:
   library:
-    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@79e75a5ef5d752870b0c85236586625b14cb8e7d
+    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@fb51a638a2c8c18b206769a4077b1f388243236e
     with:
       qa: timur-shaikhulin/ox-sqlite-qa      # (a release needs its pass)
   ci:
@@ -22,8 +22,21 @@ jobs:
     if: always()
     needs: [library]
     runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
     steps:
       - name: The shared workflow passed
         run: |
           [ "${{ needs.library.result }}" = success ] || { echo "library: ${{ needs.library.result }}"; exit 1; }
           echo "every job passed"
+      # (started by the factory or the release for their pull requests, for
+      # which GitHub starts no CI: such a run is not one of the pull
+      # request's checks, so it says its result on the commit)
+      - name: The result, on the commit
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.library.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context="CI passed" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
