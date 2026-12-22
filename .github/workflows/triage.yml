@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   triage:
-    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@fb51a638a2c8c18b206769a4077b1f388243236e
+    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
     secrets: inherit
     with:
       url: ${{ inputs.url || '' }}

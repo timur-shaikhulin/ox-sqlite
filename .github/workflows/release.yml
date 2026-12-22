@@ -7,6 +7,8 @@ name: release
 on:
   push:
     branches: [main]
+  schedule:                    # (the factory's merges start no workflow)
+    - cron: "47 5 * * *"
   workflow_dispatch:
     inputs:
       bump:
@@ -21,6 +23,6 @@ permissions:
   actions: write
 jobs:
   release:
-    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@fb51a638a2c8c18b206769a4077b1f388243236e
+    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
     with:
       bump: ${{ inputs.bump || 'patch' }}

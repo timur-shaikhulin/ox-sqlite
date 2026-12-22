@@ -14,7 +14,7 @@ permissions:
   issues: read
 jobs:
   library:
-    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@fb51a638a2c8c18b206769a4077b1f388243236e
+    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
     with:
       qa: timur-shaikhulin/ox-sqlite-qa      # (a release needs its pass)
   ci:

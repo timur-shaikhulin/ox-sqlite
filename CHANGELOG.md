@@ -19,7 +19,10 @@ SQLite 3.55.0.
 - The crates' READMEs are the repository's own (`README.md`,
   `docs/ox-rusqlite.md`); the examples moved from each crate into
   `examples/`.
-- Translated again: oxlift 0.2.0.
+- Translated again: oxlift 0.2.0. One call can use much more memory (a new
+  connection failed with "out of memory" from about 55 MiB: #15), and a
+  parameter there is no memory for is the error `SQLITE_NOMEM`, not a
+  panic (#16).
 
 ## Before the new layout
 
