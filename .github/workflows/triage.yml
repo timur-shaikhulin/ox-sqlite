@@ -3,9 +3,16 @@ name: triage
 on:
   issues:
     types: [opened, transferred]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "an issue already here, to add"
+        required: true
 permissions:
   contents: read
 jobs:
   triage:
-    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@79e75a5ef5d752870b0c85236586625b14cb8e7d
+    uses: timur-shaikhulin/oxlift/.github/workflows/triage.yml@6b9b2e39d6615c4ea74e5d013053a7f2757057d6
     secrets: inherit
+    with:
+      url: ${{ inputs.url || '' }}

@@ -12,4 +12,4 @@ permissions:
 jobs:
   issues:
     if: github.event_name != 'issue_comment' || !github.event.issue.pull_request
-    uses: timur-shaikhulin/oxlift/.github/workflows/issues.yml@79e75a5ef5d752870b0c85236586625b14cb8e7d
+    uses: timur-shaikhulin/oxlift/.github/workflows/issues.yml@6b9b2e39d6615c4ea74e5d013053a7f2757057d6
