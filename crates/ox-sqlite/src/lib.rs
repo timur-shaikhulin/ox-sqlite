@@ -5804,19 +5804,22 @@ mod capi {
     }
 
     /// The arguments in the library's memory: 8 bytes each (text and the
-    /// places written are copies, `va_done` frees them).
-    fn va_area(mem: &mut [u8], m: &mut Runtime, args: &mut [Arg<'_>]) -> Ptr {
-        let area = m.malloc(mem, 8 * args.len().max(1) as u64);
+    /// places written are copies, `va_done` frees them); no memory for one: `short`.
+    fn va_area(mem: &mut [u8], m: &mut Runtime, short: &mut bool, args: &mut [Arg<'_>]) -> Ptr {
+        let area = copied(short, m.malloc(mem, 8 * args.len().max(1) as u64));
         for (i, a) in args.iter().enumerate() {
+            if *short {
+                break;   // (the rest are NULL)
+            }
             let at = area.add(8 * i as i64);
             match a {
                 Arg::Int(v) => mem.st(at, *v),
                 Arg::Uint64(v) => mem.st(at, *v),
                 Arg::Double(v) => mem.st(at, *v),
                 Arg::Ptr(p) => mem.st(at, p.map_or(Ptr::NULL, |h| h.ptr)),
-                Arg::Text(s) => { let p = m.new_bytes(mem, s.to_bytes_with_nul()); mem.st(at, p) }
-                Arg::OutInt(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); mem.st(at, p) }
-                Arg::OutInt64(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); mem.st(at, p) }
+                Arg::Text(s) => { let p = copied(short, m.new_bytes(mem, s.to_bytes_with_nul())); mem.st(at, p) }
+                Arg::OutInt(x) => { let p = place(mem, m, short, **x); mem.st(at, p) }
+                Arg::OutInt64(x) => { let p = place(mem, m, short, **x); mem.st(at, p) }
             }
         }
         area
@@ -5824,12 +5827,15 @@ mod capi {
 
     /// After the call: the places written read back, the copies freed.
     fn va_done(mem: &mut [u8], m: &mut Runtime, area: Ptr, args: &mut [Arg<'_>], keep_text: bool) {
+        if area.is_null() {
+            return;
+        }
         for (i, a) in args.iter_mut().enumerate() {
             let p: Ptr = mem.ld(area.add(8 * i as i64));
             match a {
                 Arg::Text(_) => if !keep_text { m.free(mem, p); },
-                Arg::OutInt(x) => { **x = mem.ld(p); m.free(mem, p) }
-                Arg::OutInt64(x) => { **x = mem.ld(p); m.free(mem, p) }
+                Arg::OutInt(x) => if !p.is_null() { **x = mem.ld(p); m.free(mem, p) },
+                Arg::OutInt64(x) => if !p.is_null() { **x = mem.ld(p); m.free(mem, p) },
                 _ => {}
             }
         }
@@ -5841,6 +5847,34 @@ mod capi {
         *short |= p.is_null();
         p
     }
+
+    /// A block for what a call writes, `v` in it first; no memory for it: `short`.
+    fn place<T: crt::Scalar>(mem: &mut [u8], m: &mut Runtime, short: &mut bool, v: T) -> Ptr {
+        let p = copied(short, m.malloc(mem, T::SIZE as u64));
+        if !p.is_null() {
+            mem.st(p, v);
+        }
+        p
+    }
+
+    /// The code of a value of `n` bytes there is no memory for: too big,
+    /// where it is longer than the connection `db`'s `limit` (memory or
+    /// not), or no memory.
+    fn unfit(mem: &mut [u8], m: &mut Runtime, db: Ptr, limit: i32, n: usize) -> i32 {
+        if n as u64 > engine::sqlite3_limit(mem, m, db, limit, -1) as u64 { SQLITE_TOOBIG } else { SQLITE_NOMEM }
+    }
+
+    /// `code`, the error of the connection `db` now, as where the engine finds it.
+    fn refused(mem: &mut [u8], m: &mut Runtime, db: Ptr, code: i32) -> i32 {
+        if !db.is_null() {
+            engine::sqlite3_set_errmsg(mem, m, db, code, Ptr::NULL);
+        }
+        code
+    }
+
+    /// What a buffer there is no memory for is copied by, where the
+    /// function can be called for parts of it.
+    const PART: usize = 1 << 12;
 
     /// A panic of a closure the caller gave, on its way through the engine.
     struct CallerPanic(Box<dyn std::any::Any + Send>);
@@ -9531,11 +9565,17 @@ mod capi {
     impl<'a> std::ops::DerefMut for Relent<'a> { fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
     impl Drop for Relent<'_> { fn drop(&mut self) { std::mem::swap(self.home, &mut self.lib.m); } }
 
-    impl Default for Library<'static> { fn default() -> Self { let (mem, m) = engine::new_mem(); Library { buf: Buf::Own(mem), m } } }
+    impl Default for Library<'static> { fn default() -> Self { Library::try_new().unwrap_or_else(|| panic!("{}", crt::NO_MEMORY)) } }
 
     impl Library<'static> {
         /// A new library: its own memory and state, one instance of the library.
+        /// Panics when the system has no memory for one.
         pub fn new() -> Library<'static> { Library::default() }
+
+        /// A new library, or None when the system has no memory for one (what
+        /// Level 2 makes an error of).
+        #[doc(hidden)]
+        pub fn try_new() -> Option<Library<'static>> { let (mem, m) = engine::new_mem()?; Some(Library { buf: Buf::Own(mem), m }) }
     }
 
     impl<'m> Library<'m> {
@@ -9567,9 +9607,7 @@ mod capi {
         /// brings it back.
         pub fn detach(&mut self) -> Library<'static> {
             // (what is in use: the rest is zero pages, touched by neither side)
-            let (mem, n) = (self.mem(), self.m.in_use());
-            let mut v = vec![0u8; mem.len()];
-            v[..n].copy_from_slice(&mem[..n]);
+            let v = self.m.copied(self.mem());
             Library { buf: Buf::Fixed(v), m: std::mem::replace(&mut self.m, Runtime::empty()) }
         }
 
@@ -9578,7 +9616,7 @@ mod capi {
             let Library { buf, m } = d;
             let v = match buf { Buf::Own(v) | Buf::Fixed(v) => v, Buf::Lent(_) => unreachable!() };
             let mem: &mut [u8] = match &mut self.buf { Buf::Own(o) | Buf::Fixed(o) => &mut o[..], Buf::Lent(s) => &mut **s };
-            assert_eq!(mem.len(), v.len(), "rejoin: not the library detach gave");
+            assert!(v.len() <= mem.len(), "rejoin: not the library detach gave");
             let n = m.in_use();
             mem[..n].copy_from_slice(&v[..n]);
             self.m = m;
@@ -10283,8 +10321,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = match zData { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_blob(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_blob", e) };
+        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let r = engine::sqlite3_bind_blob(mem, m, pStmt.ptr, i, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); if r != 0 { r } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, zData.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } } else { engine::sqlite3_bind_blob(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_blob", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -10346,8 +10384,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = match zData { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a3 = u64::try_from(zData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_blob64(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_blob64", e) };
+        let a3 = u64::try_from(zData.as_ref().map_or(0, |s| s.len())).unwrap_or(u64::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let r = engine::sqlite3_bind_blob64(mem, m, pStmt.ptr, i, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); if r != 0 { r } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, zData.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } } else { engine::sqlite3_bind_blob64(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_blob64", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -10609,7 +10647,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { panic!("out of memory") } else { engine::sqlite3_bind_parameter_index(mem, m, pStmt.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_parameter_index", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { panic!("ox-sqlite: sqlite3_bind_parameter_index: out of memory for a parameter") } else { engine::sqlite3_bind_parameter_index(mem, m, pStmt.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_parameter_index", e) };
         m.free(mem, a1);
         r
     }
@@ -10696,7 +10734,7 @@ mod capi {
         let (a2, mem2) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a3 = { let b: &[u8] = &AsText::text_bytes(&zPTtype); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
         let a4 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_pointer(mem, m, pStmt.ptr, i, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_pointer", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_bind_pointer(mem, m, pStmt.ptr, i, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_pointer", e) };
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -10777,8 +10815,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = match zData { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_text(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text", e) };
+        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let r = engine::sqlite3_bind_text(mem, m, pStmt.ptr, i, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); if r != 0 { r } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, zData.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } } else { engine::sqlite3_bind_text(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -10840,8 +10878,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = match zData { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_text16(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text16", e) };
+        let a3 = i32::try_from(zData.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let r = engine::sqlite3_bind_text16(mem, m, pStmt.ptr, i, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); if r != 0 { r } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, zData.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } } else { engine::sqlite3_bind_text16(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text16", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -10903,8 +10941,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = match zData { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a3 = u64::try_from(zData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_bind_text64(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX), enc.0 as u8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text64", e) };
+        let a3 = u64::try_from(zData.as_ref().map_or(0, |s| s.len())).unwrap_or(u64::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let r = engine::sqlite3_bind_text64(mem, m, pStmt.ptr, i, Ptr::NULL, 0, Ptr::from_addr(u64::MAX), enc.0 as u8); if r != 0 { r } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, zData.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } } else { engine::sqlite3_bind_text64(mem, m, pStmt.ptr, i, a2, a3, Ptr::from_addr(u64::MAX), enc.0 as u8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_bind_text64", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -11199,13 +11237,12 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zTable)));
         let a3 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zColumn)));
-        let a6 = m.malloc(mem, 8);
-        mem.st(a6, ppBlob.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_blob_open(mem, m, db.ptr, a1, a2, a3, iRow, wrFlag, a6) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_open", e) };
+        let a6 = place(mem, m, &mut short, ppBlob.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_blob_open(mem, m, db.ptr, a1, a2, a3, iRow, wrFlag, a6) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_open", e) };
         m.free(mem, a1);
         m.free(mem, a2);
         m.free(mem, a3);
-        *ppBlob = Handle::of(mem.ld(a6));
+        if !short { *ppBlob = Handle::of(mem.ld(a6)); }
         m.free(mem, a6);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppBlob_v.expect("sqlite3_blob_open: ppBlob")), Some(e) => Err(e) }
@@ -11238,9 +11275,9 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, z));
-        let a2 = i32::try_from(z.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pBlob.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_blob_read(mem, m, pBlob.ptr, a1, a2, iOffset) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_read", e) };
-        z.copy_from_slice(mem.bytes(a1, z.len()));
+        let a2 = i32::try_from(z.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pBlob.ptr); if short { if iOffset as i64 + z.len() as i64 > engine::sqlite3_blob_bytes(mem, m, pBlob.ptr) as i64 { engine::sqlite3_blob_read(mem, m, pBlob.ptr, a1, a2, iOffset) } else { let __p = m.malloc(mem, PART as u64); let mut __at = 0; let r = loop { if __p.is_null() { break SQLITE_NOMEM; } let __n = PART.min(z.len() - __at); mem.bytes_mut(__p, __n).copy_from_slice(&z[__at..__at + __n]); let r = engine::sqlite3_blob_read(mem, m, pBlob.ptr, __p, __n as i32, iOffset + __at as i32); if r != 0 { break r; } z[__at..__at + __n].copy_from_slice(mem.bytes(__p, __n)); __at += __n; if __at == z.len() { break r; } }; m.free(mem, __p); r } } else { engine::sqlite3_blob_read(mem, m, pBlob.ptr, a1, a2, iOffset) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_read", e) };
+        if !short { z.copy_from_slice(mem.bytes(a1, z.len())); }
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -11297,8 +11334,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, z));
-        let a2 = i32::try_from(z.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pBlob.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_blob_write(mem, m, pBlob.ptr, a1, a2, iOffset) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_write", e) };
+        let a2 = i32::try_from(z.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pBlob.ptr); if short { if iOffset as i64 + z.len() as i64 > engine::sqlite3_blob_bytes(mem, m, pBlob.ptr) as i64 { engine::sqlite3_blob_write(mem, m, pBlob.ptr, a1, a2, iOffset) } else { let __p = m.malloc(mem, PART as u64); let mut __at = 0; let r = loop { if __p.is_null() { break SQLITE_NOMEM; } let __n = PART.min(z.len() - __at); mem.bytes_mut(__p, __n).copy_from_slice(&z[__at..__at + __n]); let r = engine::sqlite3_blob_write(mem, m, pBlob.ptr, __p, __n as i32, iOffset + __at as i32); if r != 0 { break r; } __at += __n; if __at == z.len() { break r; } }; m.free(mem, __p); r } } else { engine::sqlite3_blob_write(mem, m, pBlob.ptr, a1, a2, iOffset) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_blob_write", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -11405,8 +11442,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, aData));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_carray_bind(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_carray_bind", e) };
-        aData.copy_from_slice(mem.bytes(a2, aData.len()));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_carray_bind(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_carray_bind", e) };
+        if !short { aData.copy_from_slice(mem.bytes(a2, aData.len())); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -11437,7 +11474,7 @@ mod capi {
         let a2 = { let b: &[u8] = aData; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
         let (a6, mem6) = match pDestroy { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a5 = if a6.is_null() || mem6 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_carray_bind_v2(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, a5, a6) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_carray_bind_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_carray_bind_v2(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, a5, a6) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_carray_bind_v2", e) };
         if r == 0 && m.is_live(mem, a2) { aData.copy_from_slice(mem.bytes(a2, aData.len())); }
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13215,7 +13252,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zOptName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_compileoption_used(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_compileoption_used", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_compileoption_used: out of memory for a parameter") } else { engine::sqlite3_compileoption_used(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_compileoption_used", e) };
         m.free(mem, a0);
         r
     }
@@ -13244,7 +13281,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zSql)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_complete(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_complete", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_complete: out of memory for a parameter") } else { engine::sqlite3_complete(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_complete", e) };
         m.free(mem, a0);
         r
     }
@@ -13276,7 +13313,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, &crt::utf16_nul(s))), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_complete16(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_complete16", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_complete16: out of memory for a parameter") } else { engine::sqlite3_complete16(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_complete16", e) };
         m.free(mem, a0);
         r
     }
@@ -13303,8 +13340,9 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_config(&mut self, op: Config, args: &mut [Arg<'_>]) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_config(mem, m, op.0 as i32, va))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_config", e) };
+        let mut short = false;
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_config(mem, m, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_config", e) };
         va_done(mem, m, va, args, false);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13380,7 +13418,7 @@ mod capi {
         let key = format!("sqlite3_create_collation {:?} {:?} {:?}", db.ptr, AsText::text_bytes(&zName), enc.0);
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
         let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_collation(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_collation(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13444,7 +13482,7 @@ mod capi {
         let key = format!("sqlite3_create_collation16 {:?} {:?} {:?}", db.ptr, zName, enc.0);
         let a1 = match zName { Some(s) => copied(&mut short, m.new_bytes(mem, &crt::utf16_nul(s))), None => Ptr::NULL };
         let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_collation16(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation16", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_collation16(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation16", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13507,7 +13545,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
         let a4 = match xCompare { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a1 as i64).max(0) as usize).to_vec() }; let s4 = if a4.is_null() { Vec::new() } else { mem.bytes(a4, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &s2, &s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a5 = { let objs: Vec<Ptr> = [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_collation_v2(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_collation_v2(mem, m, db.ptr, a1, enc.0 as i32, Ptr::NULL, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_collation_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13615,7 +13653,7 @@ mod capi {
         let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13675,7 +13713,7 @@ mod capi {
         let a5 = match xSFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_function16(mem, m, db.ptr, a1, nArg, eTextRep.0 as i32, Ptr::NULL, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function16", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_function16(mem, m, db.ptr, a1, nArg, eTextRep.0 as i32, Ptr::NULL, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function16", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -13765,7 +13803,7 @@ mod capi {
         let a6 = match xStep { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a7 = match xFinal { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a8 = { let objs: Vec<Ptr> = [a5, a6, a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_function_v2(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_function_v2(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_function_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13795,7 +13833,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); m.live_handle(mem, pModule.map_or(Ptr::NULL, |h| h.ptr)); if short { SQLITE_NOMEM } else { engine::sqlite3_create_module(mem, m, db.ptr, a1, pModule.map_or(Ptr::NULL, |h| h.ptr), Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_module", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); m.live_handle(mem, pModule.map_or(Ptr::NULL, |h| h.ptr)); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_module(mem, m, db.ptr, a1, pModule.map_or(Ptr::NULL, |h| h.ptr), Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_module", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13829,7 +13867,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
         let (a2, t2) = 't: { let v = pModule; let id_xCreate = v.xCreate.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xConnect = v.xConnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDisconnect = v.xDisconnect.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xDestroy = v.xDestroy.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xClose = v.xClose.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xNext = v.xNext.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xEof = v.xEof.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xBegin = v.xBegin.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSync = v.xSync.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xCommit = v.xCommit.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollback = v.xRollback.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xSavepoint = v.xSavepoint.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRelease = v.xRelease.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let id_xRollbackTo = v.xRollbackTo.as_ref().map(|a| std::sync::Arc::as_ptr(a) as *const () as usize); let mut o_xCreate = Ptr::NULL; let mut o_xDisconnect = Ptr::NULL; let mut o_xDestroy = Ptr::NULL; let mut o_xClose = Ptr::NULL; let mut o_xNext = Ptr::NULL; let mut o_xBegin = Ptr::NULL; let mut o_xSync = Ptr::NULL; let mut o_xCommit = Ptr::NULL; let mut o_xSavepoint = Ptr::NULL; let mut o_xRelease = Ptr::NULL; let p = engine::sqlite3_malloc64(mem, m, 200); if p.is_null() { break 't (Ptr::NULL, Vec::new()); } mem.bytes_mut(p, 200).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::sqlite3_module>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCreate = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCreate(o); } if let Some(c) = v.xConnect { let o = if id_xConnect.is_some() && id_xConnect == id_xCreate { o_xCreate } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, _a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: Ptr| -> i32 { let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let mut h4: Option<Handle<sqlite3_vtab>> = Handle::of(mem.ld(a4)); let mut s5: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &w3, &mut h4, &mut s5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a4, h4.map_or(Ptr::NULL, |h| h.ptr)); if let Some(s) = s5 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a5, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xConnect(o); } if let Some(c) = v.xBestIndex { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xBestIndex(o); } if let Some(c) = v.xDisconnect { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDisconnect = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDisconnect(o); } if let Some(c) = v.xDestroy { let o = if id_xDestroy.is_some() && id_xDestroy == id_xDisconnect { o_xDisconnect } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xDestroy = o; mem.view_mut::<engine::sqlite3_module>(p).set_xDestroy(o); } if let Some(c) = v.xOpen { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut h1: Option<Handle<sqlite3_vtab_cursor>> = Handle::of(mem.ld(a1)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut h1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a1, h1.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xOpen(o); } if let Some(c) = v.xClose { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xClose = o; mem.view_mut::<engine::sqlite3_module>(p).set_xClose(o); } if let Some(c) = v.xFilter { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFilter(o); } if let Some(c) = v.xNext { let o = if id_xNext.is_some() && id_xNext == id_xClose { o_xClose } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xNext = o; mem.view_mut::<engine::sqlite3_module>(p).set_xNext(o); } if let Some(c) = v.xEof { let o = if id_xEof.is_some() && id_xEof == id_xClose { o_xClose } else if id_xEof.is_some() && id_xEof == id_xNext { o_xNext } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xEof(o); } if let Some(c) = v.xColumn { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xColumn(o); } if let Some(c) = v.xRowid { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let mut x1: i64 = if a1.is_null() { Default::default() } else { mem.ld(a1) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &mut x1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.st(a1, x1); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRowid(o); } if let Some(c) = v.xUpdate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let mut x3: i64 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xUpdate(o); } if let Some(c) = v.xBegin { let o = if id_xBegin.is_some() && id_xBegin == id_xDisconnect { o_xDisconnect } else if id_xBegin.is_some() && id_xBegin == id_xDestroy { o_xDestroy } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xBegin = o; mem.view_mut::<engine::sqlite3_module>(p).set_xBegin(o); } if let Some(c) = v.xSync { let o = if id_xSync.is_some() && id_xSync == id_xDisconnect { o_xDisconnect } else if id_xSync.is_some() && id_xSync == id_xDestroy { o_xDestroy } else if id_xSync.is_some() && id_xSync == id_xBegin { o_xBegin } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSync = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSync(o); } if let Some(c) = v.xCommit { let o = if id_xCommit.is_some() && id_xCommit == id_xDisconnect { o_xDisconnect } else if id_xCommit.is_some() && id_xCommit == id_xDestroy { o_xDestroy } else if id_xCommit.is_some() && id_xCommit == id_xBegin { o_xBegin } else if id_xCommit.is_some() && id_xCommit == id_xSync { o_xSync } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; o_xCommit = o; mem.view_mut::<engine::sqlite3_module>(p).set_xCommit(o); } if let Some(c) = v.xRollback { let o = if id_xRollback.is_some() && id_xRollback == id_xDisconnect { o_xDisconnect } else if id_xRollback.is_some() && id_xRollback == id_xDestroy { o_xDestroy } else if id_xRollback.is_some() && id_xRollback == id_xBegin { o_xBegin } else if id_xRollback.is_some() && id_xRollback == id_xSync { o_xSync } else if id_xRollback.is_some() && id_xRollback == id_xCommit { o_xCommit } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollback(o); } if let Some(c) = v.xFindFunction { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr, a4: Ptr| -> i32 { let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, s2.as_deref(), Handle::of(a3), Handle::of(a4)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xFindFunction(o); } if let Some(c) = v.xRename { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRename(o); } if let Some(c) = v.xSavepoint { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xSavepoint = o; mem.view_mut::<engine::sqlite3_module>(p).set_xSavepoint(o); } if let Some(c) = v.xRelease { let o = if id_xRelease.is_some() && id_xRelease == id_xSavepoint { o_xSavepoint } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; o_xRelease = o; mem.view_mut::<engine::sqlite3_module>(p).set_xRelease(o); } if let Some(c) = v.xRollbackTo { let o = if id_xRollbackTo.is_some() && id_xRollbackTo == id_xSavepoint { o_xSavepoint } else if id_xRollbackTo.is_some() && id_xRollbackTo == id_xRelease { o_xRelease } else { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xRollbackTo(o); } if let Some(c) = v.xShadowName { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let s0 = if a0.is_null() { None } else { Some(mem.c_str(a0).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s0.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xShadowName(o); } if let Some(c) = v.xIntegrity { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let s2 = if a2.is_null() { None } else { Some(mem.c_str(a2).to_owned()) }; let mut s4: Option<CString> = None; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), s1.as_deref(), s2.as_deref(), a3, &mut s4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if let Some(s) = s4 { let b = s.as_bytes_with_nul(); let p = engine::sqlite3_malloc64(mem, m, b.len() as u64); mem.bytes_mut(p, b.len()).copy_from_slice(b); mem.st(a4, p); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::sqlite3_module>(p).set_xIntegrity(o); } (p, objs) }; copied(&mut short, a2);
         let a4 = { let blocks: Vec<Ptr> = vec![a2]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t2.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_module_v2(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_module_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_module_v2(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_module_v2", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13889,7 +13927,7 @@ mod capi {
         let a7 = match xValue { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a8 = match xInverse { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr| { let v2: Vec<Handle<sqlite3_value>> = (0..(a1 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a2.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a9 = { let objs: Vec<Ptr> = [a5, a6, a7, a8].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_create_window_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8, a9) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_window_function", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_create_window_function(mem, m, db.ptr, a1, nArg, enc.0 as i32, Ptr::NULL, a5, a6, a7, a8, a9) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_create_window_function", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -13971,8 +14009,9 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_db_config(&mut self, db: Handle<sqlite3>, op: DbConfig, args: &mut [Arg<'_>]) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_db_config(mem, m, db.ptr, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_config", e) };
+        let mut short = false;
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_db_config(mem, m, db.ptr, op.0 as i32, va) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_config", e) };
         va_done(mem, m, va, args, r == 0);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -14073,7 +14112,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDbName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { panic!("out of memory") } else { engine::sqlite3_db_readonly(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_readonly", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { panic!("ox-sqlite: sqlite3_db_readonly: out of memory for a parameter") } else { engine::sqlite3_db_readonly(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_readonly", e) };
         m.free(mem, a1);
         r
     }
@@ -14121,16 +14160,17 @@ mod capi {
     /// * `pHighwtr` is returned.
     pub fn sqlite3_db_status(&mut self, db: Handle<sqlite3>, op: DbStatus, resetFlag: i32) -> Result<(i32, i32), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pCurrent_v: i32 = Default::default();
         let pCurrent = Some(&mut pCurrent_v);
         let mut pHighwtr_v: i32 = Default::default();
         let pHighwtr = Some(&mut pHighwtr_v);
-        let a2 = match &pCurrent { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a3 = match &pHighwtr { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_db_status(mem, m, db.ptr, op.0 as i32, a2, a3, resetFlag) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_status", e) };
-        if let Some(x) = pCurrent { *x = mem.ld(a2); }
+        let a2 = match &pCurrent { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a3 = match &pHighwtr { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_db_status(mem, m, db.ptr, op.0 as i32, a2, a3, resetFlag) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_status", e) };
+        if !short { if let Some(x) = pCurrent { *x = mem.ld(a2); } }
         m.free(mem, a2);
-        if let Some(x) = pHighwtr { *x = mem.ld(a3); }
+        if !short { if let Some(x) = pHighwtr { *x = mem.ld(a3); } }
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok((pCurrent_v, pHighwtr_v)), Some(e) => Err(e) }
@@ -14159,16 +14199,17 @@ mod capi {
     /// * `pHighwtr` is returned.
     pub fn sqlite3_db_status64(&mut self, db: Handle<sqlite3>, op: DbStatus, resetFlag: i32) -> Result<(i64, i64), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pCurrent_v: i64 = Default::default();
         let pCurrent = Some(&mut pCurrent_v);
         let mut pHighwtr_v: i64 = Default::default();
         let pHighwtr = Some(&mut pHighwtr_v);
-        let a2 = match &pCurrent { Some(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); p } None => Ptr::NULL };
-        let a3 = match &pHighwtr { Some(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_db_status64(mem, m, db.ptr, op.0 as i32, a2, a3, resetFlag) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_status64", e) };
-        if let Some(x) = pCurrent { *x = mem.ld(a2); }
+        let a2 = match &pCurrent { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a3 = match &pHighwtr { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_db_status64(mem, m, db.ptr, op.0 as i32, a2, a3, resetFlag) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_db_status64", e) };
+        if !short { if let Some(x) = pCurrent { *x = mem.ld(a2); } }
         m.free(mem, a2);
-        if let Some(x) = pHighwtr { *x = mem.ld(a3); }
+        if !short { if let Some(x) = pHighwtr { *x = mem.ld(a3); } }
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok((pCurrent_v, pHighwtr_v)), Some(e) => Err(e) }
@@ -14189,7 +14230,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zCreateTable)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_declare_vtab(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_declare_vtab", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_declare_vtab(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_declare_vtab", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -14232,8 +14273,8 @@ mod capi {
         let mut short = false;
         let a1 = match zSchema { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
         let a2 = match pData.as_deref() { Some(s) => { let b: &[u8] = s; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) }, None => Ptr::NULL };
-        let a4 = i64::try_from(pData.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_deserialize(mem, m, db.ptr, a1, a2, szDb, a4, mFlags.0 as u32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_deserialize", e) };
+        let a4 = i64::try_from(pData.as_ref().map_or(0, |s| s.len())).unwrap_or(i64::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_deserialize(mem, m, db.ptr, a1, a2, szDb, a4, mFlags.0 as u32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_deserialize", e) };
         m.free(mem, a1);
         if r == 0 && m.is_live(mem, a2) { if let Some(s) = pData { s.copy_from_slice(mem.bytes(a2, s.len())); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -14258,7 +14299,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match azNames { Some(v) => { let p = copied(&mut short, m.malloc(mem, 8 * (v.len() as u64 + 1))); for (k, s) in v.iter().enumerate() { if short { break; } let q = copied(&mut short, m.new_cstr(mem, s.to_bytes())); mem.st(p.add(8 * k as i64), q); } p }, None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_drop_modules(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_drop_modules", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_drop_modules(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_drop_modules", e) };
         if !a1.is_null() { let mut k = 0; loop { let q: Ptr = mem.ld(a1.add(8 * k)); if q.is_null() { break; } m.free(mem, q); k += 1; } m.free(mem, a1); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -14582,15 +14623,15 @@ mod capi {
         let pzErrMsg = Some(&mut pzErrMsg_v);
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zSql)));
         let a2 = match xCallback { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<Option<CString>> = if a2.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a2.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w2: Vec<Option<&CStr>> = v2.iter().map(|x| x.as_deref()).collect(); let v3: Vec<Option<CString>> = if a3.is_null() { Vec::new() } else { (0..(a1 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a3.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w3: Vec<Option<&CStr>> = v3.iter().map(|x| x.as_deref()).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w2, &w3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a4 = if pzErrMsg.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_exec(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_exec", e) };
+        let a4 = if pzErrMsg.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_exec(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_exec", e) };
         m.free(mem, a1);
-        let p4: Ptr = if a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
+        let p4: Ptr = if short || a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzErrMsg { *x = if p4.is_null() { None } else { Some(mem.c_str(p4).to_owned()) }; }
         engine::sqlite3_free(mem, m, p4);
         for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
-        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
 
@@ -14716,9 +14757,9 @@ mod capi {
         let mut short = false;
         let a1 = match zDbName { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
         let a3 = copied(&mut short, m.new_bytes(mem, pArg));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_file_control(mem, m, db.ptr, a1, op.0 as i32, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_file_control", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_file_control(mem, m, db.ptr, a1, op.0 as i32, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_file_control", e) };
         m.free(mem, a1);
-        pArg.copy_from_slice(mem.bytes(a3, pArg.len()));
+        if !short { pArg.copy_from_slice(mem.bytes(a3, pArg.len())); }
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -15113,22 +15154,22 @@ mod capi {
         let mut pzErrMsg_v: Option<CString> = Default::default();
         let pzErrMsg = Some(&mut pzErrMsg_v);
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zSql)));
-        let a2 = m.malloc(mem, 8); mem.st(a2, Ptr::NULL);
-        let a3 = match &pnRow { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a4 = match &pnColumn { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a5 = if pzErrMsg.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_get_table(mem, m, db.ptr, a1, a2, a3, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_get_table", e) };
-        { let rows: i32 = if a3.is_null() { 0 } else { mem.ld(a3) }; let cols: i32 = if a4.is_null() { 0 } else { mem.ld(a4) }; let n = ((rows as i64 + 1) * cols as i64).max(0) as usize; let p: Ptr = mem.ld(a2); if let Some(x) = pazResult { *x = if p.is_null() { None } else { Some((0..n).map(|k| { let q: Ptr = mem.ld(p.add(8 * k as i64)); if q.is_null() { None } else { Some(mem.c_str(q).to_owned()) } }).collect()) }; } if !p.is_null() { engine::sqlite3_free_table(mem, m, p); } m.free(mem, a2); }
+        let a2 = place(mem, m, &mut short, Ptr::NULL);
+        let a3 = match &pnRow { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a4 = match &pnColumn { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a5 = if pzErrMsg.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_get_table(mem, m, db.ptr, a1, a2, a3, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_get_table", e) };
+        { let rows: i32 = if a3.is_null() { 0 } else { mem.ld(a3) }; let cols: i32 = if a4.is_null() { 0 } else { mem.ld(a4) }; let n = ((rows as i64 + 1) * cols as i64).max(0) as usize; let p: Ptr = if short { Ptr::NULL } else { mem.ld(a2) }; if let Some(x) = pazResult { *x = if p.is_null() { None } else { Some((0..n).map(|k| { let q: Ptr = mem.ld(p.add(8 * k as i64)); if q.is_null() { None } else { Some(mem.c_str(q).to_owned()) } }).collect()) }; } if !p.is_null() { engine::sqlite3_free_table(mem, m, p); } m.free(mem, a2); }
         m.free(mem, a1);
-        if let Some(x) = pnRow { *x = mem.ld(a3); }
+        if !short { if let Some(x) = pnRow { *x = mem.ld(a3); } }
         m.free(mem, a3);
-        if let Some(x) = pnColumn { *x = mem.ld(a4); }
+        if !short { if let Some(x) = pnColumn { *x = mem.ld(a4); } }
         m.free(mem, a4);
-        let p5: Ptr = if a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
+        let p5: Ptr = if short || a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
         m.free(mem, a5);
         if let Some(x) = pzErrMsg { *x = if p5.is_null() { None } else { Some(mem.c_str(p5).to_owned()) }; }
         engine::sqlite3_free(mem, m, p5);
-        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok((pazResult_v, pnRow_v, pnColumn_v)), Some(e) => Err(e) }
     }
 
@@ -15212,7 +15253,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zSql)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_incomplete(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_incomplete", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_incomplete: out of memory for a parameter") } else { engine::sqlite3_incomplete(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_incomplete", e) };
         m.free(mem, a0);
         r
     }
@@ -15329,7 +15370,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_keyword_check(mem, m, a0, nName) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_keyword_check", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_keyword_check: out of memory for a parameter") } else { engine::sqlite3_keyword_check(mem, m, a0, nName) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_keyword_check", e) };
         m.free(mem, a0);
         r
     }
@@ -15400,14 +15441,15 @@ mod capi {
     /// * `pzName` is returned.
     pub fn sqlite3_keyword_name<'a>(&'a mut self, i: i32) -> Result<Option<&'a [u8]>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pzName_v: Option<&'a [u8]> = Default::default();
         let pzName = &mut pzName_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, Ptr::NULL);
-        let a2 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_keyword_name(mem, m, i, a1, a2))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_keyword_name", e) };
-        let n2: i32 = mem.ld(a2);
+        let a1 = place(mem, m, &mut short, Ptr::NULL);
+        let a2 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_keyword_name(mem, m, i, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_keyword_name", e) };
+        let n2: i32 = if short { 0 } else { mem.ld(a2) };
         m.free(mem, a2);
-        let p1: Ptr = if a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
+        let p1: Ptr = if short || a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         let mem: &[u8] = mem;
@@ -15549,15 +15591,15 @@ mod capi {
         let pzErrMsg = Some(&mut pzErrMsg_v);
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFile)));
         let a2 = match zProc { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let a3 = if pzErrMsg.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_load_extension(mem, m, db.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_load_extension", e) };
+        let a3 = if pzErrMsg.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_load_extension(mem, m, db.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_load_extension", e) };
         m.free(mem, a1);
         m.free(mem, a2);
-        let p3: Ptr = if a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
+        let p3: Ptr = if short || a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
         m.free(mem, a3);
         if let Some(x) = pzErrMsg { *x = if p3.is_null() { None } else { Some(mem.c_str(p3).to_owned()) }; }
         engine::sqlite3_free(mem, m, p3);
-        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = db.ptr; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
 
@@ -15582,8 +15624,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_log(mem, m, iErrCode, a1, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_log", e) };
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_log: out of memory for a parameter") } else { engine::sqlite3_log(mem, m, iErrCode, a1, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_log", e) };
         m.free(mem, a1);
         va_done(mem, m, va, args, false);
         let _ = r;
@@ -15737,7 +15779,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, args);
+        let va = va_area(mem, m, &mut short, args);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_mprintf(mem, m, a0, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_mprintf", e) };
         let v = if r.is_null() { None } else { Some(mem.c_str(r).to_owned()) };
         engine::sqlite3_free(mem, m, r);
@@ -16292,11 +16334,10 @@ mod capi {
         let mut ppDb_v: Option<Handle<sqlite3>> = Default::default();
         let ppDb = &mut ppDb_v;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFilename)));
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, ppDb.map_or(Ptr::NULL, |h| h.ptr));
+        let a1 = place(mem, m, &mut short, ppDb.map_or(Ptr::NULL, |h| h.ptr));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_open(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_open", e) };
         m.free(mem, a0);
-        *ppDb = Handle::of(mem.ld(a1));
+        if !short { *ppDb = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); Some(error_at(mem, m, r, d, None)) }; if err.is_some() { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); if !d.is_null() { engine::sqlite3_close(mem, m, d); } }
         match err { None => Ok(ppDb_v.expect("sqlite3_open: ppDb")), Some(e) => Err(e) }
@@ -16395,11 +16436,10 @@ mod capi {
         let mut ppDb_v: Option<Handle<sqlite3>> = Default::default();
         let ppDb = &mut ppDb_v;
         let a0 = match zFilename { Some(s) => copied(&mut short, m.new_bytes(mem, &crt::utf16_nul(s))), None => Ptr::NULL };
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, ppDb.map_or(Ptr::NULL, |h| h.ptr));
+        let a1 = place(mem, m, &mut short, ppDb.map_or(Ptr::NULL, |h| h.ptr));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_open16(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_open16", e) };
         m.free(mem, a0);
-        *ppDb = Handle::of(mem.ld(a1));
+        if !short { *ppDb = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); Some(error_at(mem, m, r, d, None)) }; if err.is_some() { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); if !d.is_null() { engine::sqlite3_close(mem, m, d); } }
         match err { None => Ok(ppDb_v.expect("sqlite3_open16: ppDb")), Some(e) => Err(e) }
@@ -16513,12 +16553,11 @@ mod capi {
         let mut ppDb_v: Option<Handle<sqlite3>> = Default::default();
         let ppDb = &mut ppDb_v;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&filename)));
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, ppDb.map_or(Ptr::NULL, |h| h.ptr));
+        let a1 = place(mem, m, &mut short, ppDb.map_or(Ptr::NULL, |h| h.ptr));
         let a3 = match zVfs { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_open_v2(mem, m, a0, a1, flags.0 as i32, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_open_v2", e) };
         m.free(mem, a0);
-        *ppDb = Handle::of(mem.ld(a1));
+        if !short { *ppDb = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); Some(error_at(mem, m, r, d, None)) }; if err.is_some() { let d = ppDb_v.map_or(Ptr::NULL, |h| h.ptr); if !d.is_null() { engine::sqlite3_close(mem, m, d); } }
@@ -16610,7 +16649,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_overload_function(mem, m, db.ptr, a1, nArg) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_overload_function", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_overload_function(mem, m, db.ptr, a1, nArg) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_overload_function", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -16666,15 +16705,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a4 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a3 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a4 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; let c = unfit(mem, m, d, SQLITE_LIMIT_SQL_LENGTH, zSql.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } else { engine::sqlite3_prepare(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a3));
+        if !short { *ppStmt = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
-        let p4: Ptr = mem.ld(a4);
+        let p4: Ptr = if short { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzTail { if !p4.is_null() { if let Some(s) = zSql { *x = &s[p4.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -16731,15 +16769,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a4 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare16(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a3 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a4 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_prepare16(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a3));
+        if !short { *ppStmt = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
-        let p4: Ptr = mem.ld(a4);
+        let p4: Ptr = if short { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzTail { if !p4.is_null() { if let Some(s) = zSql { *x = &s[p4.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -16796,15 +16833,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a4 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare16_v2(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16_v2", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a3 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a4 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_prepare16_v2(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16_v2", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a3));
+        if !short { *ppStmt = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
-        let p4: Ptr = mem.ld(a4);
+        let p4: Ptr = if short { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzTail { if !p4.is_null() { if let Some(s) = zSql { *x = &s[p4.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -16861,15 +16897,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a4 = m.malloc(mem, 8);
-        mem.st(a4, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a5 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare16_v3(mem, m, db.ptr, a1, a2, prepFlags.0 as u32, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16_v3", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a4 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a5 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_prepare16_v3(mem, m, db.ptr, a1, a2, prepFlags.0 as u32, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare16_v3", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a4));
+        if !short { *ppStmt = Handle::of(mem.ld(a4)); }
         m.free(mem, a4);
-        let p5: Ptr = mem.ld(a5);
+        let p5: Ptr = if short { Ptr::NULL } else { mem.ld(a5) };
         m.free(mem, a5);
         if let Some(x) = pzTail { if !p5.is_null() { if let Some(s) = zSql { *x = &s[p5.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -16950,15 +16985,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a4 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare_v2(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare_v2", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a3 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a4 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; let c = unfit(mem, m, d, SQLITE_LIMIT_SQL_LENGTH, zSql.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } else { engine::sqlite3_prepare_v2(mem, m, db.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare_v2", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a3));
+        if !short { *ppStmt = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
-        let p4: Ptr = mem.ld(a4);
+        let p4: Ptr = if short { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzTail { if !p4.is_null() { if let Some(s) = zSql { *x = &s[p4.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -17015,15 +17049,14 @@ mod capi {
         let mut pzTail_v: &'s [u8] = Default::default();
         let pzTail = Some(&mut pzTail_v);
         let a1 = match zSql { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a4 = m.malloc(mem, 8);
-        mem.st(a4, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
-        let a5 = m.malloc(mem, 8);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_prepare_v3(mem, m, db.ptr, a1, a2, prepFlags.0 as u32, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare_v3", e) };
+        let a2 = i32::try_from(zSql.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a4 = place(mem, m, &mut short, ppStmt.map_or(Ptr::NULL, |h| h.ptr));
+        let a5 = place(mem, m, &mut short, Ptr::NULL);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; let c = unfit(mem, m, d, SQLITE_LIMIT_SQL_LENGTH, zSql.as_ref().map_or(0, |s| s.len())); refused(mem, m, d, c) } else { engine::sqlite3_prepare_v3(mem, m, db.ptr, a1, a2, prepFlags.0 as u32, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_prepare_v3", e) };
         m.free(mem, a1);
-        *ppStmt = Handle::of(mem.ld(a4));
+        if !short { *ppStmt = Handle::of(mem.ld(a4)); }
         m.free(mem, a4);
-        let p5: Ptr = mem.ld(a5);
+        let p5: Ptr = if short { Ptr::NULL } else { mem.ld(a5) };
         m.free(mem, a5);
         if let Some(x) = pzTail { if !p5.is_null() { if let Some(s) = zSql { *x = &s[p5.diff(a1) as usize..]; } } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -17229,12 +17262,12 @@ mod capi {
     /// * `ppValue` is returned.
     pub fn sqlite3_preupdate_new(&mut self, db: Handle<sqlite3>, iIdx: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppValue_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppValue = &mut ppValue_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppValue.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_preupdate_new(mem, m, db.ptr, iIdx, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_preupdate_new", e) };
-        *ppValue = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppValue.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_preupdate_new(mem, m, db.ptr, iIdx, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_preupdate_new", e) };
+        if !short { *ppValue = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppValue_v), Some(e) => Err(e) }
@@ -17278,12 +17311,12 @@ mod capi {
     /// * `ppValue` is returned.
     pub fn sqlite3_preupdate_old(&mut self, db: Handle<sqlite3>, iIdx: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppValue_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppValue = &mut ppValue_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppValue.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_preupdate_old(mem, m, db.ptr, iIdx, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_preupdate_old", e) };
-        *ppValue = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppValue.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_preupdate_old(mem, m, db.ptr, iIdx, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_preupdate_old", e) };
+        if !short { *ppValue = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppValue_v), Some(e) => Err(e) }
@@ -17371,10 +17404,10 @@ mod capi {
     pub fn sqlite3_randomness(&mut self, pBuf: Option<&mut [u8]>) {
         let (mem, m) = self.parts();
         let mut short = false;
-        let a0 = i32::try_from(pBuf.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
+        let a0 = i32::try_from(pBuf.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
         let a1 = match pBuf.as_deref() { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_randomness(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_randomness", e) };
-        if let Some(s) = pBuf { s.copy_from_slice(mem.bytes(a1, s.len())); }
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_randomness: out of memory for a parameter") } else { engine::sqlite3_randomness(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_randomness", e) };
+        if !short { if let Some(s) = pBuf { s.copy_from_slice(mem.bytes(a1, s.len())); } }
         m.free(mem, a1);
         let _ = r;
     }
@@ -17546,8 +17579,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_blob(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_blob", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_blob(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_blob(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_blob", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -17599,8 +17632,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = u64::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_blob64(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_blob64", e) };
+        let a2 = u64::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(u64::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_blob64(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_blob64(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_blob64", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -17695,8 +17728,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_error(mem, m, pCtx.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_error", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_error(mem, m, pCtx.ptr, Ptr::NULL, 0); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); if c == SQLITE_NOMEM { engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } } else { engine::sqlite3_result_error(mem, m, pCtx.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_error", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -17747,8 +17780,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_error16(mem, m, pCtx.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_error16", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_error16(mem, m, pCtx.ptr, Ptr::NULL, 0); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); if c == SQLITE_NOMEM { engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } } else { engine::sqlite3_result_error16(mem, m, pCtx.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_error16", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18066,7 +18099,7 @@ mod capi {
         let (a1, mem1) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a2 = { let b: &[u8] = &AsText::text_bytes(&zPType); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
         let a3 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_pointer(mem, m, pCtx.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_pointer", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_error_code(mem, m, pCtx.ptr, SQLITE_NOMEM) } else { engine::sqlite3_result_pointer(mem, m, pCtx.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_pointer", e) };
         let _ = r;
     }
 
@@ -18153,8 +18186,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_text(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_text(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_text(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18206,8 +18239,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_text16(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_text16(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_text16(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18259,8 +18292,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_text16be(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16be", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_text16be(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_text16be(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16be", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18312,8 +18345,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_text16le(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16le", e) };
+        let a2 = i32::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_text16le(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX)); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_text16le(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text16le", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18365,8 +18398,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match z { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
-        let a2 = u64::try_from(z.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { panic!("out of memory") } else { engine::sqlite3_result_text64(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX), enc.0 as u8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text64", e) };
+        let a2 = u64::try_from(z.as_ref().map_or(0, |s| s.len())).unwrap_or(u64::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_text64(mem, m, pCtx.ptr, Ptr::NULL, 0, Ptr::from_addr(u64::MAX), enc.0 as u8); let d = engine::sqlite3_context_db_handle(mem, m, pCtx.ptr); let c = unfit(mem, m, d, SQLITE_LIMIT_LENGTH, z.as_ref().map_or(0, |s| s.len())); engine::sqlite3_result_error_code(mem, m, pCtx.ptr, c) } else { engine::sqlite3_result_text64(mem, m, pCtx.ptr, a1, a2, Ptr::from_addr(u64::MAX), enc.0 as u8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_result_text64", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -18562,7 +18595,7 @@ mod capi {
         let key = format!("sqlite3_rtree_geometry_callback {:?} {:?}", db.ptr, AsText::text_bytes(&zGeom));
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zGeom)));
         let a2 = match xGeom { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: Ptr| -> i32 { let v2: Vec<f64> = (0..(a1 as i64).max(0)).map(|x| mem.ld(a2.add(8 * x))).collect(); let mut x3: i32 = if a3.is_null() { Default::default() } else { mem.ld(a3) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), &v2, &mut x3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a3.is_null() { mem.st(a3, x3); } r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_rtree_geometry_callback(mem, m, db.ptr, a1, a2, Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_geometry_callback", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_rtree_geometry_callback(mem, m, db.ptr, a1, a2, Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_geometry_callback", e) };
         m.free(mem, a1);
         if r == 0 { m.hold_for(key, __own, [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -18589,7 +18622,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zQueryFunc)));
         let a2 = match xQueryFunc { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = { let objs: Vec<Ptr> = [a2].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_rtree_query_callback(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_query_callback", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_rtree_query_callback(mem, m, db.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_rtree_query_callback", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -18642,10 +18675,10 @@ mod capi {
         let mut piSize_v: i64 = Default::default();
         let piSize = Some(&mut piSize_v);
         let a1 = match zSchema { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let a2 = match &piSize { Some(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); p } None => Ptr::NULL };
+        let a2 = match &piSize { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { Ptr::NULL } else { engine::sqlite3_serialize(mem, m, db.ptr, a1, a2, mFlags.0 as u32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_serialize", e) };
         m.free(mem, a1);
-        if let Some(x) = piSize { *x = mem.ld(a2); }
+        if !short { if let Some(x) = piSize { *x = mem.ld(a2); } }
         m.free(mem, a2);
         (Handle::of(r), piSize_v)
     }
@@ -18779,7 +18812,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zName)));
         let (a2, mem2) = match pData { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
         let a3 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_set_clientdata(mem, m, db.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_clientdata", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_set_clientdata(mem, m, db.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_clientdata", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -18806,7 +18839,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zMsg)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_set_errmsg(mem, m, db.ptr, errcode, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_errmsg", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_set_errmsg(mem, m, db.ptr, errcode, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_set_errmsg", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -18980,11 +19013,10 @@ mod capi {
         let mut ppSnapshot_v: Option<Handle<sqlite3_snapshot>> = Default::default();
         let ppSnapshot = &mut ppSnapshot_v;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppSnapshot.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_snapshot_get(mem, m, db.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_get", e) };
+        let a2 = place(mem, m, &mut short, ppSnapshot.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_snapshot_get(mem, m, db.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_get", e) };
         m.free(mem, a1);
-        *ppSnapshot = Handle::of(mem.ld(a2));
+        if !short { *ppSnapshot = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppSnapshot_v.expect("sqlite3_snapshot_get: ppSnapshot")), Some(e) => Err(e) }
@@ -19015,7 +19047,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); m.live_handle(mem, pSnapshot.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_snapshot_open(mem, m, db.ptr, a1, pSnapshot.ptr) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_open", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); m.live_handle(mem, pSnapshot.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_snapshot_open(mem, m, db.ptr, a1, pSnapshot.ptr) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_open", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -19042,7 +19074,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_snapshot_recover(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_recover", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_snapshot_recover(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snapshot_recover", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -19074,13 +19106,14 @@ mod capi {
     /// * C's result points into `zBuf`: the slice given has it.
     pub fn sqlite3_snprintf(&mut self, zBuf: Option<&mut [u8]>, zFormat: impl AsText, args: &mut [Arg<'_>]) {
         let (mem, m) = self.parts();
-        let mut short = false;
-        let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a1 = match zBuf.as_deref() { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
+        let (mut short, mut cut) = (false, false);
+        let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a1 = match zBuf.as_deref() { Some(s) => copied(&mut cut, m.new_bytes(mem, s)), None => Ptr::NULL };
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_snprintf(mem, m, a0, a1, a2, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snprintf", e) };
-        if let Some(s) = zBuf { s.copy_from_slice(mem.bytes(a1, s.len())); }
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_snprintf: out of memory for a parameter") } else if cut { let t = engine::sqlite3_mprintf(mem, m, a2, va); if t.is_null() { panic!("ox-sqlite: sqlite3_snprintf: out of memory for the text") } t } else { engine::sqlite3_snprintf(mem, m, a0, a1, a2, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_snprintf", e) };
+        if let Some(s) = zBuf { if cut { let t = mem.c_str(r).to_bytes(); let n = t.len().min(s.len().max(1) - 1); s[..n].copy_from_slice(&t[..n]); if let Some(z) = s.get_mut(n) { *z = 0; } } else { s.copy_from_slice(mem.bytes(a1, s.len())); } }
+        if cut { engine::sqlite3_free(mem, m, r); }
         m.free(mem, a1);
         m.free(mem, a2);
         va_done(mem, m, va, args, false);
@@ -19216,16 +19249,17 @@ mod capi {
     /// * `pHighwater` is returned.
     pub fn sqlite3_status(&mut self, op: Status, resetFlag: i32) -> Result<(i32, i32), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pCurrent_v: i32 = Default::default();
         let pCurrent = Some(&mut pCurrent_v);
         let mut pHighwater_v: i32 = Default::default();
         let pHighwater = Some(&mut pHighwater_v);
-        let a1 = match &pCurrent { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a2 = match &pHighwater { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_status(mem, m, op.0 as i32, a1, a2, resetFlag))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_status", e) };
-        if let Some(x) = pCurrent { *x = mem.ld(a1); }
+        let a1 = match &pCurrent { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a2 = match &pHighwater { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_status(mem, m, op.0 as i32, a1, a2, resetFlag) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_status", e) };
+        if !short { if let Some(x) = pCurrent { *x = mem.ld(a1); } }
         m.free(mem, a1);
-        if let Some(x) = pHighwater { *x = mem.ld(a2); }
+        if !short { if let Some(x) = pHighwater { *x = mem.ld(a2); } }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok((pCurrent_v, pHighwater_v)), Some(e) => Err(e) }
@@ -19252,16 +19286,17 @@ mod capi {
     /// * `pHighwater` is returned.
     pub fn sqlite3_status64(&mut self, op: Status, resetFlag: i32) -> Result<(i64, i64), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pCurrent_v: i64 = Default::default();
         let pCurrent = Some(&mut pCurrent_v);
         let mut pHighwater_v: i64 = Default::default();
         let pHighwater = Some(&mut pHighwater_v);
-        let a1 = match &pCurrent { Some(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); p } None => Ptr::NULL };
-        let a2 = match &pHighwater { Some(x) => { let p = m.malloc(mem, 8); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_status64(mem, m, op.0 as i32, a1, a2, resetFlag))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_status64", e) };
-        if let Some(x) = pCurrent { *x = mem.ld(a1); }
+        let a1 = match &pCurrent { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a2 = match &pHighwater { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_status64(mem, m, op.0 as i32, a1, a2, resetFlag) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_status64", e) };
+        if !short { if let Some(x) = pCurrent { *x = mem.ld(a1); } }
         m.free(mem, a1);
-        if let Some(x) = pHighwater { *x = mem.ld(a2); }
+        if !short { if let Some(x) = pHighwater { *x = mem.ld(a2); } }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok((pCurrent_v, pHighwater_v)), Some(e) => Err(e) }
@@ -19435,8 +19470,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, z));
-        let a2 = i32::try_from(z.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("out of memory") } else { engine::sqlite3_str_append(mem, m, p.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_append", e) };
+        let a2 = i32::try_from(z.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { let __p = m.malloc(mem, PART as u64); let mut __at = 0; loop { if __p.is_null() { panic!("ox-sqlite: sqlite3_str_append: out of memory for a parameter"); } let __n = PART.min(z.len() - __at); mem.bytes_mut(__p, __n).copy_from_slice(&z[__at..__at + __n]); engine::sqlite3_str_append(mem, m, p.ptr, __p, __n as i32); __at += __n; if __at == z.len() { break; } } m.free(mem, __p); } else { engine::sqlite3_str_append(mem, m, p.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_append", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -19467,7 +19502,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&z)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("out of memory") } else { engine::sqlite3_str_appendall(mem, m, p.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_appendall", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("ox-sqlite: sqlite3_str_appendall: out of memory for a parameter") } else { engine::sqlite3_str_appendall(mem, m, p.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_appendall", e) };
         m.free(mem, a1);
         let _ = r;
     }
@@ -19529,8 +19564,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("out of memory") } else { engine::sqlite3_str_appendf(mem, m, p.ptr, a1, va) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_appendf", e) };
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("ox-sqlite: sqlite3_str_appendf: out of memory for a parameter") } else { engine::sqlite3_str_appendf(mem, m, p.ptr, a1, va) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_appendf", e) };
         m.free(mem, a1);
         va_done(mem, m, va, args, false);
         let _ = r;
@@ -19740,8 +19775,8 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&fmt)));
-        let v2 = va_area(mem, m, ap); let a2 = m.malloc(mem, 24); mem.va_start(a2, v2);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pAccum.ptr); if short { panic!("out of memory") } else { engine::sqlite3_str_vappendf(mem, m, pAccum.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_vappendf", e) };
+        let v2 = va_area(mem, m, &mut short, ap); let a2 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a2, v2); }
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pAccum.ptr); if short { panic!("ox-sqlite: sqlite3_str_vappendf: out of memory for a parameter") } else { engine::sqlite3_str_vappendf(mem, m, pAccum.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_str_vappendf", e) };
         m.free(mem, a1);
         va_done(mem, m, v2, ap, false); m.free(mem, a2);
         let _ = r;
@@ -19764,7 +19799,7 @@ mod capi {
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zGlobPattern)));
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zString)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_strglob(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strglob", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_strglob: out of memory for a parameter") } else { engine::sqlite3_strglob(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strglob", e) };
         m.free(mem, a0);
         m.free(mem, a1);
         r
@@ -19783,7 +19818,7 @@ mod capi {
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zLeft)));
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zRight)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_stricmp(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_stricmp", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_stricmp: out of memory for a parameter") } else { engine::sqlite3_stricmp(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_stricmp", e) };
         m.free(mem, a0);
         m.free(mem, a1);
         r
@@ -19808,7 +19843,7 @@ mod capi {
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zPattern)));
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zStr)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_strlike(mem, m, a0, a1, esc) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strlike", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_strlike: out of memory for a parameter") } else { engine::sqlite3_strlike(mem, m, a0, a1, esc) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strlike", e) };
         m.free(mem, a0);
         m.free(mem, a1);
         r
@@ -19827,7 +19862,7 @@ mod capi {
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zLeft)));
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zRight)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_strnicmp(mem, m, a0, a1, N) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strnicmp", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_strnicmp: out of memory for a parameter") } else { engine::sqlite3_strnicmp(mem, m, a0, a1, N) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_strnicmp", e) };
         m.free(mem, a0);
         m.free(mem, a1);
         r
@@ -19915,24 +19950,24 @@ mod capi {
         let a1 = match zDbName { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zTableName)));
         let a3 = match zColumnName { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let a4 = if pzDataType.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a5 = if pzCollSeq.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a6 = match &pNotNull { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a7 = match &pPrimaryKey { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a8 = match &pAutoinc { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_table_column_metadata(mem, m, db.ptr, a1, a2, a3, a4, a5, a6, a7, a8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_table_column_metadata", e) };
+        let a4 = if pzDataType.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a5 = if pzCollSeq.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a6 = match &pNotNull { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a7 = match &pPrimaryKey { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a8 = match &pAutoinc { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_table_column_metadata(mem, m, db.ptr, a1, a2, a3, a4, a5, a6, a7, a8) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_table_column_metadata", e) };
         m.free(mem, a1);
         m.free(mem, a2);
         m.free(mem, a3);
-        let p4: Ptr = if a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
+        let p4: Ptr = if short || a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
-        let p5: Ptr = if a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
+        let p5: Ptr = if short || a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
         m.free(mem, a5);
-        if let Some(x) = pNotNull { *x = mem.ld(a6); }
+        if !short { if let Some(x) = pNotNull { *x = mem.ld(a6); } }
         m.free(mem, a6);
-        if let Some(x) = pPrimaryKey { *x = mem.ld(a7); }
+        if !short { if let Some(x) = pPrimaryKey { *x = mem.ld(a7); } }
         m.free(mem, a7);
-        if let Some(x) = pAutoinc { *x = mem.ld(a8); }
+        if !short { if let Some(x) = pAutoinc { *x = mem.ld(a8); } }
         m.free(mem, a8);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         let mem: &[u8] = mem;
@@ -19958,8 +19993,9 @@ mod capi {
     /// * C's `...` is `args`, each an `Arg` (a wrong one is the function's error, or a checked panic).
     pub fn sqlite3_test_control(&mut self, op: TestControl, args: &mut [Arg<'_>]) -> i32 {
         let (mem, m) = self.parts();
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3_test_control(mem, m, op.0 as i32, va))) { Ok(r) => r, Err(e) => engine_fault("sqlite3_test_control", e) };
+        let mut short = false;
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_test_control: out of memory for a parameter") } else { engine::sqlite3_test_control(mem, m, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_test_control", e) };
         va_done(mem, m, va, args, false);
         r
     }
@@ -20163,7 +20199,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match zSchema { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { panic!("out of memory") } else { engine::sqlite3_txn_state(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_txn_state", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { panic!("ox-sqlite: sqlite3_txn_state: out of memory for a parameter") } else { engine::sqlite3_txn_state(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_txn_state", e) };
         m.free(mem, a1);
         TxnState(r as i32)
     }
@@ -20299,7 +20335,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zParam)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_uri_boolean(mem, m, zFilename.ptr, a1, bDflt) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_uri_boolean", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_uri_boolean: out of memory for a parameter") } else { engine::sqlite3_uri_boolean(mem, m, zFilename.ptr, a1, bDflt) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_uri_boolean", e) };
         m.free(mem, a1);
         r
     }
@@ -20340,7 +20376,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zParam)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::sqlite3_uri_int64(mem, m, zFilename.ptr, a1, bDflt) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_uri_int64", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_uri_int64: out of memory for a parameter") } else { engine::sqlite3_uri_int64(mem, m, zFilename.ptr, a1, bDflt) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_uri_int64", e) };
         m.free(mem, a1);
         r
     }
@@ -21662,7 +21698,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let v1 = va_area(mem, m, ap); let a1 = m.malloc(mem, 24); mem.va_start(a1, v1);
+        let v1 = va_area(mem, m, &mut short, ap); let a1 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a1, v1); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_vmprintf(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vmprintf", e) };
         let v = if r.is_null() { None } else { Some(mem.c_str(r).to_owned()) };
         engine::sqlite3_free(mem, m, r);
@@ -21697,13 +21733,14 @@ mod capi {
     /// * C's result points into `zBuf`: the slice given has it.
     pub fn sqlite3_vsnprintf(&mut self, zBuf: Option<&mut [u8]>, zFormat: impl AsText, ap: &mut [Arg<'_>]) {
         let (mem, m) = self.parts();
-        let mut short = false;
-        let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).expect("a length C's type holds");
-        let a1 = match zBuf.as_deref() { Some(s) => copied(&mut short, m.new_bytes(mem, s)), None => Ptr::NULL };
+        let (mut short, mut cut) = (false, false);
+        let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
+        let a1 = match zBuf.as_deref() { Some(s) => copied(&mut cut, m.new_bytes(mem, s)), None => Ptr::NULL };
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let v3 = va_area(mem, m, ap); let a3 = m.malloc(mem, 24); mem.va_start(a3, v3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_vsnprintf(mem, m, a0, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vsnprintf", e) };
-        if let Some(s) = zBuf { s.copy_from_slice(mem.bytes(a1, s.len())); }
+        let v3 = va_area(mem, m, &mut short, ap); let a3 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a3, v3); }
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_vsnprintf: out of memory for a parameter") } else if cut { let t = engine::sqlite3_vmprintf(mem, m, a2, a3); if t.is_null() { panic!("ox-sqlite: sqlite3_vsnprintf: out of memory for the text") } t } else { engine::sqlite3_vsnprintf(mem, m, a0, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vsnprintf", e) };
+        if let Some(s) = zBuf { if cut { let t = mem.c_str(r).to_bytes(); let n = t.len().min(s.len().max(1) - 1); s[..n].copy_from_slice(&t[..n]); if let Some(z) = s.get_mut(n) { *z = 0; } } else { s.copy_from_slice(mem.bytes(a1, s.len())); } }
+        if cut { engine::sqlite3_free(mem, m, r); }
         m.free(mem, a1);
         m.free(mem, a2);
         va_done(mem, m, v3, ap, false); m.free(mem, a3);
@@ -21758,8 +21795,9 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_vtab_config(&mut self, db: Handle<sqlite3>, op: VtabConfig, args: &mut [Arg<'_>]) -> Result<(), Error> {
         let (mem, m) = self.parts();
-        let va = va_area(mem, m, args);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_vtab_config(mem, m, db.ptr, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_config", e) };
+        let mut short = false;
+        let va = va_area(mem, m, &mut short, args);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_vtab_config(mem, m, db.ptr, op.0 as i32, va) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_config", e) };
         va_done(mem, m, va, args, false);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -21861,12 +21899,12 @@ mod capi {
     /// * `ppOut` is returned.
     pub fn sqlite3_vtab_in_first(&mut self, pVal: Handle<sqlite3_value>) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppOut_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppOut = &mut ppOut_v;
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, ppOut.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pVal.ptr); engine::sqlite3_vtab_in_first(mem, m, pVal.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_in_first", e) };
-        *ppOut = Handle::of(mem.ld(a1));
+        let a1 = place(mem, m, &mut short, ppOut.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pVal.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_vtab_in_first(mem, m, pVal.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_in_first", e) };
+        if !short { *ppOut = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         let err = if r == 0 || r == SQLITE_DONE { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppOut_v), Some(e) => Err(e) }
@@ -21906,12 +21944,12 @@ mod capi {
     /// * `ppOut` is returned.
     pub fn sqlite3_vtab_in_next(&mut self, pVal: Handle<sqlite3_value>) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppOut_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppOut = &mut ppOut_v;
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, ppOut.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pVal.ptr); engine::sqlite3_vtab_in_next(mem, m, pVal.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_in_next", e) };
-        *ppOut = Handle::of(mem.ld(a1));
+        let a1 = place(mem, m, &mut short, ppOut.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pVal.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_vtab_in_next(mem, m, pVal.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_in_next", e) };
+        if !short { *ppOut = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         let err = if r == 0 || r == SQLITE_DONE { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppOut_v), Some(e) => Err(e) }
@@ -21973,12 +22011,12 @@ mod capi {
     /// * `ppVal` is returned.
     pub fn sqlite3_vtab_rhs_value(&mut self, pIdxInfo: Handle<sqlite3_index_info>, iCons: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppVal_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppVal = &mut ppVal_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppVal.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIdxInfo.ptr); engine::sqlite3_vtab_rhs_value(mem, m, pIdxInfo.ptr, iCons, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_rhs_value", e) };
-        *ppVal = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppVal.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIdxInfo.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_vtab_rhs_value(mem, m, pIdxInfo.ptr, iCons, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vtab_rhs_value", e) };
+        if !short { *ppVal = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 || r == SQLITE_NOTFOUND { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppVal_v), Some(e) => Err(e) }
@@ -22031,7 +22069,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = match zDb { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_wal_checkpoint(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_wal_checkpoint", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_wal_checkpoint(mem, m, db.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_wal_checkpoint", e) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -22082,13 +22120,13 @@ mod capi {
         let mut pnCkpt_v: i32 = Default::default();
         let pnCkpt = Some(&mut pnCkpt_v);
         let a1 = match zDb { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
-        let a3 = match &pnLog { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let a4 = match &pnCkpt { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3_wal_checkpoint_v2(mem, m, db.ptr, a1, eMode.0 as i32, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_wal_checkpoint_v2", e) };
+        let a3 = match &pnLog { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let a4 = match &pnCkpt { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_wal_checkpoint_v2(mem, m, db.ptr, a1, eMode.0 as i32, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_wal_checkpoint_v2", e) };
         m.free(mem, a1);
-        if let Some(x) = pnLog { *x = mem.ld(a3); }
+        if !short { if let Some(x) = pnLog { *x = mem.ld(a3); } }
         m.free(mem, a3);
-        if let Some(x) = pnCkpt { *x = mem.ld(a4); }
+        if !short { if let Some(x) = pnCkpt { *x = mem.ld(a4); } }
         m.free(mem, a4);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok((pnLog_v, pnCkpt_v)), Some(e) => Err(e) }
@@ -22163,10 +22201,10 @@ mod capi {
     pub fn sqlite3changegroup_add(&mut self, pGrp: Handle<sqlite3_changegroup>, pData: &mut [u8]) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let mut short = false;
-        let a1 = i32::try_from(pData.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pData.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pData));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_add(mem, m, pGrp.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_add", e) };
-        pData.copy_from_slice(mem.bytes(a2, pData.len()));
+        if !short { pData.copy_from_slice(mem.bytes(a2, pData.len())); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -22289,14 +22327,14 @@ mod capi {
         let mut pzErr_v: Option<CString> = Default::default();
         let pzErr = Some(&mut pzErr_v);
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zTab)));
-        let a4 = if pzErr.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
+        let a4 = if pzErr.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_change_begin(mem, m, pGrp.ptr, eOp.0 as i32, a2, bIndirect, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_change_begin", e) };
         m.free(mem, a2);
-        let p4: Ptr = if a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
+        let p4: Ptr = if short || a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = pzErr { *x = if p4.is_null() { None } else { Some(mem.c_str(p4).to_owned()) }; }
         engine::sqlite3_free(mem, m, p4);
-        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); e.message = pzErr_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErr_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
 
@@ -22317,7 +22355,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a3 = copied(&mut short, m.new_bytes(mem, pVal));
-        let a4 = i32::try_from(pVal.len()).expect("a length C's type holds");
+        let a4 = i32::try_from(pVal.len()).unwrap_or(i32::MAX);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_change_blob(mem, m, pGrp.ptr, bNew, iCol, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_change_blob", e) };
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -22377,15 +22415,16 @@ mod capi {
     /// * `pzErr` is the error's message.
     pub fn sqlite3changegroup_change_finish(&mut self, pGrp: Handle<sqlite3_changegroup>, bDiscard: i32) -> Result<(), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pzErr_v: Option<CString> = Default::default();
         let pzErr = Some(&mut pzErr_v);
-        let a2 = if pzErr.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); engine::sqlite3changegroup_change_finish(mem, m, pGrp.ptr, bDiscard, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_change_finish", e) };
-        let p2: Ptr = if a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
+        let a2 = if pzErr.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_change_finish(mem, m, pGrp.ptr, bDiscard, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_change_finish", e) };
+        let p2: Ptr = if short || a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
         m.free(mem, a2);
         if let Some(x) = pzErr { *x = if p2.is_null() { None } else { Some(mem.c_str(p2).to_owned()) }; }
         engine::sqlite3_free(mem, m, p2);
-        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); e.message = pzErr_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErr_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
 
@@ -22450,7 +22489,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a3 = copied(&mut short, m.new_bytes(mem, pVal));
-        let a4 = i32::try_from(pVal.len()).expect("a length C's type holds");
+        let a4 = i32::try_from(pVal.len()).unwrap_or(i32::MAX);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_change_text(mem, m, pGrp.ptr, bNew, iCol, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_change_text", e) };
         m.free(mem, a3);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -22474,7 +22513,7 @@ mod capi {
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, pArg));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_config(mem, m, pGrp.ptr, op.0 as i32, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_config", e) };
-        pArg.copy_from_slice(mem.bytes(a2, pArg.len()));
+        if !short { pArg.copy_from_slice(mem.bytes(a2, pArg.len())); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -22522,12 +22561,12 @@ mod capi {
     /// * `pp` is returned (set when the call succeeds).
     pub fn sqlite3changegroup_new(&mut self) -> Result<Handle<sqlite3_changegroup>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pp_v: Option<Handle<sqlite3_changegroup>> = Default::default();
         let pp = &mut pp_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changegroup_new(mem, m, a0))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_new", e) };
-        *pp = Handle::of(mem.ld(a0));
+        let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_new(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_new", e) };
+        if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(pp_v.expect("sqlite3changegroup_new: pp")), Some(e) => Err(e) }
@@ -22553,14 +22592,15 @@ mod capi {
     /// * `ppData` is returned.
     pub fn sqlite3changegroup_output(&mut self, pGrp: Handle<sqlite3_changegroup>) -> Result<Option<Vec<u8>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppData_v: Option<Vec<u8>> = Default::default();
         let ppData = Some(&mut ppData_v);
-        let a1 = m.malloc(mem, 4);
-        let a2 = if ppData.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); engine::sqlite3changegroup_output(mem, m, pGrp.ptr, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_output", e) };
-        let n1: i32 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, 0i32);
+        let a2 = if ppData.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_output(mem, m, pGrp.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_output", e) };
+        let n1: i32 = if short { 0 } else { mem.ld(a1) };
         m.free(mem, a1);
-        let p2: Ptr = if a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
+        let p2: Ptr = if short || a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
         m.free(mem, a2);
         if let Some(x) = ppData { *x = if p2.is_null() { None } else { Some(mem.bytes(p2, n1 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p2);
@@ -22655,7 +22695,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changegroup_schema(mem, m, pGrp.ptr, db.ptr, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_schema", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pGrp.ptr); m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changegroup_schema(mem, m, pGrp.ptr, db.ptr, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changegroup_schema", e) };
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -22732,12 +22772,12 @@ mod capi {
     pub fn sqlite3changeset_apply(&mut self, db: Handle<sqlite3>, pChangeset: &mut [u8], xFilter: Option<Box<dyn Fn(&mut Library, Option<&CStr>) -> i32 + Send + Sync>>, xConflict: Option<Box<dyn Fn(&mut Library, i32, Option<Handle<sqlite3_changeset_iter>>) -> i32 + Send + Sync>>) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let mut short = false;
-        let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pChangeset));
         let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_apply(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply", e) };
-        pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len()));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changeset_apply(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply", e) };
+        if !short { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
         m.free(mem, a2);
         for o in [a3, a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -22887,18 +22927,18 @@ mod capi {
         let mut short = false;
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
-        let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pChangeset));
         let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a7 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_apply_v2(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2", e) };
-        let n7: i32 = mem.ld(a7);
+        let a6 = if ppRebase.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a7 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changeset_apply_v2(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2", e) };
+        let n7: i32 = if short { 0 } else { mem.ld(a7) };
         m.free(mem, a7);
-        pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len()));
+        if !short { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
         m.free(mem, a2);
-        let p6: Ptr = if a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
+        let p6: Ptr = if short || a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
         m.free(mem, a6);
         if let Some(x) = ppRebase { *x = if p6.is_null() { None } else { Some(mem.bytes(p6, n7 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p6);
@@ -22968,17 +23008,18 @@ mod capi {
     /// * `ppRebase` is returned.
     pub fn sqlite3changeset_apply_v2_strm(&mut self, db: Handle<sqlite3>, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xFilter: Option<Box<dyn Fn(&mut Library, Option<&CStr>) -> i32 + Send + Sync>>, xConflict: Option<Box<dyn Fn(&mut Library, i32, Option<Handle<sqlite3_changeset_iter>>) -> i32 + Send + Sync>>, flags: ChangesetApplyFlags) -> Result<Option<Vec<u8>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
         let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let s1 = if a1.is_null() { None } else { Some(mem.c_str(a1).to_owned()) }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, s1.as_deref()))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a7 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v2_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2_strm", e) };
-        let n7: i32 = mem.ld(a7);
+        let a6 = if ppRebase.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a7 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changeset_apply_v2_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v2_strm", e) };
+        let n7: i32 = if short { 0 } else { mem.ld(a7) };
         m.free(mem, a7);
-        let p6: Ptr = if a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
+        let p6: Ptr = if short || a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
         m.free(mem, a6);
         if let Some(x) = ppRebase { *x = if p6.is_null() { None } else { Some(mem.bytes(p6, n7 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p6);
@@ -23063,18 +23104,18 @@ mod capi {
         let mut short = false;
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
-        let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pChangeset));
         let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a7 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_apply_v3(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3", e) };
-        let n7: i32 = mem.ld(a7);
+        let a6 = if ppRebase.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a7 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changeset_apply_v3(mem, m, db.ptr, a1, a2, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3", e) };
+        let n7: i32 = if short { 0 } else { mem.ld(a7) };
         m.free(mem, a7);
-        pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len()));
+        if !short { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
         m.free(mem, a2);
-        let p6: Ptr = if a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
+        let p6: Ptr = if short || a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
         m.free(mem, a6);
         if let Some(x) = ppRebase { *x = if p6.is_null() { None } else { Some(mem.bytes(p6, n7 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p6);
@@ -23144,17 +23185,18 @@ mod capi {
     /// * `ppRebase` is returned.
     pub fn sqlite3changeset_apply_v3_strm(&mut self, db: Handle<sqlite3>, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, xFilter: Option<Box<dyn Fn(&mut Library, Option<Handle<sqlite3_changeset_iter>>) -> i32 + Send + Sync>>, xConflict: Option<Box<dyn Fn(&mut Library, i32, Option<Handle<sqlite3_changeset_iter>>) -> i32 + Send + Sync>>, flags: ChangesetApplyFlags) -> Result<Option<Vec<u8>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppRebase_v: Option<Vec<u8>> = Default::default();
         let ppRebase = Some(&mut ppRebase_v);
         let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a3 = match xFilter { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a1)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
         let a4 = match xConflict { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr| -> i32 { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, Handle::of(a2)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let a6 = if ppRebase.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let a7 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3changeset_apply_v3_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3_strm", e) };
-        let n7: i32 = mem.ld(a7);
+        let a6 = if ppRebase.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let a7 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3changeset_apply_v3_strm(mem, m, db.ptr, a1, Ptr::NULL, a3, a4, Ptr::NULL, a6, a7, flags.0 as i32) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_apply_v3_strm", e) };
+        let n7: i32 = if short { 0 } else { mem.ld(a7) };
         m.free(mem, a7);
-        let p6: Ptr = if a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
+        let p6: Ptr = if short || a6.is_null() { Ptr::NULL } else { mem.ld(a6) };
         m.free(mem, a6);
         if let Some(x) = ppRebase { *x = if p6.is_null() { None } else { Some(mem.bytes(p6, n7 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p6);
@@ -23203,20 +23245,20 @@ mod capi {
         let mut short = false;
         let mut ppOut_v: Option<Vec<u8>> = Default::default();
         let ppOut = &mut ppOut_v;
-        let a0 = i32::try_from(pLeft.len()).expect("a length C's type holds");
+        let a0 = i32::try_from(pLeft.len()).unwrap_or(i32::MAX);
         let a1 = copied(&mut short, m.new_bytes(mem, pLeft));
-        let a2 = i32::try_from(pRight.len()).expect("a length C's type holds");
+        let a2 = i32::try_from(pRight.len()).unwrap_or(i32::MAX);
         let a3 = copied(&mut short, m.new_bytes(mem, pRight));
-        let a4 = m.malloc(mem, 4);
-        let a5 = m.malloc(mem, 8); mem.st(a5, Ptr::NULL);
+        let a4 = place(mem, m, &mut short, 0i32);
+        let a5 = place(mem, m, &mut short, Ptr::NULL);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_concat(mem, m, a0, a1, a2, a3, a4, a5) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_concat", e) };
-        let n4: i32 = mem.ld(a4);
+        let n4: i32 = if short { 0 } else { mem.ld(a4) };
         m.free(mem, a4);
-        pLeft.copy_from_slice(mem.bytes(a1, pLeft.len()));
+        if !short { pLeft.copy_from_slice(mem.bytes(a1, pLeft.len())); }
         m.free(mem, a1);
-        pRight.copy_from_slice(mem.bytes(a3, pRight.len()));
+        if !short { pRight.copy_from_slice(mem.bytes(a3, pRight.len())); }
         m.free(mem, a3);
-        let p5: Ptr = if a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
+        let p5: Ptr = if short || a5.is_null() { Ptr::NULL } else { mem.ld(a5) };
         m.free(mem, a5);
         *ppOut = if p5.is_null() { None } else { Some(mem.bytes(p5, n4 as usize).to_vec()) };
         engine::sqlite3_free(mem, m, p5);
@@ -23312,12 +23354,12 @@ mod capi {
     /// * `ppValue` is returned.
     pub fn sqlite3changeset_conflict(&mut self, pIter: Handle<sqlite3_changeset_iter>, iVal: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppValue_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppValue = &mut ppValue_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppValue.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_conflict(mem, m, pIter.ptr, iVal, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_conflict", e) };
-        *ppValue = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppValue.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_conflict(mem, m, pIter.ptr, iVal, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_conflict", e) };
+        if !short { *ppValue = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppValue_v), Some(e) => Err(e) }
@@ -23373,11 +23415,12 @@ mod capi {
     /// * `pnOut` is returned.
     pub fn sqlite3changeset_fk_conflicts(&mut self, pIter: Handle<sqlite3_changeset_iter>) -> Result<i32, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pnOut_v: i32 = Default::default();
         let pnOut = &mut pnOut_v;
-        let a1 = m.malloc(mem, 4); mem.st(a1, *pnOut);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_fk_conflicts(mem, m, pIter.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_fk_conflicts", e) };
-        *pnOut = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *pnOut);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_fk_conflicts(mem, m, pIter.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_fk_conflicts", e) };
+        if !short { *pnOut = mem.ld(a1); }
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(pnOut_v), Some(e) => Err(e) }
@@ -23418,15 +23461,15 @@ mod capi {
         let mut short = false;
         let mut ppInverted_v: Option<Vec<u8>> = Default::default();
         let ppInverted = Some(&mut ppInverted_v);
-        let a0 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a0 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a1 = copied(&mut short, m.new_bytes(mem, pChangeset));
-        let a2 = m.malloc(mem, 4);
-        let a3 = if ppInverted.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
+        let a2 = place(mem, m, &mut short, 0i32);
+        let a3 = if ppInverted.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_invert(mem, m, a0, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_invert", e) };
-        let n2: i32 = mem.ld(a2);
+        let n2: i32 = if short { 0 } else { mem.ld(a2) };
         m.free(mem, a2);
         m.free(mem, a1);
-        let p3: Ptr = if a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
+        let p3: Ptr = if short || a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
         m.free(mem, a3);
         if let Some(x) = ppInverted { *x = if p3.is_null() { None } else { Some(mem.bytes(p3, n2 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p3);
@@ -23519,12 +23562,12 @@ mod capi {
     /// * `ppValue` is returned.
     pub fn sqlite3changeset_new(&mut self, pIter: Handle<sqlite3_changeset_iter>, iVal: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppValue_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppValue = &mut ppValue_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppValue.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_new(mem, m, pIter.ptr, iVal, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_new", e) };
-        *ppValue = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppValue.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_new(mem, m, pIter.ptr, iVal, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_new", e) };
+        if !short { *ppValue = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppValue_v), Some(e) => Err(e) }
@@ -23572,12 +23615,12 @@ mod capi {
     /// * `ppValue` is returned.
     pub fn sqlite3changeset_old(&mut self, pIter: Handle<sqlite3_changeset_iter>, iVal: i32) -> Result<Option<Handle<sqlite3_value>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppValue_v: Option<Handle<sqlite3_value>> = Default::default();
         let ppValue = &mut ppValue_v;
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppValue.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_old(mem, m, pIter.ptr, iVal, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_old", e) };
-        *ppValue = Handle::of(mem.ld(a2));
+        let a2 = place(mem, m, &mut short, ppValue.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_old(mem, m, pIter.ptr, iVal, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_old", e) };
+        if !short { *ppValue = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppValue_v), Some(e) => Err(e) }
@@ -23613,6 +23656,7 @@ mod capi {
     /// * `pbIndirect` is returned.
     pub fn sqlite3changeset_op<'a>(&'a mut self, pIter: Handle<sqlite3_changeset_iter>) -> Result<(Option<&'a CStr>, i32, i32, i32), Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pzTab_v: Option<&'a CStr> = Default::default();
         let pzTab = &mut pzTab_v;
         let mut pnCol_v: i32 = Default::default();
@@ -23621,18 +23665,18 @@ mod capi {
         let pOp = &mut pOp_v;
         let mut pbIndirect_v: i32 = Default::default();
         let pbIndirect = Some(&mut pbIndirect_v);
-        let a1 = m.malloc(mem, 8); mem.st(a1, Ptr::NULL);
-        let a2 = m.malloc(mem, 4); mem.st(a2, *pnCol);
-        let a3 = m.malloc(mem, 4); mem.st(a3, *pOp);
-        let a4 = match &pbIndirect { Some(x) => { let p = m.malloc(mem, 4); mem.st(p, **x); p } None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_op(mem, m, pIter.ptr, a1, a2, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_op", e) };
-        let p1: Ptr = if a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
+        let a1 = place(mem, m, &mut short, Ptr::NULL);
+        let a2 = place(mem, m, &mut short, *pnCol);
+        let a3 = place(mem, m, &mut short, *pOp);
+        let a4 = match &pbIndirect { Some(x) => place(mem, m, &mut short, **x), None => Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_op(mem, m, pIter.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_op", e) };
+        let p1: Ptr = if short || a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
         m.free(mem, a1);
-        *pnCol = mem.ld(a2);
+        if !short { *pnCol = mem.ld(a2); }
         m.free(mem, a2);
-        *pOp = mem.ld(a3);
+        if !short { *pOp = mem.ld(a3); }
         m.free(mem, a3);
-        if let Some(x) = pbIndirect { *x = mem.ld(a4); }
+        if !short { if let Some(x) = pbIndirect { *x = mem.ld(a4); } }
         m.free(mem, a4);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         let mem: &[u8] = mem;
@@ -23666,14 +23710,15 @@ mod capi {
     /// * `pabPK` is returned.
     pub fn sqlite3changeset_pk<'a>(&'a mut self, pIter: Handle<sqlite3_changeset_iter>) -> Result<Option<&'a [u8]>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pabPK_v: Option<&'a [u8]> = Default::default();
         let pabPK = &mut pabPK_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, Ptr::NULL);
-        let a2 = m.malloc(mem, 4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); engine::sqlite3changeset_pk(mem, m, pIter.ptr, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_pk", e) };
-        let n2: i32 = mem.ld(a2);
+        let a1 = place(mem, m, &mut short, Ptr::NULL);
+        let a2 = place(mem, m, &mut short, 0i32);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pIter.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3changeset_pk(mem, m, pIter.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_pk", e) };
+        let n2: i32 = if short { 0 } else { mem.ld(a2) };
         m.free(mem, a2);
-        let p1: Ptr = if a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
+        let p1: Ptr = if short || a1.is_null() { Ptr::NULL } else { mem.ld(a1) };
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         let mem: &[u8] = mem;
@@ -23719,12 +23764,11 @@ mod capi {
         let mut short = false;
         let mut pp_v: Option<Handle<sqlite3_changeset_iter>> = Default::default();
         let pp = &mut pp_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
-        let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
+        let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a2 = { let b: &[u8] = pChangeset; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start(mem, m, a0, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start", e) };
-        *pp = Handle::of(mem.ld(a0));
+        if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 && m.is_live(mem, a2) { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23787,13 +23831,13 @@ mod capi {
     /// * `pp` is returned (set when the call succeeds).
     pub fn sqlite3changeset_start_strm(&mut self, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>) -> Result<Handle<sqlite3_changeset_iter>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pp_v: Option<Handle<sqlite3_changeset_iter>> = Default::default();
         let pp = &mut pp_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
+        let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
         let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_start_strm(mem, m, a0, a1, Ptr::NULL))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_strm", e) };
-        *pp = Handle::of(mem.ld(a0));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start_strm(mem, m, a0, a1, Ptr::NULL) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_strm", e) };
+        if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 { let __own = (*pp).map_or(Ptr::NULL, |h| h.ptr); let key = format!("sqlite3changeset_start_strm {:?}", __own); m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23838,12 +23882,11 @@ mod capi {
         let mut short = false;
         let mut pp_v: Option<Handle<sqlite3_changeset_iter>> = Default::default();
         let pp = &mut pp_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
-        let a1 = i32::try_from(pChangeset.len()).expect("a length C's type holds");
+        let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
+        let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
         let a2 = { let b: &[u8] = pChangeset; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start_v2(mem, m, a0, a1, a2, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_v2", e) };
-        *pp = Handle::of(mem.ld(a0));
+        if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 && m.is_live(mem, a2) { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23906,13 +23949,13 @@ mod capi {
     /// * `pp` is returned (set when the call succeeds).
     pub fn sqlite3changeset_start_v2_strm(&mut self, xInput: Option<Box<dyn Fn(&mut Library, &mut [u8], &mut i32) -> i32 + Send + Sync>>, flags: ChangesetStartFlags) -> Result<Handle<sqlite3_changeset_iter>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut pp_v: Option<Handle<sqlite3_changeset_iter>> = Default::default();
         let pp = &mut pp_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, pp.map_or(Ptr::NULL, |h| h.ptr));
+        let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
         let a1 = match xInput { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: Ptr| -> i32 { let mut n2: i32 = mem.ld(a2); let mut s1 = if a1.is_null() { Vec::new() } else { mem.bytes(a1, (n2 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &mut s1[..], &mut n2))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; if !a1.is_null() { mem.bytes_mut(a1, s1.len()).copy_from_slice(&s1); } mem.st(a2, n2); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3changeset_start_v2_strm(mem, m, a0, a1, Ptr::NULL, flags.0 as i32))) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_v2_strm", e) };
-        *pp = Handle::of(mem.ld(a0));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start_v2_strm(mem, m, a0, a1, Ptr::NULL, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3changeset_start_v2_strm", e) };
+        if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 { let __own = (*pp).map_or(Ptr::NULL, |h| h.ptr); let key = format!("sqlite3changeset_start_v2_strm {:?}", __own); m.hold_for(key, __own, [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>()); } else { for o in [a1].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); } }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -23935,7 +23978,7 @@ mod capi {
     pub fn sqlite3rebaser_configure(&mut self, p: Handle<sqlite3_rebaser>, pRebase: &[u8]) -> Result<(), Error> {
         let (mem, m) = self.parts();
         let mut short = false;
-        let a1 = i32::try_from(pRebase.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pRebase.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pRebase));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3rebaser_configure(mem, m, p.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3rebaser_configure", e) };
         m.free(mem, a2);
@@ -23957,12 +24000,12 @@ mod capi {
     /// * `ppNew` is returned (set when the call succeeds).
     pub fn sqlite3rebaser_create(&mut self) -> Result<Handle<sqlite3_rebaser>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppNew_v: Option<Handle<sqlite3_rebaser>> = Default::default();
         let ppNew = &mut ppNew_v;
-        let a0 = m.malloc(mem, 8);
-        mem.st(a0, ppNew.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine::sqlite3rebaser_create(mem, m, a0))) { Ok(r) => r, Err(e) => engine_fault("sqlite3rebaser_create", e) };
-        *ppNew = Handle::of(mem.ld(a0));
+        let a0 = place(mem, m, &mut short, ppNew.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3rebaser_create(mem, m, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3rebaser_create", e) };
+        if !short { *ppNew = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppNew_v.expect("sqlite3rebaser_create: ppNew")), Some(e) => Err(e) }
@@ -24003,15 +24046,15 @@ mod capi {
         let mut short = false;
         let mut ppOut_v: Option<Vec<u8>> = Default::default();
         let ppOut = Some(&mut ppOut_v);
-        let a1 = i32::try_from(pIn.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(pIn.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, pIn));
-        let a3 = m.malloc(mem, 4);
-        let a4 = if ppOut.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
+        let a3 = place(mem, m, &mut short, 0i32);
+        let a4 = if ppOut.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3rebaser_rebase(mem, m, p.ptr, a1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3rebaser_rebase", e) };
-        let n3: i32 = mem.ld(a3);
+        let n3: i32 = if short { 0 } else { mem.ld(a3) };
         m.free(mem, a3);
         m.free(mem, a2);
-        let p4: Ptr = if a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
+        let p4: Ptr = if short || a4.is_null() { Ptr::NULL } else { mem.ld(a4) };
         m.free(mem, a4);
         if let Some(x) = ppOut { *x = if p4.is_null() { None } else { Some(mem.bytes(p4, n3 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p4);
@@ -24184,14 +24227,15 @@ mod capi {
     /// * `ppChangeset` is returned.
     pub fn sqlite3session_changeset(&mut self, pSession: Handle<sqlite3_session>) -> Result<Option<Vec<u8>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppChangeset_v: Option<Vec<u8>> = Default::default();
         let ppChangeset = Some(&mut ppChangeset_v);
-        let a1 = m.malloc(mem, 4);
-        let a2 = if ppChangeset.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_changeset(mem, m, pSession.ptr, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_changeset", e) };
-        let n1: i32 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, 0i32);
+        let a2 = if ppChangeset.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3session_changeset(mem, m, pSession.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_changeset", e) };
+        let n1: i32 = if short { 0 } else { mem.ld(a1) };
         m.free(mem, a1);
-        let p2: Ptr = if a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
+        let p2: Ptr = if short || a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
         m.free(mem, a2);
         if let Some(x) = ppChangeset { *x = if p2.is_null() { None } else { Some(mem.bytes(p2, n1 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p2);
@@ -24302,7 +24346,7 @@ mod capi {
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, pArg));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3session_config(mem, m, op.0 as i32, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_config", e) };
-        pArg.copy_from_slice(mem.bytes(a1, pArg.len()));
+        if !short { pArg.copy_from_slice(mem.bytes(a1, pArg.len())); }
         m.free(mem, a1);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -24334,11 +24378,10 @@ mod capi {
         let mut ppSession_v: Option<Handle<sqlite3_session>> = Default::default();
         let ppSession = &mut ppSession_v;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zDb)));
-        let a2 = m.malloc(mem, 8);
-        mem.st(a2, ppSession.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3session_create(mem, m, db.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_create", e) };
+        let a2 = place(mem, m, &mut short, ppSession.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3session_create(mem, m, db.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_create", e) };
         m.free(mem, a1);
-        *ppSession = Handle::of(mem.ld(a2));
+        if !short { *ppSession = Handle::of(mem.ld(a2)); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(ppSession_v.expect("sqlite3session_create: ppSession")), Some(e) => Err(e) }
@@ -24405,15 +24448,15 @@ mod capi {
         let pzErrMsg = Some(&mut pzErrMsg_v);
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFrom)));
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zTbl)));
-        let a3 = if pzErrMsg.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
+        let a3 = if pzErrMsg.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3session_diff(mem, m, pSession.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_diff", e) };
         m.free(mem, a1);
         m.free(mem, a2);
-        let p3: Ptr = if a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
+        let p3: Ptr = if short || a3.is_null() { Ptr::NULL } else { mem.ld(a3) };
         m.free(mem, a3);
         if let Some(x) = pzErrMsg { *x = if p3.is_null() { None } else { Some(mem.c_str(p3).to_owned()) }; }
         engine::sqlite3_free(mem, m, p3);
-        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); Some(e) };
+        let err = if r == 0 { None } else { let d = Ptr::NULL; let mut e = error_at(mem, m, r, d, None); if !short { e.message = pzErrMsg_v.as_ref().map(|s| s.to_string_lossy().into_owned()); } Some(e) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
 
@@ -24506,7 +24549,7 @@ mod capi {
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, pArg));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3session_object_config(mem, m, pSession.ptr, op.0 as i32, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_object_config", e) };
-        pArg.copy_from_slice(mem.bytes(a2, pArg.len()));
+        if !short { pArg.copy_from_slice(mem.bytes(a2, pArg.len())); }
         m.free(mem, a2);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
@@ -24538,14 +24581,15 @@ mod capi {
     /// * `ppPatchset` is returned.
     pub fn sqlite3session_patchset(&mut self, pSession: Handle<sqlite3_session>) -> Result<Option<Vec<u8>>, Error> {
         let (mem, m) = self.parts();
+        let mut short = false;
         let mut ppPatchset_v: Option<Vec<u8>> = Default::default();
         let ppPatchset = Some(&mut ppPatchset_v);
-        let a1 = m.malloc(mem, 4);
-        let a2 = if ppPatchset.is_some() { let p = m.malloc(mem, 8); mem.st(p, Ptr::NULL); p } else { Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_patchset(mem, m, pSession.ptr, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_patchset", e) };
-        let n1: i32 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, 0i32);
+        let a2 = if ppPatchset.is_some() { place(mem, m, &mut short, Ptr::NULL) } else { Ptr::NULL };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); if short { SQLITE_NOMEM } else { engine::sqlite3session_patchset(mem, m, pSession.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3session_patchset", e) };
+        let n1: i32 = if short { 0 } else { mem.ld(a1) };
         m.free(mem, a1);
-        let p2: Ptr = if a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
+        let p2: Ptr = if short || a2.is_null() { Ptr::NULL } else { mem.ld(a2) };
         m.free(mem, a2);
         if let Some(x) = ppPatchset { *x = if p2.is_null() { None } else { Some(mem.bytes(p2, n1 as usize).to_vec()) }; }
         engine::sqlite3_free(mem, m, p2);
@@ -24666,11 +24710,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xRowCount();
         assert!(!f.is_null(), "Fts5ExtensionApi_xRowCount: NULL");
+        let mut short = false;
         let mut p1_v: i64 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xRowCount", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xRowCount: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xRowCount", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -24684,11 +24729,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xColumnTotalSize();
         assert!(!f.is_null(), "Fts5ExtensionApi_xColumnTotalSize: NULL");
+        let mut short = false;
         let mut p2_v: i64 = Default::default();
         let p2 = &mut p2_v;
-        let a2 = m.malloc(mem, 8); mem.st(a2, *p2);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_7(mem, m, f, p0.ptr, p1, a2) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnTotalSize", e) };
-        *p2 = mem.ld(a2);
+        let a2 = place(mem, m, &mut short, *p2);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xColumnTotalSize: out of memory for a parameter") } else { engine::call_7(mem, m, f, p0.ptr, p1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnTotalSize", e) };
+        if !short { *p2 = mem.ld(a2); }
         m.free(mem, a2);
         (r, p2_v)
     }
@@ -24707,9 +24753,9 @@ mod capi {
         assert!(!f.is_null(), "Fts5ExtensionApi_xTokenize: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, p1));
-        let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
+        let a2 = i32::try_from(p1.len()).unwrap_or(i32::MAX);
         let a4 = match p4 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_81(mem, m, f, p0.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xTokenize: out of memory for a parameter") } else { engine::call_81(mem, m, f, p0.ptr, a1, a2, Ptr::NULL, a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize", e) };
         m.free(mem, a1);
         for o in [a4].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         r
@@ -24727,8 +24773,8 @@ mod capi {
         assert!(!f.is_null(), "Fts5ExtensionApi_xTokenize_4: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let a3 = i32::try_from(p2.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_4", e) };
+        let a3 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: Fts5ExtensionApi_xTokenize_4: out of memory for a parameter") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_4", e) };
         m.free(mem, a2);
         r
     }
@@ -24762,11 +24808,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xInstCount();
         assert!(!f.is_null(), "Fts5ExtensionApi_xInstCount: NULL");
+        let mut short = false;
         let mut p1_v: i32 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 4); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInstCount", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xInstCount: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInstCount", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -24782,21 +24829,22 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xInst();
         assert!(!f.is_null(), "Fts5ExtensionApi_xInst: NULL");
+        let mut short = false;
         let mut p2_v: i32 = Default::default();
         let p2 = &mut p2_v;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
         let mut p4_v: i32 = Default::default();
         let p4 = &mut p4_v;
-        let a2 = m.malloc(mem, 4); mem.st(a2, *p2);
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let a4 = m.malloc(mem, 4); mem.st(a4, *p4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_62(mem, m, f, p0.ptr, p1, a2, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInst", e) };
-        *p2 = mem.ld(a2);
+        let a2 = place(mem, m, &mut short, *p2);
+        let a3 = place(mem, m, &mut short, *p3);
+        let a4 = place(mem, m, &mut short, *p4);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xInst: out of memory for a parameter") } else { engine::call_62(mem, m, f, p0.ptr, p1, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInst", e) };
+        if !short { *p2 = mem.ld(a2); }
         m.free(mem, a2);
-        *p3 = mem.ld(a3);
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
-        *p4 = mem.ld(a4);
+        if !short { *p4 = mem.ld(a4); }
         m.free(mem, a4);
         (r, p2_v, p3_v, p4_v)
     }
@@ -24820,11 +24868,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xColumnText();
         assert!(!f.is_null(), "Fts5ExtensionApi_xColumnText: NULL");
+        let mut short = false;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnText", e) };
-        *p3 = mem.ld(a3);
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xColumnText: out of memory for a parameter") } else { engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnText", e) };
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -24838,11 +24887,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xColumnSize();
         assert!(!f.is_null(), "Fts5ExtensionApi_xColumnSize: NULL");
+        let mut short = false;
         let mut p2_v: i32 = Default::default();
         let p2 = &mut p2_v;
-        let a2 = m.malloc(mem, 4); mem.st(a2, *p2);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_7(mem, m, f, p0.ptr, p1, a2) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnSize", e) };
-        *p2 = mem.ld(a2);
+        let a2 = place(mem, m, &mut short, *p2);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xColumnSize: out of memory for a parameter") } else { engine::call_7(mem, m, f, p0.ptr, p1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnSize", e) };
+        if !short { *p2 = mem.ld(a2); }
         m.free(mem, a2);
         (r, p2_v)
     }
@@ -24912,16 +24962,17 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xPhraseFirst();
         assert!(!f.is_null(), "Fts5ExtensionApi_xPhraseFirst: NULL");
+        let mut short = false;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
         let mut p4_v: i32 = Default::default();
         let p4 = &mut p4_v;
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let a4 = m.malloc(mem, 4); mem.st(a4, *p4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); engine::call_62(mem, m, f, p0.ptr, p1, p2.ptr, a3, a4) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseFirst", e) };
-        *p3 = mem.ld(a3);
+        let a3 = place(mem, m, &mut short, *p3);
+        let a4 = place(mem, m, &mut short, *p4);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xPhraseFirst: out of memory for a parameter") } else { engine::call_62(mem, m, f, p0.ptr, p1, p2.ptr, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseFirst", e) };
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
-        *p4 = mem.ld(a4);
+        if !short { *p4 = mem.ld(a4); }
         m.free(mem, a4);
         (r, p3_v, p4_v)
     }
@@ -24936,16 +24987,17 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xPhraseNext();
         assert!(!f.is_null(), "Fts5ExtensionApi_xPhraseNext: NULL");
+        let mut short = false;
         let mut p2_v: i32 = Default::default();
         let p2 = &mut p2_v;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
-        let a2 = m.malloc(mem, 4); mem.st(a2, *p2);
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p1.ptr); engine::call_83(mem, m, f, p0.ptr, p1.ptr, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseNext", e) };
-        *p2 = mem.ld(a2);
+        let a2 = place(mem, m, &mut short, *p2);
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p1.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xPhraseNext: out of memory for a parameter") } else { engine::call_83(mem, m, f, p0.ptr, p1.ptr, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseNext", e) };
+        if !short { *p2 = mem.ld(a2); }
         m.free(mem, a2);
-        *p3 = mem.ld(a3);
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (p2_v, p3_v)
     }
@@ -24959,11 +25011,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xPhraseFirstColumn();
         assert!(!f.is_null(), "Fts5ExtensionApi_xPhraseFirstColumn: NULL");
+        let mut short = false;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); engine::call_13(mem, m, f, p0.ptr, p1, p2.ptr, a3) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseFirstColumn", e) };
-        *p3 = mem.ld(a3);
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xPhraseFirstColumn: out of memory for a parameter") } else { engine::call_13(mem, m, f, p0.ptr, p1, p2.ptr, a3) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseFirstColumn", e) };
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -24977,11 +25030,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xPhraseNextColumn();
         assert!(!f.is_null(), "Fts5ExtensionApi_xPhraseNextColumn: NULL");
+        let mut short = false;
         let mut p2_v: i32 = Default::default();
         let p2 = &mut p2_v;
-        let a2 = m.malloc(mem, 4); mem.st(a2, *p2);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p1.ptr); engine::call_49(mem, m, f, p0.ptr, p1.ptr, a2) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseNextColumn", e) };
-        *p2 = mem.ld(a2);
+        let a2 = place(mem, m, &mut short, *p2);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p1.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xPhraseNextColumn: out of memory for a parameter") } else { engine::call_49(mem, m, f, p0.ptr, p1.ptr, a2) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xPhraseNextColumn", e) };
+        if !short { *p2 = mem.ld(a2); }
         m.free(mem, a2);
         p2_v
     }
@@ -24995,11 +25049,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xQueryToken();
         assert!(!f.is_null(), "Fts5ExtensionApi_xQueryToken: NULL");
+        let mut short = false;
         let mut p4_v: i32 = Default::default();
         let p4 = &mut p4_v;
-        let a4 = m.malloc(mem, 4); mem.st(a4, *p4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_84(mem, m, f, p0.ptr, p1, p2, p3.map_or(Ptr::NULL, |h| h.ptr), a4) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xQueryToken", e) };
-        *p4 = mem.ld(a4);
+        let a4 = place(mem, m, &mut short, *p4);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xQueryToken: out of memory for a parameter") } else { engine::call_84(mem, m, f, p0.ptr, p1, p2, p3.map_or(Ptr::NULL, |h| h.ptr), a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xQueryToken", e) };
+        if !short { *p4 = mem.ld(a4); }
         m.free(mem, a4);
         (r, p4_v)
     }
@@ -25013,11 +25068,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xInstToken();
         assert!(!f.is_null(), "Fts5ExtensionApi_xInstToken: NULL");
+        let mut short = false;
         let mut p4_v: i32 = Default::default();
         let p4 = &mut p4_v;
-        let a4 = m.malloc(mem, 4); mem.st(a4, *p4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_84(mem, m, f, p0.ptr, p1, p2, p3.map_or(Ptr::NULL, |h| h.ptr), a4) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInstToken", e) };
-        *p4 = mem.ld(a4);
+        let a4 = place(mem, m, &mut short, *p4);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xInstToken: out of memory for a parameter") } else { engine::call_84(mem, m, f, p0.ptr, p1, p2, p3.map_or(Ptr::NULL, |h| h.ptr), a4) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xInstToken", e) };
+        if !short { *p4 = mem.ld(a4); }
         m.free(mem, a4);
         (r, p4_v)
     }
@@ -25031,11 +25087,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::Fts5ExtensionApi>(tbl.ptr).xColumnLocale();
         assert!(!f.is_null(), "Fts5ExtensionApi_xColumnLocale: NULL");
+        let mut short = false;
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnLocale", e) };
-        *p3 = mem.ld(a3);
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xColumnLocale: out of memory for a parameter") } else { engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xColumnLocale", e) };
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -25056,11 +25113,11 @@ mod capi {
         assert!(!f.is_null(), "Fts5ExtensionApi_xTokenize_v2: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, p1));
-        let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
+        let a2 = i32::try_from(p1.len()).unwrap_or(i32::MAX);
         let a3 = copied(&mut short, m.new_bytes(mem, p3));
-        let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
+        let a4 = i32::try_from(p3.len()).unwrap_or(i32::MAX);
         let a6 = match p6 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_77(mem, m, f, p0.ptr, a1, a2, a3, a4, Ptr::NULL, a6) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: Fts5ExtensionApi_xTokenize_v2: out of memory for a parameter") } else { engine::call_77(mem, m, f, p0.ptr, a1, a2, a3, a4, Ptr::NULL, a6) } })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_v2", e) };
         m.free(mem, a1);
         m.free(mem, a3);
         for o in [a6].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
@@ -25079,8 +25136,8 @@ mod capi {
         assert!(!f.is_null(), "Fts5ExtensionApi_xTokenize_v2_6: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let a3 = i32::try_from(p2.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_v2_6", e) };
+        let a3 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: Fts5ExtensionApi_xTokenize_v2_6: out of memory for a parameter") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("Fts5ExtensionApi_xTokenize_v2_6", e) };
         m.free(mem, a2);
         r
     }
@@ -25100,7 +25157,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
         let (a3, t3) = 't: { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 24); if p.is_null() { break 't (Ptr::NULL, Vec::new()); } mem.bytes_mut(p, 24).fill(0); let mut objs: Vec<Ptr> = Vec::new(); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, Handle::of(a5)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer>(p).set_xTokenize(o); } (p, objs) }; copied(&mut short, a3);
         let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_api_xCreateTokenizer: out of memory for a parameter") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer", e) };
         m.free(mem, a1);
         r
     }
@@ -25113,7 +25170,7 @@ mod capi {
         assert!(!f.is_null(), "fts5_api_xFindTokenizer: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p3.ptr); if short { panic!("out of memory") } else { engine::call_79(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr), p3.ptr) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xFindTokenizer", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p3.ptr); if short { panic!("ox-sqlite: fts5_api_xFindTokenizer: out of memory for a parameter") } else { engine::call_79(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr), p3.ptr) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xFindTokenizer", e) };
         m.free(mem, a1);
         r
     }
@@ -25133,7 +25190,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
         let a3 = match p3 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: Ptr, a3: i32, a4: Ptr| { let v4: Vec<Handle<sqlite3_value>> = (0..(a3 as i64).max(0)).map(|x| Handle::of(mem.ld::<Ptr>(a4.add(8 * x))).expect("a handle")).collect(); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), Handle::of(a2), &v4))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) + Send + Sync>)), None => Ptr::NULL };
         let a4 = { let objs: Vec<Ptr> = [a3].into_iter().filter(|o: &Ptr| !o.is_null()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateFunction", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_api_xCreateFunction: out of memory for a parameter") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateFunction", e) };
         m.free(mem, a1);
         r
     }
@@ -25163,7 +25220,7 @@ mod capi {
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
         let (a3, t3) = 't: { let v = p3; let p = engine::sqlite3_malloc64(mem, m, 32); if p.is_null() { break 't (Ptr::NULL, Vec::new()); } mem.bytes_mut(p, 32).fill(0); let mut objs: Vec<Ptr> = Vec::new(); mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_iVersion(v.iVersion); if let Some(c) = v.xCreate { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _a0: Ptr, a1: Ptr, a2: i32, a3: Ptr| -> i32 { let v1: Vec<Option<CString>> = if a1.is_null() { Vec::new() } else { (0..(a2 as i64).max(0)).map(|x| { let p: Ptr = mem.ld(a1.add(8 * x)); if p.is_null() { None } else { Some(mem.c_str(p).to_owned()) } }).collect() }; let w1: Vec<Option<&CStr>> = v1.iter().map(|x| x.as_deref()).collect(); let mut h3: Option<Handle<Fts5Tokenizer>> = Handle::of(mem.ld(a3)); let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, &w1, &mut h3))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; mem.st(a3, h3.map_or(Ptr::NULL, |h| h.ptr)); r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xCreate(o); } if let Some(c) = v.xDelete { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr| { let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr) + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xDelete(o); } if let Some(c) = v.xTokenize { let o = { let o = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: Ptr, a6: i32, a7: Ptr| -> i32 { let s3 = if a3.is_null() { Vec::new() } else { mem.bytes(a3, (a4 as i64).max(0) as usize).to_vec() }; let s5 = if a5.is_null() { Vec::new() } else { mem.bytes(a5, (a6 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), Handle::of(a1), a2, &s3, &s5, Handle::of(a7)))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, i32, Ptr, i32, Ptr, i32, Ptr) -> i32 + Send + Sync>)); objs.push(o); o }; mem.view_mut::<engine::fts5_tokenizer_v2>(p).set_xTokenize(o); } (p, objs) }; copied(&mut short, a3);
         let a4 = { let blocks: Vec<Ptr> = vec![a3]; let objs: Vec<Ptr> = [].into_iter().filter(|o: &Ptr| !o.is_null()).chain(t3.iter().copied()).collect(); if objs.is_empty() { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _p: Ptr| { for o in &objs { m.free_object(*o); } for b in &blocks { engine::sqlite3_free(mem, m, *b); } m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d } };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer_v2", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_api_xCreateTokenizer_v2: out of memory for a parameter") } else { engine::call_69(mem, m, f, p0.ptr, a1, Ptr::NULL, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xCreateTokenizer_v2", e) };
         m.free(mem, a1);
         r
     }
@@ -25181,11 +25238,10 @@ mod capi {
         let mut p3_v: Option<Handle<fts5_tokenizer_v2>> = Default::default();
         let p3 = &mut p3_v;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, p3.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_79(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xFindTokenizer_v2", e) };
+        let a3 = place(mem, m, &mut short, p3.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_api_xFindTokenizer_v2: out of memory for a parameter") } else { engine::call_79(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_api_xFindTokenizer_v2", e) };
         m.free(mem, a1);
-        *p3 = Handle::of(mem.ld(a3));
+        if !short { *p3 = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -25204,11 +25260,10 @@ mod capi {
         let mut p3_v: Option<Handle<Fts5Tokenizer>> = Default::default();
         let p3 = &mut p3_v;
         let a1 = { let v = p1; { let p = copied(&mut short, m.malloc(mem, 8 * (v.len() as u64 + 1))); for (k, s) in v.iter().enumerate() { if short { break; } let q = copied(&mut short, m.new_cstr(mem, s.to_bytes())); mem.st(p.add(8 * k as i64), q); } p } };
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, p3.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_38(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), a1, p2, a3) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xCreate", e) };
+        let a3 = place(mem, m, &mut short, p3.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: fts5_tokenizer_xCreate: out of memory for a parameter") } else { engine::call_38(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), a1, p2, a3) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xCreate", e) };
         if !a1.is_null() { let mut k = 0; loop { let q: Ptr = mem.ld(a1.add(8 * k)); if q.is_null() { break; } m.free(mem, q); k += 1; } m.free(mem, a1); }
-        *p3 = Handle::of(mem.ld(a3));
+        if !short { *p3 = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -25236,9 +25291,9 @@ mod capi {
         assert!(!f.is_null(), "fts5_tokenizer_xTokenize: NULL");
         let mut short = false;
         let a3 = copied(&mut short, m.new_bytes(mem, p3));
-        let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
+        let a4 = i32::try_from(p3.len()).unwrap_or(i32::MAX);
         let a5 = match p5 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_71(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xTokenize", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_tokenizer_xTokenize: out of memory for a parameter") } else { engine::call_71(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xTokenize", e) };
         m.free(mem, a3);
         for o in [a5].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
         r
@@ -25256,8 +25311,8 @@ mod capi {
         assert!(!f.is_null(), "fts5_tokenizer_xTokenize_5: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let a3 = i32::try_from(p2.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xTokenize_5", e) };
+        let a3 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: fts5_tokenizer_xTokenize_5: out of memory for a parameter") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_xTokenize_5", e) };
         m.free(mem, a2);
         r
     }
@@ -25276,11 +25331,10 @@ mod capi {
         let mut p3_v: Option<Handle<Fts5Tokenizer>> = Default::default();
         let p3 = &mut p3_v;
         let a1 = { let v = p1; { let p = copied(&mut short, m.malloc(mem, 8 * (v.len() as u64 + 1))); for (k, s) in v.iter().enumerate() { if short { break; } let q = copied(&mut short, m.new_cstr(mem, s.to_bytes())); mem.st(p.add(8 * k as i64), q); } p } };
-        let a3 = m.malloc(mem, 8);
-        mem.st(a3, p3.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_38(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), a1, p2, a3) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xCreate", e) };
+        let a3 = place(mem, m, &mut short, p3.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: fts5_tokenizer_v2_xCreate: out of memory for a parameter") } else { engine::call_38(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), a1, p2, a3) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xCreate", e) };
         if !a1.is_null() { let mut k = 0; loop { let q: Ptr = mem.ld(a1.add(8 * k)); if q.is_null() { break; } m.free(mem, q); k += 1; } m.free(mem, a1); }
-        *p3 = Handle::of(mem.ld(a3));
+        if !short { *p3 = Handle::of(mem.ld(a3)); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -25310,11 +25364,11 @@ mod capi {
         assert!(!f.is_null(), "fts5_tokenizer_v2_xTokenize: NULL");
         let mut short = false;
         let a3 = copied(&mut short, m.new_bytes(mem, p3));
-        let a4 = i32::try_from(p3.len()).expect("a length C's type holds");
+        let a4 = i32::try_from(p3.len()).unwrap_or(i32::MAX);
         let a5 = copied(&mut short, m.new_bytes(mem, p5));
-        let a6 = i32::try_from(p5.len()).expect("a length C's type holds");
+        let a6 = i32::try_from(p5.len()).unwrap_or(i32::MAX);
         let a7 = match p7 { Some(c) => m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, a0: Ptr, a1: i32, a2: Ptr, a3: i32, a4: i32, a5: i32| -> i32 { let s2 = if a2.is_null() { Vec::new() } else { mem.bytes(a2, (a3 as i64).max(0) as usize).to_vec() }; let __id = m.id(); let mut lib = Library::lent(&mut *mem, &mut *m); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c(&mut lib, Handle::of(a0), a1, &s2, a4, a5))); assert_eq!(lib.m.id(), __id, "callback replaced the Library"); lib.given_back(&mut *m); let r = match r { Ok(r) => r, Err(e) => std::panic::resume_unwind(Box::new(CallerPanic(e))) }; r }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, i32, Ptr, i32, i32, i32) -> i32 + Send + Sync>)), None => Ptr::NULL };
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_72(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xTokenize", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: fts5_tokenizer_v2_xTokenize: out of memory for a parameter") } else { engine::call_72(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, a5, a6, a7) } })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xTokenize", e) };
         m.free(mem, a3);
         m.free(mem, a5);
         for o in [a7].into_iter().filter(|o: &Ptr| !o.is_null()).collect::<Vec<Ptr>>() { m.free_object(o); }
@@ -25333,8 +25387,8 @@ mod capi {
         assert!(!f.is_null(), "fts5_tokenizer_v2_xTokenize_7: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let a3 = i32::try_from(p2.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xTokenize_7", e) };
+        let a3 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: fts5_tokenizer_v2_xTokenize_7: out of memory for a parameter") } else { engine::call_78(mem, m, f, p0.map_or(Ptr::NULL, |h| h.ptr), p1, a2, a3, p4, p5) })) { Ok(r) => r, Err(e) => engine_fault("fts5_tokenizer_v2_xTokenize_7", e) };
         m.free(mem, a2);
         r
     }
@@ -25361,9 +25415,9 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_io_methods_xRead: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, p1));
-        let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_15(mem, m, f, p0.ptr, a1, a2, p3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xRead", e) };
-        p1.copy_from_slice(mem.bytes(a1, p1.len()));
+        let a2 = i32::try_from(p1.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_io_methods_xRead: out of memory for a parameter") } else { engine::call_15(mem, m, f, p0.ptr, a1, a2, p3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xRead", e) };
+        if !short { p1.copy_from_slice(mem.bytes(a1, p1.len())); }
         m.free(mem, a1);
         r
     }
@@ -25380,8 +25434,8 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_io_methods_xWrite: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, p1));
-        let a2 = i32::try_from(p1.len()).expect("a length C's type holds");
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_15(mem, m, f, p0.ptr, a1, a2, p3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xWrite", e) };
+        let a2 = i32::try_from(p1.len()).unwrap_or(i32::MAX);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_io_methods_xWrite: out of memory for a parameter") } else { engine::call_15(mem, m, f, p0.ptr, a1, a2, p3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xWrite", e) };
         m.free(mem, a1);
         r
     }
@@ -25415,11 +25469,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_io_methods>(tbl.ptr).xFileSize();
         assert!(!f.is_null(), "sqlite3_io_methods_xFileSize: NULL");
+        let mut short = false;
         let mut p1_v: i64 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xFileSize", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_io_methods_xFileSize: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xFileSize", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -25453,11 +25508,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_io_methods>(tbl.ptr).xCheckReservedLock();
         assert!(!f.is_null(), "sqlite3_io_methods_xCheckReservedLock: NULL");
+        let mut short = false;
         let mut p1_v: i32 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 4); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xCheckReservedLock", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_io_methods_xCheckReservedLock: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_io_methods_xCheckReservedLock", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -25566,11 +25622,10 @@ mod capi {
         let mut p4_v: Option<Handle<sqlite3_vtab>> = Default::default();
         let p4 = &mut p4_v;
         let a3 = { let v = p3; { let p = copied(&mut short, m.malloc(mem, 8 * (v.len() as u64 + 1))); for (k, s) in v.iter().enumerate() { if short { break; } let q = copied(&mut short, m.new_cstr(mem, s.to_bytes())); mem.st(p.add(8 * k as i64), q); } p } };
-        let a4 = m.malloc(mem, 8);
-        mem.st(a4, p4.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_60(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, p5.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xCreate", e) };
+        let a4 = place(mem, m, &mut short, p4.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xCreate: out of memory for a parameter") } else { engine::call_60(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, p5.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xCreate", e) };
         if !a3.is_null() { let mut k = 0; loop { let q: Ptr = mem.ld(a3.add(8 * k)); if q.is_null() { break; } m.free(mem, q); k += 1; } m.free(mem, a3); }
-        *p4 = Handle::of(mem.ld(a4));
+        if !short { *p4 = Handle::of(mem.ld(a4)); }
         m.free(mem, a4);
         (r, p4_v)
     }
@@ -25589,11 +25644,10 @@ mod capi {
         let mut p4_v: Option<Handle<sqlite3_vtab>> = Default::default();
         let p4 = &mut p4_v;
         let a3 = { let v = p3; { let p = copied(&mut short, m.malloc(mem, 8 * (v.len() as u64 + 1))); for (k, s) in v.iter().enumerate() { if short { break; } let q = copied(&mut short, m.new_cstr(mem, s.to_bytes())); mem.st(p.add(8 * k as i64), q); } p } };
-        let a4 = m.malloc(mem, 8);
-        mem.st(a4, p4.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_60(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, p5.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xConnect", e) };
+        let a4 = place(mem, m, &mut short, p4.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xConnect: out of memory for a parameter") } else { engine::call_60(mem, m, f, p0.ptr, p1.map_or(Ptr::NULL, |h| h.ptr), p2, a3, a4, p5.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xConnect", e) };
         if !a3.is_null() { let mut k = 0; loop { let q: Ptr = mem.ld(a3.add(8 * k)); if q.is_null() { break; } m.free(mem, q); k += 1; } m.free(mem, a3); }
-        *p4 = Handle::of(mem.ld(a4));
+        if !short { *p4 = Handle::of(mem.ld(a4)); }
         m.free(mem, a4);
         (r, p4_v)
     }
@@ -25637,12 +25691,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_module>(tbl.ptr).xOpen();
         assert!(!f.is_null(), "sqlite3_module_xOpen: NULL");
+        let mut short = false;
         let mut p1_v: Option<Handle<sqlite3_vtab_cursor>> = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8);
-        mem.st(a1, p1.map_or(Ptr::NULL, |h| h.ptr));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xOpen", e) };
-        *p1 = Handle::of(mem.ld(a1));
+        let a1 = place(mem, m, &mut short, p1.map_or(Ptr::NULL, |h| h.ptr));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xOpen: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xOpen", e) };
+        if !short { *p1 = Handle::of(mem.ld(a1)); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -25665,7 +25719,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_module_xFilter: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p2)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_53(mem, m, f, p0.ptr, p1, a2, p3, p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xFilter", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xFilter: out of memory for a parameter") } else { engine::call_53(mem, m, f, p0.ptr, p1, a2, p3, p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xFilter", e) };
         m.free(mem, a2);
         r
     }
@@ -25709,11 +25763,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_module>(tbl.ptr).xRowid();
         assert!(!f.is_null(), "sqlite3_module_xRowid: NULL");
+        let mut short = false;
         let mut p1_v: i64 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xRowid", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xRowid: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xRowid", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -25727,11 +25782,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_module>(tbl.ptr).xUpdate();
         assert!(!f.is_null(), "sqlite3_module_xUpdate: NULL");
+        let mut short = false;
         let mut p3_v: i64 = Default::default();
         let p3 = &mut p3_v;
-        let a3 = m.malloc(mem, 8); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xUpdate", e) };
-        *p3 = mem.ld(a3);
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xUpdate: out of memory for a parameter") } else { engine::call_13(mem, m, f, p0.ptr, p1, p2.map_or(Ptr::NULL, |h| h.ptr), a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xUpdate", e) };
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -25784,7 +25840,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_module_xFindFunction: NULL");
         let mut short = false;
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p2)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_62(mem, m, f, p0.ptr, p1, a2, p3.map_or(Ptr::NULL, |h| h.ptr), p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xFindFunction", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xFindFunction: out of memory for a parameter") } else { engine::call_62(mem, m, f, p0.ptr, p1, a2, p3.map_or(Ptr::NULL, |h| h.ptr), p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xFindFunction", e) };
         m.free(mem, a2);
         r
     }
@@ -25797,7 +25853,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_module_xRename: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xRename", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xRename: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xRename", e) };
         m.free(mem, a1);
         r
     }
@@ -25840,7 +25896,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_module_xShadowName: NULL");
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p0)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("out of memory") } else { engine::call_2(mem, m, f, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xShadowName", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_module_xShadowName: out of memory for a parameter") } else { engine::call_2(mem, m, f, a0) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xShadowName", e) };
         m.free(mem, a0);
         r
     }
@@ -25854,7 +25910,7 @@ mod capi {
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p2)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_39(mem, m, f, p0.ptr, a1, a2, p3, p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xIntegrity", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_module_xIntegrity: out of memory for a parameter") } else { engine::call_39(mem, m, f, p0.ptr, a1, a2, p3, p4.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_module_xIntegrity", e) };
         m.free(mem, a1);
         m.free(mem, a2);
         r
@@ -25979,11 +26035,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xOpen();
         assert!(!f.is_null(), "sqlite3_vfs_xOpen: NULL");
+        let mut short = false;
         let mut p4_v: i32 = Default::default();
         let p4 = &mut p4_v;
-        let a4 = m.malloc(mem, 4); mem.st(a4, *p4);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); engine::call_39(mem, m, f, p0.ptr, p1.ptr, p2.ptr, p3, a4) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xOpen", e) };
-        *p4 = mem.ld(a4);
+        let a4 = place(mem, m, &mut short, *p4);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); m.live_handle(mem, p2.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xOpen: out of memory for a parameter") } else { engine::call_39(mem, m, f, p0.ptr, p1.ptr, p2.ptr, p3, a4) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xOpen", e) };
+        if !short { *p4 = mem.ld(a4); }
         m.free(mem, a4);
         (r, p4_v)
     }
@@ -25996,7 +26053,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_vfs_xDelete: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_22(mem, m, f, p0.ptr, a1, p2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xDelete", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xDelete: out of memory for a parameter") } else { engine::call_22(mem, m, f, p0.ptr, a1, p2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xDelete", e) };
         m.free(mem, a1);
         r
     }
@@ -26014,10 +26071,10 @@ mod capi {
         let mut p3_v: i32 = Default::default();
         let p3 = &mut p3_v;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let a3 = m.malloc(mem, 4); mem.st(a3, *p3);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_38(mem, m, f, p0.ptr, a1, p2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xAccess", e) };
+        let a3 = place(mem, m, &mut short, *p3);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xAccess: out of memory for a parameter") } else { engine::call_38(mem, m, f, p0.ptr, a1, p2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xAccess", e) };
         m.free(mem, a1);
-        *p3 = mem.ld(a3);
+        if !short { *p3 = mem.ld(a3); }
         m.free(mem, a3);
         (r, p3_v)
     }
@@ -26034,11 +26091,11 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_vfs_xFullPathname: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let a2 = i32::try_from(p3.len()).expect("a length C's type holds");
+        let a2 = i32::try_from(p3.len()).unwrap_or(i32::MAX);
         let a3 = copied(&mut short, m.new_bytes(mem, p3));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_38(mem, m, f, p0.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xFullPathname", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xFullPathname: out of memory for a parameter") } else { engine::call_38(mem, m, f, p0.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xFullPathname", e) };
         m.free(mem, a1);
-        p3.copy_from_slice(mem.bytes(a3, p3.len()));
+        if !short { p3.copy_from_slice(mem.bytes(a3, p3.len())); }
         m.free(mem, a3);
         r
     }
@@ -26067,10 +26124,10 @@ mod capi {
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xDlError();
         assert!(!f.is_null(), "sqlite3_vfs_xDlError: NULL");
         let mut short = false;
-        let a1 = i32::try_from(p2.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_6(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xDlError", e) };
-        p2.copy_from_slice(mem.bytes(a2, p2.len()));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xDlError: out of memory for a parameter") } else { engine::call_6(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xDlError", e) };
+        if !short { p2.copy_from_slice(mem.bytes(a2, p2.len())); }
         m.free(mem, a2);
         let _ = r;
     }
@@ -26109,10 +26166,10 @@ mod capi {
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xRandomness();
         assert!(!f.is_null(), "sqlite3_vfs_xRandomness: NULL");
         let mut short = false;
-        let a1 = i32::try_from(p2.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_7(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xRandomness", e) };
-        p2.copy_from_slice(mem.bytes(a2, p2.len()));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xRandomness: out of memory for a parameter") } else { engine::call_7(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xRandomness", e) };
+        if !short { p2.copy_from_slice(mem.bytes(a2, p2.len())); }
         m.free(mem, a2);
         r
     }
@@ -26136,11 +26193,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xCurrentTime();
         assert!(!f.is_null(), "sqlite3_vfs_xCurrentTime: NULL");
+        let mut short = false;
         let mut p1_v: f64 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xCurrentTime", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xCurrentTime: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xCurrentTime", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -26156,10 +26214,10 @@ mod capi {
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xGetLastError();
         assert!(!f.is_null(), "sqlite3_vfs_xGetLastError: NULL");
         let mut short = false;
-        let a1 = i32::try_from(p2.len()).expect("a length C's type holds");
+        let a1 = i32::try_from(p2.len()).unwrap_or(i32::MAX);
         let a2 = copied(&mut short, m.new_bytes(mem, p2));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_7(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xGetLastError", e) };
-        p2.copy_from_slice(mem.bytes(a2, p2.len()));
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xGetLastError: out of memory for a parameter") } else { engine::call_7(mem, m, f, p0.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xGetLastError", e) };
+        if !short { p2.copy_from_slice(mem.bytes(a2, p2.len())); }
         m.free(mem, a2);
         r
     }
@@ -26173,11 +26231,12 @@ mod capi {
         let (mem, m) = self.parts();
         let f: Ptr = mem.view::<engine::sqlite3_vfs>(tbl.ptr).xCurrentTimeInt64();
         assert!(!f.is_null(), "sqlite3_vfs_xCurrentTimeInt64: NULL");
+        let mut short = false;
         let mut p1_v: i64 = Default::default();
         let p1 = &mut p1_v;
-        let a1 = m.malloc(mem, 8); mem.st(a1, *p1);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); engine::call_9(mem, m, f, p0.ptr, a1) })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xCurrentTimeInt64", e) };
-        *p1 = mem.ld(a1);
+        let a1 = place(mem, m, &mut short, *p1);
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xCurrentTimeInt64: out of memory for a parameter") } else { engine::call_9(mem, m, f, p0.ptr, a1) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xCurrentTimeInt64", e) };
+        if !short { *p1 = mem.ld(a1); }
         m.free(mem, a1);
         (r, p1_v)
     }
@@ -26190,7 +26249,7 @@ mod capi {
         assert!(!f.is_null(), "sqlite3_vfs_xSetSystemCall: NULL");
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&p1)));
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("out of memory") } else { engine::call_20(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xSetSystemCall", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p0.ptr); if short { panic!("ox-sqlite: sqlite3_vfs_xSetSystemCall: out of memory for a parameter") } else { engine::call_20(mem, m, f, p0.ptr, a1, p2.map_or(Ptr::NULL, |h| h.ptr)) } })) { Ok(r) => r, Err(e) => engine_fault("sqlite3_vfs_xSetSystemCall", e) };
         m.free(mem, a1);
         r
     }

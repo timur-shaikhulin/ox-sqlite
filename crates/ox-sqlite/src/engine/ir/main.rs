@@ -13255,12 +13255,12 @@ pub static GLOBALS: [Global; 2192] = [
     Global { addr: 188656, size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(187568), add: 0 }, Reloc { off: 8, to: Target::Global(187600), add: 0 }, Reloc { off: 16, to: Target::Global(66112), add: 0 }, ] },
 ];
 
-pub fn new_mem() -> (Vec<u8>, Runtime) {
-    let (mem, mut rt) = Runtime::for_library(&GLOBALS);
+pub fn new_mem() -> Option<(Vec<u8>, Runtime)> {
+    let (mem, mut rt) = Runtime::for_library(&GLOBALS)?;
     rt.hooks.cmp = Some(hook_cmp);
     rt.hooks.void0 = Some(call::v);
     rt.hooks.thread = Some(call::Ptr_Ptr);
-    (mem, rt)
+    Some((mem, rt))
 }
 
 // (the functions, in parts)
