@@ -11,6 +11,10 @@
    "result": "pass: the friendliness report is the committed one (0 to do, 78 not applicable)",
    "verdict": "pass"
   },
+  "confidential": {
+   "result": "pass: nothing marked confidential",
+   "verdict": "pass"
+  },
   "crate": {
    "result": "16 passed, 0 failed",
    "verdict": "pass"
@@ -20,7 +24,7 @@
    "verdict": "pass"
   },
   "crt": {
-   "result": "test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s",
+   "result": "test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s",
    "verdict": "pass"
   },
   "det": {
@@ -33,6 +37,10 @@
   },
   "gates_test": {
    "result": "OK",
+   "verdict": "pass"
+  },
+  "no_unsafe": {
+   "result": "pass: no `unsafe` but what the list says",
    "verdict": "pass"
   },
   "rusqlite_api": {
@@ -129,8 +137,8 @@
   }
  },
  "images": {
-  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:973d7a52e223aa145886172fd30215bc3ebd6906140a7f06f99de876693960fe",
-  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:dd8528f0fc75e7b9146e7e54e7904bccef3786672ebeed54c049e31054d3560b"
+  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:d58cf91ca1156f2273b3c79423bc45be3b1461fa3379d5fb6584567b3cf45e8b",
+  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:a8143b548c296cbc8973f7429bca4e8469d8081cbd3fe4285b2acf49b624b946"
  },
  "measured": {
   "date": "2026-12-22",
@@ -183,8 +191,8 @@
   }
  ],
  "size": {
-  "ox-rusqlite": "package 0.1 MB (unpacked 0.5 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process",
-  "ox-sqlite": "package 3.0 MB (unpacked 26.3 MB; crates.io limit 10 MB); cold release build 42 s on 4 cores, peak 2.1 GB in one process"
+  "ox-rusqlite": "package 0.1 MB (unpacked 0.6 MB; crates.io limit 10 MB); cold release build 49 s on 4 cores, peak 2.1 GB in one process",
+  "ox-sqlite": "package 3.0 MB (unpacked 26.4 MB; crates.io limit 10 MB); cold release build 46 s on 4 cores, peak 2.2 GB in one process"
  },
  "source": {
   "name": "sqlite",
@@ -192,16 +200,16 @@
  },
  "speed": [
   {
-   "c_seconds": 2.787,
-   "ratio": 1.48,
+   "c_seconds": 2.841,
+   "ratio": 1.46,
    "runs": 3,
-   "rust_seconds": 4.128,
+   "rust_seconds": 4.138,
    "suite": "speedtest1 --size 100 --memdb"
   },
   {
-   "c_seconds": 1.733,
+   "c_seconds": 1.763,
    "ratio": 1.39,
-   "rust_seconds": 2.412,
+   "rust_seconds": 2.447,
    "suite": "an application (insert, index, lookup, aggregate, json, update, fts, integrity)"
   }
  ]

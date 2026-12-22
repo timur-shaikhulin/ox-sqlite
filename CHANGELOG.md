@@ -11,6 +11,7 @@ SQLite 3.55.0.
 ## Unreleased
 
 
+
 - The repository has a new layout: one input (`oxlift.toml`), the
   translation in `crates/`, the platform checks in `platform/`, the
   measured state in `reports/`; the READMEs, `docs/` and `examples/` are
@@ -25,6 +26,7 @@ SQLite 3.55.0.
   panic (#16).
 - README, today's limits: with several databases open, `fork` can be
   refused, because each sets aside up to 4 GiB of address space (#41).
+- Translated again: oxlift 0.2.6.
 
 ## Before the new layout
 

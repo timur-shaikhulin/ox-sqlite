@@ -16,7 +16,7 @@ pub type Runtime = crt::Runtime;
 
 /// A call with variadic arguments: they are an area of crt's stack, which
 /// the callee reads as C's va_list and which is freed after the call.
-#[inline(always)]
+#[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
 fn va_call<R>(mem: &mut [u8], rt: &mut Runtime, args: &[Va], f: impl FnOnce(&mut [u8], &mut Runtime, Ptr) -> R) -> R {
     let mark = rt.stack_mark();
     let va = rt.va(mem, args);
@@ -25,14 +25,14 @@ fn va_call<R>(mem: &mut [u8], rt: &mut Runtime, args: &[Va], f: impl FnOnce(&mut
     r
 }
 /// An integer of N bytes at p (a width Rust has no type for).
-#[inline(always)]
+#[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
 fn ldn<const N: usize>(mem: &[u8], p: Ptr) -> u128 {
     let b = mem.ld_rec::<N>(p);
     let mut x = [0u8; 16];
     x[..N].copy_from_slice(&b);
     u128::from_le_bytes(x)
 }
-#[inline(always)]
+#[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
 fn stn<const N: usize>(mem: &mut [u8], p: Ptr, v: u128) {
     let mut b = [0u8; N];
     b.copy_from_slice(&v.to_le_bytes()[..N]);
@@ -40,7 +40,7 @@ fn stn<const N: usize>(mem: &mut [u8], p: Ptr, v: u128) {
 }
 /// The index in the memory of address p + c (the address is p's low 32
 /// bits; c is added to the index, so null and what is near it stay outside).
-#[inline(always)]
+#[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
 fn ix(p: Ptr, c: i64) -> usize {
     (p.addr().wrapping_sub(4096) as u32 as usize).wrapping_add(c as usize)
 }
@@ -63,15 +63,15 @@ pub trait Access {
     fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T);
 }
 impl Access for [u8] {
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
     fn read<T: crt::Scalar>(&self, p: Ptr, c: usize) -> T {
         self.read_far(p, 0, c)
     }
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
     fn write<T: crt::Scalar>(&mut self, p: Ptr, c: usize, v: T) {
         self.write_far(p, 0, c, v)
     }
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
     fn read_far<T: crt::Scalar>(&self, p: Ptr, lo: i64, c: usize) -> T {
         let i = ix(p, lo);
         match self.get(i..i.wrapping_add(4096)) {
@@ -79,7 +79,7 @@ impl Access for [u8] {
             None => outside(p, lo, 4096),
         }
     }
-    #[inline(always)]
+    #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))]
     fn write_far<T: crt::Scalar>(&mut self, p: Ptr, lo: i64, c: usize, v: T) {
         let i = ix(p, lo);
         match self.get_mut(i..i.wrapping_add(4096)) {
@@ -119,17 +119,17 @@ pub trait Cv<T> {
     fn cv(self) -> T;
 }
 macro_rules! cv_to {
-    ($a:ty; $($b:ty),*) => { $(impl Cv<$b> for $a { #[inline(always)] fn cv(self) -> $b { self as $b } })* };
+    ($a:ty; $($b:ty),*) => { $(impl Cv<$b> for $a { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) -> $b { self as $b } })* };
 }
 macro_rules! cv_all {
     ($($a:ty),*) => { $(cv_to!($a; u8, u16, u32, u64, usize, i8, i16, i32, i64, isize);)* };
 }
 cv_all!(u8, u16, u32, u64, usize, i8, i16, i32, i64, isize);
-impl Cv<Ptr> for Ptr { #[inline(always)] fn cv(self) -> Ptr { self } }
-impl Cv<f64> for f64 { #[inline(always)] fn cv(self) -> f64 { self } }
-impl Cv<f32> for f32 { #[inline(always)] fn cv(self) -> f32 { self } }
-impl Cv<()> for () { #[inline(always)] fn cv(self) {} }
-impl Cv<bool> for bool { #[inline(always)] fn cv(self) -> bool { self } }
+impl Cv<Ptr> for Ptr { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) -> Ptr { self } }
+impl Cv<f64> for f64 { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) -> f64 { self } }
+impl Cv<f32> for f32 { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) -> f32 { self } }
+impl Cv<()> for () { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) {} }
+impl Cv<bool> for bool { #[cfg_attr(debug_assertions, inline)] #[cfg_attr(not(debug_assertions), inline(always))] fn cv(self) -> bool { self } }
 
 pub mod g {
     pub const sqlite3_version: u32 = 65536;
@@ -13255,12 +13255,12 @@ pub static GLOBALS: [Global; 2192] = [
     Global { addr: 188656, size: 24, init: &[], relocs: &[Reloc { off: 0, to: Target::Global(187568), add: 0 }, Reloc { off: 8, to: Target::Global(187600), add: 0 }, Reloc { off: 16, to: Target::Global(66112), add: 0 }, ] },
 ];
 
-pub fn new_mem() -> (Vec<u8>, Runtime) {
-    let (mem, mut rt) = Runtime::for_library(&GLOBALS);
+pub fn new_mem() -> Option<(Vec<u8>, Runtime)> {
+    let (mem, mut rt) = Runtime::for_library(&GLOBALS)?;
     rt.hooks.cmp = Some(hook_cmp);
     rt.hooks.void0 = Some(call::v);
     rt.hooks.thread = Some(call::Ptr_Ptr);
-    (mem, rt)
+    Some((mem, rt))
 }
 
 // (the functions, in parts)
