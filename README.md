@@ -31,8 +31,12 @@ crates.io yet, and their APIs may still change.
 - The safety costs speed: the engine is slower than SQLite's C.
 - One process uses a database file at a time, and the connections of one
   file take turns, one call at a time.
-- A single call cannot use more memory than the instance has left when it
-  starts (an instance starts at 64 MiB and grows between calls).
+- An instance uses at most 4 GiB of memory, its databases in memory
+  included. On Windows it starts at 64 MiB and grows between calls, so a
+  single call there cannot use more than is left when it starts.
+- Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the
+  first use of the file, as SQLite does where the system cannot map files,
+  and the file is read and written as usual.
 - 64-bit little-endian targets only; the others are refused at compile
   time.
 
