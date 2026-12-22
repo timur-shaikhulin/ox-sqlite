@@ -148,6 +148,7 @@ pub struct State {
     tm: Ptr,
     tm_zone: Ptr,
     tm_zone_bytes: Vec<u8>,
+    zone: Option<Zone>,
     // (getpwuid's, in `host`)
     #[allow(dead_code)]
     pub(super) pw: Ptr,
@@ -157,6 +158,8 @@ pub struct State {
     dlerr_alloc: Ptr,
     dirs: Vec<Option<(std::fs::ReadDir, Ptr)>>,
     maps: Vec<MapEntry>,
+    /// The instance's hold on its open files, by `plat::lock_key`.
+    holds: std::collections::HashMap<(u64, u64), Hold>,
     /// Per-instance environment overrides (avoids process-global `setenv`/`unsetenv` UB).
     pub(super) env: std::collections::HashMap<Vec<u8>, Option<Vec<u8>>>,
     pub(super) env_ptrs: std::collections::HashMap<Vec<u8>, (Vec<u8>, Ptr)>,
@@ -173,6 +176,11 @@ pub struct State {
     /// open descriptors: their file
     #[cfg(unix)]
     fd_files: std::collections::HashMap<i32, (u64, u64)>,
+    /// the open descriptors opened with O_RDONLY
+    #[cfg(unix)]
+    read_only_fds: std::collections::HashSet<i32>,
+    /// the open descriptors of files that may have a shared map (`SCRATCH`)
+    scratch_fds: std::collections::HashSet<i32>,
     /// The instance's open files by their OS descriptor number (unique in
     /// the process, as C's); a number it did not open is EBADF here.
     #[cfg(unix)]
@@ -193,16 +201,52 @@ pub struct State {
     win_unlink_seq: u64,
 }
 
-/// An emulated private memory map (`MAP_PRIVATE`): a block with a file
-/// region's bytes. Writes the program makes through the file (pwrite,
-/// write) are copied into it; its own changes stay its own, as POSIX has
-/// them. A `MAP_SHARED` map is refused: no memory is shared with another
-/// process (D50).
+impl State {
+    /// Lets go of every file, as the end of a process does: nothing is
+    /// written, the locks go with the descriptors. (The one place that does.)
+    pub(super) fn abandon(&mut self) {
+        let env = std::mem::take(&mut self.env);
+        *self = State { env, ..State::default() };
+    }
+}
+
+/// An emulated memory map: a block with a file region's bytes. Writes the
+/// program makes through the file (pwrite, write) are copied into it; its
+/// own changes stay its own, as POSIX has them for `MAP_PRIVATE`. A
+/// `MAP_SHARED` one is this instance's alone (`own_file`).
 struct MapEntry {
     at: Ptr,
     len: usize,
     id: (u64, u64),
     off: i64,
+    shared: bool,
+}
+
+/// What an instance holds of an open file, until its last descriptor of it
+/// is closed.
+#[derive(Default)]
+struct Hold {
+    /// the ranges it has locked: start, end, for writing
+    ranges: Vec<(i64, i64, bool)>,
+    shared_map: SharedMap,
+}
+
+/// How the name of a file ends that may have a shared map: SQLite's memory of
+/// its write-ahead log, made again from the log when it says nothing. What
+/// such a map has in the file is lost (`own_file`), so no other file gets one.
+const SCRATCH: &[u8] = b"-shm";
+
+/// Whether the instance has the file for itself, for a shared map of it
+/// (`own_file`).
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum SharedMap {
+    /// it has no shared map
+    #[default]
+    None,
+    /// it does: every lock it asks for is granted
+    Owned,
+    /// another one uses the file: every lock is refused until that ends
+    Refused,
 }
 
 /// Platform-neutral byte <-> `OsStr` conversions.
@@ -458,6 +502,15 @@ mod plat {
         with_file(m, fd, |f| f.metadata()).ok().map(|md| (md.dev(), md.ino()))
     }
 
+    /// The file whose locks fd takes, if it can take any.
+    pub fn lock_key(m: &Core, fd: i32) -> Option<(u64, u64)> {
+        m.posix.fd_files.get(&fd).copied()
+    }
+
+    pub fn is_read_only(m: &Core, fd: i32) -> bool {
+        m.posix.read_only_fds.contains(&fd)
+    }
+
     pub fn open64(m: &mut M, p: Ptr, flags: i32, va: Ptr) -> i32 {
         use std::os::fd::AsRawFd;
         use std::os::unix::fs::OpenOptionsExt;
@@ -528,6 +581,9 @@ mod plat {
             Ok(f) => {
                 let fd = f.as_raw_fd();
                 m.posix.files.insert(fd, f);
+                if flags & abi::O_ACCMODE == abi::O_RDONLY {
+                    m.posix.read_only_fds.insert(fd);
+                }
                 opened(m, fd, &host_path);
                 fd
             }
@@ -537,6 +593,7 @@ mod plat {
 
     pub fn close(m: &mut M, fd: i32) -> i32 {
         closed(m, fd);
+        m.posix.read_only_fds.remove(&fd);
         match m.posix.files.remove(&fd) {
             Some(f) => {
                 drop(f);
@@ -603,6 +660,7 @@ mod plat {
             e.1 -= 1;
             if e.1 == 0 {
                 st.locks.remove(&id);
+                st.holds.remove(&id);
             }
         }
     }
@@ -615,6 +673,7 @@ mod plat {
             e.refs -= 1;
             if e.refs == 0 {
                 st.locks.remove(&id);
+                st.holds.remove(&id);
             }
         }
     }
@@ -1242,6 +1301,18 @@ mod plat {
         }
     }
 
+    /// The file whose locks fd takes, if it can take any.
+    pub fn lock_key(m: &Core, fd: i32) -> Option<(u64, u64)> {
+        match m.posix.win_fds.get(&fd)? {
+            WinFd::File { .. } => file_id(m, fd),
+            _ => None,
+        }
+    }
+
+    pub fn is_read_only(m: &Core, fd: i32) -> bool {
+        matches!(m.posix.win_fds.get(&fd), Some(WinFd::File { writable: false, .. }))
+    }
+
     pub fn open64(m: &mut M, p: Ptr, flags: i32, _va: Ptr) -> i32 {
         if (flags & abi::O_TMPFILE) == abi::O_TMPFILE {
             return fail(m, abi::EOPNOTSUPP);
@@ -1326,6 +1397,15 @@ mod plat {
             return alloc_fd(m, WinFd::File { idx, pos: 0, writable: want_write, append });
         }
 
+        // The shared handle is writable where it can be, also for a read-only
+        // logical fd (which refuses writes itself): a later read-write one
+        // could not replace it while it holds locks.
+        let both = if want_write || is_creat || is_trunc {
+            None
+        } else {
+            std::fs::OpenOptions::new().read(true).write(true).share_mode(FILE_SHARE_ALL).open(&host).ok()
+        };
+        let handle_writable = want_write || both.is_some();
         let mut o = std::fs::OpenOptions::new();
         // Always open with read permission when writing so shared handles can serve
         // later read-only logical fds on the same file inside this Core.
@@ -1338,7 +1418,7 @@ mod plat {
         if is_trunc && !is_excl {
             o.truncate(true);
         }
-        match o.open(&host) {
+        match both.map_or_else(|| o.open(&host), Ok) {
             Ok(f) => {
                 let ino = alloc_inode(m, &key);
                 let idx = push_open_file(
@@ -1349,7 +1429,7 @@ mod plat {
                         key,
                         dev: 1,
                         ino,
-                        writable: want_write,
+                        writable: handle_writable,
                         refs: 1,
                         guards: Vec::new(),
                         pending_unlink: Vec::new(),
@@ -1362,6 +1442,7 @@ mod plat {
     }
 
     pub fn close(m: &mut M, fd: i32) -> i32 {
+        let id = lock_key(m, fd);
         let Some(entry) = m.posix.win_fds.remove(&fd) else {
             return if (0..=2).contains(&fd) { 0 } else { fail(m, abi::EBADF) };
         };
@@ -1376,6 +1457,9 @@ mod plat {
                 // Dropping WinOpenFile closes the OS handle (releasing LockFileEx) and
                 // removes any pending_unlink renamed files.
                 m.posix.win_files[idx] = None;
+                if let Some(id) = id {
+                    m.posix.holds.remove(&id);
+                }
             }
         }
         0
@@ -2061,13 +2145,20 @@ fn file_id(m: &Core, fd: i32) -> Option<(u64, u64)> {
 
 pub fn open64(mem: &mut [u8], m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
     let m = &mut M { mem, core: m };
-    plat::open64(m, p, flags, va)
+    if m.is_dead() {
+        return fail(m, abi::EIO);
+    }
+    let fd = plat::open64(m, p, flags, va);
+    if fd >= 0 && m.cstr(p).ends_with(SCRATCH) {
+        m.posix.scratch_fds.insert(fd);
+    }
+    fd
 }
 pub fn open(mem: &mut [u8], m: &mut Core, p: Ptr, flags: i32, va: Ptr) -> i32 {
-    let m = &mut M { mem, core: m };
-    plat::open64(m, p, flags, va)
+    open64(mem, m, p, flags, va)
 }
 pub fn close(mem: &mut [u8], m: &mut Core, fd: i32) -> i32 {
+    m.posix.scratch_fds.remove(&fd);
     let m = &mut M { mem, core: m };
     plat::close(m, fd)
 }
@@ -2137,14 +2228,156 @@ pub fn fchown(mem: &mut [u8], m: &mut Core, fd: i32, u: u32, g: u32) -> i32 {
 }
 pub fn fcntl64(mem: &mut [u8], m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
     let m = &mut M { mem, core: m };
-    plat::fcntl64(m, fd, cmd, va)
+    locks(m, fd, cmd, va)
 }
 pub fn fcntl(mem: &mut [u8], m: &mut Core, fd: i32, cmd: i32, va: Ptr) -> i32 {
     let m = &mut M { mem, core: m };
-    plat::fcntl64(m, fd, cmd, va)
+    locks(m, fd, cmd, va)
 }
+/// fcntl. An instance's descriptors of a file share its locks, as a
+/// process's do, with two rules of its own:
+///
+/// - A lock asked for through a read-only descriptor never takes away what
+///   the instance has locked for writing through another one: a program
+///   that keeps a file for itself (SQLite's unix-excl) keeps it while it
+///   also reads the file through a read-only descriptor, which has locks of
+///   its own there (D50).
+/// - The locks of a file with a shared map are `own_file`'s.
+fn locks(m: &mut M, fd: i32, cmd: i32, va: Ptr) -> i32 {
+    if !matches!(cmd, abi::F_GETLK | abi::F_SETLK | abi::F_SETLKW) {
+        return plat::fcntl64(m, fd, cmd, va);
+    }
+    let p: Ptr = m.ld(va);
+    let (ty, whence) = (m.ld::<i16>(p) as i32, m.ld::<i16>(p.add(2)) as i32);
+    let (start, len): (i64, i64) = (m.ld(p.add(8)), m.ld(p.add(16)));
+    let key = plat::lock_key(m, fd).filter(|_| whence == abi::SEEK_SET && start >= 0 && len >= 0);
+    let Some(key) = key else { return plat::fcntl64(m, fd, cmd, va) };
+    let end = if len == 0 { i64::MAX } else { start.saturating_add(len) };
+    let set = cmd != abi::F_GETLK;
+    let read_only = plat::is_read_only(m, fd);
+    if set && read_only && ty == abi::F_WRLCK {
+        return fail(m, abi::EBADF);
+    }
+    let r = match m.posix.holds.get(&key) {
+        Some(h) if h.shared_map == SharedMap::Owned => {
+            if !set {
+                m.st(p, abi::F_UNLCK as i16);
+            }
+            return 0;
+        }
+        Some(h) if h.shared_map == SharedMap::Refused && set && ty != abi::F_UNLCK => {
+            if own_file(m, fd, key) != SharedMap::Owned {
+                return fail(m, abi::EAGAIN);
+            }
+            0
+        }
+        Some(h) if set && read_only && h.ranges.iter().any(|&(s, e, write)| write && s < end && e > start) => return 0,
+        _ => plat::fcntl64(m, fd, cmd, va),
+    };
+    // Where a file is only locked whole, an instance that has a scratch file for
+    // itself (`own_file`) is not seen to say by a read lock that it uses it.
+    // So it is said here as Linux has it: the file is in use, not being made
+    // (SQLite waits ten seconds for the one, and is busy at once for the
+    // other), and another one may say so too. It gets nothing by that: every
+    // lock it asks for then is refused until it has the file for itself.
+    let r = if !cfg!(target_os = "linux") && m.posix.scratch_fds.contains(&fd) {
+        let e = m.errno();
+        if !set && r != -1 && m.ld::<i16>(p) as i32 == abi::F_WRLCK {
+            m.st(p, abi::F_RDLCK as i16);
+            r
+        } else if set && r == -1 && ty == abi::F_RDLCK && m.ld::<i32>(e) == abi::EAGAIN {
+            m.posix.holds.entry(key).or_default().shared_map = SharedMap::Refused;
+            0
+        } else {
+            r
+        }
+    } else {
+        r
+    };
+    if r != -1 && set {
+        let h = m.posix.holds.entry(key).or_default();
+        let old = std::mem::take(&mut h.ranges);
+        let rest = |(s, e, w): (i64, i64, bool)| [(s, e.min(start), w), (s.max(end), e, w)];
+        h.ranges.extend(old.into_iter().flat_map(rest).filter(|(s, e, _)| s < e));
+        if ty != abi::F_UNLCK {
+            h.ranges.push((start, end, ty == abi::F_WRLCK));
+        }
+    }
+    r
+}
+
+/// Takes fd's file for the instance, which has a shared map of it: no memory
+/// is shared with another process (D50), so the map is right only while
+/// nobody else uses the file. All of it is locked for writing until it is
+/// closed, except what the program has locked for reading, which stays a
+/// read lock, to tell others that the file is in use. Where another one has
+/// a lock on the file, the instance gives up its read locks (two instances
+/// that wait for each other would never end) and each lock it asks for tries
+/// again: a program that takes a lock before it uses the memory waits as for
+/// any lock.
+///
+/// The memory is not written to the file, whose mapped bytes become zero
+/// here, as in the map: they would grow stale. So only a scratch file is
+/// mapped this way (`SCRATCH`), and only one the program has a lock on.
+fn own_file(m: &mut M, fd: i32, key: (u64, u64)) -> SharedMap {
+    let hold = m.posix.holds.entry(key).or_default();
+    let (was, ranges) = (hold.shared_map, hold.ranges.clone());
+    if was == SharedMap::Owned || plat::is_read_only(m, fd) || was == SharedMap::None && ranges.is_empty() {
+        return was;
+    }
+    // (fcntl's argument, in the program's memory: a pointer to a struct flock)
+    let va = m.try_block(8 + FLOCK_SIZE, Kind::Map);
+    if va.is_null() {
+        return was;
+    }
+    let p = va.add(8);
+    let mut set = |m: &mut M, ty: i32, start: i64, len: i64| {
+        m.bytes_mut(p, FLOCK_SIZE).fill(0);
+        m.st(va, p);
+        m.st(p, ty as i16);
+        m.st(p.add(2), abi::SEEK_SET as i16);
+        m.st(p.add(8), start);
+        m.st(p.add(16), len);
+        plat::fcntl64(m, fd, abi::F_SETLK, va)
+    };
+    let read = ranges.into_iter().filter(|r| !r.2).map(|(start, end, _)| (start, if end == i64::MAX { 0 } else { end - start }));
+    let now = if set(m, abi::F_WRLCK, 0, 0) != -1 {
+        // (elsewhere a part of a lock cannot become a read lock at once, and
+        // a read lock is not told from a write lock)
+        #[cfg(target_os = "linux")]
+        for (start, len) in read {
+            set(m, abi::F_RDLCK, start, len);
+        }
+        SharedMap::Owned
+    } else {
+        let e = m.errno();
+        if matches!(m.ld::<i32>(e), abi::EAGAIN | abi::EACCES) {
+            for (start, len) in read {
+                set(m, abi::F_UNLCK, start, len);
+            }
+            SharedMap::Refused
+        } else {
+            was
+        }
+    };
+    m.release(va);
+    m.posix.holds.entry(key).or_default().shared_map = now;
+    if now == SharedMap::Owned {
+        let maps: Vec<(Ptr, usize, i64)> =
+            m.posix.maps.iter().filter(|e| e.shared && e.id == key).map(|e| (e.at, e.len, e.off)).collect();
+        for (at, len, off) in maps {
+            m.bytes_mut(at, len).fill(0);
+            plat::pwrite64(m, fd, at, len as u64, off);
+        }
+    }
+    now
+}
+
 pub fn unlink(mem: &mut [u8], m: &mut Core, p: Ptr) -> i32 {
     let m = &mut M { mem, core: m };
+    if m.is_dead() {
+        return fail(m, abi::EIO);
+    }
     plat::unlink(m, p)
 }
 pub fn access(mem: &mut [u8], m: &mut Core, p: Ptr, mode: i32) -> i32 {
@@ -2286,30 +2519,102 @@ pub fn localtime_r(mem: &mut [u8], m: &mut Core, t: Ptr, out: Ptr) -> Ptr {
     m.memcpy(out, p, 56);
     out
 }
-/// The time zone C's localtime would use: TZ as the instance's
-/// environment has it (an IANA name, ":name", or a POSIX rule), else the
-/// system's (jiff's, from TZ, /etc/localtime, or Windows registry).
-fn time_zone(m: &Core) -> jiff::tz::TimeZone {
-    use jiff::tz::TimeZone;
-    let tz = match m.posix.env.get(b"TZ".as_slice()) {
-        Some(Some(v)) => Some(v.clone()),
-        Some(None) => None,
-        None => std::env::var_os("TZ").map(|v| os_str_to_bytes(&v)),
-    };
-    match tz.as_deref().map(|v| std::str::from_utf8(v).unwrap_or("")) {
-        None | Some("") | Some(":") => TimeZone::try_system().unwrap_or(TimeZone::UTC),
-        Some(v) => {
-            let v = v.strip_prefix(':').unwrap_or(v);
-            TimeZone::get(v).or_else(|_| TimeZone::posix(v)).unwrap_or(TimeZone::UTC)
-        }
+/// The time zone of localtime.
+struct Zone {
+    /// what TZ (None: not set) was when the zone was read
+    of: Option<Vec<u8>>,
+    tz: jiff::tz::TimeZone,
+    /// for a summer time that TZ names without its dates: the zone of
+    /// glibc's file `posixrules`, whose dates it has, and by how many seconds
+    /// later than there it starts and ends
+    dates: Option<(jiff::tz::TimeZone, i64, i64)>,
+}
+/// The dates C has for a summer time without any (the United States').
+const DATES: &str = ",M3.2.0,M11.1.0";
+/// A time in January and one in July: with `DATES`, out of summer time and in it.
+const WINTER: jiff::Timestamp = jiff::Timestamp::constant(1_705_276_800, 0);
+const SUMMER: jiff::Timestamp = jiff::Timestamp::constant(1_721_001_600, 0);
+
+/// An environment variable as the instance has it.
+fn env_var(m: &Core, key: &str) -> Option<Vec<u8>> {
+    match m.posix.env.get(key.as_bytes()) {
+        Some(v) => v.clone(),
+        None => std::env::var_os(key).map(|v| os_str_to_bytes(&v)),
     }
+}
+/// The time zone file C reads for a name: a path, or a file of the
+/// directory TZDIR.
+fn zone_file(m: &Core, name: &[u8]) -> Option<jiff::tz::TimeZone> {
+    let dir = env_var(m, "TZDIR").filter(|d| !d.is_empty()).unwrap_or_else(|| b"/usr/share/zoneinfo".to_vec());
+    #[cfg(unix)]
+    let host = |b: &[u8]| Some(std::path::PathBuf::from(bytes_to_os_string(b)));
+    // (Windows' own form of a path, or this runtime's, `/C:/...`)
+    #[cfg(windows)]
+    let host = |b: &[u8]| match to_host_path(b) {
+        WinPath::Host(p) => Some(p),
+        WinPath::Urandom | WinPath::VirtualRoot => None,
+    };
+    // (an absolute name replaces the directory)
+    let path = host(&dir)?.join(host(name)?);
+    let mut data = Vec::new();
+    // (zone files have some kB: no more is read of what is none, as /dev/zero)
+    File::open(path).ok()?.take(1 << 20).read_to_end(&mut data).ok()?;
+    jiff::tz::TimeZone::tzif("", &data).ok()
+}
+/// The time zone for a value of TZ, as glibc finds it: a zone file, else a
+/// POSIX rule, else UTC. (Windows and Android keep their zones in other
+/// places, which jiff knows.)
+fn read_zone(m: &Core, of: Option<Vec<u8>>) -> Zone {
+    use jiff::tz::TimeZone;
+    let elsewhere = cfg!(any(windows, target_os = "android"));
+    let mut dates = None;
+    let tz = match of.as_deref() {
+        None if elsewhere => TimeZone::try_system().ok(),
+        None => zone_file(m, b"/etc/localtime"),
+        Some(v) => {
+            let v = v.strip_prefix(b":").unwrap_or(v);
+            let rule = std::str::from_utf8(v).unwrap_or("");
+            let known = if elsewhere { TimeZone::get(rule).ok() } else { None };
+            known.or_else(|| zone_file(m, v)).or_else(|| TimeZone::posix(rule).ok()).or_else(|| {
+                let rule = rule.strip_suffix(',').unwrap_or(rule);
+                let tz = TimeZone::posix(&format!("{rule}{DATES}")).ok()?;
+                dates = zone_file(m, b"posixrules").and_then(|file| {
+                    let std = [WINTER, SUMMER].map(|t| file.to_offset_info(t)).into_iter().find(|i| i.dst().is_std())?;
+                    // (glibc's own sums, not the same hour of the day as there; its
+                    // one fault not taken over: after the file's last change, in
+                    // 2037, it has the offsets of the United States)
+                    let start = tz.to_offset(WINTER).seconds() - std.offset().seconds();
+                    let end = tz.to_offset(SUMMER).seconds();
+                    Some((file, start as i64, end as i64))
+                });
+                Some(tz)
+            })
+        }
+    };
+    Zone { of, tz: tz.unwrap_or(TimeZone::UTC), dates }
+}
+/// The time zone C's localtime would use, read again when TZ changes.
+fn time_zone(m: &mut Core) -> &Zone {
+    let tz = env_var(m, "TZ");
+    let zone = match m.posix.zone.take() {
+        Some(z) if z.of == tz => z,
+        _ => read_zone(m, tz),
+    };
+    m.posix.zone.insert(zone)
 }
 /// localtime's struct tm fields (sec, min, hour, mday, mon, year, wday,
 /// yday, isdst), tm_gmtoff and tm_zone's name, as glibc's.
-fn local_fields(m: &Core, secs: i64) -> Option<([i32; 9], i64, Vec<u8>)> {
-    let tz = time_zone(m);
+fn local_fields(m: &mut Core, secs: i64) -> Option<([i32; 9], i64, Vec<u8>)> {
+    let zone = time_zone(m);
     let ts = jiff::Timestamp::from_second(secs).ok()?;
-    let info = tz.to_offset_info(ts);
+    let mut at = ts;
+    if let Some((file, start, end)) = &zone.dates {
+        // (summer time between a start and an end moved by different times)
+        let dst = |by| Some(file.to_offset_info(jiff::Timestamp::from_second(secs - by).ok()?).dst().is_dst());
+        let (a, b) = (dst(start)?, dst(end)?);
+        at = if a && b || (a || b) && start < end { SUMMER } else { WINTER };
+    }
+    let info = zone.tz.to_offset_info(at);
     let dt = info.offset().to_datetime(ts);
     let f = [
         dt.second() as i32,
@@ -2489,12 +2794,14 @@ pub fn dlclose(_mem: &mut [u8], _m: &mut Core, _h: Ptr) -> i32 {
     0
 }
 
-// ---- memory maps: private copies (MapEntry); MAP_SHARED is refused (D50)
+// ---- memory maps: copies (MapEntry); a MAP_SHARED one is a writable one of
+// a scratch file kept from everyone else (`own_file`), or it is refused (D50)
 
-pub fn mmap64(mem: &mut [u8], m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: i32, fd: i32, off: i64) -> Ptr {
+pub fn mmap64(mem: &mut [u8], m: &mut Core, _a: Ptr, n: u64, prot: i32, flags: i32, fd: i32, off: i64) -> Ptr {
     let m = &mut M { mem, core: m };
     let failed = Ptr::from_addr(u64::MAX);
-    if fd < 0 || n == 0 || n > u32::MAX as u64 || flags & abi::MAP_SHARED != 0 {
+    let shared = flags & abi::MAP_SHARED != 0;
+    if fd < 0 || n == 0 || n > u32::MAX as u64 || shared && (prot & abi::PROT_WRITE == 0 || !m.posix.scratch_fds.contains(&fd)) {
         m.set_errno(abi::ENODEV);
         return failed;
     }
@@ -2503,6 +2810,14 @@ pub fn mmap64(mem: &mut [u8], m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: 
         return failed;
     };
     let len = n as usize;
+    if shared {
+        // (two maps of the same bytes would each have their own)
+        let overlaps = |e: &MapEntry| e.shared && e.id == id && e.off < off + len as i64 && off < e.off + e.len as i64;
+        if m.posix.maps.iter().any(overlaps) || own_file(m, fd, id) == SharedMap::None {
+            m.set_errno(abi::ENODEV);
+            return failed;
+        }
+    }
     let at = m.try_block(len, super::Kind::Map);
     if at.is_null() {
         m.set_errno(abi::ENOMEM);
@@ -2515,10 +2830,15 @@ pub fn mmap64(mem: &mut [u8], m: &mut Core, _a: Ptr, n: u64, _prot: i32, flags: 
         return failed;
     }
     v.resize(len, 0);
-    if let Ok(got) = plat::pread_raw(m, fd, &mut v, off.max(0) as u64) {
+    if shared {
+        m.bytes_mut(at, len).fill(0);
+        if m.posix.holds.get(&id).is_some_and(|h| h.shared_map == SharedMap::Owned) {
+            plat::pwrite64(m, fd, at, n, off);
+        }
+    } else if let Ok(got) = plat::pread_raw(m, fd, &mut v, off.max(0) as u64) {
         m.bytes_mut(at, got).copy_from_slice(&v[..got]);
     }
-    m.posix.maps.push(MapEntry { at, len, id, off });
+    m.posix.maps.push(MapEntry { at, len, id, off, shared });
     at
 }
 pub fn mmap(mem: &mut [u8], m: &mut Core, a: Ptr, n: u64, p: i32, f: i32, fd: i32, o: i64) -> Ptr {
@@ -2535,7 +2855,7 @@ pub fn munmap(mem: &mut [u8], m: &mut Core, a: Ptr, _n: u64) -> i32 {
     m.release(e.at);
     0
 }
-/// msync: a private map has nothing to write back.
+/// msync: nothing to write back (`mmap64`).
 pub fn msync(_mem: &mut [u8], _m: &mut Core, _a: Ptr, _n: u64, _f: i32) -> i32 {
     0
 }
@@ -2593,7 +2913,14 @@ pub fn qsort(mem: &mut [u8], m: &mut super::Runtime, base: Ptr, n: u64, size: u6
 // ---- math (std's, which calls the system libm)
 
 macro_rules! math1 { ($($f:ident),*) => {$( pub fn $f(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 { x.$f() } )*}; }
-math1!(acos, acosh, asin, asinh, atan, atanh, cos, cosh, exp, sin, sinh, sqrt, tan, tanh, trunc, floor, ceil);
+math1!(acos, acosh, asin, asinh, atan, cos, cosh, exp, sin, sinh, sqrt, tan, tanh, trunc, floor, ceil);
+/// atanh: glibc's formula (std's own loses digits below zero).
+pub fn atanh(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 {
+    let a = x.abs();
+    let t = a + a;
+    let r = if a < 0.5 { t + t * a / (1.0 - a) } else { t / (1.0 - a) };
+    (0.5 * r.ln_1p()).copysign(x)
+}
 pub fn log(_mem: &mut [u8], _m: &mut Core, x: f64) -> f64 {
     x.ln()
 }

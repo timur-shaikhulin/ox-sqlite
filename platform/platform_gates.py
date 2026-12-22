@@ -262,7 +262,7 @@ def cmd_crate(_args):
     # 1. cargo test --release + examples
     for pkg in ("ox-sqlite", "ox-rusqlite"):
         d = CRATES_ROOT / pkg
-        run(["cargo", "test", "--release"], cwd=d)
+        run(["cargo", "test", "--release", "--no-fail-fast"], cwd=d)
         examples_dir = d / "examples"
         if examples_dir.is_dir():
             for ex in sorted(examples_dir.glob("*.rs")):
@@ -276,9 +276,10 @@ def cmd_crate(_args):
         env["CARGO_PROFILE_DEV_OPT_LEVEL"] = "0"
         env["CARGO_PROFILE_DEV_DEBUG"] = "0"
         env["CARGO_PROFILE_DEV_INCREMENTAL"] = "false"
-        env["RUST_MIN_STACK"] = "16777216"
         rusq = CRATES_ROOT / "ox-rusqlite"
-        run(["cargo", "test", "--no-default-features", "--test", "features", "--quiet"], cwd=rusq, env=env)
+        # (debug builds, on the 2 MB a test's thread has: no RUST_MIN_STACK, ox-sqlite#67)
+        env.pop("RUST_MIN_STACK", None)
+        run(["cargo", "test", "--no-default-features", "--test", "features", "--test", "stack", "--quiet"], cwd=rusq, env=env)
         for feat in RUSQLITE_FEATURES:
             run(["cargo", "test", "--features", feat, "--test", "features", "--quiet"], cwd=rusq, env=env)
         run(
@@ -349,7 +350,7 @@ def cmd_msrv(_args):
         rv = manifest["package"].get("rust-version")
         if rv != EXPECTED_MSRV:
             raise AssertionError(f"{pkg}: rust-version={rv!r}, expected {EXPECTED_MSRV!r}")
-        run(["cargo", "test", "--release"], cwd=d)
+        run(["cargo", "test", "--release", "--no-fail-fast"], cwd=d)
         print(f"pass {pkg}: MSRV {rv} tests", flush=True)
 
 
