@@ -1,5 +1,6 @@
 # A CI run that failed because GitHub had no machine for a job is started
-# again, those jobs only; a job that ran and failed is not.
+# again, those jobs only; a job that ran and failed is not. A failed CI of
+# the factory's pull request becomes an issue labelled `factory`.
 name: retry
 on:
   workflow_run:
@@ -8,6 +9,7 @@ on:
 permissions:
   actions: write
   checks: read
+  issues: write
 jobs:
   retry:
-    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
+    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@6c2cee122dc3ea76e9127425d98aa819c59c96e9

@@ -15,7 +15,7 @@ permissions:
   issues: read
 jobs:
   library:
-    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
+    uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@6c2cee122dc3ea76e9127425d98aa819c59c96e9
     with:
       qa: timur-shaikhulin/ox-sqlite-qa      # (a release needs its pass)
   confidential:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: timur-shaikhulin/oxlift/.github/actions/confidential@b544ec9bb3e54a1c034138bd22381f90d5e28e58
+      - uses: timur-shaikhulin/oxlift/.github/actions/confidential@6c2cee122dc3ea76e9127425d98aa819c59c96e9
   ci:
     name: CI passed
     if: always()
