@@ -34,6 +34,13 @@ crates.io yet, and their APIs may still change.
 - An instance uses at most 4 GiB of memory, its databases in memory
   included. On Windows it starts at 64 MiB and grows between calls, so a
   single call there cannot use more than is left when it starts.
+- An instance sets aside up to 4 GiB of address space. It uses only what it
+  needs, but Linux counts all of it as promised, so with several databases
+  open (from 4 on a machine with 16 GB) `fork` is refused with "cannot
+  allocate memory". That includes `std::process::Command` with `uid` or
+  `pre_exec`; without them it works, however many are open. A global
+  allocator without `alloc_zeroed`, `MALLOC_PERTURB_` and `mlockall` make
+  all of it real memory.
 - Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the
   first use of the file, as SQLite does where the system cannot map files,
   and the file is read and written as usual. Results are the same; a

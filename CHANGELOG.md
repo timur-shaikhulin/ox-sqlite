@@ -23,6 +23,8 @@ SQLite 3.55.0.
   connection failed with "out of memory" from about 55 MiB: #15), and a
   parameter there is no memory for is the error `SQLITE_NOMEM`, not a
   panic (#16).
+- README, today's limits: with several databases open, `fork` can be
+  refused, because each sets aside up to 4 GiB of address space (#41).
 
 ## Before the new layout
 
