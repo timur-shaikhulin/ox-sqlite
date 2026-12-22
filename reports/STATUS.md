@@ -2,26 +2,26 @@
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 
-Measured 2026-12-21 on AMD EPYC Processor (with IBPB), 8 CPUs, Linux 6.8.0-147-generic.
+Measured 2026-12-22 on Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8fbdfed66279690ea9f0f9bdf773578156e93f64db1f1c3df7d9363fc8209178` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:227d262b72bc33c0ca296d14b0d414d2a4b2056b4f107886d99363c724302dc1` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:973d7a52e223aa145886172fd30215bc3ebd6906140a7f06f99de876693960fe` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:dd8528f0fc75e7b9146e7e54e7904bccef3786672ebeed54c049e31054d3560b` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 3.256 s | 5.086 s | 1.56× | 60.66 G against 30.80 G: 1.97× |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.261 s | 3.267 s | 1.44× |  |
+| speedtest1 --size 100 --memdb | 2.787 s | 4.128 s | 1.48× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.733 s | 2.412 s | 1.39× | not counted |
 
-A run's times move with the machine by a tenth and more; the instructions move by less than 1%.
+A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.1 MB (unpacked 0.5 MB; crates.io limit 10 MB); cold release build 46 s on 8 cores, peak 2.3 GB in one process
-- ox-sqlite: package 2.9 MB (unpacked 20.3 MB; crates.io limit 10 MB); cold release build 47 s on 8 cores, peak 2.3 GB in one process
+- ox-rusqlite: package 0.1 MB (unpacked 0.5 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process
+- ox-sqlite: package 3.0 MB (unpacked 26.3 MB; crates.io limit 10 MB); cold release build 42 s on 4 cores, peak 2.1 GB in one process
 
 ## Platforms
 
@@ -40,16 +40,18 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | --- | --- | --- |
 | `api` | pass | pass: the API's pointer facts are the committed ones (1148 of 1148 complete) |
 | `api_ux` | pass | pass: the friendliness report is the committed one (0 to do, 78 not applicable) |
-| `crate` | pass | 16 passed, 0 failed ox-sqlite ox-rusqlite, 26M) |
+| `crate` | pass | 16 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
+| `crt` | pass | test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
+| `gates_test` | pass | OK |
 | `rusqlite_api` | pass | pass: rusqlite's tests are the committed ones (312 pass, 0 fail, 55 n/a) |
 | `safe` | pass | 13 passed, 0 failed |
 | `safe_ext` | pass | 6 passed, 0 failed |
 | `safe_fuzz` | pass | SAME output and exit code |
 | `safe_progs_build` | pass | built: (shell, speed, slt) |
-| `safe_shell` | pass | 28 passed, 0 failed |
+| `safe_shell` | pass | 44 passed, 0 failed |
 | `safe_slt:0/10` | pass | 32 passed, 0 failed |
 | `safe_slt:1/10` | pass | 80 passed, 0 failed |
 | `safe_slt:2/10` | pass | 126 passed, 0 failed |
@@ -64,6 +66,6 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | `safe_slt_api:1/4` | pass | 332 passed, 0 failed |
 | `safe_slt_api:2/4` | pass | 304 passed, 0 failed |
 | `safe_slt_api:3/4` | pass | 304 passed, 0 failed |
-| `safe_slt_api_build` | pass | built: |
+| `safe_slt_api_build` | pass | built |
 | `safe_speed` | pass | 11 passed, 0 failed |
-| `tinyhash_crate` | pass | 7 passed, 0 failed ox-tinyhash, 384K) |
+| `tinyhash_crate` | pass | 7 passed, 0 failed |
