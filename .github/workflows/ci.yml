@@ -1,7 +1,8 @@
 # The CI of ox-sqlite: oxlift's shared workflow translates SQLite as
 # oxlift.toml names it, compares the result with crates/ and platform/
 # byte for byte, runs the gates and the platform checks, and checks the
-# hand-written zone. Changes reach main by pull requests only, merged when
+# hand-written zone. Beside it: nothing marked confidential is in the
+# files, the commits or the pull request's text. Changes reach main by pull requests only, merged when
 # the job "CI passed" passes.
 name: CI
 on:
@@ -17,17 +18,30 @@ jobs:
     uses: timur-shaikhulin/oxlift/.github/workflows/library.yml@9900287f1f2bc4ca81650b1bf181b1c06e6550d0
     with:
       qa: timur-shaikhulin/ox-sqlite-qa      # (a release needs its pass)
+  confidential:
+    name: Nothing confidential
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: timur-shaikhulin/oxlift/.github/actions/confidential@b544ec9bb3e54a1c034138bd22381f90d5e28e58
   ci:
     name: CI passed
     if: always()
-    needs: [library]
+    needs: [library, confidential]
     runs-on: ubuntu-24.04
     permissions:
       statuses: write
     steps:
-      - name: The shared workflow passed
+      - name: The shared workflow passed, and nothing is confidential
         run: |
           [ "${{ needs.library.result }}" = success ] || { echo "library: ${{ needs.library.result }}"; exit 1; }
+          [ "${{ needs.confidential.result }}" = success ] || { echo "confidential: ${{ needs.confidential.result }}"; exit 1; }
           echo "every job passed"
       # (started by the factory or the release for their pull requests, for
       # which GitHub starts no CI: such a run is not one of the pull
@@ -36,7 +50,7 @@ jobs:
         if: always() && github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-          STATE: ${{ needs.library.result == 'success' && 'success' || 'failure' }}
+          STATE: ${{ needs.library.result == 'success' && needs.confidential.result == 'success' && 'success' || 'failure' }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context="CI passed" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
