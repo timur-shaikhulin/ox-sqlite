@@ -9577,6 +9577,11 @@ mod capi {
     impl<'a> std::ops::DerefMut for Relent<'a> { fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
     impl Drop for Relent<'_> { fn drop(&mut self) { std::mem::swap(self.home, &mut self.lib.m); } }
 
+    impl Drop for Library<'_> {
+        /// Its own memory serves the next library (`Runtime::retire`).
+        fn drop(&mut self) { if let Buf::Own(v) = &mut self.buf { let v = std::mem::take(v); self.m.retire(v); } }
+    }
+
     impl Default for Library<'static> { fn default() -> Self { Library::try_new().unwrap_or_else(|| panic!("{}", crt::NO_MEMORY)) } }
 
     impl Library<'static> {
@@ -9616,7 +9621,7 @@ mod capi {
         /// (the state is taken, and given back by `given_back`).
         pub(crate) fn lent(mem: &'m mut [u8], m: &mut Runtime) -> Library<'m> { Library { buf: Buf::Lent(mem), m: std::mem::replace(m, Runtime::empty()) } }
 
-        pub(crate) fn given_back(self, m: &mut Runtime) { *m = self.m; }
+        pub(crate) fn given_back(mut self, m: &mut Runtime) { std::mem::swap(m, &mut self.m); }
 
         /// A library of its own with this one's memory copied and its state taken:
         /// what stands for this one where a library that owns its memory is
@@ -9629,9 +9634,9 @@ mod capi {
         }
 
         /// The memory and the state of `d`, which `detach` gave, back in this library.
-        pub fn rejoin(&mut self, d: Library<'static>) {
-            let Library { buf, m } = d;
-            let v = match buf { Buf::Own(v) | Buf::Fixed(v) => v, Buf::Lent(_) => unreachable!() };
+        pub fn rejoin(&mut self, mut d: Library<'static>) {
+            let m = std::mem::replace(&mut d.m, Runtime::empty());
+            let v = match &d.buf { Buf::Own(v) | Buf::Fixed(v) => v, Buf::Lent(_) => unreachable!() };
             let mem: &mut [u8] = match &mut self.buf { Buf::Own(o) | Buf::Fixed(o) => &mut o[..], Buf::Lent(s) => &mut **s };
             assert!(v.len() <= mem.len(), "rejoin: not the library detach gave");
             let n = m.in_use();
