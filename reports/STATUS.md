@@ -2,26 +2,26 @@
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 
-Measured 2026-12-23 on AMD EPYC 9V74 80-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
+Measured 2026-12-23 on AMD EPYC 9V45 96-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:d31aed676587fa1898dca2720ce1cd4c9a0120dee258445dc7f83e81251d30a6` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:b487ab25598fec33e52554f359a1087d03ef4004630aed135c1297d0ca2ff23c` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:7223ae398977320dd13a105100d327aa425e9fcd8a298dde1954892da047c3fa` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:064841339d3e42b0c042bf7bb29678f88ac801f591e98178efb6a2619c9f7d62` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 3.185 s | 4.788 s | 1.5× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.709 s | 3.75 s | 1.38× | not counted |
+| speedtest1 --size 100 --memdb | 2.331 s | 3.55 s | 1.52× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.239 s | 2.854 s | 1.27× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.1 MB (unpacked 0.7 MB; crates.io limit 10 MB); cold release build 51 s on 4 cores, peak 2.2 GB in one process
-- ox-sqlite: package 3.0 MB (unpacked 26.4 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.1 MB (unpacked 0.7 MB; crates.io limit 10 MB); cold release build 40 s on 4 cores, peak 2.2 GB in one process
+- ox-sqlite: package 3.0 MB (unpacked 26.4 MB; crates.io limit 10 MB); cold release build 38 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
 
@@ -43,7 +43,7 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 16 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s |
+| `crt` | pass | test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |
