@@ -1,0 +1,15 @@
+# Every night: what the crates stand on, in the newest versions a user's
+# cargo takes today. More `unsafe` than oxlift's list has, or a known
+# problem (the RustSec database), becomes an issue labelled `dependencies`.
+# No pull request waits for it.
+name: dependencies
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  dependencies:
+    uses: timur-shaikhulin/oxlift/.github/workflows/dependencies.yml@2ccf9ecbde0bf0e933d928d7817717c6734da143

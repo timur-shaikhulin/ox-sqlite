@@ -20,6 +20,6 @@ permissions:
   issues: write
 jobs:
   factory:
-    uses: timur-shaikhulin/oxlift/.github/workflows/factory.yml@6c2cee122dc3ea76e9127425d98aa819c59c96e9
+    uses: timur-shaikhulin/oxlift/.github/workflows/factory.yml@2ccf9ecbde0bf0e933d928d7817717c6734da143
     with:
       force: ${{ inputs.force || false }}

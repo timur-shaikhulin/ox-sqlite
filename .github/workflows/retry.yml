@@ -1,15 +1,25 @@
 # A CI run that failed because GitHub had no machine for a job is started
 # again, those jobs only; a job that ran and failed is not. A failed CI of
-# the factory's pull request becomes an issue labelled `factory`.
+# the factory's pull request becomes an issue labelled `factory`. GitHub does
+# not say here that a CI has ended which a workflow started: that CI's last
+# job starts this by hand, with its number.
 name: retry
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "the number of the CI run that failed"
+        type: string
+        required: true
 permissions:
   actions: write
   checks: read
   issues: write
 jobs:
   retry:
-    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@6c2cee122dc3ea76e9127425d98aa819c59c96e9
+    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@2ccf9ecbde0bf0e933d928d7817717c6734da143
+    with:
+      run: ${{ inputs.run || '' }}
