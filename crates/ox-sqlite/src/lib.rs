@@ -5805,7 +5805,7 @@ mod capi {
 
     /// The arguments in the library's memory: 8 bytes each (text and the
     /// places written are copies, `va_done` frees them); no memory for one: `short`.
-    fn va_area(mem: &mut [u8], m: &mut Runtime, short: &mut bool, args: &mut [Arg<'_>]) -> Ptr {
+    fn va_area(mem: &mut [u8], m: &mut Runtime, short: &mut bool, args: &mut [Arg<'_>], keep_text: bool) -> Ptr {
         let area = copied(short, m.malloc(mem, 8 * args.len().max(1) as u64));
         for (i, a) in args.iter().enumerate() {
             if *short {
@@ -5817,7 +5817,11 @@ mod capi {
                 Arg::Uint64(v) => mem.st(at, *v),
                 Arg::Double(v) => mem.st(at, *v),
                 Arg::Ptr(p) => mem.st(at, p.map_or(Ptr::NULL, |h| h.ptr)),
-                Arg::Text(s) => { let p = copied(short, m.new_bytes(mem, s.to_bytes_with_nul())); mem.st(at, p) }
+                Arg::Text(s) => {
+                    let b = s.to_bytes_with_nul();
+                    let p = copied(short, if keep_text { m.static_bytes(mem, b) } else { m.new_bytes(mem, b) });
+                    mem.st(at, p)
+                }
                 Arg::OutInt(x) => { let p = place(mem, m, short, **x); mem.st(at, p) }
                 Arg::OutInt64(x) => { let p = place(mem, m, short, **x); mem.st(at, p) }
             }
@@ -10757,7 +10761,7 @@ mod capi {
     ///
     /// In Rust:
     /// * `pPtr` is a Rust value the library keeps (until it drops it, through its destructor).
-    /// * The library keeps `zPTtype`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `zPTtype`: one copy for each text, until the `Library` is dropped.
     /// * `xDestructor` is not a parameter: the destructor of `pPtr` (the library drops it).
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_bind_pointer(&mut self, pStmt: Handle<sqlite3_stmt>, i: i32, pPtr: Option<Box<dyn std::any::Any + Send>>, zPTtype: impl AsText) -> Result<(), Error> {
@@ -10765,7 +10769,7 @@ mod capi {
         if m.is_dead() { return Err(stopped("sqlite3_bind_pointer")); }
         let mut short = false;
         let (a2, mem2) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a3 = { let b: &[u8] = &AsText::text_bytes(&zPTtype); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
+        let a3 = copied(&mut short, m.static_bytes(mem, &AsText::text_bytes(&zPTtype)));
         let a4 = if a2.is_null() || mem2 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_bind_pointer(mem, m, pStmt.ptr, i, a2, a3, a4) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_bind_pointer", e) };
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
@@ -11511,7 +11515,7 @@ mod capi {
     ///
     /// In Rust:
     /// * `aData` is the op's argument as bytes (its layout the op's), copied into the library and back.
-    /// * The library keeps `aData`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `aData`: its copy is freed when the library is done with it.
     /// * `xDestroy` is not a parameter: the destructor of `pDestroy` (the library drops it).
     /// * `pDestroy` is a Rust value the library keeps (until it drops it, through its destructor).
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
@@ -11519,9 +11523,9 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_carray_bind_v2")); }
         let mut short = false;
-        let a2 = { let b: &[u8] = aData; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
+        let a2 = copied(&mut short, m.new_bytes(mem, aData));
         let (a6, mem6) = match pDestroy { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a5 = if a6.is_null() || mem6 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
+        let a5 = if short { if !a6.is_null() && !mem6 { m.free_object(a6); } Ptr::NULL } else { let own = !a6.is_null() && !mem6; let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { if own { m.free_object(p); } m.free(mem, a2); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pStmt.ptr); if short { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_carray_bind_v2(mem, m, pStmt.ptr, idx, a2, nData, mFlags.0 as i32, a5, a6) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_carray_bind_v2", e) };
         if r == 0 && m.is_live(mem, a2) { aData.copy_from_slice(mem.bytes(a2, aData.len())); }
         let err = if r == 0 { None } else { let d = { let s = pStmt.ptr; if s.is_null() { Ptr::NULL } else { engine::sqlite3_db_handle(mem, m, s) } }; Some(error_at(mem, m, r, d, None)) };
@@ -11644,7 +11648,7 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_close")); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_close(mem, m, db.ptr) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_close", e) };
-        let __dead = db.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(__dead); }
+        let __dead = db.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(mem, __dead); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -11670,7 +11674,7 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_close_v2")); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); engine::sqlite3_close_v2(mem, m, db.ptr) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_close_v2", e) };
-        let __dead = db.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(__dead); }
+        let __dead = db.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(mem, __dead); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -13395,7 +13399,7 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_config")); }
         let mut short = false;
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3_config(mem, m, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_config", e) };
         va_done(mem, m, va, args, false);
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
@@ -14075,9 +14079,9 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_db_config")); }
         let mut short = false;
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, true);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_db_config(mem, m, db.ptr, op.0 as i32, va) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_db_config", e) };
-        va_done(mem, m, va, args, r == 0);
+        va_done(mem, m, va, args, true);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -14334,7 +14338,7 @@ mod capi {
     ///
     /// In Rust:
     /// * `pData` is copied into the library and back.
-    /// * The library keeps `pData`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `pData`: its copy is freed when the library is done with it.
     /// * `szBuf` is not a parameter: the length of `pData`.
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     pub fn sqlite3_deserialize(&mut self, db: Handle<sqlite3>, zSchema: Option<&str>, pData: Option<&mut [u8]>, szDb: i64, mFlags: DeserializeFlags) -> Result<(), Error> {
@@ -14344,9 +14348,10 @@ mod capi {
         let a1 = match zSchema { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
         let a2 = match pData.as_deref() { Some(s) => { let b: &[u8] = s; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) }, None => Ptr::NULL };
         let a4 = i64::try_from(pData.as_ref().map_or(0, |s| s.len())).unwrap_or(i64::MAX);
-        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_deserialize(mem, m, db.ptr, a1, a2, szDb, a4, mFlags.0 as u32) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_deserialize", e) };
+        let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_deserialize(mem, m, db.ptr, a1, a2, szDb, a4, mFlags.0 as u32 | 1) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_deserialize", e) };
         m.free(mem, a1);
         if r == 0 && m.is_live(mem, a2) { if let Some(s) = pData { s.copy_from_slice(mem.bytes(a2, s.len())); } }
+        if r != 0 && m.is_live(mem, a2) { engine::sqlite3_free(mem, m, a2); }
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -15706,7 +15711,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_log: out of memory for a parameter") } else { engine::sqlite3_log(mem, m, iErrCode, a1, va) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_log", e) };
         m.free(mem, a1);
         va_done(mem, m, va, args, false);
@@ -15862,7 +15867,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_mprintf(mem, m, a0, va) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_mprintf", e) };
         let v = if r.is_null() { None } else { Some(mem.c_str(r).to_owned()) };
         engine::sqlite3_free(mem, m, r);
@@ -18190,13 +18195,13 @@ mod capi {
     ///
     /// In Rust:
     /// * `pPtr` is a Rust value the library keeps (until it drops it, through its destructor).
-    /// * The library keeps `zPType`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `zPType`: one copy for each text, until the `Library` is dropped.
     /// * `xDestructor` is not a parameter: the destructor of `pPtr` (the library drops it).
     pub fn sqlite3_result_pointer(&mut self, pCtx: Handle<sqlite3_context>, pPtr: Option<Box<dyn std::any::Any + Send>>, zPType: impl AsText) {
         let (mem, m) = self.parts();
         let mut short = false;
         let (a1, mem1) = match pPtr { Some(v) => match v.downcast::<Handle<Alloc>>() { Ok(h) => (h.ptr, true), Err(v) => (m.new_object(v), false) }, None => (Ptr::NULL, false) };
-        let a2 = { let b: &[u8] = &AsText::text_bytes(&zPType); let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
+        let a2 = copied(&mut short, m.static_bytes(mem, &AsText::text_bytes(&zPType)));
         let a3 = if a1.is_null() || mem1 { Ptr::NULL } else { let d = m.reserve_object(); m.set_object(d, Box::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, p: Ptr| { m.free_object(p); m.free_object(d); }) as Box<dyn FnMut(&mut [u8], &mut Runtime, Ptr) + Send>)); d };
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pCtx.ptr); if short { engine::sqlite3_result_error_code(mem, m, pCtx.ptr, SQLITE_NOMEM) } else { engine::sqlite3_result_pointer(mem, m, pCtx.ptr, a1, a2, a3) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_result_pointer", e) };
         let _ = r;
@@ -19220,7 +19225,7 @@ mod capi {
         let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
         let a1 = match zBuf.as_deref() { Some(s) => copied(&mut cut, m.new_bytes(mem, s)), None => Ptr::NULL };
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_snprintf: out of memory for a parameter") } else if cut { let t = engine::sqlite3_mprintf(mem, m, a2, va); if t.is_null() { panic!("ox-sqlite: sqlite3_snprintf: out of memory for the text") } t } else { engine::sqlite3_snprintf(mem, m, a0, a1, a2, va) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_snprintf", e) };
         if let Some(s) = zBuf { if cut { let t = mem.c_str(r).to_bytes(); let n = t.len().min(s.len().max(1) - 1); s[..n].copy_from_slice(&t[..n]); if let Some(z) = s.get_mut(n) { *z = 0; } } else { s.copy_from_slice(mem.bytes(a1, s.len())); } }
         if cut { engine::sqlite3_free(mem, m, r); }
@@ -19678,7 +19683,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); if short { panic!("ox-sqlite: sqlite3_str_appendf: out of memory for a parameter") } else { engine::sqlite3_str_appendf(mem, m, p.ptr, a1, va) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_str_appendf", e) };
         m.free(mem, a1);
         va_done(mem, m, va, args, false);
@@ -19889,7 +19894,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a1 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&fmt)));
-        let v2 = va_area(mem, m, &mut short, ap); let a2 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a2, v2); }
+        let v2 = va_area(mem, m, &mut short, ap, false); let a2 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a2, v2); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pAccum.ptr); if short { panic!("ox-sqlite: sqlite3_str_vappendf: out of memory for a parameter") } else { engine::sqlite3_str_vappendf(mem, m, pAccum.ptr, a1, a2) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_str_vappendf", e) };
         m.free(mem, a1);
         va_done(mem, m, v2, ap, false); m.free(mem, a2);
@@ -20109,7 +20114,7 @@ mod capi {
     pub fn sqlite3_test_control(&mut self, op: TestControl, args: &mut [Arg<'_>]) -> i32 {
         let (mem, m) = self.parts();
         let mut short = false;
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_test_control: out of memory for a parameter") } else { engine::sqlite3_test_control(mem, m, op.0 as i32, va) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_test_control", e) };
         va_done(mem, m, va, args, false);
         r
@@ -21818,7 +21823,7 @@ mod capi {
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let v1 = va_area(mem, m, &mut short, ap); let a1 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a1, v1); }
+        let v1 = va_area(mem, m, &mut short, ap, false); let a1 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a1, v1); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { Ptr::NULL } else { engine::sqlite3_vmprintf(mem, m, a0, a1) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_vmprintf", e) };
         let v = if r.is_null() { None } else { Some(mem.c_str(r).to_owned()) };
         engine::sqlite3_free(mem, m, r);
@@ -21857,7 +21862,7 @@ mod capi {
         let a0 = i32::try_from(zBuf.as_ref().map_or(0, |s| s.len())).unwrap_or(i32::MAX);
         let a1 = match zBuf.as_deref() { Some(s) => copied(&mut cut, m.new_bytes(mem, s)), None => Ptr::NULL };
         let a2 = copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&zFormat)));
-        let v3 = va_area(mem, m, &mut short, ap); let a3 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a3, v3); }
+        let v3 = va_area(mem, m, &mut short, ap, false); let a3 = copied(&mut short, m.malloc(mem, 24)); if !short { mem.va_start(a3, v3); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { panic!("ox-sqlite: sqlite3_vsnprintf: out of memory for a parameter") } else if cut { let t = engine::sqlite3_vmprintf(mem, m, a2, a3); if t.is_null() { panic!("ox-sqlite: sqlite3_vsnprintf: out of memory for the text") } t } else { engine::sqlite3_vsnprintf(mem, m, a0, a1, a2, a3) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_vsnprintf", e) };
         if let Some(s) = zBuf { if cut { let t = mem.c_str(r).to_bytes(); let n = t.len().min(s.len().max(1) - 1); s[..n].copy_from_slice(&t[..n]); if let Some(z) = s.get_mut(n) { *z = 0; } } else { s.copy_from_slice(mem.bytes(a1, s.len())); } }
         if cut { engine::sqlite3_free(mem, m, r); }
@@ -21917,7 +21922,7 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_vtab_config")); }
         let mut short = false;
-        let va = va_area(mem, m, &mut short, args);
+        let va = va_area(mem, m, &mut short, args, false);
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, db.ptr); if short { let d = db.ptr; refused(mem, m, d, SQLITE_NOMEM) } else { engine::sqlite3_vtab_config(mem, m, db.ptr, op.0 as i32, va) } })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_vtab_config", e) };
         va_done(mem, m, va, args, false);
         let err = if r == 0 { None } else { let d = db.ptr; Some(error_at(mem, m, r, d, None)) };
@@ -23546,7 +23551,7 @@ mod capi {
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3changeset_finalize")); }
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, p.ptr); engine::sqlite3changeset_finalize(mem, m, p.ptr) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3changeset_finalize", e) };
-        let __dead = p.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(__dead); }
+        let __dead = p.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(mem, __dead); }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(()), Some(e) => Err(e) }
     }
@@ -23916,7 +23921,7 @@ mod capi {
     /// In Rust:
     /// * `nChangeset` is not a parameter: the length of `pChangeset`.
     /// * `pChangeset` is copied into the library and back.
-    /// * The library keeps `pChangeset`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `pChangeset`: its copy is freed with the handle this gives.
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     /// * `pp` is returned (set when the call succeeds).
     pub fn sqlite3changeset_start(&mut self, pChangeset: &mut [u8]) -> Result<Handle<sqlite3_changeset_iter>, Error> {
@@ -23927,11 +23932,12 @@ mod capi {
         let pp = &mut pp_v;
         let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
         let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
-        let a2 = { let b: &[u8] = pChangeset; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
+        let a2 = copied(&mut short, m.new_bytes(mem, pChangeset));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start(mem, m, a0, a1, a2) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3changeset_start", e) };
         if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 && m.is_live(mem, a2) { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
+        { let own = (*pp).map_or(Ptr::NULL, |h| h.ptr); if r == 0 && !own.is_null() { m.keep_for(own, a2); } else { m.free(mem, a2); } }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(pp_v.expect("sqlite3changeset_start: pp")), Some(e) => Err(e) }
     }
@@ -24036,7 +24042,7 @@ mod capi {
     /// In Rust:
     /// * `nChangeset` is not a parameter: the length of `pChangeset`.
     /// * `pChangeset` is copied into the library and back.
-    /// * The library keeps `pChangeset`: its copy lives until the library frees it or the `Library` is dropped.
+    /// * The library keeps `pChangeset`: its copy is freed with the handle this gives.
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     /// * `pp` is returned (set when the call succeeds).
     pub fn sqlite3changeset_start_v2(&mut self, pChangeset: &mut [u8], flags: ChangesetStartFlags) -> Result<Handle<sqlite3_changeset_iter>, Error> {
@@ -24047,11 +24053,12 @@ mod capi {
         let pp = &mut pp_v;
         let a0 = place(mem, m, &mut short, pp.map_or(Ptr::NULL, |h| h.ptr));
         let a1 = i32::try_from(pChangeset.len()).unwrap_or(i32::MAX);
-        let a2 = { let b: &[u8] = pChangeset; let p = engine::sqlite3_malloc64(mem, m, b.len().max(1) as u64); if !b.is_empty() && !p.is_null() { mem.bytes_mut(p, b.len()).copy_from_slice(b); } copied(&mut short, p) };
+        let a2 = copied(&mut short, m.new_bytes(mem, pChangeset));
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start_v2(mem, m, a0, a1, a2, flags.0 as i32) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3changeset_start_v2", e) };
         if !short { *pp = Handle::of(mem.ld(a0)); }
         m.free(mem, a0);
         if r == 0 && m.is_live(mem, a2) { pChangeset.copy_from_slice(mem.bytes(a2, pChangeset.len())); }
+        { let own = (*pp).map_or(Ptr::NULL, |h| h.ptr); if r == 0 && !own.is_null() { m.keep_for(own, a2); } else { m.free(mem, a2); } }
         let err = if r == 0 { None } else { let d = Ptr::NULL; Some(error_at(mem, m, r, d, None)) };
         match err { None => Ok(pp_v.expect("sqlite3changeset_start_v2: pp")), Some(e) => Err(e) }
     }
@@ -24573,7 +24580,7 @@ mod capi {
     pub fn sqlite3session_delete(&mut self, pSession: Handle<sqlite3_session>) {
         let (mem, m) = self.parts();
         let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { m.live_handle(mem, pSession.ptr); engine::sqlite3session_delete(mem, m, pSession.ptr) })) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3session_delete", e) };
-        let __dead = pSession.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(__dead); }
+        let __dead = pSession.ptr; if !__dead.is_null() && !m.is_live(mem, __dead) { m.release_held_for(mem, __dead); }
         let _ = r;
     }
 

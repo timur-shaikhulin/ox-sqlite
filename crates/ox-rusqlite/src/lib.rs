@@ -4866,6 +4866,11 @@ struct StmtMeta {
     names: OnceCell<Vec<String>>,
     decl_types: OnceCell<Vec<Option<String>>>,
     param_names: OnceCell<Vec<Option<String>>>,
+    /// how many names `parameter_index` looked up in the library, and once
+    /// they are more than its parameters (it is run again) their indexes:
+    /// the library compares the names one after the other
+    names_asked: Cell<usize>,
+    param_indexes: RefCell<std::collections::BTreeMap<Box<str>, usize>>,
     origin: OnceCell<Vec<[Option<CString>; 3]>>,
     next: OnceCell<Box<StmtMeta>>,
 }
@@ -5094,10 +5099,23 @@ impl<'conn> Statement<'conn> {
 
     /// The index of the parameter named `name` (with its prefix).
     pub fn parameter_index(&self, name: &str) -> Result<Option<usize>> {
+        // (its SQL's: the same when it is prepared again)
+        let mut known = self.meta.param_indexes.borrow_mut();
+        if let Some(&i) = known.get(name) {
+            return Ok(Some(i));
+        }
         let c = CString::new(name)?;
-        let mut l = self.conn.lib.borrow_mut();
-        let i = l1::bind_parameter_index(&mut l, self.stmt, &c);
-        Ok(if i > 0 { Some(i as usize) } else { None })
+        let i = l1::bind_parameter_index(&mut self.conn.lib.borrow_mut(), self.stmt, &c);
+        if i <= 0 {
+            return Ok(None);
+        }
+        let asked = self.meta.names_asked.get();
+        if asked < self.meta.params {
+            self.meta.names_asked.set(asked + 1);
+        } else {
+            known.insert(name.into(), i as usize);
+        }
+        Ok(Some(i as usize))
     }
 
     /// The name of parameter `index` (from 1).
