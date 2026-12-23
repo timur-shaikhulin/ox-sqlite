@@ -285,6 +285,10 @@ pub mod l1 {
     pub fn stmt_busy(l: &mut Library, a0: Handle<sqlite3_stmt>) -> i32 {
         l.sqlite3_stmt_busy(a0)
     }
+    /// Role data_count: `sqlite3_data_count`.
+    pub fn data_count(l: &mut Library, a0: Handle<sqlite3_stmt>) -> i32 {
+        l.sqlite3_data_count(a0)
+    }
     /// Role stmt_readonly: `sqlite3_stmt_readonly`.
     pub fn stmt_readonly(l: &mut Library, a0: Handle<sqlite3_stmt>) -> i32 {
         l.sqlite3_stmt_readonly(a0)
@@ -1305,6 +1309,7 @@ pub mod l1 {
     pub use crate::capi::SQLITE_ERROR as ERROR;
     pub use crate::capi::SQLITE_ROW as ROW;
     pub use crate::capi::SQLITE_DONE as DONE;
+    pub use crate::capi::SQLITE_TXN_READ as TXN_READ;
     pub use crate::capi::SQLITE_TXN_WRITE as TXN_WRITE;
     pub const CHECKPOINT_PRAGMA: &str = "wal_checkpoint";
     #[allow(non_upper_case_globals)]
@@ -3422,7 +3427,7 @@ fn shared_memory_name(path: &CStr, flags: OpenFlags, vfs: Option<&CStr>) -> Opti
 /// path in the message of a file not opened).
 fn open_in(l: &mut capi::Library, path: &CStr, flags: i32, vfs: Option<&CStr>) -> Result<l1::Db> {
     let mut db = None;
-    let r = l1::open(l, path, &mut db, flags, vfs);
+    let r = l1::open(l, path, &mut db, flags | OpenFlags::SQLITE_OPEN_EXRESCODE.bits(), vfs);
     if r != l1::OK {
         let p = path.to_string_lossy();
         let e = match db {
@@ -3479,11 +3484,13 @@ struct Written {
 
 /// A transaction of our own around a write (`Connection::begin_own`).
 struct OwnTransaction {
-    /// its COMMIT and its ROLLBACK
+    /// its COMMIT
     commit: l1::Stmt,
-    rollback: l1::Stmt,
     /// `total_changes` before the write
     changes: i64,
+    /// what the library counted at the write's end, if it counts its rows,
+    /// until they are committed
+    counted: Option<i64>,
     /// the library's code at the write's end
     end: i32,
 }
@@ -3602,9 +3609,14 @@ impl Interrupt {
 
     /// `give` after code of the caller's, which may have taken long or have
     /// raised it: whether that code must end the statement with INTERRUPT,
-    /// as it is held.
+    /// as it is held. (If only the statement that called the code runs, it
+    /// alone is stopped, and not what it is held for: the library drops it
+    /// when the next one starts.)
     fn stops(&self, l: &mut Lib, db: l1::Db) -> bool {
-        self.give(l, db);
+        if self.is_raised() && (!self.is_held() || running(l, db, |_, _| true) <= 1) {
+            self.raised.store(false, std::sync::atomic::Ordering::SeqCst);
+            l1::interrupt(l, db);
+        }
         self.is_raised()
     }
 
@@ -3879,16 +3891,16 @@ impl Connection {
         }
     }
 
-    /// `retrying` for a call that starts a statement. An interrupt does not
-    /// end a wait, but stops the statement once it has its lock (a COMMIT of
-    /// our own, for which it is held, is not stopped).
-    fn retrying_start(&self, mut call: impl FnMut(&mut LibraryGuard<'_>) -> i32) -> i32 {
+    /// `retrying` for a call that starts `stmt`. An interrupt does not end a
+    /// wait, but stops the statement once it has its lock (a COMMIT of our
+    /// own, for which it is held, is not stopped).
+    fn retrying_start(&self, stmt: l1::Stmt, mut call: impl FnMut(&mut LibraryGuard<'_>) -> i32) -> i32 {
         let (mut again, mut stopping) = (false, false);
         let r = self.retrying(|l| {
             if again && self.interrupt.is_raised() && !self.interrupt.is_held() {
                 self.interrupt.hold(true);
                 if !stopping {
-                    self.sync_progress(l, 1);
+                    self.sync_progress(l, 1, Some(stmt));
                 }
                 stopping = true;
             }
@@ -3897,7 +3909,7 @@ impl Connection {
         });
         if stopping {
             self.interrupt.hold(false);
-            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD);
+            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD, None);
         }
         r
     }
@@ -3947,9 +3959,9 @@ impl Connection {
 
     /// Makes `call`, which prepares or steps a statement of our own.
     fn with_own<R>(&self, l: &mut Lib, call: impl FnOnce(&mut Lib) -> R) -> R {
-        self.own.store(true, std::sync::atomic::Ordering::Relaxed);
+        let before = self.own.swap(true, std::sync::atomic::Ordering::Relaxed);
         let r = call(l);
-        self.own.store(false, std::sync::atomic::Ordering::Relaxed);
+        self.own.store(before, std::sync::atomic::Ordering::Relaxed);
         r
     }
 
@@ -3983,8 +3995,9 @@ impl Connection {
     /// not begun, as the write cannot be in one.
     fn begin_own(&self, l: &mut Lib, stmt: l1::Stmt) -> Option<OwnTransaction> {
         // (a connection that writes already does not commit when this one
-        // ends: it has a blob open to be written)
-        if l1::txn_state(l, self.db, None) == l1::TXN_WRITE {
+        // ends: it has a blob open to be written, maybe one that a rollback
+        // has left)
+        if l1::txn_state(l, self.db, None) == l1::TXN_WRITE || active_writes(l, self.db) > 0 {
             return None;
         }
         if !changes_rows(l1::sql(l, stmt)?.to_bytes())
@@ -3992,14 +4005,19 @@ impl Connection {
         {
             return None;
         }
+        self.begin_transaction(l)
+    }
+
+    /// Begins a transaction of our own.
+    fn begin_transaction(&self, l: &mut Lib) -> Option<OwnTransaction> {
         let changes = l1::total_changes(l, self.db);
-        let all = [l1::BEGIN_DEFERRED, l1::COMMIT, l1::ROLLBACK].map(|sql| self.prepare_own(l, sql.as_bytes()));
+        let all = [l1::BEGIN_DEFERRED, l1::COMMIT].map(|sql| self.prepare_own(l, sql.as_bytes()));
         self.with_own(l, |l| {
-            if let [Some(begin), Some(commit), Some(rollback)] = all {
+            if let [Some(begin), Some(commit)] = all {
                 if l1::step(l, begin) == l1::DONE {
                     l1::finalize(l, begin);
                     self.interrupt.hold(true);
-                    return Some(OwnTransaction { commit, rollback, changes, end: l1::OK });
+                    return Some(OwnTransaction { commit, changes, counted: None, end: l1::OK });
                 }
             }
             for s in all.into_iter().flatten() {
@@ -4040,17 +4058,23 @@ impl Connection {
     /// Ends our own transaction, what is not committed rolled back: the code
     /// of its write.
     fn end_own(&self, l: &mut Lib, own: &mut Option<OwnTransaction>) -> i32 {
-        let Some(OwnTransaction { commit, rollback, end, .. }) = own.take() else { return l1::OK };
+        let Some(OwnTransaction { commit, counted, end, .. }) = own.take() else { return l1::OK };
         self.with_own(l, |l| {
             l1::reset(l, commit);
             if l1::get_autocommit(l, self.db) == 0 {
                 // (a rollback calls the caller's hook, which is not told
-                // of a write that has not begun)
-                let wrote = l1::txn_state(l, self.db, None) == l1::TXN_WRITE;
-                l1::step(l, if wrote { rollback } else { commit });
+                // of a write that has not begun. A ROLLBACK would end the
+                // connection's queries if the write changed the schema)
+                if l1::txn_state(l, self.db, None) == l1::TXN_WRITE {
+                    l.undo_write(self.db);
+                }
+                // (of nothing now)
+                l1::step(l, commit);
+            }
+            if let Some(n) = counted {
+                l.uncount_changes(self.db, n);
             }
             l1::finalize(l, commit);
-            l1::finalize(l, rollback);
         });
         self.interrupt.hold(false);
         end
@@ -4090,6 +4114,8 @@ impl Connection {
             Busy::Handler(_) => (0, true),
         };
         let mark = if handler { MARK } else { now };
+        // (the caller's authorizer and trace have been told of the statement)
+        let mut call = |l: &mut Lib| self.with_own(l, &mut call);
         l1::busy_timeout(l, self.db, mark);
         let mut r = call(l);
         let set = self.library_timeout(l).unwrap_or(mark);
@@ -4105,13 +4131,12 @@ impl Connection {
 
     /// The busy timeout the library has, in milliseconds.
     fn library_timeout(&self, l: &mut Lib) -> Option<i32> {
-        let mut stmt = None;
-        let mut tail: &[u8] = &[];
-        l1::prepare(l, self.db, l1::BUSY_TIMEOUT_GET.as_bytes(), 0, &mut stmt, &mut tail);
-        let stmt = stmt?;
-        let ms = if l1::step(l, stmt) == l1::ROW { i32::try_from(l1::column_int64(l, stmt, 0)).ok() } else { None };
-        l1::finalize(l, stmt);
-        ms
+        let stmt = self.prepare_own(l, l1::BUSY_TIMEOUT_GET.as_bytes())?;
+        self.with_own(l, |l| {
+            let ms = if l1::step(l, stmt) == l1::ROW { i32::try_from(l1::column_int64(l, stmt, 0)).ok() } else { None };
+            l1::finalize(l, stmt);
+            ms
+        })
     }
 
     fn busy(&self) -> std::sync::MutexGuard<'_, Busy> {
@@ -4186,14 +4211,14 @@ impl Connection {
         if code == l1::OK { Ok(()) } else { Err(self.error(code)) }
     }
 
-    /// Runs every statement of `sql` (each stepped to completion).
+    /// Runs every statement of `sql` (a query to its first row, as rusqlite).
     pub fn execute_batch(&self, sql: &str) -> Result<()> {
         CString::new(sql)?;
         let mut rest = sql.as_bytes();
         while !rest.is_empty() {
             let (stmt, tail) = self.prepare_part(rest, 0)?;
             if let Some(stmt) = stmt {
-                while stmt.step()? {}
+                stmt.step()?;
             }
             if tail.len() >= rest.len() {
                 break;
@@ -4300,6 +4325,10 @@ impl Connection {
                 }
                 return r;
             }
+            if stmt.is_none_or(|s| l1::column_count(l, s) == 0) {
+                // (the authorizer has made nothing of it)
+                return r;
+            }
             // (the pragma sets the timeout when it is prepared)
             self.showing_timeout(l, |l| {
                 if let Some(s) = stmt.take() {
@@ -4389,20 +4418,6 @@ impl Connection {
         }
         false
     }
-
-    /// How many statements that write are being stepped (an open blob that
-    /// can be written is one).
-    fn active_writes(&self) -> usize {
-        let mut l = self.lib.borrow_mut();
-        let mut n = 0;
-        let mut s = l1::next_stmt(&mut l, self.db, None);
-        while let Some(h) = s {
-            n += usize::from(l1::stmt_busy(&mut l, h) != 0 && l1::stmt_readonly(&mut l, h) == 0);
-            s = l1::next_stmt(&mut l, self.db, Some(h));
-        }
-        n
-    }
-
     /// Writes dirty pages of open transactions to the database file.
     pub fn cache_flush(&self) -> Result<()> {
         let r = {
@@ -4452,14 +4467,15 @@ impl Connection {
     /// and one that starts when no other runs is not stopped.
     pub fn get_interrupt_handle(&self) -> InterruptHandle {
         if !self.interrupt.watched.swap(true, std::sync::atomic::Ordering::Relaxed) {
-            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD);
+            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD, None);
         }
         InterruptHandle { interrupt: self.interrupt.clone() }
     }
 
     /// The progress handler: the user's (every `num_ops` steps), and the
     /// handles' interrupt looked for (every `interrupt_period` steps).
-    fn sync_progress(&self, l: &mut Lib, interrupt_period: c_int) {
+    /// `waited`: a statement that has waited for its lock and is interrupted.
+    fn sync_progress(&self, l: &mut Lib, interrupt_period: c_int, waited: Option<l1::Stmt>) {
         let watched = self.interrupt.watched.load(std::sync::atomic::Ordering::Relaxed);
         let interrupt = watched.then(|| self.interrupt.clone());
         let user = self.progress.borrow().clone();
@@ -4488,8 +4504,18 @@ impl Connection {
                         if own.load(std::sync::atomic::Ordering::Relaxed) {
                             return 0;
                         }
-                        // (a statement refused a lock ends here too: it waits)
-                        if interrupt.is_raised() && !busy_wanted.load(std::sync::atomic::Ordering::Relaxed) {
+                        // (a statement refused a lock ends here too: it waits.
+                        // One that has not its lock yet, or is at its first
+                        // row, or has done its work, as a COMMIT, goes on)
+                        let goes_on = |l: &mut Lib, s| {
+                            l1::txn_state(l, db, None) < if l1::stmt_readonly(l, s) != 0 { l1::TXN_READ } else { l1::TXN_WRITE }
+                                || l1::data_count(l, s) > 0
+                                || l1::stmt_busy(l, s) == 0
+                        };
+                        if interrupt.is_raised()
+                            && !busy_wanted.load(std::sync::atomic::Ordering::Relaxed)
+                            && !waited.is_some_and(|s| goes_on(l, s))
+                        {
                             interrupt.give(l, db);
                             return 1;
                         }
@@ -4602,6 +4628,23 @@ fn error_message(l: &mut capi::Library, db: l1::Db, code: i32) -> Option<String>
     } else {
         l1::errmsg(l, db).map(|s| s.to_string_lossy().into_owned())
     }
+}
+
+/// How many statements that write are being stepped (an open blob that
+/// can be written is one).
+fn active_writes(l: &mut Lib, db: l1::Db) -> usize {
+    running(l, db, |l, s| l1::stmt_readonly(l, s) == 0)
+}
+
+/// How many statements that `is` says yes to are being stepped.
+fn running(l: &mut Lib, db: l1::Db, is: impl Fn(&mut Lib, l1::Stmt) -> bool) -> usize {
+    let mut n = 0;
+    let mut s = l1::next_stmt(l, db, None);
+    while let Some(h) = s {
+        n += usize::from(l1::stmt_busy(l, h) != 0 && is(l, h));
+        s = l1::next_stmt(l, db, Some(h));
+    }
+    n
 }
 
 fn error_of(l: &mut capi::Library, db: l1::Db, code: i32) -> Error {
@@ -5238,8 +5281,8 @@ impl<'conn> Statement<'conn> {
     /// code.
     fn step_waiting(&self) -> i32 {
         match self.busy_use {
-            BusyUse::Plain => self.conn.retrying_start(|l| self.step_in(l)),
-            BusyUse::Timeout => self.conn.retrying_start(|l| {
+            BusyUse::Plain => self.conn.retrying_start(self.stmt, |l| self.step_in(l)),
+            BusyUse::Timeout => self.conn.retrying_start(self.stmt, |l| {
                 let first = l1::stmt_busy(l, self.stmt) == 0;
                 let r = self.step_in(l);
                 if !first || r != l1::ROW || l1::stmt_readonly(l, self.stmt) == 0 {
@@ -5256,7 +5299,7 @@ impl<'conn> Statement<'conn> {
                 // a checkpoint that had to wait is not an error: its row's
                 // first column says so
                 let mut busy_row = false;
-                let r = self.conn.retrying_start(|l| {
+                let r = self.conn.retrying_start(self.stmt, |l| {
                     let first = l1::stmt_busy(l, self.stmt) == 0;
                     let r = self.step_in(l);
                     busy_row = first
@@ -5299,7 +5342,7 @@ impl<'conn> Statement<'conn> {
         let mut error = None;
         let mut own = None;
         let mut waited = false;
-        let end = conn.retrying_start(|l| {
+        let end = conn.retrying_start(self.stmt, |l| {
             if own.is_none() {
                 // (before a transaction of our own holds it)
                 conn.interrupt.give(l, conn.db);
@@ -5322,15 +5365,19 @@ impl<'conn> Statement<'conn> {
                 }
                 let Some(o) = &mut own else { return r };
                 o.end = r;
+                if changes_rows(l1::sql(l, self.stmt).map(CStr::to_bytes).unwrap_or_default()) {
+                    o.counted = Some(l1::changes(l, conn.db));
+                }
                 if r != l1::DONE && !(r & 0xff == l1::CONSTRAINT && conn.keeps_changes(l, self.stmt, o)) {
                     return conn.end_own(l, &mut own);
                 }
             }
-            if let Some(o) = &own {
+            if let Some(o) = &mut own {
                 let r = conn.with_own(l, |l| l1::step(l, o.commit));
                 if r != l1::DONE {
                     return r;
                 }
+                o.counted = None;
             }
             conn.end_own(l, &mut own)
         });
@@ -6558,7 +6605,10 @@ pub mod wal {
         /// Checkpoints the database `db_name` (`None`: every attached one).
         pub fn wal_checkpoint_v2<N: Name>(&self, db_name: Option<N>, mode: CheckpointMode) -> Result<(i32, i32)> {
             let cs = db_name.as_ref().map(N::as_cstr).transpose()?;
-            self.retrying_result(|l| checkpoint(l, self.db, cs.as_deref(), mode))
+            self.retrying_result(|l| {
+                self.interrupt.give(l, self.db);
+                checkpoint(l, self.db, cs.as_deref(), mode)
+            })
         }
     }
 }
@@ -7081,13 +7131,15 @@ pub mod hooks {
         where
             F: FnMut(Action, &str, &str, i64) + Send + 'static,
         {
+            let (interrupt, conn) = (self.interrupt.clone(), self.db);
             let cb = hook.map(|f| {
                 let f = std::sync::Mutex::new(f);
-                Box::new(move |_l: &mut Lib, op: i32, db: Option<&CStr>, tbl: Option<&CStr>, row_id: i64| {
+                Box::new(move |l: &mut Lib, op: i32, db: Option<&CStr>, tbl: Option<&CStr>, row_id: i64| {
                     let db = db.map(|s| s.to_string_lossy()).unwrap_or_default();
                     let tbl = tbl.map(|s| s.to_string_lossy()).unwrap_or_default();
                     let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
                     let _ = catch_unwind(AssertUnwindSafe(|| g(Action::from(op), &db, &tbl, row_id)));
+                    interrupt.stops(l, conn);
                 }) as Box<dyn Fn(&mut Lib, i32, Option<&CStr>, Option<&CStr>, i64) + Send + Sync>
             });
             let mut l = self.lib.borrow_mut();
@@ -7102,6 +7154,7 @@ pub mod hooks {
             F: FnMut(Action, &str, &str, &PreUpdateCase) + Send + 'static,
         {
             type P = Box<dyn Fn(&mut Lib, Option<l1::Db>, i32, Option<&CStr>, Option<&CStr>, i64, i64) + Send + Sync>;
+            let interrupt = self.interrupt.clone();
             let cb = hook.map(|f| {
                 let f = std::sync::Mutex::new(f);
                 Box::new(
@@ -7121,6 +7174,7 @@ pub mod hooks {
                         let tbl = tbl.map(|s| s.to_string_lossy()).unwrap_or_default();
                         let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
                         let _ = catch_unwind(AssertUnwindSafe(|| g(action, &dbn, &tbl, &case)));
+                        interrupt.stops(l, db);
                     },
                 ) as P
             });
@@ -7139,7 +7193,7 @@ pub mod hooks {
             *self.progress.borrow_mut() = handler
                 .filter(|_| num_ops > 0)
                 .map(|f| (num_ops, Arc::new(std::sync::Mutex::new(Box::new(f) as Box<dyn FnMut() -> bool + Send>))));
-            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD);
+            self.sync_progress(&mut self.lib.borrow_mut(), INTERRUPT_PERIOD, None);
             Ok(())
         }
 
@@ -7149,11 +7203,11 @@ pub mod hooks {
             F: for<'r> FnMut(AuthContext<'r>) -> Authorization + Send + 'static,
         {
             type A = Box<dyn Fn(&mut Lib, i32, Option<&CStr>, Option<&CStr>, Option<&CStr>, Option<&CStr>) -> i32 + Send + Sync>;
-            let own = self.own.clone();
+            let (own, interrupt, conn) = (self.own.clone(), self.interrupt.clone(), self.db);
             let cb = hook.map(|f| {
                 let f = std::sync::Mutex::new(f);
                 Box::new(
-                    move |_l: &mut Lib, code: i32, a1: Option<&CStr>, a2: Option<&CStr>, db: Option<&CStr>, acc: Option<&CStr>| -> i32 {
+                    move |l: &mut Lib, code: i32, a1: Option<&CStr>, a2: Option<&CStr>, db: Option<&CStr>, acc: Option<&CStr>| -> i32 {
                         if own.load(std::sync::atomic::Ordering::Relaxed) {
                             return l1::OK;
                         }
@@ -7167,6 +7221,7 @@ pub mod hooks {
                                 accessor: acc.as_deref(),
                             })
                         }));
+                        interrupt.stops(l, conn);
                         match r {
                             Ok(a) => a.into_raw(),
                             Err(_) => l1::ERROR,
@@ -7343,7 +7398,7 @@ pub mod trace {
         where
             F: FnMut(TraceEvent<'_>) + Send + 'static,
         {
-            let own = self.own.clone();
+            let (own, interrupt, conn) = (self.own.clone(), self.interrupt.clone(), self.db);
             let cb = trace_fn.map(|f| {
                 let f = std::sync::Mutex::new(f);
                 Box::new(move |l: &mut Lib, ev: capi::TraceEvent| -> i32 {
@@ -7372,6 +7427,7 @@ pub mod trace {
                             capi::TraceEvent::Other(_) => {}
                         }
                     }));
+                    interrupt.stops(l, conn);
                     l1::OK
                 }) as Box<dyn Fn(&mut Lib, capi::TraceEvent) -> i32 + Send + Sync>
             });
@@ -8070,23 +8126,25 @@ pub mod blob {
             // which can. (A connection alone in its instance has nobody to
             // wait for.)
             conn.interrupt.hold(true);
-            let commit = if self.write && Arc::strong_count(&conn.lib.0) > 1 && conn.is_autocommit() && conn.active_writes() == 1 {
-                // (none if the authorizer refuses it)
-                conn.prepare(l1::COMMIT).ok().filter(|_| conn.execute_batch(l1::BEGIN_DEFERRED).is_ok())
-            } else {
-                None
-            };
+            let mut own = None;
             let r = {
                 let mut l = conn.lib.borrow_mut();
+                if self.write
+                    && Arc::strong_count(&conn.lib.0) > 1
+                    && l1::get_autocommit(&mut l, conn.db) != 0
+                    && active_writes(&mut l, conn.db) == 1
+                {
+                    own = conn.begin_transaction(&mut l);
+                }
                 l1::blob_close(&mut l, b)
             };
             let mut done = conn.decode(r);
-            if let Some(commit) = commit {
-                done = done.and_then(|()| commit.step().map(|_| ()));
-                drop(commit);
-                if done.is_err() && !conn.is_autocommit() {
-                    let _ = conn.execute_batch(l1::ROLLBACK);
+            if let Some(commit) = own.as_ref().map(|o| o.commit) {
+                if done.is_ok() {
+                    let r = conn.retrying(|l| conn.with_own(l, |l| l1::step(l, commit)));
+                    done = if r == l1::DONE { Ok(()) } else { Err(conn.error(r)) };
                 }
+                conn.end_own(&mut conn.lib.borrow_mut(), &mut own);
             }
             conn.interrupt.hold(false);
             done
@@ -8447,7 +8505,7 @@ pub mod backup {
 
     impl Drop for Reading<'_> {
         fn drop(&mut self) {
-            l1::finalize(&mut self.0.lib.borrow_mut(), self.1);
+            self.0.with_own(&mut self.0.lib.borrow_mut(), |l| l1::finalize(l, self.1));
         }
     }
 
@@ -8641,7 +8699,7 @@ pub mod backup {
             let (mut start, mut count) = (None, 0);
             loop {
                 let mut found = None;
-                let r = self.from.retrying(|l| match self.look(l, s, num_pages) {
+                let r = self.from.retrying(|l| match self.from.with_own(l, |l| self.look(l, s, num_pages)) {
                     Ok(f) => {
                         found = Some(f);
                         l1::OK
