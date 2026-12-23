@@ -6,22 +6,22 @@ Measured 2026-12-23 on Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:c33c2989b6c37bc67b2599dd3a2ec42a0b7794d04b0d0612a49234aacba0701d` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:a946d85a5dd4e8acef044207474d1cf6f2823d37d4336098a9e60d9de8018ffd` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8ab0f216e60e958752d26a60cee419374dbf51dc7c53205bd8d704f08a965305` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:db162fddbb3219d5c61e53eda75018154973eafa1fbf45e00208ed6e30688898` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 2.86 s | 4.13 s | 1.44× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.757 s | 2.428 s | 1.38× | not counted |
+| speedtest1 --size 100 --memdb | 2.852 s | 4.128 s | 1.45× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.739 s | 2.424 s | 1.39× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.1 MB (unpacked 0.7 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process
-- ox-sqlite: package 3.0 MB (unpacked 26.5 MB; crates.io limit 10 MB); cold release build 47 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.2 MB (unpacked 0.8 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process
+- ox-sqlite: package 3.1 MB (unpacked 26.5 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
 
@@ -43,7 +43,7 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 16 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s |
+| `crt` | pass | test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |

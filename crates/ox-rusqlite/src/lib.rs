@@ -3268,9 +3268,10 @@ pub fn version_number() -> i32 {
 // ---- connections
 
 /// A library instance and the connections that use it (oxlift D46). An
-/// instance locks a file as a process does, and the safe engine keeps a
-/// database file to one process (its `unix-excl` VFS, D40), so all the
-/// connections of this process to one database file use one instance,
+/// instance locks a file as a process does, so connections of two instances
+/// (one attached the other's file) wait for each other as those of two
+/// processes; the runtime keeps a file to one process (D40). The
+/// connections of this process to one main database file use one instance,
 /// held for each call: they take turns. A memory or temporary database
 /// has an instance of its own.
 struct Instance {
