@@ -9627,6 +9627,37 @@ mod capi {
 
         pub(crate) fn given_back(mut self, m: &mut Runtime) { std::mem::swap(m, &mut self.m); }
 
+        /// The files SQLite opens by its `unix-excl` VFS, the default, are this
+        /// process's alone, and its libraries share them: SQLite keeps their
+        /// WAL index in one library's memory, so they are opened by its `unix`
+        /// VFS, which shares it, and the runtime keeps them from other
+        /// processes (`Runtime::keeping`).
+        fn share_kept_files(&mut self) {
+            let (mem, m) = self.parts();
+            if m.is_dead() { return; }
+            let mut vfs = |name: &str| {
+                let name = m.new_bytes(mem, &AsText::text_bytes(name));
+                if name.is_null() {
+                    return None;
+                }
+                let v = engine::sqlite3_vfs_find(mem, m, name);
+                m.free(mem, name);
+                (!v.is_null()).then(|| (v, mem.view::<engine::sqlite3_vfs>(v).xOpen()))
+            };
+            let Some((kept, own)) = vfs("unix-excl") else { return };
+            if own.object_index().is_some() {
+                return; // (done, or a program's own)
+            }
+            let Some((unix, open)) = vfs("unix") else { return };
+            if own != open {
+                return;
+            }
+            let f = m.new_shared_object(std::sync::Arc::new(Box::new(move |mem: &mut [u8], m: &mut Runtime, _vfs: Ptr, name: Ptr, file: Ptr, flags: i32, out: Ptr| -> i32 {
+                m.keeping(|m| engine::call_39(mem, m, open, unix, name, file, flags, out))
+            }) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr, i32, Ptr) -> i32 + Send + Sync>));
+            mem.view_mut::<engine::sqlite3_vfs>(kept).set_xOpen(f);
+        }
+
         /// A library of its own with this one's memory copied and its state taken:
         /// what stands for this one where a library that owns its memory is
         /// needed while this one is lent. Its memory does not grow; `rejoin`
@@ -16503,6 +16534,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     /// * `ppDb` is returned (set when the call succeeds).
     pub fn sqlite3_open(&mut self, zFilename: impl AsText) -> Result<Handle<sqlite3>, Error> {
+        self.share_kept_files();
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_open")); }
         let mut short = false;
@@ -16606,6 +16638,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     /// * `ppDb` is returned (set when the call succeeds).
     pub fn sqlite3_open16(&mut self, zFilename: Option<&[u16]>) -> Result<Handle<sqlite3>, Error> {
+        self.share_kept_files();
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_open16")); }
         let mut short = false;
@@ -16724,6 +16757,7 @@ mod capi {
     /// * A result code other than `SQLITE_OK` is an `Error`: the code, the extended code and the library's message at the call.
     /// * `ppDb` is returned (set when the call succeeds).
     pub fn sqlite3_open_v2(&mut self, filename: impl AsText, flags: OpenFlags, zVfs: Option<&str>) -> Result<Handle<sqlite3>, Error> {
+        self.share_kept_files();
         let (mem, m) = self.parts();
         if m.is_dead() { return Err(stopped("sqlite3_open_v2")); }
         let mut short = false;
@@ -21823,6 +21857,7 @@ mod capi {
     /// sqlite3_vfs *sqlite3_vfs_find(const char *zVfsName);
     /// ```
     pub fn sqlite3_vfs_find(&mut self, zVfs: Option<&str>) -> Option<Handle<sqlite3_vfs>> {
+        self.share_kept_files();
         let (mem, m) = self.parts();
         let mut short = false;
         let a0 = match zVfs { Some(s) => copied(&mut short, m.new_bytes(mem, &AsText::text_bytes(&s))), None => Ptr::NULL };
