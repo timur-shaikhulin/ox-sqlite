@@ -9726,6 +9726,39 @@ mod capi {
         /// Frees a data struct the library's allocator gave (`alloc_record`).
         pub fn free_record<R: Struct>(&mut self, h: Handle<R>) { let (mem, m) = self.parts(); engine::sqlite3_free(mem, m, h.ptr) }
 
+        /// Rolls back a write whose transaction cannot commit, as the library
+        /// does when a write fails to commit at its end: the connection's
+        /// queries go on. The transaction is then one of nothing.
+        #[doc(hidden)]
+        pub fn undo_write(&mut self, db: Handle<sqlite3>) {
+            use crate::engine::ir::{Access as _, sqlite3 as field};
+            let (mem, m) = self.parts();
+            let undo = std::panic::AssertUnwindSafe(|| {
+                m.live_handle(mem, db.ptr);
+                // (SQLite counts the statement that fails among the readers,
+                // and keeps the read lock if there is another)
+                let readers: u32 = mem.read(db.ptr, field::nVdbeRead);
+                mem.write(db.ptr, field::nVdbeRead, readers + 1);
+                engine::ir::sqlite3RollbackAll(mem, m, db.ptr, 0);
+                mem.write(db.ptr, field::nVdbeRead, readers);
+            });
+            if let Err(e) = std::panic::catch_unwind(undo) { engine_fault(m, "undo_write", e) }
+        }
+
+        /// Takes back the `n` rows the last write has counted: it is undone.
+        #[doc(hidden)]
+        pub fn uncount_changes(&mut self, db: Handle<sqlite3>, n: i64) {
+            use crate::engine::ir::{Access as _, sqlite3 as field};
+            let (mem, m) = self.parts();
+            let undo = std::panic::AssertUnwindSafe(|| {
+                m.live_handle(mem, db.ptr);
+                let total: i64 = mem.read(db.ptr, field::nTotalChange);
+                mem.write(db.ptr, field::nTotalChange, total - n);
+                mem.write(db.ptr, field::nChange, 0i64);
+            });
+            if let Err(e) = std::panic::catch_unwind(undo) { engine_fault(m, "uncount_changes", e) }
+        }
+
         /// The text of a filename the library gave.
         pub fn filename_text(&self, f: Handle<sqlite3_filename>) -> &CStr { self.mem().c_str(f.ptr) }
 
