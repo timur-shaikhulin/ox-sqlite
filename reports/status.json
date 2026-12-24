@@ -24,7 +24,7 @@
    "verdict": "pass"
   },
   "crt": {
-   "result": "test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s",
+   "result": "test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s",
    "verdict": "pass"
   },
   "det": {
@@ -137,12 +137,12 @@
   }
  },
  "images": {
-  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8ab0f216e60e958752d26a60cee419374dbf51dc7c53205bd8d704f08a965305",
-  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:db162fddbb3219d5c61e53eda75018154973eafa1fbf45e00208ed6e30688898"
+  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:e2bf6fd94f1032f602f07d616ef1a6ebbea63e9b4bf5ee2d162e3086952a1d39",
+  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:070c544dbb986701ff9ce8d951330d54f3f4f7bbad2eed8c2e952f18f778798f"
  },
  "measured": {
-  "date": "2026-12-23",
-  "machine": "Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws"
+  "date": "2026-12-24",
+  "machine": "AMD EPYC 9V74 80-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure"
  },
  "platforms": [
   {
@@ -191,8 +191,8 @@
   }
  ],
  "size": {
-  "ox-rusqlite": "package 0.2 MB (unpacked 0.8 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process",
-  "ox-sqlite": "package 3.1 MB (unpacked 26.5 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process"
+  "ox-rusqlite": "package 0.2 MB (unpacked 0.8 MB; crates.io limit 10 MB); cold release build 52 s on 4 cores, peak 2.2 GB in one process",
+  "ox-sqlite": "package 3.1 MB (unpacked 26.6 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process"
  },
  "source": {
   "name": "sqlite",
@@ -200,16 +200,16 @@
  },
  "speed": [
   {
-   "c_seconds": 2.852,
-   "ratio": 1.45,
+   "c_seconds": 3.26,
+   "ratio": 1.51,
    "runs": 3,
-   "rust_seconds": 4.128,
+   "rust_seconds": 4.936,
    "suite": "speedtest1 --size 100 --memdb"
   },
   {
-   "c_seconds": 1.739,
-   "ratio": 1.39,
-   "rust_seconds": 2.424,
+   "c_seconds": 2.985,
+   "ratio": 1.38,
+   "rust_seconds": 4.123,
    "suite": "an application (insert, index, lookup, aggregate, json, update, fts, integrity)"
   }
  ]
