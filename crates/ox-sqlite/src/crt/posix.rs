@@ -6,8 +6,8 @@
 //! files and directories, time, the environment, processes, threads (one
 //! thread: mutexes always succeed, pthread_create declines so callers run
 //! the task themselves), dynamic loading (not supported), math, sscanf.
-//! The operating system through `std`, (on Unix) `nix` and (on Windows)
-//! `file-guard` and `jiff`, with no `unsafe`. Guest arguments and return values use Linux
+//! The operating system through `std`, for the file lock on Linux `nix`, and
+//! on Windows `file-guard` and `jiff`, with no `unsafe`. Guest arguments and return values use Linux
 //! x86-64 ABI constants (`linux_abi`) on every host platform.
 
 use super::linux_abi as abi;
@@ -20,8 +20,8 @@ use std::io::{Read, Write};
 #[cfg(windows)]
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Copy, PartialEq, Eq, Default)]
-#[cfg(all(unix, not(target_os = "linux")))]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Default)]
+#[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
 enum LockMode {
     #[default]
     None,
@@ -29,7 +29,7 @@ enum LockMode {
     Exclusive,
 }
 
-#[cfg(all(unix, not(target_os = "linux")))]
+#[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
 fn apply_std_lock(file: &File, cur: LockMode, want: LockMode) -> Result<(), i32> {
     if cur == want {
         return Ok(());
@@ -60,6 +60,8 @@ struct FdFile {
     /// what the instance shares of it (an index: by its database)
     key: shared::Key,
     writable: bool,
+    /// what `F_GETFL` says of it (nothing changes it later)
+    flags: i32,
     /// the process that opened it, as `State::apart` was
     apart: u64,
     /// the instance's use of its locks and shared memory: every descriptor
@@ -174,6 +176,156 @@ struct MapEntry {
 // =========================================================================
 // One file in several instances
 // =========================================================================
+
+/// Programs that lock files by `fcntl`, as SQLite in C does, on Linux, where
+/// the lock `std` has (flock(2)'s) says nothing to them, nor theirs to us.
+///
+/// So a database that such a program has locked is refused (`locks`), and one
+/// this process uses is kept from it by a guard (`guard`). SQLite looks for a
+/// journal left by a crash, the database's name and `-journal`, each time it
+/// begins to read, in every mode. While the database is used here that name is
+/// a symbolic link to a folder: SQLite takes it for a journal, may not follow
+/// it (O_NOFOLLOW), and gives up ("unable to open database file"). The
+/// library's own journal has another name meanwhile (`own_name`). The link
+/// stays after a crash, and keeps such programs from a database that may be
+/// half written, until this library has rolled it back.
+///
+/// The feature `byte_range_locks` does without: the lock is `fcntl`'s then.
+#[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+pub(super) mod foreign {
+    use std::fs::File;
+    use std::io::{ErrorKind, Result};
+    use std::os::fd::AsRawFd;
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    use std::os::unix::fs::MetadataExt;
+    use std::path::{Path, PathBuf};
+
+    /// Whether another program has a lock by `fcntl` on the file, one that
+    /// writes or (`any`) also one that reads. Not known where there is no
+    /// /proc, and not of programs whose processes this one cannot see.
+    #[cold]
+    pub fn locks(f: &File, any: bool) -> bool {
+        let (Ok(md), Ok(all)) = (f.metadata(), std::fs::read_to_string("/proc/locks")) else { return false };
+        found(&all, md.dev(), md.ino(), std::process::id(), any)
+    }
+
+    /// Whether another process of this library's has a lock on the file, of
+    /// which this one has one to read. (Not known: it has.)
+    #[cold]
+    pub fn shares(f: &File) -> bool {
+        let (Ok(md), Ok(all)) = (f.metadata(), std::fs::read_to_string("/proc/locks")) else { return true };
+        let own = format!(" {} ", std::process::id());
+        let ours = |l: &&str| l.contains(" FLOCK ") && l.contains(&format!(":{} ", md.ino()));
+        all.lines().filter(ours).any(|l| !l.contains(&own))
+    }
+
+    /// `locks` in the text of /proc/locks, whose lines are
+    /// `1: POSIX  ADVISORY  WRITE 3204234 08:01:26275 0 EOF`.
+    pub fn found(all: &str, dev: u64, ino: u64, process: u32, any: bool) -> bool {
+        let line = |l: &'_ str| -> Option<(bool, bool, u32, String)> {
+            // (`->`: one that waits)
+            let w: Vec<_> = l.split_whitespace().filter(|w| *w != "->").collect();
+            let [_, by, _, ty, pid, at, ..] = w[..] else { return None };
+            let (dev, i) = at.rsplit_once(':')?;
+            (i.parse() == Ok(ino)).then(|| (by != "FLOCK", ty == "WRITE", pid.parse().unwrap_or(0), dev.to_owned()))
+        };
+        let lines: Vec<_> = all.lines().filter_map(line).collect();
+        // The kernel's name for the file's device is not the one `stat` gives
+        // on btrfs and overlayfs; but there this process's own lock has it.
+        let major = dev >> 8 & 0xfff | dev >> 32 & !0xfff;
+        let minor = dev & 0xff | dev >> 12 & !0xff;
+        let name = format!("{major:02x}:{minor:02x}");
+        let own = |l: &&(bool, bool, u32, String)| !l.0 && l.2 == process;
+        let known = lines.iter().any(|l| l.3 == name);
+        let is_file = |d: &str| d == name || !known && lines.iter().filter(own).any(|l| l.3 == d);
+        lines.iter().any(|(fcntl, write, _, d)| *fcntl && (*write || any) && is_file(d))
+    }
+
+    /// The bytes SQLite locks of a database (PENDING_BYTE and what follows),
+    /// by which a database is known.
+    const DATABASE: std::ops::Range<i64> = 0x4000_0000..0x4000_0200;
+    const JOURNAL: &str = "-journal";
+    /// What the library's journal is called after that name while it is a link.
+    const OWN: &str = "-ox";
+    /// What the link says: a folder that is always there, in words nobody else
+    /// has for it.
+    const GUARD: &str = "././.";
+
+    fn with(p: &Path, end: &str) -> PathBuf {
+        let mut b = p.as_os_str().as_bytes().to_vec();
+        b.extend_from_slice(end.as_bytes());
+        PathBuf::from(std::ffi::OsString::from_vec(b))
+    }
+
+    fn is_guard(p: &Path) -> bool {
+        std::fs::read_link(p).is_ok_and(|to| to.as_os_str() == GUARD)
+    }
+
+    /// The name of the library's file `p`: its own where a guard has that one.
+    /// `known`: the guards that are there for certain.
+    pub fn own_name(p: PathBuf, known: impl FnOnce(&Path) -> bool) -> PathBuf {
+        let journal = p.as_os_str().as_bytes().ends_with(JOURNAL.as_bytes());
+        if journal && (known(&p) || is_guard(&p)) { with(&p, OWN) } else { p }
+    }
+
+    /// Whether a lock is one of a database.
+    pub fn is_database(start: i64, end: i64) -> bool {
+        DATABASE.contains(&start) && end <= DATABASE.end
+    }
+
+    /// Where the guard of the open database `f` is. None: it has no name now,
+    /// or /proc does not say.
+    pub fn place(f: &File) -> Option<PathBuf> {
+        let p = std::fs::read_link(format!("/proc/self/fd/{}", f.as_raw_fd())).ok()?;
+        let id = |md: std::fs::Metadata| (md.dev(), md.ino());
+        (id(std::fs::symlink_metadata(&p).ok()?) == id(f.metadata().ok()?)).then(|| with(&p, JOURNAL))
+    }
+
+    /// Puts the guard at `p`, or finds it there (another process of this
+    /// library's has the database too, or one ended). A journal that is there,
+    /// left by a crash, gets the library's own name first. Ok(false): it was
+    /// there. An error: it cannot be made, in a folder that may not be written.
+    pub fn guard(p: &Path) -> Result<bool> {
+        let link = with(p, &format!("{OWN}-{}", std::process::id()));
+        for _ in 0..100 {
+            if is_guard(p) {
+                return Ok(false);
+            }
+            let made = if std::fs::symlink_metadata(p).is_ok() {
+                // (a second name, then the link in the place of the first, so
+                // that at no moment the journal is not there)
+                let own = with(p, OWN);
+                let _ = (std::fs::remove_file(&own), std::fs::remove_file(&link));
+                std::fs::hard_link(p, &own)
+                    .and_then(|()| std::os::unix::fs::symlink(GUARD, &link))
+                    .and_then(|()| std::fs::rename(&link, p))
+                    .inspect_err(|_| drop(std::fs::remove_file(&link)))
+            } else {
+                std::os::unix::fs::symlink(GUARD, p)
+            };
+            match made {
+                Ok(()) => return Ok(true),
+                Err(e) if matches!(e.kind(), ErrorKind::AlreadyExists | ErrorKind::NotFound) => {}
+                Err(e) => return Err(e),
+            }
+        }
+        Err(ErrorKind::AlreadyExists.into())
+    }
+
+    /// The folder's names are on the disk.
+    pub fn sync(p: &Path) {
+        let dir = p.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
+        let _ = File::open(dir).and_then(|d| d.sync_all());
+    }
+
+    /// Takes the guard away: the library's journal, if there is one, gets its
+    /// name in its place. For a process that has the database for itself.
+    pub fn unguard(p: &Path) {
+        if is_guard(p) && std::fs::rename(with(p, OWN), p).is_err() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
 
 /// What a kernel gives the processes that have one file open, given to the
 /// instances (`Core`s) of this process: byte-range locks (`fcntl`'s), and
@@ -352,7 +504,27 @@ pub(super) mod shared {
         /// it may have others from the system, only while an instance has them
         lent: bool,
         index: Index,
-        #[cfg(all(unix, not(target_os = "linux")))]
+        /// a database's file, not an index's
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        database: bool,
+        /// the lock the instances' ones come to (`mode`: what the process has
+        /// for it)
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        needs: super::LockMode,
+        /// where the guard of the database is (`foreign`)
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        guard: Option<std::path::PathBuf>,
+        /// it is there: put or seen since this process has had a lock on the
+        /// file, without which nobody of this library's takes it away
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        guarded: bool,
+        /// it is there after a loss of power too (`keep_out`)
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        lasting: bool,
+        /// the database has pages (`keep_out`)
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        begun: bool,
+        #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
         mode: super::LockMode,
         #[cfg(windows)]
         guards: Vec<Guard>,
@@ -388,17 +560,17 @@ pub(super) mod shared {
 
     impl State {
         /// Takes (or, `F_UNLCK`, gives back) a range from other processes.
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", feature = "byte_range_locks"))]
         fn os_lock(&mut self, start: i64, end: i64, ty: i32) -> Result<(), i32> {
             use nix::fcntl::{FcntlArg, fcntl};
-            fcntl(&self.os, FcntlArg::F_OFD_SETLK(&flock(start, end, ty))).map(|_| ()).map_err(abi::errno_from_nix)
+            fcntl(&self.os, FcntlArg::F_OFD_SETLK(&flock(start, end, ty))).map(|_| ()).map_err(|e| abi::errno_from_host(e as i32))
         }
         /// The type of another process's lock in the way (`F_UNLCK`: none).
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", feature = "byte_range_locks"))]
         fn os_test(&mut self, start: i64, end: i64, ty: i32, _index: bool) -> Result<i32, i32> {
             use nix::{fcntl::{FcntlArg, fcntl}, libc};
             let mut fl = flock(start, end, ty);
-            fcntl(&self.os, FcntlArg::F_OFD_GETLK(&mut fl)).map_err(abi::errno_from_nix)?;
+            fcntl(&self.os, FcntlArg::F_OFD_GETLK(&mut fl)).map_err(|e| abi::errno_from_host(e as i32))?;
             Ok(match fl.l_type as i32 {
                 libc::F_RDLCK => abi::F_RDLCK,
                 libc::F_WRLCK => abi::F_WRLCK,
@@ -406,9 +578,10 @@ pub(super) mod shared {
             })
         }
 
-        // (macOS: the whole file, by flock(2): what the strictest of the
-        // locks needs, those asked for and those there are)
-        #[cfg(all(unix, not(target_os = "linux")))]
+        // (std's lock, flock(2)'s: the whole file, by what the strictest of
+        // the locks needs, those asked for and those there are. On macOS it is
+        // in the way of `fcntl`'s, on Linux not: `foreign`)
+        #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
         fn os_lock(&mut self, _start: i64, _end: i64, ty: i32) -> Result<(), i32> {
             use super::LockMode;
             let want = if ty == abi::F_WRLCK || !self.kept.is_empty() || self.locks.iter().any(Range::exclusive) {
@@ -418,11 +591,36 @@ pub(super) mod shared {
             } else {
                 LockMode::None
             };
+            #[cfg(target_os = "linux")]
+            let (needs, want) = {
+                // Linux gives a shared lock up when it refuses to make it an
+                // exclusive one, and another process could write what this one
+                // is in the middle of reading. So who can write a database has
+                // it for itself from the start, also to read; and one that a
+                // reader has is asked for only if nobody else has it.
+                if self.mode == LockMode::Shared && want == LockMode::Exclusive && super::foreign::shares(&self.os) {
+                    return Err(abi::EAGAIN);
+                }
+                if want == LockMode::None {
+                    self.let_in();
+                }
+                (want, if self.database && self.writable && want == LockMode::Shared { LockMode::Exclusive } else { want })
+            };
             super::apply_std_lock(&self.os, self.mode, want)?;
+            #[cfg(target_os = "linux")]
+            {
+                // (what is asked for, not what is had for it, is in the way of
+                // another program that reads)
+                if needs > self.needs && super::foreign::locks(&self.os, needs == LockMode::Exclusive) {
+                    let _ = super::apply_std_lock(&self.os, want, self.mode);
+                    return Err(abi::EAGAIN);
+                }
+                self.needs = needs;
+            }
             self.mode = want;
             Ok(())
         }
-        #[cfg(all(unix, not(target_os = "linux")))]
+        #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
         fn os_test(&mut self, _start: i64, _end: i64, ty: i32, index: bool) -> Result<i32, i32> {
             use super::LockMode;
             let had = self.mode;
@@ -435,6 +633,10 @@ pub(super) mod shared {
                 return Ok(abi::F_UNLCK);
             }
             let want = if ty == abi::F_RDLCK { LockMode::Shared } else { LockMode::Exclusive };
+            #[cfg(target_os = "linux")]
+            if super::foreign::locks(&self.os, want == LockMode::Exclusive) {
+                return Ok(abi::F_WRLCK);
+            }
             match super::apply_std_lock(&self.os, had, want) {
                 Ok(()) => super::apply_std_lock(&self.os, want, had).map(|()| abi::F_UNLCK),
                 Err(abi::EAGAIN) => Ok(abi::F_WRLCK),
@@ -763,26 +965,109 @@ pub(super) mod shared {
             Ok(())
         }
 
+        /// Other programs than this library's are kept from the database as
+        /// long as this process has a lock on it, which `owner` just got:
+        /// `[start, end)`, to write or not. Else it has not got it. Asked for
+        /// once in that time, but where the database has no pages yet: a
+        /// program that finds it so removes what it takes for a journal.
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        #[inline]
+        fn keep_out(&mut self, owner: u64, start: i64, end: i64, write: bool) -> Result<(), i32> {
+            if self.guarded && (!write || self.begun && self.lasting) { Ok(()) } else { self.guard(owner, start, end, write) }
+        }
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        #[cold]
+        fn guard(&mut self, owner: u64, start: i64, end: i64, write: bool) -> Result<(), i32> {
+            use super::{foreign, LockMode};
+            self.begun = self.os.metadata().is_ok_and(|md| md.len() > 0);
+            let known = self.guard.clone().filter(|_| self.guarded);
+            let Some(p) = known.or_else(|| foreign::place(&self.os)) else { return Ok(()) };
+            let Ok(new) = foreign::guard(&p) else {
+                self.unsure();
+                return Ok(());
+            };
+            if !self.guarded {
+                locked(&tables().guards).push(p.clone());
+            }
+            if new || !self.guarded {
+                self.lasting = false;
+            }
+            // (before anything is written to the database: after a loss of
+            // power the guard must be there if the library's journal is)
+            if write && !self.lasting {
+                foreign::sync(&p);
+                self.lasting = true;
+            }
+            (self.guard, self.guarded) = (Some(p), true);
+            // (one that began before the guard was there is seen now)
+            if new && foreign::locks(&self.os, self.needs == LockMode::Exclusive) {
+                self.set(owner, start, end, abi::F_UNLCK, false);
+                self.lent = true;
+                self.settle(start, end, true);
+                return Err(abi::EAGAIN);
+            }
+            Ok(())
+        }
+
+        /// The guard is not known to be there any more.
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        fn unsure(&mut self) {
+            if std::mem::take(&mut self.guarded) {
+                let mut all = locked(&tables().guards);
+                if let Some(i) = all.iter().position(|p| Some(p) == self.guard.as_ref()) {
+                    all.swap_remove(i);
+                }
+            }
+        }
+
+        /// This process gives its lock back: the guard goes, if no other
+        /// process of this library's has one.
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        fn let_in(&mut self) {
+            use super::LockMode;
+            if !self.guarded {
+                return;
+            }
+            self.unsure();
+            let Some(p) = self.guard.take() else { return };
+            // (one that reads asks for the file for itself, and has nothing if
+            // that is refused; std gives both up at once)
+            let alone = self.mode == LockMode::Exclusive || {
+                let _ = self.os.unlock();
+                self.mode = LockMode::None;
+                self.os.try_lock().inspect(|()| self.mode = LockMode::Exclusive).is_ok()
+            };
+            if alone {
+                super::foreign::unguard(&p);
+            }
+        }
+
         /// Locks the file from now on by `os`, which can write, not by a
         /// descriptor that cannot (so all its locks only read): `os` has
         /// them too before the other one gives them back.
         #[cold]
         fn lock_by(&mut self, os: OsFile) -> Result<(), i32> {
             let old = std::mem::replace(&mut self.os, os);
-            #[cfg(all(unix, not(target_os = "linux")))]
+            #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
             let mode = std::mem::take(&mut self.mode);
+            #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+            let needs = std::mem::take(&mut self.needs);
             #[cfg(windows)]
             let guards = std::mem::take(&mut self.guards);
             let all: Vec<_> = self.locks.iter().map(|r| (r.start, r.end)).collect();
             let r = all.into_iter().try_for_each(|(s, e)| self.os_lock(s, e, abi::F_RDLCK));
             let other = if r.is_ok() { old } else { std::mem::replace(&mut self.os, old) };
             // (closing it is not enough: it is an instance's descriptor too)
-            #[cfg(target_os = "linux")]
+            #[cfg(all(target_os = "linux", feature = "byte_range_locks"))]
             let _ = nix::fcntl::fcntl(&other, nix::fcntl::FcntlArg::F_OFD_SETLK(&flock(0, i64::MAX, abi::F_UNLCK)));
-            #[cfg(all(unix, not(target_os = "linux")))]
+            #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
             {
                 let _ = other.unlock();
                 self.mode = if r.is_ok() { self.mode } else { mode };
+                #[cfg(target_os = "linux")]
+                {
+                    self.needs = if r.is_ok() { self.needs } else { needs };
+                }
             }
             #[cfg(windows)]
             {
@@ -804,7 +1089,7 @@ pub(super) mod shared {
         if n == b.len() { Ok(()) } else { Err(std::io::ErrorKind::WriteZero.into()) }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", feature = "byte_range_locks"))]
     fn flock(start: i64, end: i64, ty: i32) -> nix::libc::flock {
         use nix::libc;
         let l_type = match ty {
@@ -821,6 +1106,9 @@ pub(super) mod shared {
         process: u32,
         all: Mutex<All>,
         logs: Mutex<Logs>,
+        /// the guards of databases this process has locked (`State::guarded`)
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        guards: Mutex<Vec<std::path::PathBuf>>,
         /// (in a child made by `fork`) the child's own
         child: OnceLock<Box<Tables>>,
     }
@@ -830,12 +1118,25 @@ pub(super) mod shared {
     fn tables() -> &'static Tables {
         static FIRST: OnceLock<Tables> = OnceLock::new();
         let process = std::process::id();
-        let new = || Tables { process, all: Default::default(), logs: Default::default(), child: OnceLock::new() };
+        let new = || Tables {
+            process,
+            all: Default::default(),
+            logs: Default::default(),
+            #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+            guards: Default::default(),
+            child: OnceLock::new(),
+        };
         let mut t = FIRST.get_or_init(new);
         while t.process != process {
             t = t.child.get_or_init(|| Box::new(new()));
         }
         t
+    }
+
+    /// Whether the guard at `p` is there for certain.
+    #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+    pub fn is_guarded(p: &std::path::Path) -> bool {
+        locked(&tables().guards).iter().any(|g| g == p)
     }
 
     /// A file whose locks or shared memory an instance has used.
@@ -1052,7 +1353,19 @@ pub(super) mod shared {
                 kept: Vec::new(),
                 lent: false,
                 index: Index::default(),
-                #[cfg(all(unix, not(target_os = "linux")))]
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                database: matches!(key, Key::File(_)),
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                needs: super::LockMode::None,
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                guard: None,
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                guarded: false,
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                lasting: false,
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                begun: false,
+                #[cfg(all(unix, not(all(target_os = "linux", feature = "byte_range_locks"))))]
                 mode: super::LockMode::None,
                 #[cfg(windows)]
                 guards: Vec::new(),
@@ -1121,7 +1434,14 @@ pub(super) mod shared {
                 }
                 st.lock_by(os()?)?;
             }
-            match st.lock(self.owner, start, end, ty, keep, writable && self.is_index()) {
+            let r = st.lock(self.owner, start, end, ty, keep, writable && self.is_index());
+            #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+            let r = r.and_then(|()| match ty {
+                abi::F_UNLCK => Ok(()),
+                _ if self.is_index() || !super::foreign::is_database(start, end) => Ok(()),
+                _ => st.keep_out(self.owner, start, end, ty == abi::F_WRLCK),
+            });
+            match r {
                 Err(abi::EAGAIN) if ty == abi::F_RDLCK && self.marks(start, end) && st.conflict(self.owner, start, end, ty).is_none() => {
                     st.set(self.owner, start, end, ty, false);
                     Ok(())
@@ -1131,12 +1451,12 @@ pub(super) mod shared {
         }
 
         /// Whether the range is an index's `MARK` and the system does not say
-        /// who has what (all but Linux: only that a lock is refused). Another
+        /// who has what (all but `fcntl` on Linux: only that a lock is refused). Another
         /// process that has it uses the index then: the instance shall have
         /// the mark too, and be refused what it locks next (`State::own`).
         /// SQLite would wait for one that makes the file, ten seconds.
         fn marks(&self, start: i64, end: i64) -> bool {
-            cfg!(not(target_os = "linux")) && self.is_index() && (start, end) == MARK
+            cfg!(not(all(target_os = "linux", feature = "byte_range_locks"))) && self.is_index() && (start, end) == MARK
         }
 
         /// The memory of an index, not a file (`Key`).
@@ -1347,6 +1667,10 @@ pub(super) mod shared {
                     all.remove(&self.key);
                 }
                 st.settle(0, i64::MAX, true);
+                #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+                if uses == 0 {
+                    st.let_in();
+                }
             }
         }
     }
@@ -1682,7 +2006,7 @@ pub const FLOCK_SIZE: usize = 32;
 #[cfg(unix)]
 mod plat {
     use super::*;
-    use nix::libc;
+    use super::abi::host;
     use std::sync::Arc;
 
     /// One of the standard streams as a file of its own (a duplicate of its
@@ -1711,15 +2035,12 @@ mod plat {
         r.map_err(|e| errno_of(&e))
     }
 
-    /// `op` on the instance's file fd, with nix's errors converted to Linux errno.
-    fn with_fd(m: &Core, fd: i32, op: impl FnOnce(&File) -> nix::Result<i32>) -> nix::Result<i32> {
-        match m.posix.files.get(&fd) {
-            Some(f) => op(f),
-            None => match std_stream(fd) {
-                Some(f) => op(&f),
-                None => Err(nix::errno::Errno::EBADF),
-            },
-        }
+    /// The path of a file of the library's (`foreign::own_name`).
+    fn own_path(b: &[u8]) -> std::path::PathBuf {
+        let p = std::path::PathBuf::from(os_path_buf(b));
+        #[cfg(all(target_os = "linux", not(feature = "byte_range_locks")))]
+        let p = foreign::own_name(p, shared::is_guarded);
+        p
     }
 
     fn id_at(p: &[u8]) -> Option<(u64, u64)> {
@@ -1762,7 +2083,7 @@ mod plat {
 
         let mode = if flags & abi::O_CREAT != 0 { m.ld::<u32>(va) } else { 0 };
         let b = path(m, p);
-        let host_path = os_path_buf(&b);
+        let host_path = own_path(&b);
         let mut o = std::fs::OpenOptions::new();
         match flags & abi::O_ACCMODE {
             abi::O_RDONLY => {
@@ -1779,7 +2100,7 @@ mod plat {
         if is_tmpfile {
             #[cfg(target_os = "linux")]
             {
-                custom |= libc::O_TMPFILE;
+                custom |= host::O_TMPFILE;
             }
         } else {
             if flags & abi::O_CREAT != 0 && flags & abi::O_EXCL != 0 {
@@ -1788,7 +2109,7 @@ mod plat {
                 o.create(true);
             }
             if flags & abi::O_DIRECTORY != 0 {
-                custom |= libc::O_DIRECTORY;
+                custom |= host::O_DIRECTORY;
             }
         }
         if flags & abi::O_TRUNC != 0 {
@@ -1798,18 +2119,18 @@ mod plat {
             o.append(true);
         }
         if flags & abi::O_NONBLOCK != 0 {
-            custom |= libc::O_NONBLOCK;
+            custom |= host::O_NONBLOCK;
         }
         if flags & abi::O_NOFOLLOW != 0 {
-            custom |= libc::O_NOFOLLOW;
+            custom |= host::O_NOFOLLOW;
         }
         if flags & abi::O_CLOEXEC != 0 {
-            custom |= libc::O_CLOEXEC;
+            custom |= host::O_CLOEXEC;
         }
         if flags & abi::O_SYNC == abi::O_SYNC {
-            custom |= libc::O_SYNC;
+            custom |= host::O_SYNC;
         } else if flags & abi::O_DSYNC != 0 {
-            custom |= libc::O_DSYNC;
+            custom |= host::O_DSYNC;
         }
         o.custom_flags(custom);
         if flags & abi::O_CREAT != 0 || is_tmpfile {
@@ -1826,7 +2147,8 @@ mod plat {
                     let same = |f: &FdFile| f.key == key && f.apart == apart;
                     let used = files.iter().find(|(_, f)| same(f)).and_then(|(_, f)| f.used.clone());
                     let writable = flags & abi::O_ACCMODE != abi::O_RDONLY;
-                    files.push((fd, FdFile { id, key, writable, apart, used }));
+                    let flags = flags & (abi::O_ACCMODE | abi::O_APPEND | abi::O_NONBLOCK);
+                    files.push((fd, FdFile { id, key, writable, flags, apart, used }));
                 }
                 fd
             }
@@ -2005,7 +2327,7 @@ mod plat {
     pub fn stat64(m: &mut M, p: Ptr, st: Ptr) -> i32 {
         use std::os::unix::fs::MetadataExt;
         let b = path(m, p);
-        let r = std::fs::metadata(os_path_buf(&b)).map_err(|e| errno_of(&e));
+        let r = std::fs::metadata(own_path(&b)).map_err(|e| errno_of(&e));
         // (SQLite asks so whether it has a descriptor of the file to use again)
         let open = |md: &std::fs::Metadata| m.posix.fd_files.iter().any(|(_, f)| f.id == (md.dev(), md.ino()));
         let apart = if r.as_ref().is_ok_and(open) { apart(&mut m.posix) } else { 0 };
@@ -2014,7 +2336,7 @@ mod plat {
 
     pub fn lstat64(m: &mut M, p: Ptr, st: Ptr) -> i32 {
         let b = path(m, p);
-        let r = std::fs::symlink_metadata(os_path_buf(&b)).map_err(|e| errno_of(&e));
+        let r = std::fs::symlink_metadata(own_path(&b)).map_err(|e| errno_of(&e));
         put_stat(m, st, r, 0)
     }
 
@@ -2045,80 +2367,110 @@ mod plat {
         ret0(m, r)
     }
 
-    fn host_flags_to_linux_fl(host: i32) -> i32 {
-        let mut out = match host & libc::O_ACCMODE {
-            libc::O_RDONLY => abi::O_RDONLY,
-            libc::O_WRONLY => abi::O_WRONLY,
-            _ => abi::O_RDWR,
-        };
-        if host & libc::O_APPEND != 0 {
-            out |= abi::O_APPEND;
-        }
-        if host & libc::O_NONBLOCK != 0 {
-            out |= abi::O_NONBLOCK;
-        }
-        out
-    }
-
     pub fn fcntl64(m: &mut M, fd: i32, cmd: i32, va: Ptr) -> i32 {
-        use nix::fcntl::{FcntlArg, FdFlag, fcntl as nix_fcntl};
         match cmd {
             abi::F_GETLK | abi::F_SETLK | abi::F_SETLKW => {
                 let p: Ptr = m.ld(va);
                 record_lock(m, fd, cmd, p).unwrap_or_else(|e| fail(m, e))
             }
-            abi::F_GETFL => match with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_GETFL)) {
-                Ok(v) => host_flags_to_linux_fl(v),
-                Err(e) => fail(m, abi::errno_from_nix(e)),
+            // What the runtime knows of its files: how it opened them, and that
+            // `std` opens each so that a program started later has it not.
+            // Of the standard streams, which it did not open, what they are for.
+            abi::F_GETFL => match m.posix.fd_files.iter().find(|(n, _)| *n == fd) {
+                Some((_, f)) => f.flags,
+                None => match fd {
+                    0 => abi::O_RDONLY,
+                    1 | 2 => abi::O_WRONLY,
+                    _ => fail(m, abi::EBADF),
+                },
             },
-            abi::F_GETFD => match with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_GETFD)) {
-                Ok(v) => {
-                    if v & libc::FD_CLOEXEC != 0 {
-                        abi::FD_CLOEXEC
-                    } else {
-                        0
-                    }
-                }
-                Err(e) => fail(m, abi::errno_from_nix(e)),
-            },
-            abi::F_SETFD => {
-                let a: i64 = m.ld(va);
-                let host_fd = if (a as i32) & abi::FD_CLOEXEC != 0 {
-                    FdFlag::FD_CLOEXEC
-                } else {
-                    FdFlag::empty()
-                };
-                match with_fd(m, fd, |f| nix_fcntl(f, FcntlArg::F_SETFD(host_fd))) {
-                    Ok(v) => v,
-                    Err(e) => fail(m, abi::errno_from_nix(e)),
-                }
+            abi::F_GETFD if m.posix.files.contains_key(&fd) => abi::FD_CLOEXEC,
+            abi::F_GETFD if (0..=2).contains(&fd) => 0,
+            // (`std` cannot change it: only what is so already is done)
+            abi::F_SETFD if m.posix.files.contains_key(&fd) || (0..=2).contains(&fd) => {
+                let is = if m.posix.files.contains_key(&fd) { abi::FD_CLOEXEC } else { 0 };
+                if m.ld::<i64>(va) as i32 & abi::FD_CLOEXEC == is { 0 } else { fail(m, abi::EINVAL) }
             }
+            abi::F_GETFD | abi::F_SETFD => fail(m, abi::EBADF),
             _ => fail(m, abi::EINVAL),
         }
     }
 
     pub fn unlink(m: &mut M, p: Ptr) -> i32 {
         let b = path(m, p);
-        let r = std::fs::remove_file(os_path_buf(&b));
+        let r = std::fs::remove_file(own_path(&b));
         ret_io(m, r)
     }
 
+    /// Whether the process may do with a path what `mode` says. `std` does not
+    /// ask the system that, so it is tried: the answer then holds for groups,
+    /// access lists and file systems that only read as well. (By the user the
+    /// process acts as, where access(2) takes the one who started it: they
+    /// differ in a set-user-id program only.)
     pub fn access(m: &mut M, p: Ptr, mode: i32) -> i32 {
-        use nix::unistd::AccessFlags;
         let b = path(m, p);
-        let mut flags = AccessFlags::empty();
+        match may(&own_path(&b), mode) {
+            Ok(()) => 0,
+            Err(e) => fail(m, errno_of(&e)),
+        }
+    }
+
+    pub fn may(p: &std::path::Path, mode: i32) -> std::io::Result<()> {
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let md = std::fs::metadata(p)?;
+        let denied = || Err(std::io::ErrorKind::PermissionDenied.into());
+        if md.is_dir() {
+            if mode & abi::R_OK != 0 {
+                std::fs::read_dir(p)?;
+            }
+            if mode & abi::X_OK != 0 {
+                std::fs::metadata(p.join("."))?;
+            }
+            return if mode & abi::W_OK != 0 { makes_files(p) } else { Ok(()) };
+        }
+        // (nothing that is no file is opened: that may do something)
+        let bits = md.permissions().mode();
+        if mode & abi::X_OK != 0 && bits & 0o111 == 0 {
+            return denied();
+        }
+        if !md.is_file() {
+            let ok = |bit: i32, all: u32| mode & bit == 0 || bits & all != 0;
+            return if ok(abi::R_OK, 0o444) && ok(abi::W_OK, 0o222) { Ok(()) } else { denied() };
+        }
+        let mut o = std::fs::OpenOptions::new();
+        o.custom_flags(host::O_NONBLOCK);
         if mode & abi::R_OK != 0 {
-            flags |= AccessFlags::R_OK;
+            o.clone().read(true).open(p)?;
         }
         if mode & abi::W_OK != 0 {
-            flags |= AccessFlags::W_OK;
+            o.write(true).open(p)?;
         }
-        if mode & abi::X_OK != 0 {
-            flags |= AccessFlags::X_OK;
+        Ok(())
+    }
+
+    /// Whether files can be made in the directory: one without a name, which
+    /// nobody sees, where the system has them, else one that is removed.
+    fn makes_files(dir: &std::path::Path) -> std::io::Result<()> {
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            let r = std::fs::OpenOptions::new().write(true).mode(0o600).custom_flags(host::O_TMPFILE).open(dir);
+            // (EISDIR: a kernel without them; EOPNOTSUPP: a file system)
+            match r.map_err(|e| (errno_of(&e), e)) {
+                Ok(_) => return Ok(()),
+                Err((abi::EISDIR | abi::EOPNOTSUPP | abi::ENOENT, _)) => {}
+                Err((_, e)) => return Err(e),
+            }
         }
-        match nix::unistd::access(os_path_buf(&b).as_path(), flags) {
-            Ok(()) => 0,
-            Err(e) => fail(m, abi::errno_from_nix(e)),
+        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        loop {
+            let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let p = dir.join(format!(".oxlift-{}-{n}", std::process::id()));
+            match File::create_new(&p) {
+                Ok(_) => return std::fs::remove_file(&p),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(e),
+            }
         }
     }
 
@@ -2135,20 +2487,30 @@ mod plat {
         ret_io(m, r)
     }
 
+    /// (Through a descriptor, so the file has to be one the process can read
+    /// or write; utimes(2) asks only that it owns the file.)
     pub fn utimes(m: &mut M, p: Ptr, t: Ptr) -> i32 {
-        use nix::sys::time::TimeVal;
+        use std::os::unix::fs::OpenOptionsExt;
         let b = path(m, p);
-        let (a, w) = if t.is_null() {
-            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
-            let tv = TimeVal::new(now.as_secs() as _, now.subsec_micros() as _);
-            (tv, tv)
-        } else {
-            (TimeVal::new(m.ld(t), m.ld(t.add(8))), TimeVal::new(m.ld(t.add(16)), m.ld(t.add(24))))
+        let p = os_path_buf(&b);
+        let at = |s: i64, us: i64| {
+            let d = std::time::Duration::from_secs(s.unsigned_abs());
+            let t = if s < 0 { std::time::UNIX_EPOCH.checked_sub(d) } else { std::time::UNIX_EPOCH.checked_add(d) };
+            let us = u32::try_from(us).ok().filter(|us| *us < 1_000_000)?;
+            t?.checked_add(std::time::Duration::from_micros(us as u64))
         };
-        match nix::sys::stat::utimes(os_path_buf(&b).as_path(), &a, &w) {
-            Ok(()) => 0,
-            Err(e) => fail(m, abi::errno_from_nix(e)),
-        }
+        let times = if t.is_null() {
+            let now = std::time::SystemTime::now();
+            Some((now, now))
+        } else {
+            at(m.ld(t), m.ld(t.add(8))).zip(at(m.ld(t.add(16)), m.ld(t.add(24))))
+        };
+        let Some((a, w)) = times else { return fail(m, abi::EINVAL) };
+        let mut o = std::fs::OpenOptions::new();
+        o.custom_flags(host::O_NONBLOCK);
+        let f = o.clone().read(true).open(&p).or_else(|e| o.write(true).open(&p).map_err(|_| e));
+        let r = f.and_then(|f| f.set_times(std::fs::FileTimes::new().set_accessed(a).set_modified(w)));
+        ret_io(m, r)
     }
 
     pub fn readlink(m: &mut M, p: Ptr, buf: Ptr, n: u64) -> i64 {
@@ -2220,14 +2582,23 @@ mod plat {
         }
     }
 
+    /// The user the process acts as: who owns its folder in /proc, or a pipe
+    /// it makes (there is no /proc, or it says 0, which it also says of a
+    /// program that may not be looked into). (65534, nobody, where neither
+    /// tells.)
     pub fn geteuid(_m: &mut M) -> u32 {
-        nix::unistd::geteuid().as_raw()
+        use std::os::unix::fs::MetadataExt;
+        if let Some(uid) = std::fs::metadata("/proc/self").ok().map(|md| md.uid()).filter(|uid| *uid != 0) {
+            return uid;
+        }
+        let pipe = std::io::pipe().map(|(r, _)| File::from(std::os::fd::OwnedFd::from(r)));
+        pipe.and_then(|f| f.metadata()).map_or(65534, |md| md.uid())
     }
 
     pub fn sysconf(m: &mut M, n: i32) -> i64 {
-        use nix::unistd::{SysconfVar, sysconf as nix_sysconf};
         match n {
-            abi::_SC_PAGESIZE => nix_sysconf(SysconfVar::PAGE_SIZE).ok().flatten().unwrap_or(4096) as i64,
+            // (no file is mapped, so the system's own is of no use)
+            abi::_SC_PAGESIZE => 4096,
             abi::_SC_NPROCESSORS_ONLN | abi::_SC_NPROCESSORS_CONF => {
                 std::thread::available_parallelism().map_or(1, |k| k.get()) as i64
             }
