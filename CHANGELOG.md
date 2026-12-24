@@ -48,7 +48,13 @@ SQLite 3.55.0.
 - Translated again: oxlift 0.2.13.
 - Translated again: oxlift 0.2.14.
 - Translated again: oxlift 0.2.15.
-- Translated again: oxlift 0.2.16.
+- Translated again: oxlift 0.2.16. A database file can be open in one
+  connection and attached to another, in WAL mode too (#28, #31, #82). A
+  file in WAL mode now has its `-shm` file, as in SQLite, so it cannot be
+  read in a directory that cannot be written. While such a file is open, a
+  second name of it (a hard link) is refused. README and
+  `docs/ox-rusqlite.md` say how files are shared, and what deep expressions
+  need in a debug build (#67).
 - Translated again: oxlift 0.2.17.
 - Translated again: oxlift 0.2.18.
 - Translated again: oxlift 0.2.19.

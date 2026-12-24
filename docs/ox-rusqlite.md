@@ -54,13 +54,31 @@ with its bundled C build.
 
 ## Differences from rusqlite
 
-- **One process per database file.** While a connection has a file open,
-  another process (the `sqlite3` tool included) is refused it. WAL works
-  inside the process.
+- **One process per database file.** While a connection has a file in use,
+  another process (the `sqlite3` tool included) is refused it: "database is
+  locked". A file that is not in WAL mode can be shared with other
+  processes, by SQLite's own locks: open it read-only, or with the `unix`
+  VFS (`Connection::open("file:app.db?vfs=unix")`), and have no other
+  connection of your process use it in the default way at the same time.
+- **WAL works inside the process.** As in SQLite, a file in WAL mode has a
+  `-shm` file beside it. Where that file cannot be made, in a directory that
+  cannot be written, even a read fails (`SQLITE_READONLY`, or
+  `SQLITE_CANTOPEN` if a log was left there).
+- **One name per open WAL file.** Unlike in SQLite, a file in WAL mode that
+  is open is refused by another name (a hard link), and by its new name
+  after it was renamed: "unable to open database file"
+  (`SQLITE_CANTOPEN`). With two names it would have two logs, which can
+  damage it. A symbolic link is the same name. If a `-wal` file is left when
+  the last connection closes, open the file by its first name once, which
+  copies the log into it, before you use the other name. After a rename,
+  give the file its first name back to do that: as in SQLite, the log keeps
+  the old name, and until then the new name does not show what is in it.
 - **Connections take turns.** The connections of one database file share
   one instance of SQLite, and each call holds it for the call: a pool and
   threads work, one at a time. Other files and in-memory databases have
-  instances of their own.
+  instances of their own. A file can be open in one connection and attached
+  to another; they wait for each other's locks, as in rusqlite. A shared
+  in-memory database cannot be attached to a connection of another one.
 - **No raw pointers.** Whatever needs one is not available:
   `Connection::handle()`, `ToSqlOutput::Pointer`, `Row::get_pointer`. Use
   SQLite's own API instead (`Connection::capi()`). A virtual table's

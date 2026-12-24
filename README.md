@@ -29,8 +29,20 @@ crates.io yet, and their APIs may still change.
 [reports/STATUS.md](reports/STATUS.md): speed, size, platforms):
 
 - The safety costs speed: the engine is slower than SQLite's C.
-- One process uses a database file at a time, and the connections of one
-  file take turns, one call at a time.
+- One process uses a database file at a time: while it has the file in use,
+  other processes get "database is locked". A file that is not in WAL mode
+  can be shared with them, opened read-only or with SQLite's `unix` VFS
+  ([how](docs/ox-rusqlite.md#differences-from-rusqlite)).
+- Inside the process, any number of connections can use a file, or attach
+  it, in WAL mode too. Those of one instance take turns, one call at a time.
+- A file in WAL mode that is open cannot be opened by a second name (a hard
+  link), nor by its new name after it was renamed: "unable to open database
+  file". SQLite accepts it and can damage the file, because each name has a
+  log of its own. A symbolic link is the same name and works.
+- In a debug build, SQL with an expression nested more than about 300 levels
+  deep can overflow a thread's usual stack of 2 MB, which ends the program.
+  Give the thread more stack, or build the engine with `opt-level = 1`:
+  `[profile.dev.package.ox-sqlite]` in your `Cargo.toml`.
 - An instance uses at most 4 GiB of memory, its databases in memory
   included. On Windows it starts at 64 MiB and grows between calls, so a
   single call there cannot use more than is left when it starts.
@@ -57,7 +69,8 @@ SQLite developers release it. The translation adds no features and fixes
 no bugs of its own: how SQL behaves, what each function does and how it is
 documented are SQLite's, and [SQLite's documentation](https://sqlite.org/docs.html)
 applies as written. Where the translation behaves differently from SQLite,
-the translation is wrong: please report it in this repository's issues.
+other than in the limits above, the translation is wrong: please report it
+in this repository's issues.
 
 ## Getting started
 
