@@ -6,21 +6,21 @@ Measured 2026-12-24 on Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:abd3627ef7e74cce0f16c1bef3cbb028e68385988c5eba5b6e26198981e47673` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:9fbea81a5484f6da7820b750f344ceec2bfcf26496fe5201d1c7aff74b364cf6` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:10fe397da34905b064f742beee672c211011319f64b13fa73d772f99d7492559` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:3feeb0c83f732bfb9ebb5e32c2cdf1a51feb68910e6dc870a2a0596eef0334ad` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 2.781 s | 4.033 s | 1.45× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.716 s | 2.419 s | 1.41× | not counted |
+| speedtest1 --size 100 --memdb | 2.85 s | 4.092 s | 1.44× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.737 s | 2.454 s | 1.41× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.2 MB (unpacked 0.9 MB; crates.io limit 10 MB); cold release build 51 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.2 MB (unpacked 0.9 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process
 - ox-sqlite: package 3.1 MB (unpacked 26.6 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
@@ -43,7 +43,7 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 18 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s |
+| `crt` | pass | test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |
