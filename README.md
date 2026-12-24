@@ -35,6 +35,11 @@ crates.io yet, and their APIs may still change.
   ([how](docs/ox-rusqlite.md#differences-from-rusqlite)).
 - Inside the process, any number of connections can use a file, or attach
   it, in WAL mode too. Those of one instance take turns, one call at a time.
+  A callback must not wait for another thread that uses the same file: both
+  would wait for ever.
+- `ox-rusqlite` differs from rusqlite in a few more places, for example in
+  settings SQLite keeps for the whole process
+  ([the list](docs/ox-rusqlite.md#differences-from-rusqlite)).
 - A file in WAL mode that is open cannot be opened by a second name (a hard
   link), nor by its new name after it was renamed: "unable to open database
   file". SQLite accepts it and can damage the file, because each name has a

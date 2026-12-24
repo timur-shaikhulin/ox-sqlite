@@ -75,7 +75,10 @@ with its bundled C build.
   the old name, and until then the new name does not show what is in it.
 - **Connections take turns.** The connections of one database file share
   one instance of SQLite, and each call holds it for the call: a pool and
-  threads work, one at a time. Other files and in-memory databases have
+  threads work, one at a time. A function, hook or other callback of yours
+  runs in the middle of such a call, so it must not wait (for a lock, a
+  channel or a thread's end) for another thread that uses the same database
+  file: both would wait for ever. Other files and in-memory databases have
   instances of their own. A file can be open in one connection and attached
   to another; they wait for each other's locks, as in rusqlite. A shared
   in-memory database cannot be attached to a connection of another one.
@@ -87,6 +90,24 @@ with its bundled C build.
   `pointer` feature and loading C extensions are not available.
 - **Connections are `Send`**, so values held by a virtual table must be
   `Send` too.
+- **What SQLite keeps for the whole process belongs to one instance.**
+  `PRAGMA temp_store_directory` holds for the connections of that database
+  file only. To set the directory of temporary files for all, set the
+  environment variable `SQLITE_TMPDIR` (on Windows `TMP`) before the first
+  connection is opened. SQLite's error log (`trace::config_log` and
+  `trace::log`) is not available.
+- **A changed `TZ` is seen.** The date functions' `localtime` and `utc` use
+  the environment variable `TZ` as it is at the call. With SQLite's C on
+  Linux, a change while the program runs has no effect.
+- **A call that waits for a lock is made again after each wait**, where
+  SQLite waits inside the one call. Its result is the same, but what comes
+  before the lock is repeated, so some callbacks can run more than once: a
+  virtual table's `sync`, the authorizer, the progress handler, and the row
+  event of a trace.
+- **`ffi`.** `code_to_str` gives SQLite's own text for a code, which is
+  worded otherwise than rusqlite's. The constants `SQLITE_TRACE_*`,
+  `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
+  are `i32`, not `u32`; their values are the same.
 
 Cargo features with rusqlite's names turn on the same optional
 conversions (`chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`,
