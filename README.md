@@ -33,6 +33,11 @@ crates.io yet, and their APIs may still change.
   other processes get "database is locked". A file that is not in WAL mode
   can be shared with them, opened read-only or with SQLite's `unix` VFS
   ([how](docs/ox-rusqlite.md#differences-from-rusqlite)).
+- On Linux, another SQLite program (the `sqlite3` tool, Python) gets "unable to
+  open database file" while your program uses the database, and also after your
+  program was killed, until it opens the file and closes it again
+  ([why, and what to do](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
+  The feature `byte_range_locks` brings SQLite's own locks back.
 - Inside the process, any number of connections can use a file, or attach
   it, in WAL mode too. Those of one instance take turns, one call at a time.
   A callback must not wait for another thread that uses the same file: both
