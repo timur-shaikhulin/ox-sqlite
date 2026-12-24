@@ -1,0 +1,345 @@
+// A test of this crate, from oxlift (https://github.com/timur-shaikhulin/oxlift), copied here by it. Do not edit.
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! Calls that differed from rusqlite's: what a pragma's helper asks of the
+//! database, statements run by `execute`, the texts of errors, savepoints'
+//! names, parameters from an iterator, a source of `restore` left by a crash,
+//! streams of a session.
+#![forbid(unsafe_code)]
+
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::sync::{Arc, Mutex};
+
+use ::ox_rusqlite::backup::{Backup, NO_PROGRESS};
+use ::ox_rusqlite::session::{ConflictAction, Session};
+use ::ox_rusqlite::{Connection, DropBehavior, Error, ErrorCode, StatementStatus, params, params_from_iter};
+
+fn memory() -> Connection {
+    Connection::open_in_memory().unwrap()
+}
+
+/// A folder of this test's own, removed at its end.
+struct Folder(std::path::PathBuf);
+impl Folder {
+    fn new(name: &str) -> Folder {
+        let d = std::env::temp_dir().join(format!("ox-as-rusqlite-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        Folder(d)
+    }
+}
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn failure(e: &Error) -> (ErrorCode, i32, Option<&str>) {
+    match e {
+        Error::SqliteFailure(e, m) => (e.code, e.extended_code, m.as_deref()),
+        e => panic!("{e:?}"),
+    }
+}
+
+/// A pragma's helper runs the pragma and nothing else.
+#[test]
+#[cfg(not(feature = "extra_check"))]
+fn a_pragma_reads_nothing_else() {
+    let d = Folder::new("pragma");
+    let file = d.0.join("a.db");
+    let mut x = Connection::open(&file).unwrap();
+    x.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(())).unwrap();
+    x.execute_batch("CREATE TABLE t(a)").unwrap();
+    let y = Connection::open(&file).unwrap();
+    for (name, value) in [("defer_foreign_keys", 1), ("foreign_keys", 1), ("cache_size", 100), ("busy_timeout", 50)] {
+        let tx = x.transaction().unwrap();
+        tx.pragma_update(None, name, value).unwrap();
+        assert_eq!(tx.transaction_state(None::<&str>).unwrap(), ::ox_rusqlite::TransactionState::None, "{name}");
+        y.execute("INSERT INTO t VALUES(1)", []).unwrap();
+        tx.execute("INSERT INTO t VALUES(2)", []).unwrap();
+        tx.commit().unwrap();
+    }
+
+    // a pragma that needs no file is set though the file cannot be read
+    let b = d.0.join("b.db");
+    let x = Connection::open(&b).unwrap();
+    x.execute_batch("CREATE TABLE t(a); BEGIN EXCLUSIVE").unwrap();
+    let y = Connection::open(&b).unwrap();
+    y.busy_timeout(std::time::Duration::ZERO).unwrap();
+    y.pragma_update(None, "foreign_keys", true).unwrap();
+    y.pragma_update(None, "busy_timeout", 5000).unwrap();
+
+    // SQLite ignores a pragma it does not know
+    let c = memory();
+    c.pragma_update(None, "nope", 1).unwrap();
+    assert!(matches!(c.pragma_query_value(None, "nope", |r| r.get::<_, i64>(0)), Err(Error::QueryReturnedNoRows)));
+    for bad in ["", "a b", "a;b", "a\0"] {
+        let e = c.pragma_update(None, bad, 1).unwrap_err();
+        assert_eq!(failure(&e), (ErrorCode::ApiMisuse, 21, Some(&*format!("Invalid pragma \"{bad}\""))));
+    }
+}
+
+/// With `extra_check` a pragma must be one of the library's, and a query is
+/// not executed.
+#[test]
+#[cfg(feature = "extra_check")]
+fn extra_check_checks() {
+    let c = memory();
+    let e = c.pragma_update(None, "nope", 1).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::ApiMisuse, 21, Some("Invalid pragma \"nope\"")));
+    assert_eq!(c.execute("SELECT 1 WHERE 0", []).unwrap_err(), Error::ExecuteReturnedResults);
+}
+
+/// A statement that could give rows and gives none is executed.
+#[test]
+#[cfg(not(feature = "extra_check"))]
+fn execute_runs_what_gives_no_row() {
+    let c = memory();
+    c.execute_batch("CREATE TABLE t(a); INSERT INTO t VALUES(1), (2)").unwrap();
+    for sql in ["PRAGMA optimize", "PRAGMA foreign_key_check", "SELECT 1 WHERE 0"] {
+        assert_eq!(c.execute(sql, []).unwrap(), 2, "{sql}");
+    }
+    assert_eq!(c.execute("SELECT a FROM t", []).unwrap_err(), Error::ExecuteReturnedResults);
+    let e = c.execute("SELECT abs(-9223372036854775808)", []).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::Unknown, 1, Some("integer overflow")));
+}
+
+/// A failed open tells the library's reason.
+#[test]
+fn an_opens_error_tells_why() {
+    let d = Folder::new("open");
+    let file = d.0.join("no").join("a.db");
+    let e = Connection::open(&file).unwrap_err();
+    let text = format!("unable to open database file: {}", file.display());
+    assert_eq!(failure(&e), (ErrorCode::CannotOpen, 14, Some(&*text)));
+    let e = Connection::open("file:x?vfs=nope").unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::Unknown, 1, Some("no such vfs: nope")));
+    let e = Connection::open("file:x?mode=nope").unwrap_err();
+    assert_eq!(failure(&e).2, Some("no such access mode: nope"));
+}
+
+/// Parameters are bound one at a time, up to the first one too many.
+#[test]
+fn an_iterator_is_not_read_past_the_parameters() {
+    let c = memory();
+    let mut s = c.prepare("SELECT ?1, ?2").unwrap();
+    let mut asked = 0;
+    let r = s.query(params_from_iter((1i64..).inspect(|_| asked += 1))).map(|_| ());
+    assert_eq!(r.unwrap_err(), Error::InvalidParameterCount(3, 2));
+    assert_eq!(asked, 3);
+    assert!(matches!(s.query(params![u64::MAX]), Err(Error::ToSqlConversionFailure(_))));
+    // too few: those there are, are bound
+    let mut s = c.prepare("SELECT ?1, ?2").unwrap();
+    assert_eq!(s.query([1]).map(|_| ()).unwrap_err(), Error::InvalidParameterCount(1, 2));
+    assert_eq!(s.expanded_sql().unwrap(), "SELECT 1, NULL");
+    let e = s.raw_bind_parameter(1usize << 40, 1).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::ParameterOutOfRange, 25, Some("column index out of range")));
+}
+
+/// Every savepoint without a name has the same one.
+#[test]
+fn savepoints_are_named_as_rusqlite_names_them() {
+    let mut c = memory();
+    c.execute_batch("CREATE TABLE t(a)").unwrap();
+    {
+        let s = c.savepoint().unwrap();
+        s.execute("INSERT INTO t VALUES(0)", []).unwrap();
+        s.execute_batch("ROLLBACK TO _rusqlite_sp").unwrap();
+        s.commit().unwrap();
+    }
+    {
+        let mut outer = c.savepoint().unwrap();
+        {
+            let mut inner = outer.savepoint().unwrap();
+            inner.set_drop_behavior(DropBehavior::Ignore);
+            inner.execute("INSERT INTO t VALUES(1)", []).unwrap();
+        }
+        // (it releases the inner one, the last of that name)
+        outer.commit().unwrap();
+    }
+    assert!(!c.is_autocommit());
+    c.execute_batch("ROLLBACK").unwrap();
+    assert_eq!(c.query_row("SELECT count(*) FROM t", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+
+    // nested ones still end one by one
+    {
+        let mut tx = c.transaction().unwrap();
+        let mut a = tx.savepoint().unwrap();
+        a.execute("INSERT INTO t VALUES(1)", []).unwrap();
+        {
+            let b = a.savepoint().unwrap();
+            b.execute("INSERT INTO t VALUES(2)", []).unwrap();
+        }
+        {
+            let b = a.savepoint_with_name("a \"b\"").unwrap();
+            b.execute("INSERT INTO t VALUES(3)", []).unwrap();
+            b.commit().unwrap();
+        }
+        a.commit().unwrap();
+        tx.commit().unwrap();
+    }
+    assert_eq!(c.query_row("SELECT group_concat(a) FROM t", [], |r| r.get::<_, String>(0)).unwrap(), "1,3");
+    assert!(matches!(c.savepoint_with_name("select"), Err(Error::SqlInputError { .. })));
+    assert!(c.savepoint_with_name("").is_err());
+    assert!(c.is_autocommit());
+}
+
+/// Only a `SqliteFailure` has a library's error.
+#[test]
+fn a_syntax_error_has_no_sqlite_error() {
+    let c = memory();
+    let e = c.prepare("SELEC 1").unwrap_err();
+    assert!(matches!(e, Error::SqlInputError { .. }));
+    assert_eq!((e.sqlite_error(), e.sqlite_error_code(), e.sqlite_extended_error_code()), (None, None, None));
+}
+
+/// Errors with rusqlite's codes and texts.
+#[test]
+fn errors_say_what_rusqlites_say() {
+    let mut c = memory();
+    let e = c.serialize("nope").map(|_| ()).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::OutOfMemory, 7, Some("out of memory")));
+    let e = c.db_config(::ox_rusqlite::config::DbConfig::SQLITE_DBCONFIG_FP_DIGITS).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::Unknown, 1, None));
+}
+
+/// `restore` reads a file whose last transaction a crash cut off, as `open`
+/// does, and one whose address asks for more than reading.
+#[test]
+fn restore_from_a_file_a_crash_left() {
+    let d = Folder::new("restore");
+    let at = |s: &str| d.0.join(s);
+    let c = Connection::open(at("a")).unwrap();
+    c.execute_batch(
+        "CREATE TABLE t(a, b);
+         WITH RECURSIVE r(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM r WHERE i < 500) INSERT INTO t SELECT 1, hex(zeroblob(400)) FROM r;
+         PRAGMA cache_size = 5; BEGIN; UPDATE t SET a = 2",
+    )
+    .unwrap();
+    // (the file and its journal in the middle of the transaction, the
+    // journal's count of pages "all there are")
+    std::fs::copy(at("a"), at("b")).unwrap();
+    let mut journal = std::fs::read(at("a-journal")).unwrap();
+    assert!(journal.len() > 1000);
+    if journal[8..12] == [0; 4] {
+        journal[8..12].copy_from_slice(&[255; 4]);
+    }
+    std::fs::write(at("b-journal"), journal).unwrap();
+    c.execute_batch("ROLLBACK").unwrap();
+
+    let ones = |c: &Connection| c.query_row("SELECT count(*) FROM t WHERE a = 1", [], |r| r.get::<_, i64>(0)).unwrap();
+    let mut m = memory();
+    m.restore("main", at("b"), NO_PROGRESS).unwrap();
+    assert_eq!(ones(&m), 500);
+
+    if cfg!(unix) {
+        for mode in ["ro", "rw", "rwc"] {
+            let mut m = memory();
+            m.restore("main", format!("file:{}?mode={mode}", at("a").display()), NO_PROGRESS).unwrap();
+            assert_eq!(ones(&m), 500);
+        }
+    }
+}
+
+/// A backup to a file another connection writes says what is wrong.
+#[test]
+fn a_busy_backup_has_a_message() {
+    let d = Folder::new("busy");
+    let other = Connection::open(d.0.join("a")).unwrap();
+    other.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let c = memory();
+    c.execute_batch("CREATE TABLE t(a)").unwrap();
+    let e = c.backup("main", d.0.join("a"), NO_PROGRESS).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::DatabaseBusy, 5, Some("database is locked")));
+}
+
+/// A backup between two names that are not there names the source.
+#[test]
+fn a_backup_names_the_source_first() {
+    let (from, mut to) = (memory(), memory());
+    let e = Backup::new_with_names(&from, "nofrom", &mut to, "noto").map(|_| ()).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::Unknown, 1, Some("unknown database nofrom")));
+}
+
+struct Bad;
+impl Read for Bad {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+        Err(std::io::Error::other("bad read"))
+    }
+}
+impl Write for Bad {
+    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+        Err(std::io::Error::other("bad write"))
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// A stream of a session that fails is an I/O error of the library's; a
+/// changeset that is not applied calls the hook of the (empty) commit.
+#[test]
+fn sessions_streams_and_hooks() {
+    let table = || {
+        let c = memory();
+        c.execute_batch("CREATE TABLE t(a PRIMARY KEY, b)").unwrap();
+        c
+    };
+    let from = table();
+    let mut session = Session::new(&from).unwrap();
+    session.attach(None::<&str>).unwrap();
+    from.execute_batch("INSERT INTO t VALUES(1, 1)").unwrap();
+    let changes = session.changeset().unwrap();
+    let e = session.changeset_strm(&mut Bad).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::SystemIoFailure, 778, None));
+
+    let mut to = table();
+    to.execute_batch("INSERT INTO t VALUES(1, 2)").unwrap();
+    let e = to.apply_strm(&mut Bad, None::<fn(&str) -> bool>, |_, _| ConflictAction::SQLITE_CHANGESET_OMIT).unwrap_err();
+    assert_eq!(failure(&e), (ErrorCode::SystemIoFailure, 266, None));
+
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let (commits, rollbacks) = (said.clone(), said.clone());
+    to.commit_hook(Some(move || {
+        commits.lock().unwrap().push("commit");
+        false
+    }))
+    .unwrap();
+    to.rollback_hook(Some(move || rollbacks.lock().unwrap().push("rollback"))).unwrap();
+    let before = to.total_changes();
+    let e = to.apply(&changes, None::<fn(&str) -> bool>, |_, _| ConflictAction::SQLITE_CHANGESET_ABORT).unwrap_err();
+    assert_eq!(failure(&e).1, 4);
+    assert_eq!(*said.lock().unwrap(), ["commit"]);
+    assert!(to.is_autocommit());
+    assert_eq!(to.total_changes(), before);
+    assert_eq!(to.query_row("SELECT b FROM t", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
+}
+
+/// After a `reopen` that failed, a blob gives an error, not its end.
+#[test]
+fn a_blob_not_reopened_is_an_error() {
+    let c = memory();
+    c.execute_batch("CREATE TABLE t(a); INSERT INTO t VALUES(x'0102030405'), (5)").unwrap();
+    let mut b = c.blob_open("main", "t", "a", 1, false).unwrap();
+    b.seek(SeekFrom::Start(3)).unwrap();
+    b.reopen(2).unwrap_err();
+    b.read(&mut [0; 4]).unwrap_err();
+    b.write(&[1]).unwrap_err();
+    assert_eq!(b.read(&mut []).unwrap(), 0);
+}
+
+/// The cache keeps one statement of a text.
+#[test]
+fn the_cache_keeps_a_text_once() {
+    let c = memory();
+    c.execute_batch("CREATE TABLE t(a)").unwrap();
+    c.set_prepared_statement_cache_capacity(2);
+    let runs = || {
+        let mut s = c.prepare_cached("SELECT 1").unwrap();
+        s.query_row([], |r| r.get::<_, i64>(0)).unwrap();
+        s.get_status(StatementStatus::Run)
+    };
+    assert_eq!(runs(), 1);
+    let (a, b) = (c.prepare_cached("SELECT a FROM t").unwrap(), c.prepare_cached("SELECT a FROM t").unwrap());
+    drop((a, b));
+    assert_eq!(runs(), 2);
+}

@@ -99,7 +99,7 @@ pub mod l1 {
     use crate::capi::sqlite3_changegroup;
     use crate::capi::{sqlite3, sqlite3_stmt};
     /// Role open: `sqlite3_open_v2`.
-    pub fn open(l: &mut Library, a0: &CStr, a1: &mut Option<Handle<sqlite3>>, a2: i32, a3: Option<&CStr>) -> i32 {
+    pub fn open(l: &mut Library, a0: &CStr, a1: &mut Option<Handle<sqlite3>>, a2: i32, a3: Option<&CStr>, message: &mut Option<String>) -> i32 {
         let a3 = match a3 { Some(s) => match s.to_str() { Ok(s) => Some(s), Err(_) => return MISUSE }, None => None };
         match l.sqlite3_open_v2(a0, crate::capi::OpenFlags(a2 as i32), a3) {
             Ok(o0) => {
@@ -107,7 +107,7 @@ pub mod l1 {
                 0
             }
             Err(e) => {
-                *a1 = Default::default(); 
+                *a1 = Default::default(); *message = e.message.clone();
                 e.code
             }
         }
@@ -1386,6 +1386,8 @@ pub mod l1 {
         pub const SQLITE_CHANGESET_OMIT: i32 = crate::capi::SQLITE_CHANGESET_OMIT as i32;
         pub const SQLITE_CHANGESET_REPLACE: i32 = crate::capi::SQLITE_CHANGESET_REPLACE as i32;
         pub const SQLITE_CHANGESET_ABORT: i32 = crate::capi::SQLITE_CHANGESET_ABORT as i32;
+        pub const IOERR_READ: i32 = crate::capi::SQLITE_IOERR_READ as i32;
+        pub const IOERR_WRITE: i32 = crate::capi::SQLITE_IOERR_WRITE as i32;
     }
     #[allow(non_upper_case_globals)]
     pub mod dbconfig {
@@ -1899,13 +1901,21 @@ impl std::error::Error for Error {
 }
 
 impl Error {
-    /// The library's error code, if it is one.
+    /// The library's error code, if this is an [`Error::SqliteFailure`].
     #[must_use]
     pub fn sqlite_error(&self) -> Option<&ffi::Error> {
         match self {
             Error::SqliteFailure(error, _) => Some(error),
-            Error::SqlInputError { error, .. } => Some(error),
             _ => None,
+        }
+    }
+
+    /// The library's extended code of either error of its own, else
+    /// `SQLITE_ERROR`.
+    fn library_code(&self) -> i32 {
+        match self {
+            Error::SqliteFailure(error, _) | Error::SqlInputError { error, .. } => error.extended_code,
+            _ => l1::ERROR,
         }
     }
 
@@ -3567,24 +3577,20 @@ fn shared_memory_name(path: &CStr, flags: OpenFlags, vfs: Option<&CStr>) -> Opti
 }
 
 /// Opens `path` in `l`: the connection, or the error (as rusqlite: the
-/// path in the message of a file not opened).
-fn open_in(l: &mut capi::Library, path: &CStr, flags: i32, vfs: Option<&CStr>) -> Result<l1::Db> {
-    let mut db = None;
-    let r = l1::open(l, path, &mut db, flags | OpenFlags::SQLITE_OPEN_EXRESCODE.bits(), vfs);
+/// library's message, and the path after it when the file was not opened;
+/// the path alone when there was no memory for a connection). The path is
+/// the caller's, `given`, if `path` was made from one.
+fn open_in(l: &mut capi::Library, path: &CStr, given: Option<&Path>, flags: i32, vfs: Option<&CStr>) -> Result<l1::Db> {
+    let (mut db, mut message) = (None, None);
+    let r = l1::open(l, path, &mut db, flags | OpenFlags::SQLITE_OPEN_EXRESCODE.bits(), vfs, &mut message);
     if r != l1::OK {
-        let p = path.to_string_lossy();
-        let e = match db {
-            Some(h) => {
-                let mut e = error_of(l, h, r);
-                if let Error::SqliteFailure(ffi::Error { code: ErrorCode::CannotOpen, .. }, Some(msg)) = &e {
-                    e = error_from_code(r, Some(format!("{msg}: {p}")));
-                }
-                l1::close(l, h);
-                e
-            }
-            None => error_from_code(r, Some(p.into_owned())),
+        let p = given.map_or_else(|| path.to_string_lossy(), Path::to_string_lossy);
+        let message = match message {
+            Some(m) if ffi::Error::new(r).code == ErrorCode::CannotOpen => format!("{m}: {p}"),
+            Some(m) if r != l1::NOMEM => m,
+            _ => p.into_owned(),
         };
-        return Err(e);
+        return Err(error_from_code(r, Some(message)));
     }
     db.ok_or_else(|| error_from_code(l1::NOMEM, None))
 }
@@ -4255,29 +4261,29 @@ impl Connection {
     /// Opens the database at `path` with `flags`.
     pub fn open_with_flags<P: AsRef<Path>>(path: P, flags: OpenFlags) -> Result<Connection> {
         let c = path_to_cstring(path.as_ref())?;
-        Connection::open_c(&c, flags, None)
+        Connection::open_c(&c, Some(path.as_ref()), flags, None)
     }
 
     /// Opens the database at `path` with `flags` and the VFS `vfs`.
     pub fn open_with_flags_and_vfs<P: AsRef<Path>, V: Name>(path: P, flags: OpenFlags, vfs: V) -> Result<Connection> {
         let c = path_to_cstring(path.as_ref())?;
         let v = vfs.as_cstr()?;
-        Connection::open_c(&c, flags, Some(&v))
+        Connection::open_c(&c, Some(path.as_ref()), flags, Some(&v))
     }
 
     /// Opens a new in-memory database with `flags`.
     pub fn open_in_memory_with_flags(flags: OpenFlags) -> Result<Connection> {
-        Connection::open_c(l1::MEMORY_DB, flags, None)
+        Connection::open_c(l1::MEMORY_DB, None, flags, None)
     }
 
     /// Opens a new in-memory database with `flags` and the VFS `vfs`.
     pub fn open_in_memory_with_flags_and_vfs<V: Name>(flags: OpenFlags, vfs: V) -> Result<Connection> {
         let v = vfs.as_cstr()?;
-        Connection::open_c(l1::MEMORY_DB, flags, Some(&v))
+        Connection::open_c(l1::MEMORY_DB, None, flags, Some(&v))
     }
 
-    fn open_c(path: &CStr, flags: OpenFlags, vfs: Option<&CStr>) -> Result<Connection> {
-        let conn = Connection::open_c_only(path, flags, vfs)?;
+    fn open_c(path: &CStr, given: Option<&Path>, flags: OpenFlags, vfs: Option<&CStr>) -> Result<Connection> {
+        let conn = Connection::open_c_only(path, given, flags, vfs)?;
         auto_extension::run(&conn)?;
         // (rusqlite's default, set once the extensions have run: it takes
         // the place of what they set, ox-sqlite issue 119)
@@ -4312,11 +4318,11 @@ impl Connection {
         }
     }
 
-    fn open_c_only(path: &CStr, flags: OpenFlags, vfs: Option<&CStr>) -> Result<Connection> {
+    fn open_c_only(path: &CStr, given: Option<&Path>, flags: OpenFlags, vfs: Option<&CStr>) -> Result<Connection> {
         // First in a library of its own: the full path the library gives
         // the file says which instance the connection belongs to (D46).
         let mut lib = new_library()?;
-        let first = open_in(&mut lib, path, flags.bits(), vfs)?;
+        let first = open_in(&mut lib, path, given, flags.bits(), vfs)?;
         let file = l1::db_filename(&mut lib, first, l1::MAIN_DB)
             .map(|f| lib.filename_text(f).to_bytes().to_vec())
             .unwrap_or_default();
@@ -4345,7 +4351,7 @@ impl Connection {
             None => first,
             Some(mut l) => {
                 l1::close(&mut l, first);
-                open_in(&mut cell.borrow_mut(), path, flags.bits(), vfs)?
+                open_in(&mut cell.borrow_mut(), path, given, flags.bits(), vfs)?
             }
         };
         Connection::with(cell, db)
@@ -4802,7 +4808,7 @@ impl Connection {
             let r = call(l);
             let code = match &r {
                 Ok(_) => l1::OK,
-                Err(e) => e.sqlite_error().map_or(l1::ERROR, |e| e.extended_code),
+                Err(e) => e.library_code(),
             };
             out = Some(r);
             code
@@ -4923,6 +4929,12 @@ impl Connection {
     fn error(&self, code: i32) -> Error {
         let mut l = self.lib.borrow_mut();
         error_of(&mut l, self.db, code)
+    }
+
+    /// The error of a code with no message, as rusqlite gives it for a few
+    /// calls (but an engine that has stopped says so).
+    fn bare_error(&self, code: i32) -> Error {
+        if self.lib.borrow_mut().is_dead() { self.error(code) } else { error_from_code(code, None) }
     }
 
     /// `Ok` for the library's OK, else its error.
@@ -5203,7 +5215,7 @@ impl Connection {
             }
             l1::db_cacheflush(l, self.db)
         });
-        self.decode(r)
+        if r == l1::OK { Ok(()) } else { Err(self.bare_error(r)) }
     }
 
     /// Whether database `db_name` is read-only.
@@ -5397,12 +5409,12 @@ impl Connection {
 
     /// Begins a savepoint.
     pub fn savepoint(&mut self) -> Result<Savepoint<'_>> {
-        Savepoint::with_depth(self, 0)
+        Savepoint::unnamed(self)
     }
 
     /// Begins a savepoint named `name`.
     pub fn savepoint_with_name<T: Into<String>>(&mut self, name: T) -> Result<Savepoint<'_>> {
-        Savepoint::with_name_(self, name.into(), 0)
+        Savepoint::with_name_(self, name.into())
     }
 }
 
@@ -5493,12 +5505,12 @@ impl Transaction<'_> {
 
     /// A savepoint inside it.
     pub fn savepoint(&mut self) -> Result<Savepoint<'_>> {
-        Savepoint::with_depth(self.conn, 1)
+        Savepoint::unnamed(self.conn)
     }
 
     /// A savepoint named `name` inside it.
     pub fn savepoint_with_name<T: Into<String>>(&mut self, name: T) -> Result<Savepoint<'_>> {
-        Savepoint::with_name_(self.conn, name.into(), 1)
+        Savepoint::with_name_(self.conn, name.into())
     }
 
     /// What dropping it does.
@@ -5576,48 +5588,50 @@ impl Drop for Transaction<'_> {
 pub struct Savepoint<'conn> {
     conn: &'conn Connection,
     name: String,
-    depth: u32,
     drop_behavior: DropBehavior,
     committed: bool,
 }
 
 impl Savepoint<'_> {
-    fn with_depth(conn: &Connection, depth: u32) -> Result<Savepoint<'_>> {
-        let name = format!("_rusqlite_sp_{depth}");
-        Savepoint::with_name_(conn, name, depth)
+    fn unnamed(conn: &Connection) -> Result<Savepoint<'_>> {
+        Savepoint::with_name_(conn, "_rusqlite_sp".to_owned())
     }
 
-    fn with_name_(conn: &Connection, name: String, depth: u32) -> Result<Savepoint<'_>> {
+    fn with_name_(conn: &Connection, name: String) -> Result<Savepoint<'_>> {
         CString::new(name.as_str())?;
-        let mut quoted = String::new();
-        wrap_and_escape(&mut quoted, &name, '"');
-        conn.execute_batch(&format!("{}{}", l1::SAVEPOINT, quoted)).map(|()| Savepoint {
+        conn.execute_batch(&Savepoint::sql(l1::SAVEPOINT, &name)).map(|()| Savepoint {
             conn,
-            name: quoted,
-            depth,
+            name,
             drop_behavior: DropBehavior::Rollback,
             committed: false,
         })
     }
 
+    /// `command` with the savepoint's name.
+    fn sql(command: &str, name: &str) -> String {
+        let mut sql = command.to_owned();
+        push_identifier(&mut sql, name);
+        sql
+    }
+
     /// Begins one on `conn`.
     pub fn new(conn: &mut Connection) -> Result<Savepoint<'_>> {
-        Savepoint::with_depth(conn, 0)
+        Savepoint::unnamed(conn)
     }
 
     /// Begins one named `name` on `conn`.
     pub fn with_name<T: Into<String>>(conn: &mut Connection, name: T) -> Result<Savepoint<'_>> {
-        Savepoint::with_name_(conn, name.into(), 0)
+        Savepoint::with_name_(conn, name.into())
     }
 
     /// A savepoint inside it.
     pub fn savepoint(&mut self) -> Result<Savepoint<'_>> {
-        Savepoint::with_depth(self.conn, self.depth + 1)
+        Savepoint::unnamed(self.conn)
     }
 
     /// A savepoint named `name` inside it.
     pub fn savepoint_with_name<T: Into<String>>(&mut self, name: T) -> Result<Savepoint<'_>> {
-        Savepoint::with_name_(self.conn, name.into(), self.depth + 1)
+        Savepoint::with_name_(self.conn, name.into())
     }
 
     /// What dropping it does.
@@ -5640,14 +5654,14 @@ impl Savepoint<'_> {
     }
 
     fn commit_(&mut self) -> Result<()> {
-        self.conn.execute_batch(&format!("{}{}", l1::RELEASE, self.name))?;
+        self.conn.execute_batch(&Savepoint::sql(l1::RELEASE, &self.name))?;
         self.committed = true;
         Ok(())
     }
 
     /// Rolls back to it (it stays open).
     pub fn rollback(&mut self) -> Result<()> {
-        self.conn.execute_batch(&format!("{}{}", l1::ROLLBACK_TO, self.name))
+        self.conn.execute_batch(&Savepoint::sql(l1::ROLLBACK_TO, &self.name))
     }
 
     /// Ends it as dropping it would, with the error.
@@ -6296,7 +6310,7 @@ impl<'conn> Statement<'conn> {
     }
 
     fn execute_with_bound_parameters(&mut self) -> Result<usize> {
-        // (as rusqlite's `extra_check`: a query is not executed)
+        #[cfg(feature = "extra_check")]
         if self.column_count() > 0 && self.readonly() {
             return Err(Error::ExecuteReturnedResults);
         }
@@ -6338,7 +6352,8 @@ impl<'conn> Statement<'conn> {
 
     fn bind_parameter<P: ?Sized + ToSql>(&self, param: &P, ndx: usize) -> Result<()> {
         let value = param.to_sql()?;
-        let i = i32::try_from(ndx).map_err(|_| error_from_code(l1::RANGE, None))?;
+        // (an index the library's type cannot hold is out of range, as 0 is)
+        let i = i32::try_from(ndx).unwrap_or(0);
         #[cfg(feature = "array")]
         self.arrays.borrow_mut().retain(|(j, _)| *j != i);
         let r = {
@@ -6383,12 +6398,17 @@ impl<'conn> Statement<'conn> {
         P: IntoIterator,
         P::Item: ToSql,
     {
-        let params: Vec<P::Item> = params.into_iter().collect();
-        self.ensure_parameter_count(params.len())?;
-        for (i, p) in params.iter().enumerate() {
-            self.bind_parameter(p, i + 1)?;
+        // (one at a time, no further than the first one too many)
+        let expected = self.parameter_count();
+        let mut n = 0;
+        for p in params {
+            n += 1;
+            if n > expected {
+                break;
+            }
+            self.bind_parameter(&p, n)?;
         }
-        Ok(())
+        if n == expected { Ok(()) } else { Err(Error::InvalidParameterCount(n, expected)) }
     }
 
     fn bind_parameters_named<S: BindIndex, T: ToSql>(&mut self, params: &[(S, T)]) -> Result<()> {
@@ -8471,8 +8491,7 @@ pub mod config {
                 let mut l = self.lib.borrow_mut();
                 l1::db_config(&mut l, self.db, config as i32, &mut [capi::Arg::Int(i64::from(v)), capi::Arg::OutInt(&mut val)])
             };
-            self.decode(r)?;
-            Ok(val != 0)
+            if r == l1::OK { Ok(val != 0) } else { Err(self.bare_error(r)) }
         }
     }
 }
@@ -8634,7 +8653,18 @@ impl Connection {
     }
 
     fn cache_insert(&self, key: String, kept: KeptStmt) {
-        self.cache.borrow_mut().push_back((key, kept));
+        // (one statement of a text)
+        let old = {
+            let mut cache = self.cache.borrow_mut();
+            let i = cache.iter().position(|(k, _)| *k == key);
+            let old = i.and_then(|i| cache.remove(i));
+            cache.push_back((key, kept));
+            old
+        };
+        if let Some((_, old)) = old {
+            l1::finalize(&mut self.lib.borrow_mut(), old.stmt);
+            self.waits.forget(old.stmt);
+        }
         self.cache_trim();
     }
 
@@ -8674,6 +8704,7 @@ fn wrap_and_escape(buf: &mut String, s: &str, quote: char) {
     buf.push(quote);
 }
 
+/// Whether `s` needs no quotes (as rusqlite: the empty text does not either).
 fn is_identifier(s: &str) -> bool {
     let mut chars = s.char_indices();
     for (i, ch) in &mut chars {
@@ -8685,7 +8716,7 @@ fn is_identifier(s: &str) -> bool {
             return false;
         }
     }
-    !s.is_empty()
+    true
 }
 
 impl Connection {
@@ -8695,7 +8726,9 @@ impl Connection {
         l1::keyword_check(&mut l, &c, s.len() as i32) != 0
     }
 
-    /// "PRAGMA schema.name", the name checked against the library's pragmas.
+    /// "PRAGMA schema.name", the name checked: an identifier, or with the
+    /// feature `extra_check` one of the library's pragmas (which takes a query
+    /// of the database, seen by its locks, its authorizer and its trace).
     fn pragma_sql(&self, schema_name: Option<&str>, pragma_name: &str) -> Result<String> {
         let mut buf = String::new();
         if !self.is_keyword("PRAGMA") {
@@ -8707,8 +8740,11 @@ impl Connection {
             push_identifier(&mut buf, schema);
             buf.push('.');
         }
-        let mut stmt = self.prepare("SELECT 1 FROM pragma_pragma_list WHERE name = ? COLLATE NOCASE")?;
-        if stmt.exists([pragma_name])? {
+        #[cfg(feature = "extra_check")]
+        let known = self.prepare("SELECT 1 FROM pragma_pragma_list WHERE name = ? COLLATE NOCASE")?.exists([pragma_name])?;
+        #[cfg(not(feature = "extra_check"))]
+        let known = !pragma_name.is_empty() && is_identifier(pragma_name);
+        if known {
             buf.push_str(pragma_name);
             Ok(buf)
         } else {
@@ -9193,7 +9229,9 @@ pub mod blob {
 
     impl io::Read for Blob<'_> {
         fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-            let max = (self.size() - self.pos).max(0) as usize;
+            // (a position past the end, which a reopen can leave: the library
+            // says what is wrong)
+            let max = usize::try_from(self.size() - self.pos).unwrap_or(1);
             let n = buf.len().min(max);
             if n == 0 {
                 return Ok(0);
@@ -9210,7 +9248,9 @@ pub mod blob {
 
     impl io::Write for Blob<'_> {
         fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-            let max = (self.size() - self.pos).max(0) as usize;
+            // (a position past the end, which a reopen can leave: the library
+            // says what is wrong)
+            let max = usize::try_from(self.size() - self.pos).unwrap_or(1);
             let n = buf.len().min(max);
             if n == 0 {
                 return Ok(0);
@@ -9337,7 +9377,7 @@ pub mod serialize {
             }
             None => {
                 if l1::db_readonly(l, db, schema) == -1 {
-                    return Err(error_from_code(l1::ERROR, Some(format!("unknown database {}", schema.to_string_lossy()))));
+                    return Err(error_of(l, db, l1::NOMEM));
                 }
                 if size == 0 {
                     return Ok(Vec::new());
@@ -9504,7 +9544,7 @@ pub mod backup {
     }
 
     fn code_of(e: Error) -> i32 {
-        e.sqlite_error().map_or(l1::ERROR, |e| e.extended_code)
+        e.library_code()
     }
 
     /// Steps `sql`, in `db`, to its first row.
@@ -9525,7 +9565,7 @@ pub mod backup {
     /// Starts a backup to `to_name` of `to` from `bytes`, opened as a
     /// database of its own in the same library (none: an empty one).
     fn open_image(l: &mut Lib, to: l1::Db, to_name: &CStr, bytes: Vec<u8>) -> Result<(l1::Db, l1::Backup)> {
-        let image = open_in(l, l1::MEMORY_DB, OpenFlags::default().bits(), None)?;
+        let image = open_in(l, l1::MEMORY_DB, None, OpenFlags::default().bits(), None)?;
         let mut r = l1::OK;
         if !bytes.is_empty() {
             r = serialize::deserialize_into(l, image, MAIN_DB, bytes, false);
@@ -9571,17 +9611,18 @@ pub mod backup {
         /// The database `from_name` of `from` to the database `to_name` of `to`.
         pub fn new_with_names<'a, 'b, F: Name, T: Name>(from: &'a Connection, from_name: F, to: &'b mut Connection, to_name: T) -> Result<Backup<'a, 'b>> {
             let (from_name, to_name) = (from_name.as_cstr()?.into_owned(), to_name.as_cstr()?.into_owned());
-            // (from an empty image, until the first step: it says whether
-            // the destination can be one)
-            let image = open_image(&mut to.lib.borrow_mut(), to.db, &to_name, Vec::new())?;
-            let state = State { image: Some(image), locked: false, stale: false, version: None, done: 0, pages: 0, ended: None };
+            let state = State { image: None, locked: false, stale: false, version: None, done: 0, pages: 0, ended: None };
             let b = Backup { from, from_name, to, to_name, state: RefCell::new(state), probe: Cell::new(None), reader: Cell::new(None) };
             b.open_probe(&mut from.lib.borrow_mut())?;
+            // (from an empty image, until the first step: it says whether
+            // the destination can be one)
+            let image = open_image(&mut b.to.lib.borrow_mut(), b.to.db, &b.to_name, Vec::new())?;
+            b.state.borrow_mut().image = Some(image);
             Ok(b)
         }
 
         fn open_probe(&self, l: &mut Lib) -> Result<l1::Backup> {
-            let beside = open_in(l, l1::MEMORY_DB, OpenFlags::default().bits(), None)?;
+            let beside = open_in(l, l1::MEMORY_DB, None, OpenFlags::default().bits(), None)?;
             let Some(b) = l1::backup_init(l, beside, MAIN_DB, self.from.db, &self.from_name) else {
                 let code = l1::errcode(l, beside);
                 let e = error_of(l, beside, code);
@@ -9683,7 +9724,7 @@ pub mod backup {
             if !quietly && let Ok(bytes) = serialize::serialize_of(l, self.from.db, &self.from_name) {
                 return Ok(bytes);
             }
-            let beside = open_in(l, l1::MEMORY_DB, OpenFlags::default().bits(), None).map_err(code_of)?;
+            let beside = open_in(l, l1::MEMORY_DB, None, OpenFlags::default().bits(), None).map_err(code_of)?;
             let mut r = serialize::deserialize_into(l, beside, MAIN_DB, Vec::new(), false);
             if r == l1::OK {
                 // (else it takes 1 GiB at most)
@@ -9859,15 +9900,26 @@ pub mod backup {
             }
             match r {
                 StepResult::Done => Ok(()),
-                StepResult::Busy => Err(error_from_code(l1::backup::BUSY, None)),
-                StepResult::Locked => Err(error_from_code(l1::backup::LOCKED, None)),
+                StepResult::Busy => Err(error_from_code(l1::backup::BUSY, Some(code_to_string(l1::backup::BUSY)))),
+                StepResult::Locked => Err(error_from_code(l1::backup::LOCKED, Some(code_to_string(l1::backup::LOCKED)))),
                 StepResult::More => unreachable!(),
             }
         }
 
         /// Replaces the database `name` with the file at `src_path`.
         pub fn restore<N: Name, P: AsRef<Path>, F: Fn(Progress)>(&mut self, name: N, src_path: P, progress: Option<F>) -> Result<()> {
-            let src = Connection::open_with_flags(src_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            // (only read, so a file another process reads can be the source,
+            // and none is made where there is none; but a file that a crash
+            // left is repaired first, and an address can ask for more)
+            let looked = Connection::open_with_flags(&src_path, OpenFlags::SQLITE_OPEN_READ_ONLY).and_then(|c| {
+                c.busy_timeout(Duration::ZERO)?;
+                c.pragma_query_value(None, "schema_version", |_| Ok(()))
+            });
+            let flags = match looked.err().and_then(|e| e.sqlite_error_code()) {
+                Some(ErrorCode::ReadOnly | ErrorCode::PermissionDenied) => OpenFlags::default(),
+                _ => OpenFlags::SQLITE_OPEN_READ_ONLY,
+            };
+            let src = Connection::open_with_flags(src_path, flags)?;
             let restore = Backup::new_with_names(&src, MAIN_DB, self, name)?;
             let mut busy_count = 0i32;
             let r = loop {
@@ -9889,8 +9941,8 @@ pub mod backup {
             };
             match r {
                 StepResult::Done => Ok(()),
-                StepResult::Busy => Err(error_from_code(l1::backup::BUSY, None)),
-                StepResult::Locked => Err(error_from_code(l1::backup::LOCKED, None)),
+                StepResult::Busy => Err(error_from_code(l1::backup::BUSY, Some(code_to_string(l1::backup::BUSY)))),
+                StepResult::Locked => Err(error_from_code(l1::backup::LOCKED, Some(code_to_string(l1::backup::LOCKED)))),
                 StepResult::More => unreachable!(),
             }
         }
@@ -10016,7 +10068,7 @@ pub mod session {
         /// The changes recorded, written to `output`.
         pub fn changeset_strm(&mut self, output: &mut dyn Write) -> Result<()> {
             let cs = self.changeset()?;
-            output.write_all(&cs.cs).map_err(|e| Error::ToSqlConversionFailure(e.into()))
+            output.write_all(&cs.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
         }
 
         /// The changes recorded, as a patchset.
@@ -10029,7 +10081,7 @@ pub mod session {
         /// The changes recorded as a patchset, written to `output`.
         pub fn patchset_strm(&mut self, output: &mut dyn Write) -> Result<()> {
             let cs = self.patchset()?;
-            output.write_all(&cs.cs).map_err(|e| Error::ToSqlConversionFailure(e.into()))
+            output.write_all(&cs.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
         }
 
         /// Records the differences of `table` in the database `from`.
@@ -10120,19 +10172,19 @@ pub mod session {
     /// Inverts the changeset read from `input`, written to `output`.
     pub fn invert_strm(input: &mut dyn Read, output: &mut dyn Write) -> Result<()> {
         let mut v = Vec::new();
-        input.read_to_end(&mut v).map_err(|e| Error::ToSqlConversionFailure(e.into()))?;
+        input.read_to_end(&mut v).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
         let inv = Changeset { cs: v }.invert()?;
-        output.write_all(&inv.cs).map_err(|e| Error::ToSqlConversionFailure(e.into()))
+        output.write_all(&inv.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
     }
 
     /// Concatenates the changesets read from `input_a` and `input_b`,
     /// written to `output`.
     pub fn concat_strm(input_a: &mut dyn Read, input_b: &mut dyn Read, output: &mut dyn Write) -> Result<()> {
         let (mut a, mut b) = (Vec::new(), Vec::new());
-        input_a.read_to_end(&mut a).map_err(|e| Error::ToSqlConversionFailure(e.into()))?;
-        input_b.read_to_end(&mut b).map_err(|e| Error::ToSqlConversionFailure(e.into()))?;
+        input_a.read_to_end(&mut a).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
+        input_b.read_to_end(&mut b).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
         let c = Changeset::concat(&Changeset { cs: a }, &Changeset { cs: b })?;
-        output.write_all(&c.cs).map_err(|e| Error::ToSqlConversionFailure(e.into()))
+        output.write_all(&c.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
     }
 
     /// A changeset's changes, one at a time (a `FallibleStreamingIterator`).
@@ -10342,7 +10394,7 @@ pub mod session {
         /// Adds the changeset read from `input`.
         pub fn add_stream(&mut self, input: &mut dyn Read) -> Result<()> {
             let mut v = Vec::new();
-            input.read_to_end(&mut v).map_err(|e| Error::ToSqlConversionFailure(e.into()))?;
+            input.read_to_end(&mut v).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
             check(l1::changegroup_add(&mut self.lib, self.cg, &mut v))
         }
 
@@ -10356,7 +10408,7 @@ pub mod session {
         /// The changes grouped, written to `output`.
         pub fn output_strm(&mut self, output: &mut dyn Write) -> Result<()> {
             let cs = self.output()?;
-            output.write_all(&cs.cs).map_err(|e| Error::ToSqlConversionFailure(e.into()))
+            output.write_all(&cs.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
         }
     }
 
@@ -10377,7 +10429,7 @@ pub mod session {
             // asked once about a table)
             let filter = filter.map(|f| Arc::new(std::sync::Mutex::new((f, Vec::<bool>::new()))));
             let conflict = Arc::new(std::sync::Mutex::new(conflict));
-            let (mut own, mut applied) = (None, false);
+            let (mut own, mut applied, mut undone) = (None, false, false);
             let r = self.retrying(|l| {
                 let l = &mut **l;
                 if !applied {
@@ -10412,14 +10464,21 @@ pub mod session {
                     }) as Box<dyn Fn(&mut Lib, i32, Option<l1::Iter>) -> i32 + Send + Sync>;
                     let r = l1::changeset_apply(l, self.db, &mut cs.cs.clone(), fcb, Some(ccb));
                     if r != l1::OK {
+                        undone = !matches!(r & 0xff, l1::backup::BUSY | l1::backup::LOCKED);
                         return r;
                     }
                     applied = true;
                 }
                 self.commit_own(l, &mut own)
             });
-            if own.is_some() {
-                self.end_own(&mut self.lib.borrow_mut(), &mut own);
+            if let Some(o) = &own {
+                let l = &mut self.lib.borrow_mut();
+                // (the library has undone its changes, and ends what is left,
+                // nothing, by a commit: the hook of that is called)
+                if undone && l1::get_autocommit(l, self.db) == 0 {
+                    self.with_own(l, |l| l1::step(l, o.commit));
+                }
+                self.end_own(l, &mut own);
             }
             check(r)
         }
@@ -10431,7 +10490,7 @@ pub mod session {
             C: Fn(ConflictType, &ChangesetItem) -> ConflictAction + Send + 'static,
         {
             let mut v = Vec::new();
-            input.read_to_end(&mut v).map_err(|e| Error::ToSqlConversionFailure(e.into()))?;
+            input.read_to_end(&mut v).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
             self.apply(&Changeset { cs: v }, filter, conflict)
         }
     }
@@ -10650,7 +10709,8 @@ pub mod vtab {
     impl VTabConnection<'_> {
         /// Sets an option of the table being made.
         pub fn config(&mut self, config: VTabConfig) -> Result<()> {
-            let r = l1::vtab_config(&mut self.lib, self.db, config as i32, &mut []);
+            // (only ConstraintSupport has a value: on)
+            let r = l1::vtab_config(&mut self.lib, self.db, config as i32, &mut [capi::Arg::Int(1)]);
             if r == l1::OK { Ok(()) } else { Err(error_from_code(r, None)) }
         }
     }
@@ -11463,6 +11523,20 @@ pub mod vtab {
         code
     }
 
+    /// An error of a cursor's `column`, as the value's (rusqlite's: a message
+    /// makes it a plain error, but for the two the library has a text for).
+    fn column_error(l: &mut Lib, ctx: l1::Ctx, err: &Error) -> i32 {
+        let (code, msg) = match err {
+            Error::SqliteFailure(e, s) => (e.extended_code, s.clone()),
+            e => (l1::ERROR, Some(e.to_string())),
+        };
+        l1::result_error_code(l, ctx, code);
+        if let Some(s) = msg.filter(|s| !matches!(code, l1::TOOBIG | l1::NOMEM) && !s.contains('\0')) {
+            l1::result_error(l, ctx, s.as_bytes());
+        }
+        code
+    }
+
     type ConnectFn = Arc<dyn Fn(&mut Lib, Option<l1::Db>, &[Option<&CStr>], &mut Option<Handle<capi::sqlite3_vtab>>, &mut Option<CString>) -> i32 + Send + Sync>;
 
     fn constructor<T: VTab>(st: Arc<Mutex<State<T>>>, make: CreateFn<T>) -> ConnectFn {
@@ -11701,10 +11775,7 @@ pub mod vtab {
                     };
                     match r {
                         Ok(()) => l1::OK,
-                        Err(e) => {
-                            let vt = l.view(cur).pVtab();
-                            vtab_error(l, vt, e)
-                        }
+                        Err(e) => column_error(l, ctx, &e),
                     }
                 })),
                 xRowid: module.rowid.then(|| -> RowidFn { Arc::new(move |l: &mut Lib, cur: Option<Handle<capi::sqlite3_vtab_cursor>>, rowid: &mut i64| {

@@ -11,8 +11,8 @@ sha3    = "d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214"   #
 
 [images]
 # (by digest, once the images are published: .github/workflows/images.yml prints them)
-oxlift = "ghcr.io/timur-shaikhulin/oxlift@sha256:3b662de7addcfe134162691696490c5db274d057628fa2394afd9ac086d2626d"
-gates  = "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:1d1812295146b5889f217dcfe250a0fa2f452ec0de58fcf53257c0c0f99e02d1"
+oxlift = "ghcr.io/timur-shaikhulin/oxlift@sha256:1b8ccaecb5edde8d2f930d647e345ffdfb136a04f8c16cfa55265b9cfc05b8b1"
+gates  = "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:3f1d5b5aa88e99dbf96287f3e54da352ff9f8055dd6d88b66fb9e4f1cff8998b"
 
 [crates]
 version = "0.1.0"      # written into each Cargo.toml by the translator
