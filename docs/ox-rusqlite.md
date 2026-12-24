@@ -60,6 +60,9 @@ with its bundled C build.
   processes, by SQLite's own locks: open it read-only, or with the `unix`
   VFS (`Connection::open("file:app.db?vfs=unix")`), and have no other
   connection of your process use it in the default way at the same time.
+- **On Linux other SQLite programs are kept out by a link**
+  ([below](#other-sqlite-programs-on-linux)), unless the feature
+  `byte_range_locks` is on.
 - **WAL works inside the process.** As in SQLite, a file in WAL mode has a
   `-shm` file beside it. Where that file cannot be made, in a directory that
   cannot be written, even a read fails (`SQLITE_READONLY`, or
@@ -108,6 +111,38 @@ with its bundled C build.
   worded otherwise than rusqlite's. The constants `SQLITE_TRACE_*`,
   `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
   are `i32`, not `u32`; their values are the same.
+
+### Other SQLite programs on Linux
+
+The crate locks files with what Rust's standard library has. On Linux SQLite in
+C does not see those locks, so other programs are kept out in another way: while
+a connection uses a database, the name of its journal (`app.db-journal`) is a
+symbolic link, at which they give up with "unable to open database file". The
+crate's own journal is `app.db-journal-ox` meanwhile. A file that another
+program has locked when a connection asks for it is refused: "database is
+locked".
+
+- A connection opened read-only, or with `vfs=unix`, has the link only while it
+  reads or writes. Others can use the file in between.
+- If your program is killed, the link stays, until this crate opens the file and
+  closes it again. To use the file with another program first: rename
+  `app.db-journal-ox` to `app.db-journal` if it is there, else delete
+  `app.db-journal`. Do not delete an `app.db-journal-ox`: it may be needed to
+  repair the file, as any SQLite journal.
+- The link does not work in a folder your program may not write to, nor against
+  a program in another container that has the file open first.
+- Processes with this crate read a file at the same time only if they opened it
+  read-only.
+
+To share files with other programs by SQLite's own locks, turn on
+`byte_range_locks`:
+
+```toml
+ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite", features = ["byte_range_locks"] }
+```
+
+It brings in the crate `nix`, which has `unsafe` code. macOS and Windows do not
+need it.
 
 Cargo features with rusqlite's names turn on the same optional
 conversions (`chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`,
