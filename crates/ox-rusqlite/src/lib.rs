@@ -5235,15 +5235,9 @@ impl fmt::Debug for Statement<'_> {
 
 impl Drop for Statement<'_> {
     fn drop(&mut self) {
-        if self.finalized {
-            return;
+        if !self.finalized {
+            let _ = self.end();
         }
-        let mut l = self.conn.lib.borrow_mut();
-        let _ = l1::finalize(&mut l, self.stmt);
-        if let Some(commit) = self.commit.take() {
-            l1::finalize(&mut l, commit);
-        }
-        self.conn.waits.forget(self.stmt);
     }
 }
 
@@ -5407,13 +5401,23 @@ impl<'conn> Statement<'conn> {
 
     /// Finalizes it, with the error.
     pub fn finalize(mut self) -> Result<()> {
-        let r = {
-            let mut l = self.conn.lib.borrow_mut();
-            self.conn.waits.forget(self.stmt);
-            l1::finalize(&mut l, self.stmt)
-        };
         self.finalized = true;
-        self.conn.decode(r)
+        self.end()
+    }
+
+    /// Finalizes it: a write that is at a row ends with that, and may have to
+    /// wait at its commit as in a reset.
+    fn end(&self) -> Result<()> {
+        let ended = if self.going_on.get().is_some() { self.reset() } else { Ok(()) };
+        let mut l = self.conn.lib.borrow_mut();
+        // (which tells a trace of a query's end, its waits in it)
+        let r = l1::finalize(&mut l, self.stmt);
+        self.conn.waits.forget(self.stmt);
+        let r = if r == l1::OK { Ok(()) } else { Err(error_of(&mut l, self.conn.db, r)) };
+        if let Some(commit) = self.commit.take() {
+            l1::finalize(&mut l, commit);
+        }
+        ended.and(r)
     }
 
     /// The index of the parameter named `name` (with its prefix).
