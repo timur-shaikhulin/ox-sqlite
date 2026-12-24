@@ -12,18 +12,22 @@ categories = ["database"]
 authors = ["Timur Shaikhulin and oxlift contributors"]
 
 [dependencies]
-# the operating system: nix on Unix for what std lacks (the file lock on Linux,
-# access, utimes, the effective user, the page size); on Windows file-guard for
-# the file lock, jiff for the name of the system's time zone, jiff-tzdb for the
-# zones' files, which Windows does not have.
-
-[target.'cfg(unix)'.dependencies]
-nix = { version = "0.32.0", default-features = false, features = ["fs", "user", "feature"] }
+# the operating system is reached through std. What std lacks: on Windows
+# file-guard for the file lock, jiff for the name of the system's time zone,
+# jiff-tzdb for the zones' files, which Windows does not have. (The list only
+# gets shorter: libs/sqlite/unsafe.txt.)
 
 [target.'cfg(windows)'.dependencies]
 file-guard = "0.2"
 jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform"] }
 jiff-tzdb = "0.1"
+# (only by a feature)
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.32.0", default-features = false, optional = true }
+
+[features]
+byte_range_locks = ["dep:nix", "nix/fs"]
 
 [profile.release]
 debug = false
