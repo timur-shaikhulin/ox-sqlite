@@ -1668,6 +1668,23 @@ pub mod ffi {
     }
 
     impl std::error::Error for Error {}
+
+    /// What result code `code` means, in the library's own words, as
+    /// [`Error`] shows it.
+    #[must_use]
+    pub fn code_to_str(code: i32) -> &'static str {
+        // each text is kept once, for good: the library has few of them,
+        // whatever the codes
+        static TEXTS: std::sync::Mutex<std::collections::BTreeSet<&'static str>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
+        let text = crate::code_to_string(code);
+        let mut texts = TEXTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(&t) = texts.get(text.as_str()) {
+            return t;
+        }
+        let t: &'static str = Box::leak(text.into_boxed_str());
+        texts.insert(t);
+        t
+    }
 }
 
 /// The library's description of a result code (its errstr), from an
