@@ -70,7 +70,9 @@ with its bundled C build.
   (`SQLITE_CANTOPEN`). With two names it would have two logs, which can
   damage it. A symbolic link is the same name. If a `-wal` file is left when
   the last connection closes, open the file by its first name once, which
-  copies the log into it, before you use the other name.
+  copies the log into it, before you use the other name. After a rename,
+  give the file its first name back to do that: as in SQLite, the log keeps
+  the old name, and until then the new name does not show what is in it.
 - **Connections take turns.** The connections of one database file share
   one instance of SQLite, and each call holds it for the call: a pool and
   threads work, one at a time. Other files and in-memory databases have
