@@ -104,9 +104,10 @@ with its bundled C build.
   Linux, a change while the program runs has no effect.
 - **A call that waits for a lock is made again after each wait**, where
   SQLite waits inside the one call. Its result is the same, but what comes
-  before the lock is repeated, so some callbacks can run more than once: a
-  virtual table's `sync`, the authorizer, the progress handler, and the row
-  event of a trace.
+  before the lock is repeated, so some callbacks can run more than once: the
+  progress handler; the authorizer for `VACUUM`, a pragma that needs a lock
+  (`journal_mode`, `wal_checkpoint`, `user_version`) and a changeset's `apply`;
+  and a trace for the statements of an `apply`.
 - **`ffi`.** `code_to_str` gives SQLite's own text for a code, which is
   worded otherwise than rusqlite's. The constants `SQLITE_TRACE_*`,
   `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
@@ -173,10 +174,16 @@ program has locked, also only to read, when a connection asks for it is refused:
   use `byte_range_locks`
   ([#223](https://github.com/timur-shaikhulin/ox-sqlite/issues/223)).
 - Processes with this crate read a file at the same time only if they opened it
-  read-only.
+  read-only. A writer gets "database is locked" as long as the reads of other
+  processes overlap; SQLite lets it go first. Try again, or use
+  `byte_range_locks`
+  ([#234](https://github.com/timur-shaikhulin/ox-sqlite/issues/234)).
 - With `journal_mode=TRUNCATE` or `PERSIST` no journal is left beside the
   database after the last connection is closed
-  ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)).
+  ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)). With
+  `vfs=unix` none is kept between transactions either. In a folder where your
+  program may not make files, a kept journal is what lets it write: do not open
+  such a database with this crate as another user, or use `byte_range_locks`.
 
 Versions 0.2.23 to 0.2.26 of oxlift kept others out by a link in the same place,
 which could damage or lose data after a kill and beside other programs. Files
