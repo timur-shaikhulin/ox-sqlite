@@ -42,7 +42,8 @@ The crate follows rusqlite: `Connection`, `Statement`, `Row`, `params!`,
 transactions and savepoints, user functions and aggregates, collations,
 hooks, incremental blobs, backup, serialization, sessions and virtual
 tables. rusqlite's own test suite, compiled against this crate, passes
-every test that safe Rust can express.
+every test that safe Rust can express. Two cannot: SQLite writing through a raw
+pointer, and reading a changeset through `& &mut dyn Read`.
 
 It is generated, as the engine is: the translator writes it from one
 pattern bound to SQLite's own API, ox-sqlite's. A `Connection` gives
@@ -65,7 +66,8 @@ What differs in rusqlite's API itself:
   `Connection::handle()`, `ToSqlOutput::Pointer`, `Row::get_pointer`. Use
   SQLite's own API instead (`Connection::capi()`). A virtual table's
   `Inserts::on_conflict` and `Updates::on_conflict` take no handle, and
-  `auto_extension::register_auto_extension` takes a Rust function. The
+  `auto_extension::register_auto_extension` takes a Rust function
+  (rusqlite's takes a C one and is `unsafe`). The
   `pointer` feature and loading C extensions are not available.
 - **SQLite's error log is not available** (`trace::config_log` and
   `trace::log`), and `PRAGMA temp_store_directory` holds for one connection
@@ -74,7 +76,8 @@ What differs in rusqlite's API itself:
   stream to `Changegroup::add_stream`, then go through `output()?.iter()`
   ([#192](https://github.com/timur-shaikhulin/ox-sqlite/issues/192)).
 - **Connections are `Send`**, so values held by a virtual table must be
-  `Send` too.
+  `Send` too. The `array` module's `Rc` stays with the statement; SQLite gets a
+  copy of its values.
 - **Stricter or milder in a few places.** A NUL byte in the SQL of
   `execute_batch`, or in the name of a savepoint, a schema or a parameter, is
   `Error::NulError`: SQLite would ignore the text after it. A transaction or

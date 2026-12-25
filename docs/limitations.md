@@ -41,20 +41,33 @@ The crates lock files with what Rust's standard library has, because SQLite's
 own locks need `unsafe` code. That has a price:
 
 - **One process uses a database file at a time.** While a connection has a
-  file in use, another process with these crates gets "database is locked".
-- **A file that is not in WAL mode can be shared** between such processes: open
-  it read-only, or with the `unix` VFS (`file:app.db?vfs=unix`), and have no
-  other connection of your process use it in the default way at the same time.
-  The lock is on the whole file, and a connection that can write takes it for
-  itself even to read. So processes read a file at the same time only if they
-  opened it read-only, and a writer gets "database is locked" as long as the
-  reads of other processes overlap, where SQLite lets it go first. Try again.
+  file open, another process with these crates gets "database is locked", also
+  when nothing is being read or written.
+- **To share a file between processes, open it with the `unix` VFS**
+  (`file:app.db?vfs=unix`) or read-only, in every process, and have no other
+  connection of your process use it in the default way at the same time. Then
+  the others can use it between your transactions.
+- **A database in WAL mode cannot be shared between processes at all**, not with
+  `vfs=unix` and not with `byte_range_locks`. Use another journal mode for a
+  file that several processes use.
+- Without `byte_range_locks` the lock is on the whole file, and a connection
+  that can write takes it for itself even to read. So processes read at the
+  same time only if they opened the file read-only, and a writer gets "database
+  is locked" as long as the reads of other processes overlap, where SQLite lets
+  it go first. Try again, or use `byte_range_locks`.
 - **Other SQLite programs** (the `sqlite3` tool, Python, anything with SQLite's
-  C library) do not see these locks. They are kept out in other ways, which
-  differ on [Linux](#linux) and [Windows](#windows). macOS has neither limit.
+  C library) do not see these locks on [Linux](#linux) and [Windows](#windows).
+  They are kept out in other ways there. macOS does not have that problem.
 
-If other programs must use the database at the same time, turn on
-[`byte_range_locks`](#the-feature-byte_range_locks).
+What a second program can do, by how your program opened the file (Linux):
+
+| Your program | `sqlite3`, while you are idle | `sqlite3`, during your write |
+| --- | --- | --- |
+| as usual | disk I/O error | disk I/O error |
+| `vfs=unix` | reads and writes | disk I/O error |
+| `byte_range_locks` | database is locked | database is locked |
+| `byte_range_locks` and `vfs=unix` | reads and writes | reads; a write is told "database is locked", as with SQLite |
+| any of them, in WAL mode | refused | refused |
 
 ### Linux
 
@@ -135,7 +148,8 @@ lose a commit, or have it lost by this crate, without an error:
 - A program that writes to a file without pages with `journal_mode=MEMORY` or
   `OFF` is not kept out. A transaction that had begun here fails after that, and
   nothing is lost: begin it again (after "database is locked", roll it back
-  first). One of the two commits is lost only if the program comes right between
+  first; after "disk I/O error", if the program came during the commit, it is
+  gone already). One of the two commits is lost only if the program comes right between
   this crate's last look and its first write to the file; or during the commit,
   and yours is killed before it has looked; or in `locking_mode=EXCLUSIVE`,
   after a large first transaction was rolled back.
@@ -146,7 +160,8 @@ lose a commit, or have it lost by this crate, without an error:
 
 - A connection opened read-only, or with `vfs=unix`, has the folder only while
   it reads or writes, and pays for it at each transaction, more than a short
-  read costs (some 0.1 ms). Put many short reads into one `BEGIN` ... `COMMIT`.
+  read costs (some 0.1 ms). Put many short reads into one `BEGIN` ... `COMMIT`,
+  or use `byte_range_locks`. Others are kept out only meanwhile.
 - With `journal_mode=TRUNCATE` or `PERSIST` no journal is left beside the
   database after the last connection is closed, and with `vfs=unix` none is kept
   between transactions either. In a folder where your program may not make
@@ -199,10 +214,21 @@ version on the same file at the same time.
 ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite", features = ["byte_range_locks"] }
 ```
 
-It turns SQLite's own locks on, on Linux and Windows. Other SQLite programs can
-then use the database at the same time and are told "database is locked" while
-they have to wait; on Linux there is no folder, and on Windows the file can be
-copied. Take it if other SQLite programs write to the same database.
+It turns SQLite's own locks on, on Linux and Windows. **Take it if other SQLite
+programs write to the same database, or if containers share it**: every program
+then sees the others' locks, and the lost commits above do not happen. On
+Linux there is no folder, and on Windows the file can be copied while it is
+open.
+
+It does not by itself let the others in. As usual, a file that is open belongs
+to one process, and the others are told "database is locked". To use it at the
+same time, open it with `vfs=unix` too:
+
+```rust,ignore
+let db = Connection::open("file:app.db?vfs=unix")?;
+```
+
+Then processes share it as with SQLite, in every journal mode but WAL.
 
 Its price: it brings in the crate `nix` on Linux, and `file-guard` with `winapi`
 on Windows, which have `unsafe` code. The crates themselves still have none.
@@ -234,8 +260,8 @@ and wait for each other's locks, as SQLite's connections do.
 - **In WAL mode each connection has three files open**, where SQLite's
   connections in one process share the third. Allow for that in `ulimit -n`.
 - **A writer that does not wait is refused more often** than by SQLite in C, in
-  WAL mode beside threads that read without a pause. Keep a busy timeout (the
-  default is 5 seconds).
+  WAL mode beside threads that read without a pause (some percent of its writes,
+  where C had half a percent). Keep a busy timeout (the default is 5 seconds).
 - **What SQLite keeps for the whole process belongs to one instance.**
   `PRAGMA temp_store_directory` holds for that connection only. To set the
   directory of temporary files for all, set the environment variable
@@ -301,18 +327,20 @@ The engine works in a memory of its own, one for each instance.
   the thread more stack, or build the engine with `opt-level = 1`:
   `[profile.dev.package.ox-sqlite]` in your `Cargo.toml`.
 - A `LIKE` or `GLOB` pattern with many thousands of wildcards needs more stack
-  than 2 MB (24,000 of them about 5.6 MB), which ends the program; SQLite's C
-  needs more than 2 MB for it too. Where patterns come from outside, lower
-  `SQLITE_LIMIT_LIKE_PATTERN_LENGTH`.
+  than 2 MB: from about 8,000 of them it ends the program, SQLite's C from about
+  twice as many. Where patterns come from outside, lower the limit:
+  `set_limit(Limit::SQLITE_LIMIT_LIKE_PATTERN_LENGTH, 5000)`, or `sqlite3_limit`
+  in `ox-sqlite`.
 
 ## Platforms and builds
 
 - 64-bit little-endian targets only: Linux on x86-64 and ARM64, with glibc or
-  musl; macOS on ARM64; Windows on x86-64 and ARM64. The others are refused at
+  musl; macOS on ARM64; Windows on x86-64, and on ARM64, which CI does not run. The
+  others are refused at
   compile time.
 - SQLite is translated once with a fixed set of options. Cargo features cannot
   change them, because they would need a new translation.
-- The engine is one large Rust file. A first release build takes about a minute
+- The engine is about 23 MB of Rust. A first release build takes about a minute
   and some 2 GB of memory; later builds reuse it.
 
 ## What is not available

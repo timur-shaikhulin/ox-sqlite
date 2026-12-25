@@ -33,7 +33,9 @@ All of them, with what to do about each, are in
 - **Slower than SQLite's C.** The safety costs speed
   ([numbers](reports/STATUS.md), [where it shows](docs/limitations.md#speed)).
 - **One process uses a database file at a time.** Others get "database is
-  locked" ([how to share a file](docs/limitations.md#other-processes-and-other-sqlite-programs)).
+  locked", unless all open it with `vfs=unix`. A WAL database cannot be shared
+  between processes
+  ([how to share a file](docs/limitations.md#other-processes-and-other-sqlite-programs)).
 - **Other SQLite programs are kept out** (the `sqlite3` tool, Python) while
   your program uses a database. On [Linux](docs/limitations.md#linux) they get
   "disk I/O error", and a folder `app.db-journal` can stay behind if your
@@ -41,10 +43,10 @@ All of them, with what to do about each, are in
   be read or copied.
 - **If other SQLite programs write to the same database, or containers share
   it, turn on the feature
-  [`byte_range_locks`](docs/limitations.md#the-feature-byte_range_locks).** It
-  brings SQLite's own locks back, and with them dependencies that have `unsafe`
-  code. Without it a commit can be lost in rare cases, and a database shared
-  between containers can be damaged.
+  [`byte_range_locks`](docs/limitations.md#the-feature-byte_range_locks).** All
+  then see each other's locks. Without it a commit can be lost in rare cases,
+  and a database shared between containers can be damaged. It brings in
+  dependencies that have `unsafe` code.
 - **Each connection has its own memory**: up to 4 GiB, set aside as address
   space, and three open files in WAL mode
   ([connections](docs/limitations.md#connections-of-one-process),
