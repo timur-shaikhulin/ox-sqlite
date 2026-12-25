@@ -51,10 +51,15 @@ crates.io yet, and their APIs may still change.
   is in use, use `Connection::backup` or `VACUUM INTO`
   ([more](docs/ox-rusqlite.md#windows)). The feature `byte_range_locks` brings
   SQLite's own locks back there too.
-- Inside the process, any number of connections can use a file, or attach
-  it, in WAL mode too. Those of one instance take turns, one call at a time.
-  A callback must not wait for another thread that uses the same file: both
-  would wait for ever.
+- Inside the process, any number of connections can use a file, or attach it,
+  in WAL mode too. Each has an instance of SQLite and works beside the others,
+  by SQLite's locks. Only connections that share a database in memory or a
+  cache, and those of one file where memory is limited
+  ([when](docs/ox-rusqlite.md#differences-from-rusqlite)), share an instance
+  and take turns, one call at a time: there a callback must not use, nor wait
+  for a thread that uses, another connection of the same instance.
+- In WAL mode each connection has three files open, where SQLite's in one
+  process share the third: allow for that in `ulimit -n`.
 - `ox-rusqlite` differs from rusqlite in a few more places, for example in
   settings SQLite keeps for the whole process
   ([the list](docs/ox-rusqlite.md#differences-from-rusqlite)).
@@ -70,19 +75,19 @@ crates.io yet, and their APIs may still change.
   than a thread's usual 2 MB (24,000 of them about 5.6 MB), which ends the
   program; SQLite's C needs more than 2 MB for it too. Where patterns come from
   outside, lower `SQLITE_LIMIT_LIKE_PATTERN_LENGTH`.
-- An instance uses at most 4 GiB of memory, its databases in memory
-  included. On Windows it starts at 64 to 512 MiB, less the more
-  instances there are, and grows between calls, so a
-  single call there cannot use more than is left when it starts.
-- An instance sets aside up to 4 GiB of address space. It uses only what it
-  needs, but Linux counts all of it as promised, so with several databases
-  open (from 4 on a machine with 16 GB) `fork` is refused with "cannot
-  allocate memory". That includes `std::process::Command` with `uid` or
-  `pre_exec`; without them it works, however many are open. A global
-  allocator without `alloc_zeroed`, `MALLOC_PERTURB_` and `mlockall` make
-  all of it real memory.
+- An instance, so each connection, uses at most 4 GiB of memory, its databases
+  in memory included. On Windows a connection to a file starts with 256 MiB,
+  the more there are the less, down to 32 MiB, and one to a database in memory
+  with 64 to 512 MiB. It grows between calls, so a single call there cannot use
+  more than is left when it starts.
+- Each connection sets aside up to 4 GiB of address space, and uses only what
+  it needs. A limit on addresses (`ulimit -v`) or `vm.overcommit_memory=2`
+  counts all of it: then the connections of a file share an instance. A global
+  allocator without `alloc_zeroed`, `MALLOC_PERTURB_` and `mlockall` make all
+  of it real memory, for each connection.
 - Where systemd-coredump collects core dumps, a crash takes about 10 seconds
-  for each open database, because all of its memory is written out.
+  for each open connection, because all of the addresses set aside are written
+  out: some minutes for a pool of 20, and the files can stay locked meanwhile.
   `LimitCORE=0` for the service avoids it, without a dump.
 - Open a database after `fork`, not before. A child that is forked while a
   connection is open shares its lock: if the parent ends without closing,
@@ -90,12 +95,12 @@ crates.io yet, and their APIs may still change.
   before the parent ends, or the inherited files in the child.
   `std::process::Command` is not affected. As SQLite says, do not use the
   parent's connection in the child: it may be refused.
-- On Windows, opening a file and each write take longer the more databases the
+- On Windows, opening a file and each write take longer the more files the
   process has open: about 1 ms more for a write beside 100, 4 ms beside 400.
-- On Windows, after a crash while a transaction over attached files was being
-  committed, open the files with this crate first, which rolls all of them
-  back. Another SQLite program gets "disk I/O error"
-  ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
+- On Windows, with `ox-sqlite` used directly: after a crash while a transaction
+  over attached files was being committed, open the files with this crate
+  first, which rolls all of them back. Another SQLite program gets "disk I/O
+  error" ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
 - In `ox-sqlite`, an FTS5 function gets a value of `xSetAuxdata` back as a
   handle only: keep Rust data in the closure. No closure can be given for
   SQLite's error log (`SQLITE_CONFIG_LOG`), a virtual table's `xFindFunction`,

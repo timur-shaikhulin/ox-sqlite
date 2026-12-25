@@ -83,15 +83,45 @@ with its bundled C build.
   Close the connections first, or delete `app.db-wal` and `app.db-shm` together
   with the file
   ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
-- **Connections take turns.** The connections of one database file share
-  one instance of SQLite, and each call holds it for the call: a pool and
-  threads work, one at a time. A function, hook or other callback of yours
-  runs in the middle of such a call, so it must not wait (for a lock, a
-  channel or a thread's end) for another thread that uses the same database
-  file: both would wait for ever. Other files and in-memory databases have
-  instances of their own. A file can be open in one connection and attached
-  to another; they wait for each other's locks, as in rusqlite. A shared
-  in-memory database cannot be attached to a connection of another one.
+- **Each connection has an instance of SQLite.** Threads with a connection each
+  work at the same time, and wait for each other's locks as in rusqlite. Only
+  connections that share a database in memory, by its name, or the cache of a
+  file (`cache=shared`) share an instance and take turns, one call at a time;
+  and all connections to one file where the process may not have much memory
+  set aside (`ulimit -v`, `vm.overcommit_memory` 2; Windows, beyond 32
+  connections). A function, hook or other callback of yours runs in the middle
+  of such a call, so there it must not use, nor wait for a thread that uses,
+  another connection that shares it.
+- **A shared in-memory database cannot be attached beside another main
+  database.** `file:m?mode=memory&cache=shared`, `file:/m?vfs=memdb` and
+  `file::memory:?cache=shared` live in one instance, that of the connection
+  which uses the name first. A connection with another main database, also one
+  to the same file, that attaches or opens it gets an error ("the shared
+  in-memory database "m" is in use ...", `SQLITE_CANTOPEN`), until the first
+  has detached or closed it. To share one beside a file, open it by its name in
+  each connection, and attach the file to that:
+  `Connection::open("file:m?mode=memory&cache=shared")?.execute("ATTACH
+  'app.db' AS app", [])`. (An `ATTACH` made through
+  `capi()` is not seen: it gets an empty database of its own, as a second
+  `Library` does.) A function in the name of an `ATTACH` is called twice. If the
+  shared database is opened with `vfs=memdb`, a file attached to it needs a VFS in
+  its name (`file:app.db?vfs=unix-excl` on Linux): else what is attached is a
+  database in memory by that name, not the file, as in SQLite.
+- **A connection's memory grows between its calls, not in one.** Each connection
+  has room for 4 GiB from the start, as address space, not as memory in use; less
+  on a machine with less than 8 GB, under a limit (`ulimit -v`), and on Windows,
+  where it counts as used: a connection to a file starts with 256 MiB there, the
+  more there are the less, down to 32 MiB. A statement that needs more at once
+  fails with "out of memory". As where SQLite has no memory, that can end the open
+  transaction, undone, also if the statement only reads: ask `is_autocommit()`
+  after it, or what you write next is on its own. Tried again it has more. A query
+  is run again by itself, before its first row only, and not if a transaction has
+  ended by it, if it has called a function of yours, or if it is traced.
+- **In WAL mode each connection has three files open**, where SQLite's in one
+  process have two and share the third: allow for that in `ulimit -n`.
+- **A writer that does not wait is refused more often** than by SQLite in C, in
+  WAL mode beside threads that read without a pause (some percent of its writes,
+  where C had half a percent). Keep a busy timeout (5 seconds, if you set none).
 - **The default VFS on Linux is `unix-excl`**, not `unix`. It matters for a
   shared in-memory database whose name gives a VFS:
   `file:q?vfs=unix&mode=memory&cache=shared` is another database than the same
@@ -109,20 +139,24 @@ with its bundled C build.
 - **Connections are `Send`**, so values held by a virtual table must be
   `Send` too.
 - **What SQLite keeps for the whole process belongs to one instance.**
-  `PRAGMA temp_store_directory` holds for the connections of that database
-  file only. To set the directory of temporary files for all, set the
+  `PRAGMA temp_store_directory` holds for that connection only. To set the directory of temporary files for all, set the
   environment variable `SQLITE_TMPDIR` (on Windows `TMP`) before the first
   connection is opened. SQLite's error log (`trace::config_log` and
   `trace::log`) is not available.
 - **A changed `TZ` is seen.** The date functions' `localtime` and `utc` use
   the environment variable `TZ` as it is at the call. With SQLite's C on
   Linux, a change while the program runs has no effect.
-- **A call that waits for a lock is made again after each wait**, where
-  SQLite waits inside the one call. Its result is the same, but what comes
-  before the lock is repeated, so some callbacks can run more than once: the
-  progress handler; the authorizer for `VACUUM`, a pragma that needs a lock
-  (`journal_mode`, `wal_checkpoint`, `user_version`) and a changeset's `apply`;
-  and a trace for the statements of an `apply`.
+- **A statement that waits for a lock of a connection it shares an instance
+  with** is tried again after each wait, and a progress handler is called for
+  the steps of each try. One that has given a row or called a function of yours
+  is not started again: it fails with "database is locked" at once, without
+  waiting for the busy timeout.
+- **Callbacks that can run again.** While a call waits for a lock, the progress
+  handler can be called for each try, the authorizer too for `VACUUM`, a pragma
+  that needs a lock (`journal_mode`, `wal_checkpoint`, `user_version`) and a
+  changeset's `apply`, and a trace for the statements of an `apply`. Functions,
+  collations, the update and commit hooks and a virtual table's `sync` are not
+  called again.
 - **An aggregate's state is `'static`.** `Aggregate<A, T>` needs an `A`
   that borrows nothing (rusqlite's may), as safe Rust cannot keep another
   between the calls for two rows.
