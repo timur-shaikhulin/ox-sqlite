@@ -165,6 +165,12 @@ program has locked, also only to read, when a connection asks for it is refused:
   ([#223](https://github.com/timur-shaikhulin/ox-sqlite/issues/223)).
 - Processes with this crate read a file at the same time only if they opened it
   read-only.
+- After another program crashed in a transaction, let one program open the
+  database first. If this crate and another program open it at the very same
+  moment, there is an instant in which the other's new journal can be lost.
+- With `journal_mode=TRUNCATE` or `PERSIST` no journal is left beside the
+  database after the last connection is closed
+  ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)).
 
 Versions 0.2.23 to 0.2.26 of oxlift kept others out by a link in the same place,
 which could damage or lose data after a kill and beside other programs. Files
