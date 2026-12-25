@@ -23,4 +23,5 @@
 - **Issues**: a bug has a `likelihood` label (how likely a user is to
   meet it). A bug nothing happens to for 14 days (3 with
   `likelihood:high`) is labelled `needs-decision`. What the owner decides not to fix is closed as
-  `known-limitation` and listed in the README's limits.
+  `known-limitation` and listed in [limitations.md](limitations.md); the
+  README names the main ones in short.
