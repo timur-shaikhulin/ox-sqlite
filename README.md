@@ -39,6 +39,10 @@ crates.io yet, and their APIs may still change.
   or you removed an empty folder, `app.db-journal`
   ([why, and what to do](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
   The feature `byte_range_locks` brings SQLite's own locks back.
+- **On Linux, turn on the feature `byte_range_locks` if other SQLite programs
+  write to the same database.** Without it a commit of such a program can be
+  lost after another one was killed while it wrote
+  ([#253](https://github.com/timur-shaikhulin/ox-sqlite/issues/253)).
 - **On Linux, do not share a database between containers**, or a container and
   its host, without that feature: the file can be damaged
   ([more](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
