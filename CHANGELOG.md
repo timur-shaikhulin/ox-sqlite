@@ -31,6 +31,7 @@ SQLite 3.55.0.
 
 
 
+
 - The repository has a new layout: one input (`oxlift.toml`), the
   translation in `crates/`, the platform checks in `platform/`, the
   measured state in `reports/`; the READMEs, `docs/` and `examples/` are
@@ -71,6 +72,7 @@ SQLite 3.55.0.
 - Translated again: oxlift 0.2.25.
 - Translated again: oxlift 0.2.26.
 - Translated again: oxlift 0.2.27.
+- Translated again: oxlift 0.2.28.
 
 ## Before the new layout
 
