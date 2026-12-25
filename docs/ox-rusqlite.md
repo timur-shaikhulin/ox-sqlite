@@ -176,7 +176,10 @@ program has locked, also only to read, when a connection asks for it is refused:
   read-only.
 - With `journal_mode=TRUNCATE` or `PERSIST` no journal is left beside the
   database after the last connection is closed
-  ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)).
+  ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)). With
+  `vfs=unix` none is kept between transactions either. In a folder where your
+  program may not make files, a kept journal is what lets it write: do not open
+  such a database with this crate as another user, or use `byte_range_locks`.
 
 Versions 0.2.23 to 0.2.26 of oxlift kept others out by a link in the same place,
 which could damage or lose data after a kill and beside other programs. Files

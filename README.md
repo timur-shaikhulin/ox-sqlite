@@ -77,6 +77,25 @@ crates.io yet, and their APIs may still change.
   `pre_exec`; without them it works, however many are open. A global
   allocator without `alloc_zeroed`, `MALLOC_PERTURB_` and `mlockall` make
   all of it real memory.
+- Where systemd-coredump collects core dumps, a crash takes about 10 seconds
+  for each open database, because all of its memory is written out.
+  `LimitCORE=0` for the service avoids it, without a dump.
+- Open a database after `fork`, not before. A child that is forked while a
+  connection is open shares its lock: if the parent ends without closing,
+  others get "database is locked" until the child ends. Close the connection
+  before the parent ends, or the inherited files in the child.
+  `std::process::Command` is not affected. As SQLite says, do not use the
+  parent's connection in the child: it may be refused.
+- On Windows, opening a file and each write take longer the more databases the
+  process has open: about 1 ms more for a write beside 100, 4 ms beside 400.
+- On Windows, after a crash while a transaction over attached files was being
+  committed, open the files with this crate first. Another SQLite program may
+  not find what it needs to roll all of them back
+  ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
+- In `ox-sqlite`, an FTS5 function gets a value of `xSetAuxdata` back as a
+  handle only: keep Rust data in the closure. No closure can be given for
+  SQLite's error log (`SQLITE_CONFIG_LOG`), a virtual table's `xFindFunction`,
+  a VFS's `xSetSystemCall` and `xDlSym`, and an R-Tree query's `xDelUser`.
 - Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the
   first use of the file, as SQLite does where the system cannot map files,
   and the file is read and written as usual. Results are the same; a
