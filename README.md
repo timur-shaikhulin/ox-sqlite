@@ -45,6 +45,11 @@ crates.io yet, and their APIs may still change.
   program was killed, until it opens the file and closes it again
   ([why, and what to do](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
   The feature `byte_range_locks` brings SQLite's own locks back.
+- On Windows, nothing else can read or copy a database while your program uses
+  it: the `sqlite3` tool says "disk I/O error", a copy fails. To copy one that
+  is in use, use `Connection::backup` or `VACUUM INTO`
+  ([more](docs/ox-rusqlite.md#windows)). The feature `byte_range_locks` brings
+  SQLite's own locks back there too.
 - Inside the process, any number of connections can use a file, or attach
   it, in WAL mode too. Those of one instance take turns, one call at a time.
   A callback must not wait for another thread that uses the same file: both
@@ -61,7 +66,8 @@ crates.io yet, and their APIs may still change.
   Give the thread more stack, or build the engine with `opt-level = 1`:
   `[profile.dev.package.ox-sqlite]` in your `Cargo.toml`.
 - An instance uses at most 4 GiB of memory, its databases in memory
-  included. On Windows it starts at 64 MiB and grows between calls, so a
+  included. On Windows it starts at 64 to 512 MiB, less the more
+  instances there are, and grows between calls, so a
   single call there cannot use more than is left when it starts.
 - An instance sets aside up to 4 GiB of address space. It uses only what it
   needs, but Linux counts all of it as promised, so with several databases

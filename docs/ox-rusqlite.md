@@ -164,8 +164,28 @@ To share files with other programs by SQLite's own locks, turn on
 ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite", features = ["byte_range_locks"] }
 ```
 
-It brings in the crate `nix`, which has `unsafe` code. macOS and Windows do not
-need it.
+It brings in the crate `nix`, which has `unsafe` code. macOS does not need it;
+Windows: below.
+
+### Windows
+
+- **The whole file is locked** while a connection uses it, with what Rust's
+  standard library has, and Windows then lets no other program read a byte of
+  it: other SQLite programs say "disk I/O error", and a copy fails. A connection
+  opened read-only locks it only while it reads.
+- A connection that can write takes the file for itself, also to read. Processes
+  with this crate read a file at the same time only if they opened it read-only.
+- Within your program, a connection that can write gets "database is locked"
+  while a read-only one that was opened before it is in the middle of reading.
+  Not in WAL mode.
+- The feature `byte_range_locks` turns SQLite's own locks on: other SQLite
+  programs are told "database is locked" while they have to wait, and the file
+  can be copied. It brings in the crates `file-guard` and `winapi`, which have
+  `unsafe` code.
+- **The time zone is the one at the first use.** The crate asks for it once, by
+  starting Windows' own program `tzutil`. Where that is missing, local time is an
+  error ("local time unavailable"); set `TZ` then, to a name such as
+  `Europe/Berlin`.
 
 Cargo features with rusqlite's names turn on the same optional
 conversions (`chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`,
