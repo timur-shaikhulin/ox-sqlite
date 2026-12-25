@@ -123,6 +123,9 @@ with its bundled C build.
   progress handler; the authorizer for `VACUUM`, a pragma that needs a lock
   (`journal_mode`, `wal_checkpoint`, `user_version`) and a changeset's `apply`;
   and a trace for the statements of an `apply`.
+- **An aggregate's state is `'static`.** `Aggregate<A, T>` needs an `A`
+  that borrows nothing (rusqlite's may), as safe Rust cannot keep another
+  between the calls for two rows.
 - **`ffi`.** `code_to_str` gives SQLite's own text for a code, which is
   worded otherwise than rusqlite's. The constants `SQLITE_TRACE_*`,
   `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
@@ -243,7 +246,9 @@ Cargo features with rusqlite's names turn on the same optional
 conversions (`chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`,
 `i128_blob`, the `csvtab`, `array` and `series` virtual tables,
 `unlock_notify`); rusqlite's other features are accepted and change
-nothing, because the engine always has what they turn on.
+nothing, because the engine always has what they turn on. Cargo refuses the
+ones for what is not available: `load_extension`, `loadable_extension`,
+`pointer`, and SQLCipher's, because the engine has no encryption.
 
 ## More
 
