@@ -12,8 +12,8 @@
 // Translated for x86_64-unknown-linux-gnu (LP64 little-endian guest ABI);
 // `crt` maps guest constants and syscalls to the tested 64-bit little-endian hosts below.
 #[cfg(not(any(
-    all(target_arch = "x86_64", target_os = "linux", target_env = "gnu"),
-    all(target_arch = "aarch64", target_os = "linux", target_env = "gnu"),
+    all(target_arch = "x86_64", target_os = "linux", any(target_env = "gnu", target_env = "musl")),
+    all(target_arch = "aarch64", target_os = "linux", any(target_env = "gnu", target_env = "musl")),
     all(target_arch = "aarch64", target_os = "macos"),
     all(target_arch = "x86_64", target_os = "windows"),
     all(target_arch = "aarch64", target_os = "windows"),

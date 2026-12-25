@@ -2,25 +2,25 @@
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 
-Measured 2026-12-25 on Intel(R) Xeon(R) 6973P-C, 4 CPUs, Linux 7.0.0-1020-azure.
+Measured 2026-12-25 on Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:aaf32d25bd42137c871a2523856fdb7a6fb2fa34469252e4f7c657ba907183cf` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:5b5f42772f4531ae1bc9d8cccc0e0607cc2cc2b7c3be4ba04e09959c8c72f962` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:1fc4fe3b6db51fe18c58b00aca0f56581ff884c0fe556ac85d955dbb64ca7e0d` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:6bec70601f85ae8b6f1699c3c1006ab241cc01c92adc3ad0c0a55505e4a0a679` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 2.683 s | 3.825 s | 1.43× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.168 s | 2.825 s | 1.3× | not counted |
+| speedtest1 --size 100 --memdb | 2.837 s | 4.073 s | 1.44× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 1.731 s | 2.445 s | 1.41× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.2 MB (unpacked 1.0 MB; crates.io limit 10 MB); cold release build 48 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.2 MB (unpacked 1.1 MB; crates.io limit 10 MB); cold release build 49 s on 4 cores, peak 2.2 GB in one process
 - ox-sqlite: package 3.1 MB (unpacked 26.7 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
@@ -29,10 +29,12 @@ A run's times move with the machine by a tenth and more. This machine does not c
 | --- | --- | --- |
 | Linux x86-64 | `x86_64-unknown-linux-gnu` | crate, msrv, rusqlite-api, safe-ext, slt |
 | Linux ARM64 | `aarch64-unknown-linux-gnu` | crate, msrv, rusqlite-api, safe-ext, slt |
+| Linux x86-64, musl | `x86_64-unknown-linux-musl` | musl |
+| Linux ARM64, musl | `aarch64-unknown-linux-musl` | musl |
 | macOS ARM64 | `aarch64-apple-darwin` | crate, msrv, rusqlite-api, safe-ext, slt |
 | Windows x86-64 | `x86_64-pc-windows-msvc` | crate, msrv, rusqlite-api, safe-ext, slt |
 
-Other 64-bit little-endian targets are not checked; 32-bit and big-endian targets are refused at compile time.
+`aarch64-pc-windows-msvc` is allowed and not checked; every other target is refused at compile time.
 
 ## The gates
 
@@ -43,7 +45,7 @@ Other 64-bit little-endian targets are not checked; 32-bit and big-endian target
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 18 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s |
+| `crt` | pass | test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |
