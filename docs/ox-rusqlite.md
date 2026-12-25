@@ -114,6 +114,29 @@ with its bundled C build.
 
 ### Other SQLite programs on Linux
 
+> **Known faults: turn on `byte_range_locks` on Linux** (below) until they are
+> fixed. With it the locks are SQLite's own. Without it, since oxlift 0.2.23:
+>
+> - After a program was killed in the middle of a write, a half-written
+>   transaction can stay in the file: if two processes that only read open it
+>   at the same time
+>   ([#236](https://github.com/timur-shaikhulin/ox-sqlite/issues/236)), or if
+>   the database is renamed, also with its journal
+>   ([#226](https://github.com/timur-shaikhulin/ox-sqlite/issues/226)). And the
+>   journal can damage a backup that is put in the file's place
+>   ([#225](https://github.com/timur-shaikhulin/ox-sqlite/issues/225)): remove
+>   `app.db-journal-ox` too when you replace a database.
+> - Rows that another SQLite program commits can be lost: while a read-only
+>   connection reads
+>   ([#237](https://github.com/timur-shaikhulin/ox-sqlite/issues/237)), in a file
+>   that was empty
+>   ([#227](https://github.com/timur-shaikhulin/ox-sqlite/issues/227)), and on
+>   file systems without symbolic links, as FAT
+>   ([#229](https://github.com/timur-shaikhulin/ox-sqlite/issues/229)).
+> - The link described here also stays when a program ends without closing its
+>   connection, by `std::process::exit` or with a connection in a `static`
+>   ([#230](https://github.com/timur-shaikhulin/ox-sqlite/issues/230)).
+
 The crate locks files with what Rust's standard library has. On Linux SQLite in
 C does not see those locks, so other programs are kept out in another way: while
 a connection uses a database, the name of its journal (`app.db-journal`) is a
