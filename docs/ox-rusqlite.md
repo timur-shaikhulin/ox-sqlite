@@ -114,6 +114,15 @@ with its bundled C build.
 
 ### Other SQLite programs on Linux
 
+> **Known fault: turn on `byte_range_locks` if other SQLite programs write to the
+> same database**, until this is repaired. After a program with SQLite's own
+> library was killed in a transaction, its journal has to be rolled back. If this
+> crate and further programs open the database at that moment, a commit of one of
+> them can be overwritten by the old journal, though it was told that the commit
+> worked ([#253](https://github.com/timur-shaikhulin/ox-sqlite/issues/253)). It is
+> rare, and needs at least three programs. A database that only programs with this
+> crate write to is not affected.
+
 The crate locks files with what Rust's standard library has. On Linux SQLite in
 C does not see those locks, so other programs are kept out in another way: while
 a connection uses a database, the name of its journal (`app.db-journal`) is a
@@ -165,9 +174,6 @@ program has locked, also only to read, when a connection asks for it is refused:
   ([#223](https://github.com/timur-shaikhulin/ox-sqlite/issues/223)).
 - Processes with this crate read a file at the same time only if they opened it
   read-only.
-- After another program crashed in a transaction, let one program open the
-  database first. If this crate and another program open it at the very same
-  moment, there is an instant in which the other's new journal can be lost.
 - With `journal_mode=TRUNCATE` or `PERSIST` no journal is left beside the
   database after the last connection is closed
   ([#251](https://github.com/timur-shaikhulin/ox-sqlite/issues/251)).
