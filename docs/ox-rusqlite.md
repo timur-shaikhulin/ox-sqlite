@@ -60,7 +60,7 @@ with its bundled C build.
   processes, by SQLite's own locks: open it read-only, or with the `unix`
   VFS (`Connection::open("file:app.db?vfs=unix")`), and have no other
   connection of your process use it in the default way at the same time.
-- **On Linux other SQLite programs are kept out by a link**
+- **On Linux other SQLite programs are kept out by a folder**
   ([below](#other-sqlite-programs-on-linux)), unless the feature
   `byte_range_locks` is on.
 - **WAL works inside the process.** As in SQLite, a file in WAL mode has a
@@ -114,48 +114,62 @@ with its bundled C build.
 
 ### Other SQLite programs on Linux
 
-> **Known faults: turn on `byte_range_locks` on Linux** (below) until they are
-> fixed. With it the locks are SQLite's own. Without it, since oxlift 0.2.23:
->
-> - After a program was killed in the middle of a write, a half-written
->   transaction can stay in the file: if two processes that only read open it
->   at the same time
->   ([#236](https://github.com/timur-shaikhulin/ox-sqlite/issues/236)), or if
->   the database is renamed, also with its journal
->   ([#226](https://github.com/timur-shaikhulin/ox-sqlite/issues/226)). And the
->   journal can damage a backup that is put in the file's place
->   ([#225](https://github.com/timur-shaikhulin/ox-sqlite/issues/225)): remove
->   `app.db-journal-ox` too when you replace a database.
-> - Rows that another SQLite program commits can be lost: while a read-only
->   connection reads
->   ([#237](https://github.com/timur-shaikhulin/ox-sqlite/issues/237)), in a file
->   that was empty
->   ([#227](https://github.com/timur-shaikhulin/ox-sqlite/issues/227)), and on
->   file systems without symbolic links, as FAT
->   ([#229](https://github.com/timur-shaikhulin/ox-sqlite/issues/229)).
-> - The link described here also stays when a program ends without closing its
->   connection, by `std::process::exit` or with a connection in a `static`
->   ([#230](https://github.com/timur-shaikhulin/ox-sqlite/issues/230)).
-
 The crate locks files with what Rust's standard library has. On Linux SQLite in
 C does not see those locks, so other programs are kept out in another way: while
 a connection uses a database, the name of its journal (`app.db-journal`) is a
-symbolic link, at which they give up with "unable to open database file". The
-crate's own journal is `app.db-journal-ox` meanwhile. A file that another
-program has locked when a connection asks for it is refused: "database is
-locked".
+folder. They take it for a journal they cannot read, and give up with "disk I/O
+error" ("unable to open database file" where they write to a file that has no
+pages yet). The crate's own journal is a file in that folder. A file that another
+program has locked, also only to read, when a connection asks for it is refused:
+"database is locked".
 
-- A connection opened read-only, or with `vfs=unix`, has the link only while it
-  reads or writes. Others can use the file in between.
-- If your program is killed, the link stays, until this crate opens the file and
-  closes it again. To use the file with another program first: rename
-  `app.db-journal-ox` to `app.db-journal` if it is there, else delete
-  `app.db-journal`. Do not delete an `app.db-journal-ox`: it may be needed to
-  repair the file, as any SQLite journal.
-- The link does not work in a folder your program may not write to, nor against
-  a program in another container that has the file open first.
+- **Do not share a database between containers**, or between a container and its
+  host, without `byte_range_locks`. Neither side is told that the other uses the
+  file, and it can be damaged. Do not mount a database file alone into a
+  container (`-v app.db:/app.db`), with or without the feature: what SQLite keeps
+  beside the file is not shared then. Mount its folder. A container that keeps a
+  database to itself is fine.
+- If your program is killed, or ends with a connection open (one in a `static`,
+  or by `std::process::exit`), the folder stays until this crate opens the file
+  and closes it again. To use the file with another program first, when no
+  program has it open, in its folder:
+
+  ```sh
+  rmdir app.db-journal
+  mv app.db-journal/* app.db-hot && rm -d app.db-journal && mv app.db-hot app.db-journal
+  rmdir "$(readlink app.db-journal)" && rm app.db-journal
+  ```
+
+  Each of the three does nothing where it does not fit. The first is for an empty
+  folder. The second gives a journal in it the name that SQLite looks for: it is
+  needed to repair the database, so do not delete it. The third is for a link to
+  an empty folder, `app.db-ox-jrn0`, which a kill can leave. If there is a folder
+  after that, open the database with this crate. ("Permission denied": `chmod u+x
+  app.db-journal` first.)
+- After a crash, copy, rename or restore a database together with its
+  `app.db-journal`, as SQLite asks for (`cp -r`: it may be a folder). If this
+  crate says "disk I/O error" and the folder has several files, crashed states of
+  the database were mixed by copying: move the database and its folder away
+  together, then put the copy you want in their place, with its own folder.
+- A program that copies the files beside a database in use one by one, or asks
+  that they be regular files, meets the folder. Do not remove the folder while the
+  database is open: this crate makes it again before it writes, but another
+  program may come in between.
+- It does not work in a folder your program may not write to: there another
+  program is only refused if it has the file locked first. Nor against a program
+  that opens a file without pages with `journal_mode=MEMORY` or `OFF`.
+- A connection opened read-only, or with `vfs=unix`, has the folder only while it
+  reads or writes. Others can use the file in between. That costs time: a read of
+  its own, without `BEGIN`, takes some 0.1 ms. Read several in one transaction, or
+  use `byte_range_locks`
+  ([#223](https://github.com/timur-shaikhulin/ox-sqlite/issues/223)).
 - Processes with this crate read a file at the same time only if they opened it
   read-only.
+
+Versions 0.2.23 to 0.2.26 of oxlift kept others out by a link in the same place,
+which could damage or lose data after a kill and beside other programs. Files
+they left are understood. Do not use one of them and a newer version on the same
+file at the same time.
 
 To share files with other programs by SQLite's own locks, turn on
 `byte_range_locks`:

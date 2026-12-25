@@ -33,18 +33,15 @@ crates.io yet, and their APIs may still change.
   other processes get "database is locked". A file that is not in WAL mode
   can be shared with them, opened read-only or with SQLite's `unix` VFS
   ([how](docs/ox-rusqlite.md#differences-from-rusqlite)).
-- **On Linux, turn on the feature `byte_range_locks` for data you care about.**
-  Without it, since oxlift 0.2.23, files are locked in a way that has serious
-  faults: after a program was killed in the middle of a write, a half-written
-  transaction can stay in the database, and rows that another SQLite program
-  has committed can be lost
-  ([which cases](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)). With the
-  feature the locks are SQLite's own.
-- On Linux, another SQLite program (the `sqlite3` tool, Python) gets "unable to
-  open database file" while your program uses the database, and also after your
-  program was killed, until it opens the file and closes it again
+- On Linux, another SQLite program (the `sqlite3` tool, Python) gets "disk I/O
+  error" while your program uses the database. If your program was killed, or
+  ended without closing it, that goes on until the crate has used the file again
+  or you removed an empty folder, `app.db-journal`
   ([why, and what to do](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
   The feature `byte_range_locks` brings SQLite's own locks back.
+- **On Linux, do not share a database between containers**, or a container and
+  its host, without that feature: the file can be damaged
+  ([more](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
 - On Windows, nothing else can read or copy a database while your program uses
   it: the `sqlite3` tool says "disk I/O error", a copy fails. To copy one that
   is in use, use `Connection::backup` or `VACUUM INTO`
