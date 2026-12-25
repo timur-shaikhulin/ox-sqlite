@@ -133,15 +133,6 @@ with its bundled C build.
 
 ### Other SQLite programs on Linux
 
-> **Known fault: turn on `byte_range_locks` if other SQLite programs write to the
-> same database**, until this is repaired. After a program with SQLite's own
-> library was killed in a transaction, its journal has to be rolled back. If this
-> crate and further programs open the database at that moment, a commit of one of
-> them can be overwritten by the old journal, though it was told that the commit
-> worked ([#253](https://github.com/timur-shaikhulin/ox-sqlite/issues/253)). It is
-> rare, and needs at least three programs. A database that only programs with this
-> crate write to is not affected.
-
 The crate locks files with what Rust's standard library has. On Linux SQLite in
 C does not see those locks, so other programs are kept out in another way: while
 a connection uses a database, the name of its journal (`app.db-journal`) is a
@@ -157,6 +148,15 @@ program has locked, also only to read, when a connection asks for it is refused:
   container (`-v app.db:/app.db`), with or without the feature: what SQLite keeps
   beside the file is not shared then. Mount its folder. A container that keeps a
   database to itself is fine.
+- **What is left without `byte_range_locks`.** When another program was killed in a
+  transaction, this crate takes its journal over. A program of root's that comes
+  in just then can lose a commit, and so can any program where the file system
+  has no permissions (FAT) or the journal is another user's. So can one that
+  writes to a file without pages while this crate does
+  ([#227](https://github.com/timur-shaikhulin/ox-sqlite/issues/227)). Versions up
+  to oxlift 0.2.27 had more such cases
+  ([#253](https://github.com/timur-shaikhulin/ox-sqlite/issues/253),
+  [#261](https://github.com/timur-shaikhulin/ox-sqlite/issues/261)).
 - If your program is killed, or ends with a connection open (one in a `static`,
   or by `std::process::exit`), the folder stays until this crate opens the file
   and closes it again. To use the file with another program first, when no
@@ -173,7 +173,8 @@ program has locked, also only to read, when a connection asks for it is refused:
   needed to repair the database, so do not delete it. The third is for a link to
   an empty folder, `app.db-ox-jrn0`, which a kill can leave. If there is a folder
   after that, open the database with this crate. ("Permission denied": `chmod u+x
-  app.db-journal` first.)
+  app.db-journal` first. "Unable to open database file", from this crate too:
+  `chmod u+rw app.db-journal`, if that is a file, as the user who owns it.)
 - After a crash, copy, rename or restore a database together with its
   `app.db-journal`, as SQLite asks for (`cp -r`: it may be a folder). If this
   crate says "disk I/O error" and the folder has several files, crashed states of
