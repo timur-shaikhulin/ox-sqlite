@@ -179,6 +179,10 @@ program has locked, also only to read, when a connection asks for it is refused:
   crate says "disk I/O error" and the folder has several files, crashed states of
   the database were mixed by copying: move the database and its folder away
   together, then put the copy you want in their place, with its own folder.
+- To put a backup that has no journal in the place of a database, delete the
+  database and its `app.db-journal` first, with `rm -r` (`remove_dir_all`):
+  `rm -f` and `remove_file` do not delete a folder. As with SQLite, a journal
+  that is left there after a crash can be written into the backup.
 - A program that copies the files beside a database in use one by one, or asks
   that they be regular files, meets the folder. Do not remove the folder while the
   database is open: this crate makes it again before it writes, but another
