@@ -89,8 +89,8 @@ crates.io yet, and their APIs may still change.
 - On Windows, opening a file and each write take longer the more databases the
   process has open: about 1 ms more for a write beside 100, 4 ms beside 400.
 - On Windows, after a crash while a transaction over attached files was being
-  committed, open the files with this crate first. Another SQLite program may
-  not find what it needs to roll all of them back
+  committed, open the files with this crate first, which rolls all of them
+  back. Another SQLite program gets "disk I/O error"
   ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
 - In `ox-sqlite`, an FTS5 function gets a value of `xSetAuxdata` back as a
   handle only: keep Rust data in the closure. No closure can be given for
