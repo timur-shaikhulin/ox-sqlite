@@ -76,6 +76,13 @@ with its bundled C build.
   copies the log into it, before you use the other name. After a rename,
   give the file its first name back to do that: as in SQLite, the log keeps
   the old name, and until then the new name does not show what is in it.
+- **A WAL file that was deleted and made anew.** If your program deletes the
+  file of a database in WAL mode while a connection to it is open, and makes the
+  database again under the same name, it gets "disk I/O error"
+  (`SQLITE_IOERR_LOCK`) until the old connection is closed; SQLite goes on.
+  Close the connections first, or delete `app.db-wal` and `app.db-shm` together
+  with the file
+  ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
 - **Connections take turns.** The connections of one database file share
   one instance of SQLite, and each call holds it for the call: a pool and
   threads work, one at a time. A function, hook or other callback of yours
@@ -85,12 +92,20 @@ with its bundled C build.
   instances of their own. A file can be open in one connection and attached
   to another; they wait for each other's locks, as in rusqlite. A shared
   in-memory database cannot be attached to a connection of another one.
+- **The default VFS on Linux is `unix-excl`**, not `unix`. It matters for a
+  shared in-memory database whose name gives a VFS:
+  `file:q?vfs=unix&mode=memory&cache=shared` is another database than the same
+  name without `vfs=unix`. Write the name the same way everywhere
+  ([#257](https://github.com/timur-shaikhulin/ox-sqlite/issues/257)).
 - **No raw pointers.** Whatever needs one is not available:
   `Connection::handle()`, `ToSqlOutput::Pointer`, `Row::get_pointer`. Use
   SQLite's own API instead (`Connection::capi()`). A virtual table's
   `Inserts::on_conflict` and `Updates::on_conflict` take no handle, and
   `auto_extension::register_auto_extension` takes a Rust function. The
   `pointer` feature and loading C extensions are not available.
+- **`ChangesetIter::start_strm` always fails** with `SQLITE_MISUSE`. Give the
+  stream to `Changegroup::add_stream`, then go through `output()?.iter()`
+  ([#192](https://github.com/timur-shaikhulin/ox-sqlite/issues/192)).
 - **Connections are `Send`**, so values held by a virtual table must be
   `Send` too.
 - **What SQLite keeps for the whole process belongs to one instance.**
@@ -215,6 +230,10 @@ Windows: below.
   programs are told "database is locked" while they have to wait, and the file
   can be copied. It brings in the crates `file-guard` and `winapi`, which have
   `unsafe` code.
+- **After a crash in a transaction over attached files, open the files with this
+  crate first.** SQLite in C cannot read the name that the crate wrote into
+  their journals, so it cannot finish or undo the transaction
+  ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
 - **The time zone is the one at the first use.** The crate asks for it once, by
   starting Windows' own program `tzutil`. Where that is missing, local time is an
   error ("local time unavailable"); set `TZ` then, to a name such as
