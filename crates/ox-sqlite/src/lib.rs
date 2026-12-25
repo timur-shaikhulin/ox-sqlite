@@ -9765,20 +9765,38 @@ mod capi {
         /// Frees a data struct the library's allocator gave (`alloc_record`).
         pub fn free_record<R: Struct>(&mut self, h: Handle<R>) { let (mem, m) = self.parts(); engine::sqlite3_free(mem, m, h.ptr) }
 
-        /// `sqlite3changeset_start` of bytes that are not given back: the
-        /// library does not change them.
+        /// `sqlite3changeset_start_strm` of a changeset the iterator shares:
+        /// the library has a piece of it at a time, never a copy of it all.
         #[doc(hidden)]
-        pub fn changeset_from(&mut self, changeset: &[u8]) -> Result<Handle<sqlite3_changeset_iter>, Error> {
+        pub fn changeset_from(&mut self, changeset: std::sync::Arc<Vec<u8>>) -> Result<Handle<sqlite3_changeset_iter>, Error> {
+            // (the library's own pieces of 1024 bytes cost a call each)
+            const PIECE: u32 = 1 << 16;
             let (mem, m) = self.parts();
             if m.is_dead() { return Err(stopped("changeset_from")); }
+            let at = std::sync::atomic::AtomicUsize::new(0);
+            let piece = move |mem: &mut [u8], _: &mut Runtime, _: Ptr, to: Ptr, n: Ptr| -> i32 {
+                let room: i32 = mem.ld(n);
+                let from = at.load(std::sync::atomic::Ordering::Relaxed);
+                let left = changeset.get(from..).unwrap_or_default();
+                let left = &left[..left.len().min(usize::try_from(room).unwrap_or(0))];
+                mem.bytes_mut(to, left.len()).copy_from_slice(left);
+                mem.st(n, left.len() as i32);
+                at.store(from + left.len(), std::sync::atomic::Ordering::Relaxed);
+                0
+            };
+            let input = m.new_shared_object(std::sync::Arc::new(Box::new(piece) as Box<dyn Fn(&mut [u8], &mut Runtime, Ptr, Ptr, Ptr) -> i32 + Send + Sync>));
             let mut short = false;
             let pp = place(mem, m, &mut short, Ptr::NULL);
-            let n = i32::try_from(changeset.len()).unwrap_or(i32::MAX);
-            let copy = copied(&mut short, m.new_bytes(mem, changeset));
-            let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| if short { SQLITE_NOMEM } else { engine::sqlite3changeset_start(mem, m, pp, n, copy) })) { Ok(r) => r, Err(e) => engine_fault(m, "changeset_from", e) };
+            let r = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if short { return SQLITE_NOMEM; }
+                mem.st(pp, PIECE);
+                engine::sqlite3session_config(mem, m, SQLITE_SESSION_CONFIG_STRMSIZE, pp);
+                mem.st(pp, Ptr::NULL);
+                engine::sqlite3changeset_start_strm(mem, m, pp, input, Ptr::NULL)
+            })) { Ok(r) => r, Err(e) => engine_fault(m, "changeset_from", e) };
             let it: Option<Handle<sqlite3_changeset_iter>> = if short { None } else { Handle::of(mem.ld(pp)) };
             m.free(mem, pp);
-            match it { Some(it) if r == 0 => { m.keep_for(it.ptr, copy); Ok(it) } _ => { m.free(mem, copy); Err(error_at(mem, m, if r == 0 { SQLITE_NOMEM } else { r }, Ptr::NULL, None)) } }
+            match it { Some(it) if r == 0 => { m.hold_more("changeset_from".to_owned(), it.ptr, vec![input]); Ok(it) } _ => { m.free_object(input); Err(error_at(mem, m, if r == 0 { SQLITE_NOMEM } else { r }, Ptr::NULL, None)) } }
         }
 
         /// Rolls back a write whose transaction cannot commit, as the library

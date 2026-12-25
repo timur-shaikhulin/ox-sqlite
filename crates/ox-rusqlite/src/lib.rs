@@ -338,6 +338,10 @@ pub mod l1 {
     pub fn column_double(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> f64 {
         l.sqlite3_column_double(a0, a1)
     }
+    /// Role column_bytes: `sqlite3_column_bytes`.
+    pub fn column_bytes(l: &mut Library, a0: Handle<sqlite3_stmt>, a1: i32) -> i32 {
+        l.sqlite3_column_bytes(a0, a1)
+    }
     /// Role column_text: `sqlite3_column_text`.
     pub fn column_text<'l>(l: &'l mut Library<'_>, a0: Handle<sqlite3_stmt>, a1: i32) -> Option<&'l CStr> {
         l.sqlite3_column_text(a0, a1)
@@ -3105,12 +3109,49 @@ pub mod types {
 
     /// The arguments of a call, as rusqlite's `Values`.
     pub struct Values<'a> {
-        args: Vec<RawValue<'a>>,
+        args: Args<'a>,
+    }
+
+    /// One or two arguments, as most functions have, need no memory of
+    /// their own.
+    enum Args<'a> {
+        One([RawValue<'a>; 1]),
+        Two([RawValue<'a>; 2]),
+        Any(Vec<RawValue<'a>>),
+    }
+
+    impl<'a> std::ops::Deref for Args<'a> {
+        type Target = [RawValue<'a>];
+
+        fn deref(&self) -> &[RawValue<'a>] {
+            match self {
+                Args::One(a) => a,
+                Args::Two(a) => a,
+                Args::Any(a) => a,
+            }
+        }
+    }
+
+    impl std::ops::DerefMut for Args<'_> {
+        fn deref_mut(&mut self) -> &mut Self::Target {
+            match self {
+                Args::One(a) => a,
+                Args::Two(a) => a,
+                Args::Any(a) => a,
+            }
+        }
     }
 
     impl<'a> Values<'a> {
         pub(crate) fn new(lib: &LentLib<'a>, args: &[l1::Val]) -> Values<'a> {
-            Values { args: args.iter().map(|&v| RawValue::new(lib, v)).collect() }
+            let arg = |v: l1::Val| RawValue::new(lib, v);
+            Values {
+                args: match *args {
+                    [a] => Args::One([arg(a)]),
+                    [a, b] => Args::Two([arg(a), arg(b)]),
+                    _ => Args::Any(args.iter().map(|&v| arg(v)).collect()),
+                },
+            }
         }
 
         /// The number of arguments.
@@ -4963,12 +5004,15 @@ impl Connection {
     }
 
     /// What the library counted for `stmt`, a write that ended, if it counts
-    /// its rows; `before` is `total_changes` then.
+    /// its rows and has begun; `before` is what `total_changes` was then.
     fn counted(&self, l: &mut Lib, stmt: l1::Stmt, before: i64) -> Option<i64> {
         let sql = l1::sql(l, stmt).map(|s| s.to_bytes().to_vec()).unwrap_or_default();
+        let (n, more) = (l1::changes(l, self.db), l1::total_changes(l, self.db) > before);
         // (a DROP deletes the rows first where a foreign key refers to them)
-        let drops = first_name(&sql).0.eq_ignore_ascii_case(b"drop") && l1::total_changes(l, self.db) > before;
-        (drops || changes_rows(&sql)).then(|| l1::changes(l, self.db))
+        let counts = changes_rows(&sql) || more && first_name(&sql).0.eq_ignore_ascii_case(b"drop");
+        // (no more than before: the rows are of the write before it, as this
+        // one could not begin, its table dropped by another connection say)
+        (counts && (more || n == 0)).then_some(n)
     }
 
     /// Commits our own transaction, if there is one, and ends it; it is left
@@ -6081,9 +6125,22 @@ impl StatementCache {
     }
 }
 
-/// The values of a row, each with its type (text as its bytes), copied out
-/// of the library when first asked for.
-type RowValues = Vec<OnceCell<(Value, i32)>>;
+/// The values of a row, copied out of the library when first asked for, or
+/// at the step to the row if that of the row before was asked for.
+type RowValues = Vec<RowValue>;
+
+/// A value of a row.
+#[derive(Default)]
+struct RowValue {
+    /// It and its type (text as its bytes).
+    value: OnceCell<(Value, i32)>,
+    /// The program has asked for it.
+    asked: Cell<bool>,
+}
+
+/// The longest text or blob copied before the program asks for it, and the
+/// largest buffer kept for the next row's.
+const SMALL: usize = 4096;
 
 /// A prepared statement; finalized when dropped.
 pub struct Statement<'conn> {
@@ -6665,6 +6722,33 @@ impl<'conn> Statement<'conn> {
         Ok(self.step_code()? == l1::ROW)
     }
 
+    /// `step` with the values of the row it is at, which become those of the
+    /// next: what the program has asked for here it will ask for there, so it
+    /// is read while the library is held for the step.
+    fn step_row(&self, values: &mut RowValues) -> Result<bool> {
+        if self.writes || self.busy_use != BusyUse::Plain {
+            values.fill_with(RowValue::default);
+            return self.step();
+        }
+        let r = self.conn.retrying_start(self.stmt, &Cell::new(false), |l| {
+            let r = self.step_in(l);
+            if r == l1::ROW {
+                for (i, v) in values.iter_mut().enumerate() {
+                    let last = v.value.take();
+                    if v.asked.replace(false) {
+                        let kept = match last {
+                            Some((Value::Blob(b), _)) if b.capacity() <= SMALL => b,
+                            _ => Vec::new(),
+                        };
+                        v.value = self.value_in(l, i as i32, kept, SMALL).map(OnceCell::from).unwrap_or_default();
+                    }
+                }
+            }
+            r
+        });
+        if r == l1::ROW || r == l1::DONE { Ok(r == l1::ROW) } else { Err(self.conn.error(r)) }
+    }
+
     fn reset(&self) -> Result<()> {
         self.at_row.set(false);
         self.given.set(false);
@@ -6698,31 +6782,31 @@ impl<'conn> Statement<'conn> {
         Ok(self.conn.changes() as usize)
     }
 
-    /// The values of the row it was stepped to.
-    fn row_values(&self) -> RowValues {
-        let columns = self.current_meta().columns;
-        self.at_row.set(true);
-        vec![OnceCell::new(); columns]
-    }
-
-    /// Value `i` of the library's current row and its type.
-    fn value_in(&self, l: &mut Lib, i: i32) -> (Value, i32) {
+    /// Value `i` of the library's current row and its type; `None` for a text
+    /// or blob longer than `most`. `buffer` is for its bytes.
+    fn value_in(&self, l: &mut Lib, i: i32, mut buffer: Vec<u8>, most: usize) -> Option<(Value, i32)> {
         let t = l1::column_type(l, self.stmt, i);
         let v = if t == l1::INTEGER {
             Value::Integer(l1::column_int64(l, self.stmt, i))
         } else if t == l1::FLOAT {
             Value::Real(l1::column_double(l, self.stmt, i))
-        } else if t == l1::TEXT {
-            // the text (converted to UTF-8 by the library), then its
-            // bytes: NULs inside kept
-            let _ = l1::column_text(l, self.stmt, i);
-            Value::Blob(l1::column_blob(l, self.stmt, i).map(<[u8]>::to_vec).unwrap_or_default())
-        } else if t == l1::BLOB {
-            Value::Blob(l1::column_blob(l, self.stmt, i).map(<[u8]>::to_vec).unwrap_or_default())
+        } else if t == l1::TEXT || t == l1::BLOB {
+            if t == l1::TEXT {
+                // the text (converted to UTF-8 by the library), then its
+                // bytes: NULs inside kept
+                let _ = l1::column_text(l, self.stmt, i);
+            }
+            // (asked before the bytes: the library makes a `zeroblob` then)
+            if most < usize::MAX && l1::column_bytes(l, self.stmt, i) as usize > most {
+                return None;
+            }
+            buffer.clear();
+            buffer.extend_from_slice(l1::column_blob(l, self.stmt, i).unwrap_or_default());
+            Value::Blob(buffer)
         } else {
             Value::Null
         };
-        (v, t)
+        Some((v, t))
     }
 
     fn bind_parameter<P: ?Sized + ToSql>(&self, param: &P, ndx: usize) -> Result<()> {
@@ -7026,10 +7110,23 @@ impl<'stmt> FallibleStreamingIterator for Rows<'stmt> {
             self.row = None;
             return Ok(());
         };
-        stmt.at_row.set(false);
-        match stmt.step() {
+        // (it may have been reset since)
+        let on = stmt.at_row.replace(false);
+        let mut last = self.row.take().filter(|_| on).map(|r| r.values);
+        let stepped = match &mut last {
+            Some(values) => stmt.step_row(values),
+            None => stmt.step(),
+        };
+        match stepped {
             Ok(true) => {
-                self.row = Some(Row { stmt, values: stmt.row_values() });
+                // (only its first row can be of a statement that was prepared
+                // again: the library is not asked at the others)
+                let values = last.unwrap_or_else(|| {
+                    let columns = stmt.current_meta().columns;
+                    std::iter::repeat_with(RowValue::default).take(columns).collect()
+                });
+                stmt.at_row.set(true);
+                self.row = Some(Row { stmt, values });
                 Ok(())
             }
             Ok(false) => {
@@ -7170,9 +7267,13 @@ impl<'stmt> Row<'stmt> {
     }
 
     fn value_ref(&self, idx: usize) -> ValueRef<'_> {
-        let Some(value) = self.values.get(idx) else { return ValueRef::Null };
+        let Some(RowValue { value, asked }) = self.values.get(idx) else { return ValueRef::Null };
+        asked.set(true);
         // (the library stays at this row while it is borrowed)
-        let (v, t) = value.get_or_init(|| self.stmt.value_in(&mut self.stmt.conn.lib.borrow_mut(), idx as i32));
+        let (v, t) = value.get_or_init(|| {
+            let mut l = self.stmt.conn.lib.borrow_mut();
+            self.stmt.value_in(&mut l, idx as i32, Vec::new(), usize::MAX).unwrap_or((Value::Null, 0))
+        });
         value_ref_of(v, *t)
     }
 }
@@ -7308,11 +7409,33 @@ fn with_lent_connection<R>(l: &mut Lib, db: l1::Db, f: impl FnOnce(&Connection) 
     }
 }
 
+/// Hashes the keys the library makes itself, its handles and counts: one
+/// multiplication, as a row of a virtual table looks for its cursor in every
+/// call.
+#[derive(Default)]
+struct OwnKey(u64);
+
+impl std::hash::Hasher for OwnKey {
+    fn write(&mut self, bytes: &[u8]) {
+        for b in bytes {
+            self.write_u64(u64::from(*b));
+        }
+    }
+    fn write_u64(&mut self, n: u64) {
+        let x = u128::from(self.0 ^ n) * 0x9E37_79B9_7F4A_7C15_u128;
+        self.0 = (x as u64) ^ ((x >> 64) as u64);
+    }
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+type OwnMap<K, V> = std::collections::HashMap<K, V, std::hash::BuildHasherDefault<OwnKey>>;
+
 /// SQL functions written in Rust (rusqlite's `functions`).
 pub mod functions {
     use super::*;
     use std::any::Any;
-    use std::collections::HashMap;
     use std::ffi::{c_int, c_uint};
     use std::panic::{catch_unwind, AssertUnwindSafe, RefUnwindSafe, UnwindSafe};
     use std::sync::Mutex;
@@ -7581,7 +7704,7 @@ pub mod functions {
     /// context holds (its first 8 bytes; 0: none yet).
     struct Accs<D, A> {
         aggr: D,
-        accs: HashMap<u64, A>,
+        accs: OwnMap<u64, A>,
         next: u64,
     }
 
@@ -7709,7 +7832,7 @@ pub mod functions {
             T: SqlFnOutput,
         {
             let name = fn_name.as_cstr()?;
-            let st = Arc::new(Mutex::new(Accs { aggr, accs: HashMap::new(), next: 1 }));
+            let st = Arc::new(Mutex::new(Accs { aggr, accs: OwnMap::default(), next: 1 }));
             let r = {
                 let mut l = self.lib.borrow_mut();
                 l1::create_function(&mut l, self.db, &name, n_arg, flags.bits(), None,
@@ -7726,7 +7849,7 @@ pub mod functions {
             T: SqlFnOutput,
         {
             let name = fn_name.as_cstr()?;
-            let st = Arc::new(Mutex::new(Accs { aggr, accs: HashMap::new(), next: 1 }));
+            let st = Arc::new(Mutex::new(Accs { aggr, accs: OwnMap::default(), next: 1 }));
             let (s1, s2) = (st.clone(), st.clone());
             let value = move |l: &mut Lib, ctx: Option<l1::Ctx>| {
                 let Some(ctx) = ctx else { return };
@@ -9420,6 +9543,9 @@ pub mod blob {
         pos: i32,
         /// the COMMIT for what was written, once there was a use for it
         commit: Option<l1::Stmt>,
+        /// whether its end may have to wait, and the writes the connection
+        /// had begun when that was asked (as `Statement::going_on`)
+        end_waits: Option<(u64, bool)>,
     }
 
     /// A blob of this many zeros (a parameter).
@@ -9447,7 +9573,7 @@ pub mod blob {
                 if r != l1::OK && self.busy_wanted.load(std::sync::atomic::Ordering::Relaxed) { l1::BUSY } else { r }
             });
             self.decode(r)?;
-            Ok(Blob { conn: self, blob, write: !read_only, pos: 0, commit: None })
+            Ok(Blob { conn: self, blob, write: !read_only, pos: 0, commit: None, end_waits: None })
         }
     }
 
@@ -9513,7 +9639,14 @@ pub mod blob {
             let (r, mut done) = {
                 let mut l = conn.lib.borrow_mut();
                 let l = &mut *l;
-                if self.write && conn.end_may_wait(l) && l.hold_commit(conn.db) {
+                let begun = conn.writes_begun.get();
+                let may_wait = self.write
+                    && match self.end_waits {
+                        Some((asked, may_wait)) if asked == begun => may_wait,
+                        _ => conn.end_may_wait(l),
+                    };
+                self.end_waits = Some((begun, may_wait));
+                if may_wait && l.hold_commit(conn.db) {
                     let commit = self.commit.take().or_else(|| conn.prepare_own(l, l1::COMMIT.as_bytes()));
                     own = commit.map(|commit| OwnTransaction { commit, changes: 0, counted: None, end: l1::OK });
                     if own.is_none() {
@@ -9549,11 +9682,12 @@ pub mod blob {
 
         /// Writes `buf` at `write_start` (all of it, or an error).
         pub fn write_at(&mut self, buf: &[u8], write_start: usize) -> Result<()> {
-            if buf.len().saturating_add(write_start) > self.len() {
-                return Err(Error::BlobSizeError);
-            }
             let r = {
                 let mut l = self.conn.lib.borrow_mut();
+                let len = l1::blob_bytes(&mut l, self.h()) as usize;
+                if buf.len().saturating_add(write_start) > len {
+                    return Err(Error::BlobSizeError);
+                }
                 l1::blob_write(&mut l, self.h(), buf, write_start as i32)
             };
             self.conn.decode(r)
@@ -9566,16 +9700,14 @@ pub mod blob {
 
         /// Reads into `buf` from `read_start`: how many bytes.
         pub fn read_at(&self, buf: &mut [u8], read_start: usize) -> Result<usize> {
-            let n = match self.len().checked_sub(read_start) {
-                None | Some(0) => 0,
-                Some(v) => v.min(buf.len()),
-            };
-            if n == 0 {
-                return Ok(0);
-            }
-            let r = {
+            let (r, n) = {
                 let mut l = self.conn.lib.borrow_mut();
-                l1::blob_read(&mut l, self.h(), &mut buf[..n], read_start as i32)
+                let len = l1::blob_bytes(&mut l, self.h()) as usize;
+                let n = len.saturating_sub(read_start).min(buf.len());
+                if n == 0 {
+                    return Ok(0);
+                }
+                (l1::blob_read(&mut l, self.h(), &mut buf[..n], read_start as i32), n)
             };
             self.conn.decode(r)?;
             Ok(n)
@@ -9606,14 +9738,14 @@ pub mod blob {
         fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
             // (a position past the end, which a reopen can leave: the library
             // says what is wrong)
-            let max = usize::try_from(self.size() - self.pos).unwrap_or(1);
-            let n = buf.len().min(max);
-            if n == 0 {
-                return Ok(0);
-            }
-            let r = {
+            let (r, n) = {
                 let mut l = self.conn.lib.borrow_mut();
-                l1::blob_read(&mut l, self.h(), &mut buf[..n], self.pos)
+                let left = l1::blob_bytes(&mut l, self.h()) - self.pos;
+                let n = buf.len().min(usize::try_from(left).unwrap_or(1));
+                if n == 0 {
+                    return Ok(0);
+                }
+                (l1::blob_read(&mut l, self.h(), &mut buf[..n], self.pos), n)
             };
             self.conn.decode(r).map_err(io::Error::other)?;
             self.pos += n as i32;
@@ -9625,14 +9757,14 @@ pub mod blob {
         fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
             // (a position past the end, which a reopen can leave: the library
             // says what is wrong)
-            let max = usize::try_from(self.size() - self.pos).unwrap_or(1);
-            let n = buf.len().min(max);
-            if n == 0 {
-                return Ok(0);
-            }
-            let r = {
+            let (r, n) = {
                 let mut l = self.conn.lib.borrow_mut();
-                l1::blob_write(&mut l, self.h(), &buf[..n], self.pos)
+                let left = l1::blob_bytes(&mut l, self.h()) - self.pos;
+                let n = buf.len().min(usize::try_from(left).unwrap_or(1));
+                if n == 0 {
+                    return Ok(0);
+                }
+                (l1::blob_write(&mut l, self.h(), &buf[..n], self.pos), n)
             };
             self.conn.decode(r).map_err(io::Error::other)?;
             self.pos += n as i32;
@@ -10449,7 +10581,7 @@ pub mod session {
         pub fn changeset(&mut self) -> Result<Changeset> {
             let mut out = None;
             check(self.conn.reading(&[&self.name], |l| l1::session_changeset(l, self.s, Some(&mut out))))?;
-            Ok(Changeset { cs: out.unwrap_or_default() })
+            Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
         /// The changes recorded, written to `output`.
@@ -10462,7 +10594,7 @@ pub mod session {
         pub fn patchset(&mut self) -> Result<Changeset> {
             let mut out = None;
             check(self.conn.reading(&[&self.name], |l| l1::session_patchset(l, self.s, Some(&mut out))))?;
-            Ok(Changeset { cs: out.unwrap_or_default() })
+            Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
         /// The changes recorded as a patchset, written to `output`.
@@ -10529,7 +10661,8 @@ pub mod session {
     /// grouping) uses a library instance of its own.
     #[derive(Debug, Clone)]
     pub struct Changeset {
-        cs: Vec<u8>,
+        /// (shared with the iterators, which read it in pieces)
+        cs: Arc<Vec<u8>>,
     }
 
     impl Changeset {
@@ -10538,7 +10671,7 @@ pub mod session {
             let mut l = new_library()?;
             let mut out = None;
             check(l1::changeset_invert(&mut l, &self.cs, Some(&mut out)))?;
-            Ok(Changeset { cs: out.unwrap_or_default() })
+            Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
         /// Its changes, one at a time.
@@ -10550,9 +10683,9 @@ pub mod session {
         pub fn concat(a: &Changeset, b: &Changeset) -> Result<Changeset> {
             let mut l = new_library()?;
             let mut out = None;
-            let (mut x, mut y) = (a.cs.clone(), b.cs.clone());
+            let (mut x, mut y) = (a.cs.to_vec(), b.cs.to_vec());
             check(l1::changeset_concat(&mut l, &mut x, &mut y, Some(&mut out)))?;
-            Ok(Changeset { cs: out.unwrap_or_default() })
+            Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
     }
 
@@ -10560,7 +10693,7 @@ pub mod session {
     pub fn invert_strm(input: &mut dyn Read, output: &mut dyn Write) -> Result<()> {
         let mut v = Vec::new();
         input.read_to_end(&mut v).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
-        let inv = Changeset { cs: v }.invert()?;
+        let inv = Changeset { cs: Arc::new(v) }.invert()?;
         output.write_all(&inv.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
     }
 
@@ -10570,7 +10703,7 @@ pub mod session {
         let (mut a, mut b) = (Vec::new(), Vec::new());
         input_a.read_to_end(&mut a).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
         input_b.read_to_end(&mut b).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
-        let c = Changeset::concat(&Changeset { cs: a }, &Changeset { cs: b })?;
+        let c = Changeset::concat(&Changeset { cs: Arc::new(a) }, &Changeset { cs: Arc::new(b) })?;
         output.write_all(&c.cs).map_err(|_| error_from_code(l1::cs::IOERR_WRITE, None))
     }
 
@@ -10584,9 +10717,9 @@ pub mod session {
     }
 
     impl ChangesetIter<'_> {
-        fn of<'a>(cs: &[u8]) -> Result<ChangesetIter<'a>> {
+        fn of<'a>(cs: &Arc<Vec<u8>>) -> Result<ChangesetIter<'a>> {
             let mut lib = new_library()?;
-            let it = lib.changeset_from(cs).map_err(|e| error_from_code(e.code, None))?;
+            let it = lib.changeset_from(cs.clone()).map_err(|e| error_from_code(e.code, None))?;
             Ok(ChangesetIter { lib: Arc::new(std::sync::Mutex::new(lib)), it: Some(it), item: None, phantom: std::marker::PhantomData })
         }
 
@@ -10821,7 +10954,7 @@ pub mod session {
 
         /// Adds a changeset.
         pub fn add(&mut self, cs: &Changeset) -> Result<()> {
-            let mut v = cs.cs.clone();
+            let mut v = cs.cs.to_vec();
             check(l1::changegroup_add(&mut self.lib, self.cg, &mut v))
         }
 
@@ -10836,7 +10969,7 @@ pub mod session {
         pub fn output(&mut self) -> Result<Changeset> {
             let mut out = None;
             check(l1::changegroup_output(&mut self.lib, self.cg, Some(&mut out)))?;
-            Ok(Changeset { cs: out.unwrap_or_default() })
+            Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
         /// The changes grouped, written to `output`.
@@ -10902,7 +11035,7 @@ pub mod session {
                             Err(_) => l1::cs::SQLITE_CHANGESET_ABORT,
                         }
                     }) as Box<dyn Fn(&mut Lib, i32, Option<l1::Iter>) -> i32 + Send + Sync>;
-                    let r = self.after_wait(l, waited, |l| l1::changeset_apply(l, self.db, &mut cs.cs.clone(), fcb, Some(ccb)));
+                    let r = self.after_wait(l, waited, |l| l1::changeset_apply(l, self.db, &mut cs.cs.to_vec(), fcb, Some(ccb)));
                     if r != l1::OK {
                         undone = !matches!(r & 0xff, l1::backup::BUSY | l1::backup::LOCKED);
                         return r;
@@ -10931,7 +11064,7 @@ pub mod session {
         {
             let mut v = Vec::new();
             input.read_to_end(&mut v).map_err(|_| error_from_code(l1::cs::IOERR_READ, None))?;
-            self.apply(&Changeset { cs: v }, filter, conflict)
+            self.apply(&Changeset { cs: Arc::new(v) }, filter, conflict)
         }
     }
 }
@@ -11004,7 +11137,6 @@ pub mod auto_extension {
 pub mod vtab {
     use super::*;
     use crate::capi::Handle;
-    use std::collections::HashMap;
     use std::ffi::c_int;
     use std::marker::PhantomData;
     use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -11932,9 +12064,14 @@ pub mod vtab {
 
     /// A module's tables and cursors, by their handles.
     struct State<T: VTab> {
-        tables: HashMap<Handle<capi::sqlite3_vtab>, T>,
-        cursors: HashMap<Handle<capi::sqlite3_vtab_cursor>, T::Cursor>,
+        tables: OwnMap<Handle<capi::sqlite3_vtab>, T>,
+        cursors: OwnMap<Handle<capi::sqlite3_vtab_cursor>, T::Cursor>,
         aux: Option<T::Aux>,
+    }
+
+    /// Whether a cursor is at its end: a panic in `eof` says so too.
+    fn at_end<C: VTabCursor>(c: &C) -> i32 {
+        catch_unwind(AssertUnwindSafe(|| c.eof())).map_or(1, i32::from)
     }
 
     /// What a table's or cursor's method returns: a panic in it is an error.
@@ -11970,8 +12107,18 @@ pub mod vtab {
             Error::SqliteFailure(e, s) => (e.extended_code, s.clone()),
             e => (l1::ERROR, Some(e.to_string())),
         };
+        // (the code alone leaves a value the method has set in the place of
+        // the text)
+        let own = match code {
+            l1::TOOBIG => Some(&b"string or blob too big"[..]),
+            l1::NOMEM => Some(&b"out of memory"[..]),
+            _ => None,
+        };
+        if let Some(s) = own {
+            l1::result_error(l, ctx, s);
+        }
         l1::result_error_code(l, ctx, code);
-        if let Some(s) = msg.filter(|s| !matches!(code, l1::TOOBIG | l1::NOMEM) && !s.contains('\0')) {
+        if let Some(s) = msg.filter(|s| own.is_none() && !s.contains('\0')) {
             l1::result_error(l, ctx, s.as_bytes());
         }
         code
@@ -12084,7 +12231,7 @@ pub mod vtab {
         /// Adds (or replaces) the module `module_name`.
         pub fn create_module<T: VTab, M: Name>(&self, module_name: M, module: &'static Module<T>, aux: Option<T::Aux>) -> Result<()> {
             let name = module_name.as_cstr()?;
-            let st = Arc::new(Mutex::new(State::<T> { tables: HashMap::new(), cursors: HashMap::new(), aux }));
+            let st = Arc::new(Mutex::new(State::<T> { tables: OwnMap::default(), cursors: OwnMap::default(), aux }));
             let s = |st: &Arc<Mutex<State<T>>>| st.clone();
             let gone = |st: Arc<Mutex<State<T>>>, destroy: Option<fn(&T) -> Result<()>>| {
                 move |l: &mut Lib, vt: Option<Handle<capi::sqlite3_vtab>>| -> i32 {
@@ -12108,6 +12255,10 @@ pub mod vtab {
             let st_open = s(&st);
             let (st_close, st_filter, st_next, st_eof, st_col, st_rowid) = (s(&st), s(&st), s(&st), s(&st), s(&st), s(&st));
             let (interrupt, db) = (self.interrupt.clone(), self.db);
+            // The library asks for the end after each step: `xNext` asks the
+            // cursor for it while it has it (0, 1; 2: not asked).
+            let end = Arc::new(std::sync::atomic::AtomicI32::new(2));
+            let end_eof = end.clone();
             let connect = constructor(s(&st), T::connect);
             let disconnect: TxBox = Arc::new(gone(s(&st), None));
             let [begin, mut sync, mut commit, mut rollback] = [0, 1, 2, 3].map(|i| module.tx.map(|tx| tx_method(s(&st), tx[i])));
@@ -12195,7 +12346,10 @@ pub mod vtab {
                         return l1::INTERRUPT;
                     }
                     match r {
-                        Ok(()) => l1::OK,
+                        Ok(()) => {
+                            end.store(at_end(c), std::sync::atomic::Ordering::Relaxed);
+                            l1::OK
+                        }
                         Err(e) => {
                             let vt = l.view(cur).pVtab();
                             vtab_error(l, vt, e)
@@ -12204,8 +12358,13 @@ pub mod vtab {
                 })),
                 xEof: Some(Arc::new(move |_l: &mut Lib, cur: Option<Handle<capi::sqlite3_vtab_cursor>>| {
                     let Some(cur) = cur else { return 1 };
+                    let known = end_eof.load(std::sync::atomic::Ordering::Relaxed);
+                    if known != 2 {
+                        end_eof.store(2, std::sync::atomic::Ordering::Relaxed);
+                        return known;
+                    }
                     let g = st_eof.lock().unwrap_or_else(|e| e.into_inner());
-                    g.cursors.get(&cur).map_or(1, |c| catch_unwind(AssertUnwindSafe(|| c.eof())).map_or(1, i32::from))
+                    g.cursors.get(&cur).map_or(1, at_end)
                 })),
                 xColumn: Some(Arc::new(move |l: &mut Lib, cur: Option<Handle<capi::sqlite3_vtab_cursor>>, ctx: Option<l1::Ctx>, i: i32| {
                     let (Some(cur), Some(ctx)) = (cur, ctx) else { return l1::MISUSE };
