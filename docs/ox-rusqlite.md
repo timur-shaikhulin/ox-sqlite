@@ -237,10 +237,6 @@ Windows: below.
   programs are told "database is locked" while they have to wait, and the file
   can be copied. It brings in the crates `file-guard` and `winapi`, which have
   `unsafe` code.
-- **After a crash in a transaction over attached files, open the files with this
-  crate first.** SQLite in C cannot read the name that the crate wrote into
-  their journals, so it cannot finish or undo the transaction
-  ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
 - **The time zone is the one at the first use.** The crate asks for it once, by
   starting Windows' own program `tzutil`. Where that is missing, local time is an
   error ("local time unavailable"); set `TZ` then, to a name such as
