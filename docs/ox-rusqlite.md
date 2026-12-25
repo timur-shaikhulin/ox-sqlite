@@ -76,6 +76,13 @@ with its bundled C build.
   copies the log into it, before you use the other name. After a rename,
   give the file its first name back to do that: as in SQLite, the log keeps
   the old name, and until then the new name does not show what is in it.
+- **A WAL file that was deleted and made anew.** If your program deletes the
+  file of a database in WAL mode while a connection to it is open, and makes the
+  database again under the same name, it gets "disk I/O error"
+  (`SQLITE_IOERR_LOCK`) until the old connection is closed; SQLite goes on.
+  Close the connections first, or delete `app.db-wal` and `app.db-shm` together
+  with the file
+  ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
 - **Connections take turns.** The connections of one database file share
   one instance of SQLite, and each call holds it for the call: a pool and
   threads work, one at a time. A function, hook or other callback of yours
@@ -85,12 +92,20 @@ with its bundled C build.
   instances of their own. A file can be open in one connection and attached
   to another; they wait for each other's locks, as in rusqlite. A shared
   in-memory database cannot be attached to a connection of another one.
+- **The default VFS on Linux is `unix-excl`**, not `unix`. It matters for a
+  shared in-memory database whose name gives a VFS:
+  `file:q?vfs=unix&mode=memory&cache=shared` is another database than the same
+  name without `vfs=unix`. Write the name the same way everywhere
+  ([#257](https://github.com/timur-shaikhulin/ox-sqlite/issues/257)).
 - **No raw pointers.** Whatever needs one is not available:
   `Connection::handle()`, `ToSqlOutput::Pointer`, `Row::get_pointer`. Use
   SQLite's own API instead (`Connection::capi()`). A virtual table's
   `Inserts::on_conflict` and `Updates::on_conflict` take no handle, and
   `auto_extension::register_auto_extension` takes a Rust function. The
   `pointer` feature and loading C extensions are not available.
+- **`ChangesetIter::start_strm` always fails** with `SQLITE_MISUSE`. Give the
+  stream to `Changegroup::add_stream`, then go through `output()?.iter()`
+  ([#192](https://github.com/timur-shaikhulin/ox-sqlite/issues/192)).
 - **Connections are `Send`**, so values held by a virtual table must be
   `Send` too.
 - **What SQLite keeps for the whole process belongs to one instance.**
@@ -108,6 +123,9 @@ with its bundled C build.
   progress handler; the authorizer for `VACUUM`, a pragma that needs a lock
   (`journal_mode`, `wal_checkpoint`, `user_version`) and a changeset's `apply`;
   and a trace for the statements of an `apply`.
+- **An aggregate's state is `'static`.** `Aggregate<A, T>` needs an `A`
+  that borrows nothing (rusqlite's may), as safe Rust cannot keep another
+  between the calls for two rows.
 - **`ffi`.** `code_to_str` gives SQLite's own text for a code, which is
   worded otherwise than rusqlite's. The constants `SQLITE_TRACE_*`,
   `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
@@ -161,6 +179,10 @@ program has locked, also only to read, when a connection asks for it is refused:
   crate says "disk I/O error" and the folder has several files, crashed states of
   the database were mixed by copying: move the database and its folder away
   together, then put the copy you want in their place, with its own folder.
+- To put a backup that has no journal in the place of a database, delete the
+  database and its `app.db-journal` first, with `rm -r` (`remove_dir_all`):
+  `rm -f` and `remove_file` do not delete a folder. As with SQLite, a journal
+  that is left there after a crash can be written into the backup.
 - A program that copies the files beside a database in use one by one, or asks
   that they be regular files, meets the folder. Do not remove the folder while the
   database is open: this crate makes it again before it writes, but another
@@ -224,7 +246,9 @@ Cargo features with rusqlite's names turn on the same optional
 conversions (`chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`,
 `i128_blob`, the `csvtab`, `array` and `series` virtual tables,
 `unlock_notify`); rusqlite's other features are accepted and change
-nothing, because the engine always has what they turn on.
+nothing, because the engine always has what they turn on. Cargo refuses the
+ones for what is not available: `load_extension`, `loadable_extension`,
+`pointer`, and SQLCipher's, because the engine has no encryption.
 
 ## More
 
