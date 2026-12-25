@@ -66,6 +66,10 @@ crates.io yet, and their APIs may still change.
   deep can overflow a thread's usual stack of 2 MB, which ends the program.
   Give the thread more stack, or build the engine with `opt-level = 1`:
   `[profile.dev.package.ox-sqlite]` in your `Cargo.toml`.
+- A `LIKE` or `GLOB` pattern with many thousands of wildcards needs more stack
+  than a thread's usual 2 MB (24,000 of them about 5.6 MB), which ends the
+  program; SQLite's C needs more than 2 MB for it too. Where patterns come from
+  outside, lower `SQLITE_LIMIT_LIKE_PATTERN_LENGTH`.
 - An instance uses at most 4 GiB of memory, its databases in memory
   included. On Windows it starts at 64 to 512 MiB, less the more
   instances there are, and grows between calls, so a
