@@ -10,30 +10,7 @@ SQLite 3.55.0.
 
 ## Unreleased
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+## 0.1.0 (2026-12-26)
 
 - The repository has a new layout: one input (`oxlift.toml`), the
   translation in `crates/`, the platform checks in `platform/`, the
