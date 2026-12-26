@@ -25,89 +25,44 @@ Both are unofficial translations. They are not made, affiliated with or
 endorsed by the SQLite developers, nor by rusqlite's. They are not on
 crates.io yet, and their APIs may still change.
 
-**Today's limits** (the measured state of this version is in
-[reports/STATUS.md](reports/STATUS.md): speed, size, platforms):
+## Limits, in short
 
-- The safety costs speed: the engine is slower than SQLite's C.
-- One process uses a database file at a time: while it has the file in use,
-  other processes get "database is locked". A file that is not in WAL mode
-  can be shared with them, opened read-only or with SQLite's `unix` VFS
-  ([how](docs/ox-rusqlite.md#differences-from-rusqlite)).
-- On Linux, another SQLite program (the `sqlite3` tool, Python) gets "disk I/O
-  error" while your program uses the database. If your program was killed, or
-  ended without closing it, that goes on until the crate has used the file again
-  or you removed an empty folder, `app.db-journal`
-  ([why, and what to do](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
-  The feature `byte_range_locks` brings SQLite's own locks back.
-- On Linux, `byte_range_locks` is the surer choice if other SQLite programs write
-  to the same database. Without it a commit of such a program can still be lost
-  in rare cases: beside programs of root's, on FAT, and in a file that has no
-  pages yet ([more](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
-- **On Linux, do not share a database between containers**, or a container and
-  its host, without that feature: the file can be damaged
-  ([more](docs/ox-rusqlite.md#other-sqlite-programs-on-linux)).
-- On Windows, nothing else can read or copy a database while your program uses
-  it: the `sqlite3` tool says "disk I/O error", a copy fails. To copy one that
-  is in use, use `Connection::backup` or `VACUUM INTO`
-  ([more](docs/ox-rusqlite.md#windows)). The feature `byte_range_locks` brings
-  SQLite's own locks back there too.
-- Inside the process, any number of connections can use a file, or attach
-  it, in WAL mode too. Those of one instance take turns, one call at a time.
-  A callback must not wait for another thread that uses the same file: both
-  would wait for ever.
-- `ox-rusqlite` differs from rusqlite in a few more places, for example in
-  settings SQLite keeps for the whole process
+All of them, with what to do about each, are in
+[docs/limitations.md](docs/limitations.md).
+
+- **Slower than SQLite's C.** The safety costs speed
+  ([numbers](reports/STATUS.md), [where it shows](docs/limitations.md#speed)).
+- **One process uses a database file at a time.** Others get "database is
+  locked", unless all open it with `vfs=unix`. A WAL database cannot be shared
+  between processes
+  ([how to share a file](docs/limitations.md#other-processes-and-other-sqlite-programs)).
+- **Other SQLite programs are kept out** (the `sqlite3` tool, Python) while
+  your program uses a database. On [Linux](docs/limitations.md#linux) they get
+  "disk I/O error", and a folder `app.db-journal` can stay behind if your
+  program is killed. On [Windows](docs/limitations.md#windows) the file cannot
+  be read or copied.
+- **If other SQLite programs write to the same database, or containers share
+  it, turn on the feature
+  [`byte_range_locks`](docs/limitations.md#the-feature-byte_range_locks).** All
+  then see each other's locks. Without it a commit can be lost in rare cases,
+  and a database shared between containers can be damaged. It brings in
+  dependencies that have `unsafe` code.
+- **Each connection has its own memory**: up to 4 GiB, set aside as address
+  space, and three open files in WAL mode
+  ([connections](docs/limitations.md#connections-of-one-process),
+  [memory](docs/limitations.md#memory)).
+- **A WAL database has one name while it is open**: no hard links, no rename
+  ([files](docs/limitations.md#files)).
+- **Open a database after `fork`**, not before
+  ([`fork` and crashes](docs/limitations.md#fork-and-crashes)).
+- **Very deep SQL can overflow the stack**, mostly in debug builds
+  ([more](docs/limitations.md#deep-sql-and-the-stack)).
+- **Not available:** extensions in C, encryption, memory-mapped I/O
+  ([more](docs/limitations.md#what-is-not-available)).
+- **64-bit little-endian targets only**: Linux, macOS and Windows
+  ([platforms](docs/limitations.md#platforms-and-builds)).
+- **`ox-rusqlite` differs from rusqlite in a few places**
   ([the list](docs/ox-rusqlite.md#differences-from-rusqlite)).
-- A file in WAL mode that is open cannot be opened by a second name (a hard
-  link), nor by its new name after it was renamed: "unable to open database
-  file". SQLite accepts it and can damage the file, because each name has a
-  log of its own. A symbolic link is the same name and works.
-- In a debug build, SQL with an expression nested more than about 300 levels
-  deep can overflow a thread's usual stack of 2 MB, which ends the program.
-  Give the thread more stack, or build the engine with `opt-level = 1`:
-  `[profile.dev.package.ox-sqlite]` in your `Cargo.toml`.
-- A `LIKE` or `GLOB` pattern with many thousands of wildcards needs more stack
-  than a thread's usual 2 MB (24,000 of them about 5.6 MB), which ends the
-  program; SQLite's C needs more than 2 MB for it too. Where patterns come from
-  outside, lower `SQLITE_LIMIT_LIKE_PATTERN_LENGTH`.
-- An instance uses at most 4 GiB of memory, its databases in memory
-  included. On Windows it starts at 64 to 512 MiB, less the more
-  instances there are, and grows between calls, so a
-  single call there cannot use more than is left when it starts.
-- An instance sets aside up to 4 GiB of address space. It uses only what it
-  needs, but Linux counts all of it as promised, so with several databases
-  open (from 4 on a machine with 16 GB) `fork` is refused with "cannot
-  allocate memory". That includes `std::process::Command` with `uid` or
-  `pre_exec`; without them it works, however many are open. A global
-  allocator without `alloc_zeroed`, `MALLOC_PERTURB_` and `mlockall` make
-  all of it real memory.
-- Where systemd-coredump collects core dumps, a crash takes about 10 seconds
-  for each open database, because all of its memory is written out.
-  `LimitCORE=0` for the service avoids it, without a dump.
-- Open a database after `fork`, not before. A child that is forked while a
-  connection is open shares its lock: if the parent ends without closing,
-  others get "database is locked" until the child ends. Close the connection
-  before the parent ends, or the inherited files in the child.
-  `std::process::Command` is not affected. As SQLite says, do not use the
-  parent's connection in the child: it may be refused.
-- On Windows, opening a file and each write take longer the more databases the
-  process has open: about 1 ms more for a write beside 100, 4 ms beside 400.
-- On Windows, after a crash while a transaction over attached files was being
-  committed, open the files with this crate first, which rolls all of them
-  back. Another SQLite program gets "disk I/O error"
-  ([#180](https://github.com/timur-shaikhulin/ox-sqlite/issues/180)).
-- In `ox-sqlite`, an FTS5 function gets a value of `xSetAuxdata` back as a
-  handle only: keep Rust data in the closure. No closure can be given for
-  SQLite's error log (`SQLITE_CONFIG_LOG`), a virtual table's `xFindFunction`,
-  a VFS's `xSetSystemCall` and `xDlSym`, and an R-Tree query's `xDelUser`.
-- Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the
-  first use of the file, as SQLite does where the system cannot map files,
-  and the file is read and written as usual. Results are the same; a
-  program that counts on mapping for its speed reads more slowly here. A
-  larger `PRAGMA cache_size` wins part of that back for lookups, not for
-  full scans.
-- 64-bit little-endian targets only; the others are refused at compile
-  time.
 
 ## SQLite is the source of truth
 
@@ -116,8 +71,8 @@ SQLite developers release it. The translation adds no features and fixes
 no bugs of its own: how SQL behaves, what each function does and how it is
 documented are SQLite's, and [SQLite's documentation](https://sqlite.org/docs.html)
 applies as written. Where the translation behaves differently from SQLite,
-other than in the limits above, the translation is wrong: please report it
-in this repository's issues.
+other than in the [documented limits](docs/limitations.md), the translation
+is wrong: please report it in this repository's issues.
 
 ## Getting started
 
