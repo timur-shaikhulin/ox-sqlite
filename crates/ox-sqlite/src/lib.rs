@@ -28,8 +28,11 @@ use crt::Ptr;
 #[forbid(unsafe_code)]
 mod engine {
 use crate::crt;
+#[allow(unused_imports)]
 use crt::{Global, Ptr, Reloc, Target, Va};
+#[allow(unused_imports)]
 use crt::Record as _;
+#[allow(unused_imports)]
 use crt::Memory as _;
 
 /// The program's memory: crt's checked memory.
@@ -3926,6 +3929,7 @@ pub mod obj {
 pub mod ir;
 #[allow(unused_imports)]
 use self::ir::Cv;
+#[allow(unused_imports)]
 pub use self::ir::{f, g, new_mem, GLOBALS};
 
 /// C's `Fts5ExtensionApi`: its members' offsets; its fields read and written through its views.
@@ -5712,6 +5716,7 @@ mod capi {
     #[allow(unused_imports)]
     use crt::Memory as _;
     use crate::crt;
+    #[allow(unused_imports)]
     use std::ffi::{CStr, CString};
     use std::marker::PhantomData;
 
@@ -5954,6 +5959,10 @@ mod capi {
                 (code, None, None)
             }
         };
+        if extended_code == SQLITE_IOERR_SHMMAP && m.index_refused() {
+            // (the instance's memory had no room for a part of a log's index)
+            return error_at(mem, m, SQLITE_NOMEM, Ptr::NULL, None);
+        }
         let message = message.or(from_db).or_else(|| { let p = engine::sqlite3_errstr(mem, m, code); text(mem, p) });
         Error { code, extended_code, message, offset }
     }
@@ -9607,7 +9616,17 @@ mod capi {
         /// A new library, or None when the system has no memory for one (what
         /// Level 2 makes an error of).
         #[doc(hidden)]
-        pub fn try_new() -> Option<Library<'static>> { let (mem, m) = engine::new_mem()?; Some(Library { buf: Buf::Own(mem), m: State::Own(Box::new(m)) }) }
+        pub fn try_new() -> Option<Library<'static>> { let (mem, m) = engine::new_mem(false)?; Some(Library { buf: Buf::Own(mem), m: State::Own(Box::new(m)) }) }
+
+        /// `try_new`, for one of many: where memory counts as used when it is set
+        /// aside it starts with less, and gets more between calls.
+        #[doc(hidden)]
+        pub fn try_new_small() -> Option<Library<'static>> { let (mem, m) = engine::new_mem(true)?; Some(Library { buf: Buf::Own(mem), m: State::Own(Box::new(m)) }) }
+
+        /// For tests: memory counts from now on as on Windows (`try_new_small`),
+        /// or as it does on this system.
+        #[doc(hidden)]
+        pub fn count_memory(on: bool) { crt::count_memory(on) }
     }
 
     impl<'m> Library<'m> {
@@ -9867,6 +9886,52 @@ mod capi {
         /// Sets `begun`; what it was.
         #[doc(hidden)]
         pub fn set_begun(&mut self, begun: bool) -> bool { std::mem::replace(&mut self.m.begun, begun) }
+
+        /// Makes room, if the system has it, for a call that needs `n` bytes at
+        /// once: the library's own memory cannot grow during a call.
+        #[doc(hidden)]
+        pub fn make_room(&mut self, n: usize) {
+            if let Buf::Own(v) = &mut self.buf { self.m.make_room(v, n); }
+        }
+
+        /// The memory `try_new` gives, for a library of `try_new_small`.
+        #[doc(hidden)]
+        pub fn start_large(&mut self) {
+            if let Buf::Own(v) = &mut self.buf { self.m.start_large(v); }
+        }
+
+        /// Whether the system has room for more libraries with a memory like this
+        /// new one's, so that each connection can have one.
+        #[doc(hidden)]
+        pub fn room_for_more(&self) -> bool { self.m.room_for_more(self.mem()) }
+
+        /// How many bytes its memory has.
+        #[doc(hidden)]
+        #[inline]
+        pub fn memory(&self) -> usize { self.mem().len() }
+
+        /// After a call that began with a memory of `had` bytes: if it was refused
+        /// some, there is more for it to be made again, if the system has it.
+        /// Whether there is.
+        #[doc(hidden)]
+        pub fn more_memory(&mut self, had: usize) -> bool {
+            if let Buf::Own(v) = &mut self.buf { self.m.more_memory(v, had) } else { false }
+        }
+
+        /// The text of a row, which there was no memory to convert, is converted
+        /// now: the statement goes on (it keeps the error for its next step,
+        /// which would undo an open transaction).
+        #[doc(hidden)]
+        pub fn row_converted(&mut self, stmt: Handle<sqlite3_stmt>) {
+            use crate::engine::ir::{Access as _, Vdbe};
+            let (mem, m) = self.parts();
+            let set = std::panic::AssertUnwindSafe(|| {
+                m.live_handle(mem, stmt.ptr);
+                let rc: i32 = mem.read(stmt.ptr, Vdbe::rc);
+                if rc == SQLITE_NOMEM { mem.write(stmt.ptr, Vdbe::rc, 0i32); }
+            });
+            if let Err(e) = std::panic::catch_unwind(set) { engine_fault(m, "row_converted", e) }
+        }
 
         /// Whether another library of this process has locked a file that this
         /// one has open, and has it open still.

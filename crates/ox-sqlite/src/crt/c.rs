@@ -6,6 +6,7 @@
 //! call (named as in C). Behaviour follows glibc where a program can see it
 //! (stdout buffering, printf formats, strtol's edge cases).
 
+#[allow(unused_imports)]
 pub use super::posix::*;
 use super::{Core, Kind, Memory, Ptr, M};
 use std::io::{IsTerminal, Read, Seek, SeekFrom, Write};
