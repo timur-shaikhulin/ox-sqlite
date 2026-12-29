@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ox-sqlite-lockup-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/ox-sqlite-lockup-light.svg">
-  <img alt="ox-sqlite" src="assets/ox-sqlite-lockup-light.svg" width="260">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/timur-shaikhulin/ox-sqlite/raw/main/assets/ox-sqlite-lockup-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/timur-shaikhulin/ox-sqlite/raw/main/assets/ox-sqlite-lockup-light.svg">
+  <img alt="ox-sqlite" src="https://github.com/timur-shaikhulin/ox-sqlite/raw/main/assets/ox-sqlite-lockup-light.svg" width="260">
 </picture>
 
 [SQLite 3.55.0](https://sqlite.org) in safe Rust: SQLite's own code, translated
@@ -11,7 +11,7 @@ crates made from the same C source:
 
 | Crate | What it is |
 | --- | --- |
-| [ox-rusqlite](docs/ox-rusqlite.md) | the API of [rusqlite](https://crates.io/crates/rusqlite) 0.43 |
+| [ox-rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md) | the API of [rusqlite](https://crates.io/crates/rusqlite) 0.43 |
 | ox-sqlite (this page) | SQLite's own API, function by function |
 
 A translation of SQLite, not made or endorsed by the SQLite developers, nor by
@@ -28,10 +28,10 @@ spoils the engine's own data, the database included.
 - other programs, processes or containers use the database file while yours
   does. One process uses a file at a time by default, and a database in WAL mode
   cannot be shared between processes at all
-  ([how to share a file](docs/limitations.md#other-processes-and-other-sqlite-programs)).
-- you need C's speed. It takes [about 1.5 times](reports/STATUS.md) as long as
+  ([how to share a file](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)).
+- you need C's speed. It takes [about 1.5 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
   SQLite in C on SQLite's own benchmark (speedtest1), and
-  [about 3 to 8 times](docs/limitations.md#speed) where many rows, or calls of
+  [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
   where connections are opened and closed all the time.
 - you need what rusqlite 0.44 changed, extensions written in C, encryption, or
@@ -46,6 +46,9 @@ The crates are not on crates.io yet. This takes them from this repository:
 cargo add ox-rusqlite --git https://github.com/timur-shaikhulin/ox-sqlite
 ```
 
+For SQLite's own API:
+`cargo add ox-sqlite --git https://github.com/timur-shaikhulin/ox-sqlite`.
+
 A project that uses rusqlite 0.43 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
 not apply to it:
@@ -58,6 +61,8 @@ rusqlite = { package = "ox-rusqlite", git = "https://github.com/timur-shaikhulin
 cargo add ox-rusqlite
 ```
 
+For SQLite's own API: `cargo add ox-sqlite`.
+
 A project that uses rusqlite 0.43 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
 not apply to it:
@@ -68,7 +73,7 @@ rusqlite = { package = "ox-rusqlite", version = "0.1" }
 -->
 
 The APIs may still change. What to do about an error after the move is in
-[Moving from rusqlite](docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do).
+[Moving from rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do).
 If that does not help, please report it with
 [this form](https://github.com/timur-shaikhulin/ox-sqlite/issues/new?template=moving-from-rusqlite.yml);
 an AI agent may do so too.
@@ -76,7 +81,8 @@ an AI agent may do so too.
 **What proves it.** It gives the same results as SQLite in C on the 5.9 million
 statements and queries of sqllogictest, each run with the optimizer on and off,
 and on 46,391 cases of SQLite's fuzz corpus, and passes the 312 of rusqlite's own
-tests that apply ([this version's run](reports/STATUS.md)). The own tests of 68
+tests that apply ([how this is counted](#how-it-is-checked);
+[what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68
 open-source projects ran on the version of 24 December 2026: 39,405 tests, 38,823
 with the same result as on C; most of the others open one file from two processes
 or read the files beside an open database
@@ -84,7 +90,7 @@ or read the files beside an open database
 AI agents write the translator; a change is accepted only when the tests against C
 pass.
 
-**All limits**, and what to do about each: [docs/limitations.md](docs/limitations.md).
+**All limits**, and what to do about each: [docs/limitations.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md).
 
 ## Getting started
 
@@ -122,39 +128,39 @@ fn main() -> Result<()> {
 }
 ```
 
-More in [examples/](examples/README.md): the common tasks through both
+More in [examples/](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/examples/README.md): the common tasks through both
 APIs.
 
 ## More limits, in short
 
 Beside the three above. All of them, with what to do about each, are in
-[docs/limitations.md](docs/limitations.md).
+[docs/limitations.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md).
 
 - **Other SQLite programs are kept out** (the `sqlite3` tool, Python) while
-  your program uses a database. On [Linux](docs/limitations.md#linux) they get
+  your program uses a database. On [Linux](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#linux) they get
   "disk I/O error", and a folder `app.db-journal` can stay behind if your
   program is killed or ends with a connection open. On
-  [Windows](docs/limitations.md#windows) the file cannot be read or copied.
+  [Windows](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#windows) the file cannot be read or copied.
 - **If other SQLite programs write to the same database, or containers share
   it, turn on the feature
-  [`byte_range_locks`](docs/limitations.md#the-feature-byte_range_locks).** All
+  [`byte_range_locks`](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-feature-byte_range_locks).** All
   then see each other's locks. Without it a commit can be lost in rare cases,
   and a database shared between containers can be damaged. It brings in
   dependencies that have `unsafe` code.
 - **Each connection has its own memory**: up to 4 GiB, set aside as address
   space, and three open files in WAL mode
-  ([connections](docs/limitations.md#connections-of-one-process),
-  [memory](docs/limitations.md#memory)).
+  ([connections](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process),
+  [memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)).
 - **A WAL database has one name while it is open**: no hard links, no rename
-  ([files](docs/limitations.md#files)).
+  ([files](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#files)).
 - **Open a database after `fork`**, not before
-  ([`fork` and crashes](docs/limitations.md#fork-and-crashes)).
+  ([`fork` and crashes](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#fork-and-crashes)).
 - **Very deep SQL can overflow the stack**, mostly in debug builds
-  ([more](docs/limitations.md#deep-sql-and-the-stack)).
+  ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#deep-sql-and-the-stack)).
 - **64-bit little-endian targets only**: Linux, macOS and Windows
-  ([platforms](docs/limitations.md#platforms-and-builds)).
+  ([platforms](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#platforms-and-builds)).
 - **`ox-rusqlite` differs from rusqlite in a few places**
-  ([the list](docs/ox-rusqlite.md#differences-from-rusqlite)).
+  ([the list](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#differences-from-rusqlite)).
 
 ## SQLite is the source of truth
 
@@ -163,7 +169,7 @@ SQLite developers release it. The translation adds no features and fixes
 no bugs of its own: how SQL behaves, what each function does and how it is
 documented are SQLite's, and [SQLite's documentation](https://sqlite.org/docs.html)
 applies as written. Where the translation behaves differently from SQLite,
-other than in the [documented limits](docs/limitations.md), the translation
+other than in the [documented limits](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md), the translation
 is wrong: please report it in this repository's issues.
 
 ## ox-sqlite: SQLite's own API
@@ -196,16 +202,21 @@ file. A full stack or refused memory ends the program.
 - **sqllogictest**: 622 files, 5,939,879 statements and queries, each run twice
   ([counted here](https://github.com/timur-shaikhulin/ox-sqlite-qa/blob/main/reports/upstream-tests.md)),
   through ox-sqlite and again through ox-rusqlite;
-- **SQLite's fuzz corpus** (the `fuzzdata` files of its release), **the shell's
-  test scripts and speedtest1**: the same output as the C build of the same
-  sources;
+- **SQLite's fuzz corpus**: 46,391 cases, the same output and exit code as the C
+  build of the same sources. They are what `fuzzdata1.db` to `fuzzdata8.db` of
+  SQLite's release hold: 35,930 SQL scripts, and 10,461 databases, on each
+  of which one script runs;
+- **the shell's test scripts and speedtest1**: the same output as the C build;
 - **rusqlite 0.43's own test suite**, built against ox-rusqlite;
 - **each crate's own tests**, which cover its API, including a virtual table, a
   VFS, an FTS5 tokenizer and a page cache written in safe Rust.
 
 All of it runs on Linux x86-64; on Linux ARM64, macOS ARM64 and Windows x86-64
-the crates' own tests, rusqlite's suite and a part of sqllogictest run. What ran
-on this version, with its numbers, is in [reports/STATUS.md](reports/STATUS.md).
+the crates' own tests, rusqlite's suite and a part of sqllogictest run. Which of
+these checks passed on this version is in
+[reports/STATUS.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md);
+the numbers of statements and cases above are counted in the test files, not
+there.
 [ox-sqlite-qa](https://github.com/timur-shaikhulin/ox-sqlite-qa) compares the
 crates with SQLite's C every night, by checks of its own.
 
@@ -213,13 +224,13 @@ crates with SQLite's C every night, by checks of its own.
 
 `crates/` and `platform/` are not written by hand: they are produced by
 [oxlift](https://github.com/timur-shaikhulin/oxlift), a translator from C
-to Rust, from the SQLite release that [oxlift.toml](oxlift.toml) names,
+to Rust, from the SQLite release that [oxlift.toml](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/oxlift.toml) names,
 and CI fails if they differ from that translation by one byte. `reports/`
 is written by the same pipeline. This page, `docs/` and `examples/` are
 written by hand. A problem of the crates is fixed in oxlift and reaches
 this repository with the next translation, so please report it in this
 repository's issues rather than editing the code here. What changed between
-versions is in [CHANGELOG.md](CHANGELOG.md).
+versions is in [CHANGELOG.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/CHANGELOG.md).
 
 ## Attribution
 
@@ -227,13 +238,13 @@ The code is free for any use, commercial and closed-source included, under
 the licence below. Nothing in this section is a condition; it is what we
 ask:
 
-- keep [NOTICE](NOTICE) and the first line of each generated file
+- keep [NOTICE](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/NOTICE) and the first line of each generated file
   (`@generated by oxlift ...`) where you copy the code;
 - say "Translated with oxlift" where you name what your work is built on;
-- in a publication, cite the project by [CITATION.cff](CITATION.cff).
+- in a publication, cite the project by [CITATION.cff](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/CITATION.cff).
 
 ## Licence
 
 The translations and the runtime are licensed under either
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. SQLite
-is in the public domain; its notice is in [NOTICE-SQLITE](NOTICE-SQLITE).
+[MIT](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/LICENSE-MIT) or [Apache-2.0](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/LICENSE-APACHE), at your option. SQLite
+is in the public domain; its notice is in [NOTICE-SQLITE](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/NOTICE-SQLITE).

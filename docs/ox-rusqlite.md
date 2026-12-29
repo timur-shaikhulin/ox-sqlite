@@ -4,7 +4,7 @@ The API of [rusqlite](https://crates.io/crates/rusqlite) 0.43 over
 [SQLite 3.55.0](https://sqlite.org) in safe Rust: SQLite's own code, translated to
 Rust by a program; not a rewrite. No C compiler, no `unsafe` code in the crate,
 nor in any crate it depends on by default. The engine is a crate of its own,
-[ox-sqlite](../README.md), which has SQLite's own API. A translation of SQLite,
+[ox-sqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/README.md), which has SQLite's own API. A translation of SQLite,
 not made or endorsed by the SQLite developers, nor by rusqlite's.
 
 **Use it when** you want SQLite in a program that builds without a C compiler
@@ -18,10 +18,10 @@ spoils the engine's own data, the database included.
 - other programs, processes or containers use the database file while yours
   does. One process uses a file at a time by default, and a database in WAL mode
   cannot be shared between processes at all
-  ([how to share a file](limitations.md#other-processes-and-other-sqlite-programs)).
-- you need C's speed. It takes [about 1.5 times](../reports/STATUS.md) as long as
+  ([how to share a file](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)).
+- you need C's speed. It takes [about 1.5 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
   SQLite in C on SQLite's own benchmark (speedtest1), and
-  [about 3 to 8 times](limitations.md#speed) where many rows, or calls of
+  [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
   where connections are opened and closed all the time.
 - you need what rusqlite 0.44 changed, extensions written in C, encryption, or
@@ -66,9 +66,10 @@ an AI agent may do so too.
 
 **What proves it.** It gives the same results as SQLite in C on the 5.9 million
 statements and queries of sqllogictest, each run with the optimizer on and off,
-and passes the 312 of rusqlite's own tests that apply
-([this version's run](../reports/STATUS.md)); the engine also does on 46,391 cases
-of SQLite's fuzz corpus. The own tests of 68 open-source projects ran on the
+and passes the 312 of rusqlite's own tests that apply; the engine also does on
+46,391 cases of SQLite's fuzz corpus
+([how this is counted](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/README.md#how-it-is-checked);
+[what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68 open-source projects ran on the
 version of 24 December 2026: 39,405 tests, 38,823 with the same result as on C;
 most of the others open one file from two processes or read the files beside an
 open database
@@ -76,7 +77,7 @@ open database
 AI agents write the translator; a change is accepted only when the tests against C
 pass.
 
-**All limits**, and what to do about each: [limitations.md](limitations.md), and
+**All limits**, and what to do about each: [limitations.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md), and
 for rusqlite's API [below](#differences-from-rusqlite).
 
 ## Getting started
@@ -102,7 +103,7 @@ fn main() -> Result<()> {
 `Connection`, `Statement`, `Row`, `params!`, transactions and savepoints, user
 functions and aggregates, collations, hooks, incremental blobs, backup,
 serialization, sessions and virtual tables, as rusqlite has them. More of it as
-short programs is in [examples/](../examples/README.md). `Connection::capi()`
+short programs is in [examples/](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/examples/README.md). `Connection::capi()`
 gives access to SQLite's own API, ox-sqlite's.
 
 The crate is generated, as the engine is: the translator writes it from one
@@ -111,7 +112,7 @@ pattern bound to ox-sqlite's API.
 ## Differences from rusqlite
 
 **The engine's limits come first**, and they are in
-[limitations.md](limitations.md): sharing a file with other processes and
+[limitations.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md): sharing a file with other processes and
 other SQLite programs, connections and their memory, files, `fork`, platforms.
 Read that page before you move a program that shares its database.
 
@@ -129,9 +130,12 @@ What differs from 0.43 itself:
   `auto_extension::register_auto_extension` takes a Rust function
   (rusqlite's takes a C one and is `unsafe`). The
   `pointer` feature and loading C extensions are not available.
+- **`prepare_and_bind!` and `prepare_cached_and_bind!` are not available**, nor is
+  the feature `rusqlite-macros` that turns them on. Bind each parameter by its
+  name ([how](#a-program-written-for-rusqlite-043)).
 - **SQLite's error log is not available** (`trace::config_log` and
   `trace::log`), and `PRAGMA temp_store_directory` holds for one connection
-  only ([more](limitations.md#connections-of-one-process)).
+  only ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process)).
 - **`ChangesetIter::start_strm` always fails** with `SQLITE_MISUSE`. Give the
   stream to `Changegroup::add_stream`, then go through `output()?.iter()`
   ([#192](https://github.com/timur-shaikhulin/ox-sqlite/issues/192)).
@@ -143,7 +147,7 @@ What differs from 0.43 itself:
   ([#204](https://github.com/timur-shaikhulin/ox-sqlite/issues/204)).
 - **Values that are read are copied**: an argument that a function of yours asks
   for, and the list given to `rarray`. What that costs is in
-  [Speed](limitations.md#speed).
+  [Speed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed).
 - **Stricter or milder in a few places.** A NUL byte in the SQL of
   `execute_batch`, or in the name of a savepoint, a schema or a parameter, is
   `Error::NulError`: SQLite would ignore the text after it. A transaction or
@@ -154,13 +158,13 @@ What differs from 0.43 itself:
   the destination.
 - **A shared in-memory database cannot be attached beside another main
   database**: the second connection gets an error, not an empty database
-  ([more](limitations.md#connections-of-one-process)). A function in the name
+  ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process)). A function in the name
   of an `ATTACH` is called twice. If the shared database is opened with
   `vfs=memdb`, a file attached to it needs a VFS in its name
   (`file:app.db?vfs=unix-excl` on Linux): else what is attached is a database
   in memory by that name, not the file, as in SQLite.
 - **A query is run again by itself after "out of memory"**, where memory starts
-  small ([when](limitations.md#memory)): before its first row only, and not if
+  small ([when](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)): before its first row only, and not if
   a transaction has ended by it, if it has called a function of yours, or if it
   is traced.
 - **A statement that waits for a lock of a connection it shares an instance
@@ -201,9 +205,13 @@ Cargo refuses the names of what is not available
 
 - `load_extension`, `loadable_extension` and `pointer`: they need C pointers;
 - `sqlcipher`, `bundled-sqlcipher`, `bundled-sqlcipher-vendored-openssl` and
-  `codec`: the engine has no encryption.
+  `codec`: the engine has no encryption;
+- `rusqlite-macros`: its macros, `prepare_and_bind!` and
+  `prepare_cached_and_bind!`, are not available;
+- `default`, if a line names it among its features: this crate has no default
+  features. `default-features = false` can stay.
 
-[`byte_range_locks`](limitations.md#the-feature-byte_range_locks) is this crate's
+[`byte_range_locks`](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-feature-byte_range_locks) is this crate's
 own.
 
 ## Moving from rusqlite: errors and what to do
@@ -225,11 +233,13 @@ The version in the line is ox-rusqlite's own, `0.1`, not rusqlite's.
 
 ```text
 package `app` depends on `ox-rusqlite` with feature `sqlcipher` but `ox-rusqlite` does not have that feature.
+package `app` depends on `ox-rusqlite` with feature `rusqlite-macros` but `ox-rusqlite` does not have that feature.
 ```
 
 Take the feature out if the program does not need what it stands for; the refused
-names are [above](#cargo-features). A database encrypted with SQLCipher cannot be
-read with this crate: stay with rusqlite.
+names are [above](#cargo-features). For `rusqlite-macros` see
+`prepare_and_bind` [below](#a-program-written-for-rusqlite-043). A database
+encrypted with SQLCipher cannot be read with this crate: stay with rusqlite.
 
 ```text
 error: rustc 1.88.0 is not supported by the following packages:
@@ -291,13 +301,14 @@ The other crates must be of versions that ask for rusqlite 0.43. This was run wi
 | Message | What to do |
 | --- | --- |
 | E0425: cannot find function `sqlite3_total_changes` in module `ffi`<br>E0599: no method named `handle` found for struct `Connection` | Use SQLite's functions through `capi()`, as below. For `sqlite3_libversion` there is `rusqlite::version()`. |
+| cannot find macro `prepare_and_bind` in this scope<br>E0432: unresolved import `rusqlite::prepare_and_bind`<br>E0433: cannot find `prepare_and_bind` in `rusqlite`<br>(or `prepare_cached_and_bind`) | Bind each parameter by its name: `let mut stmt = db.prepare("SELECT $name")?;` and `stmt.raw_bind_parameter("$name", name)?;`, then `raw_query()` as before. With `prepare_cached` the same. Or `stmt.query(named_params! {"$name": name})?`. |
 | E0599: no associated function or constant named `from_handle_owned` found for struct `Connection` | A connection that C code opened cannot be used. Open the file with `Connection::open`. |
 | E0599: no method named `get_pointer` found for reference `&ox_rusqlite::Row<'_>`<br>E0599: no variant, associated function, or constant named `from_rc` found for enum `ToSqlOutput<'a>` | A Rust value reaches SQL in the closure of a function, in the `Aux` of a virtual table, or, if it is a list, by `rarray`. |
 | E0107: trait takes 0 lifetime arguments but 1 lifetime argument was supplied<br>E0199: implementing the trait `VTabCursor` is not unsafe<br>E0599: no associated function or constant named `default` found for struct `sqlite3_vtab` | Virtual tables: write `impl VTab for Table` and `impl VTabCursor for Cursor`, without `unsafe` and `'vtab`, and `fn open(&mut self)`. Take the field `base` and `#[repr(C)]` out. |
 | lifetime may not live long enough: returning this value requires that `'1` must outlive `'static` | In a virtual table's `open`: the cursor borrows the table. Give it a copy of the rows, or share them in an `Arc`. |
 | E0061: this method takes 0 arguments but 1 argument was supplied | `args.on_conflict()`, without the handle and without `unsafe`. |
 | E0310: the parameter type `A` may not live long enough | In a function that is generic over an aggregate's state: add `+ 'static` to the bounds of `A`. |
-| E0310: the parameter type `impl Name` may not live long enough<br>E0597: `vfs` does not live long enough<br>E0658: use of unstable library feature `str_as_str` | A name that is kept: `name.as_cstr()?.into_owned()` instead of `.to_owned()`. `(*name.as_cstr()?).to_owned()` compiles with both crates. |
+| E0308: mismatched types: expected `CString`, found `Cow<'_, CStr>`<br>E0310: the parameter type `impl Name` may not live long enough<br>E0597: `vfs` does not live long enough<br>E0658: use of unstable library feature `str_as_str` | A name that is kept: `name.as_cstr()?.into_owned()` instead of `.to_owned()`. `(*name.as_cstr()?).to_owned()` compiles with both crates. |
 | E0004: non-exhaustive patterns: `_` not covered | A `match` on `serialize::Data` or `vtab::IndexConstraintOp`: add `_ => unreachable!()`. |
 | E0308: mismatched types: expected `u32`, found `i32` | A constant of `ffi`, such as `SQLITE_TRACE_STMT`: add `as u32`. |
 | E0425: cannot find function `config_log` in module `trace` | Take the call out: SQLite's error log is not available. |
@@ -352,6 +363,6 @@ Without a message of the compiler, these behave as in 0.43 and not as in 0.44:
 
 ## More
 
-The repository's [README](../README.md) says how the crates are made and
+The repository's [README](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/README.md) says how the crates are made and
 checked; the measured state of this version is in
-[reports/STATUS.md](../reports/STATUS.md).
+[reports/STATUS.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md).
