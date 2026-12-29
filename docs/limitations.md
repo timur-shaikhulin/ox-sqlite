@@ -42,6 +42,14 @@ rusqlite over SQLite's C:
 [ox-sqlite-qa](https://github.com/timur-shaikhulin/ox-sqlite-qa).) Opening a file
 takes some 0.2 to 0.4 ms longer.
 
+- **A debug build is about ten times slower**, since Cargo compiles the engine
+  without optimization then. The tests of one project took 30 s with rusqlite,
+  271 s after the move, and 19 s with these lines in its `Cargo.toml`:
+
+  ```toml
+  [profile.dev.package.ox-sqlite]
+  opt-level = 3
+  ```
 - **Values that cross to your code are copied.** An argument that your function
   reads is copied first, also if it looks at one byte: some tens of µs for each MB.
   One that it does not read is not
@@ -313,9 +321,15 @@ The engine works in a memory of its own, one for each instance.
 - **Address space.** On Linux and macOS each connection sets aside up to 4 GiB
   of addresses and uses only what it needs. A limit on addresses (`ulimit -v`)
   or `vm.overcommit_memory=2` counts all of it: then the connections of a file
-  share an instance. A global allocator without `alloc_zeroed`,
-  `MALLOC_PERTURB_` and `mlockall` make all of it real memory, for each
-  connection.
+  share an instance.
+- **With mimalloc, memory starts small and is real.** An allocator that writes
+  the zeros of a new block itself, as mimalloc does, would make all 4 GiB real
+  memory. The crate notices that when the first connection is opened, and a
+  connection starts with 64 MiB, down to 32 MiB the more there are, all of it in
+  use from the start. It grows between calls, with the same consequence for a
+  large statement as on Windows, below. Such an allocator can come with another
+  crate: `cargo tree -i mimalloc` shows it. The system's allocator, jemalloc and
+  snmalloc do not do that.
 - **On Windows memory starts small.** A connection to a file starts with
   256 MiB, the more there are the less, down to 32 MiB; one to a database in
   memory with 64 to 512 MiB. It grows between calls, not in one, so a single

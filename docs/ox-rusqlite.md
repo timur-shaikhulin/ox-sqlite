@@ -57,6 +57,14 @@ rusqlite = { package = "ox-rusqlite", version = "0.1" }
 ```
 -->
 
+A debug build of the engine is about ten times slower. These lines in your
+`Cargo.toml` keep `cargo test` and `cargo run` fast:
+
+```toml
+[profile.dev.package.ox-sqlite]
+opt-level = 3
+```
+
 Keep the features the line has: [most names](#cargo-features) are the same. What
 to do about an error is in
 [Moving from rusqlite](#moving-from-rusqlite-errors-and-what-to-do). If that does
@@ -102,7 +110,8 @@ fn main() -> Result<()> {
 
 `Connection`, `Statement`, `Row`, `params!`, transactions and savepoints, user
 functions and aggregates, collations, hooks, incremental blobs, backup,
-serialization, sessions and virtual tables, as rusqlite has them. More of it as
+serialization, sessions and virtual tables, as rusqlite has them. FTS5, R-Tree
+and SQLite's math functions are always there. More of it as
 short programs is in [examples/](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/examples/README.md). `Connection::capi()`
 gives access to SQLite's own API, ox-sqlite's.
 
@@ -197,7 +206,7 @@ rusqlite's names are accepted, so a line of `Cargo.toml` can keep them. These tu
 on what they do in rusqlite: `chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`
 and `i128_blob` (conversions), `csvtab`, `array`, `series`, `unlock_notify` and
 `extra_check`. The others (`bundled`, `buildtime_bindgen`, `bundled-windows`,
-`functions`, `hooks` and so on) change nothing, because there is no C library to
+`functions`, `hooks`, `fallible_uint` and so on) change nothing, because there is no C library to
 build and the engine always has what they turn on.
 
 Cargo refuses the names of what is not available
@@ -212,12 +221,14 @@ Cargo refuses the names of what is not available
   features. `default-features = false` can stay.
 
 [`byte_range_locks`](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-feature-byte_range_locks) is this crate's
-own.
+own: SQLite's own locks on Linux and Windows, for a database that other SQLite
+programs or containers use. It brings in dependencies that have `unsafe` code.
 
 ## Moving from rusqlite: errors and what to do
 
-Each entry is a message of Cargo or the compiler, cut to the part to search for,
-and the change that repairs it. They come from small programs that compile with
+Each entry is a message, cut to the part to search for, and what to do about it:
+of [Cargo](#messages-of-cargo), of the compiler, and
+[when the program runs](#when-the-program-runs). Those of the compiler come from small programs that compile with
 rusqlite, built against this crate with Rust 1.100, and each change of code was
 built too. The compiler says `ox_rusqlite` where your code says `rusqlite`: that is
 the name of the package.
@@ -253,6 +264,7 @@ error: rustc 1.88.0 is not supported by the following packages:
 ```text
 error[E0308]: mismatched types
 expected `&Connection`, found `&PooledConnection<_>`
+expected `&mut Connection`, found `&mut MutexGuard<'_, RawMutex, _>`
 ```
 
 A crate such as `r2d2_sqlite`, `rusqlite_migration` or `tokio-rusqlite` depends on
@@ -262,6 +274,7 @@ your `Cargo.toml` does not reach such a crate. A small crate of your own that is
 named `rusqlite` and stands in its place does. Its `rusqlite/Cargo.toml`, beside
 your `src`:
 
+<!-- until the release -->
 ```toml
 [package]
 name = "rusqlite"
@@ -269,12 +282,27 @@ version = "0.43.0"
 edition = "2024"
 
 [features]
-# every name of a feature that your crates ask rusqlite for
+# every name of a feature that your crates ask rusqlite for (Cargo names one that is missing)
 bundled = []
 
 [dependencies]
-# the crate ox-rusqlite, as under "Install"
+ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite" }
 ```
+<!-- at the release
+```toml
+[package]
+name = "rusqlite"
+version = "0.43.0"
+edition = "2024"
+
+[features]
+# every name of a feature that your crates ask rusqlite for (Cargo names one that is missing)
+bundled = []
+
+[dependencies]
+ox-rusqlite = "0.1"
+```
+-->
 
 Its `rusqlite/src/lib.rs`:
 
@@ -295,6 +323,10 @@ rusqlite = { path = "rusqlite" }
 The other crates must be of versions that ask for rusqlite 0.43. This was run with
 `r2d2_sqlite` 0.38, `rusqlite_migration` 2.9 and `tokio-rusqlite` 0.10;
 `tokio-rusqlite` 0.11 asks for 0.44, and brings the C library back.
+
+When it is right, `cargo tree -i libsqlite3-sys` ends with "did not match any
+packages". Cargo reads `[patch.crates-io]` only in the project it builds: if
+yours is a library, each program that uses it needs the same patch.
 
 ### A program written for rusqlite 0.43
 
@@ -336,8 +368,9 @@ fn main() -> Result<()> {
 
 ### A program written for rusqlite 0.44
 
-rusqlite 0.44 changed traits that programs implement. The repair is to write
-the program as for 0.43 ([#195](https://github.com/timur-shaikhulin/ox-sqlite/issues/195)):
+A program for 0.44 that uses nothing of what follows moves by the same line, as
+rustyline does. rusqlite 0.44 changed traits that programs implement. The repair
+is to write the program as for 0.43 ([#195](https://github.com/timur-shaikhulin/ox-sqlite/issues/195)):
 
 | Message | What to do |
 | --- | --- |
@@ -360,6 +393,17 @@ Without a message of the compiler, these behave as in 0.43 and not as in 0.44:
   `Some("")`, and a NUL in it becomes `␀`; 0.44 gives `None` for both;
 - the texts of a few errors, such as that of `pragma_update` for a value it does
   not take, and of a time that is not UTF-8.
+
+### When the program runs
+
+| What you see | Why, and what to do |
+| --- | --- |
+| "database is locked" from a second process, after 5 seconds or the busy timeout | The file belongs to the process that has it open, as long as a connection is open, idle or not, and for reads too. Programs that open it, do their work and close it wait for each other and need nothing. To use it at the same time, open it as `file:app.db?vfs=unix` in every process; not possible in WAL mode ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)). |
+| "disk I/O error" in the `sqlite3` tool, Python or another SQLite program, on Linux | Your program has the database open, or ended without closing it: a folder `app.db-journal` keeps others out. Close the connections; what to do about [a folder that stayed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-folder-can-stay-behind). |
+| "the source path is neither a regular file nor a symlink to a regular file", or another error in code that copies, lists or deletes the files beside an open database, on Linux | The same folder. Copy with `Connection::backup` or `VACUUM INTO`, or skip folders; with the feature `byte_range_locks` there is none. |
+| tests, or a debug build, several times slower than with rusqlite | The engine is compiled without optimization: `opt-level = 3` for it, as under "Install" above. In a release build see [Speed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed). |
+| the first connection takes some 0.1 s and 64 MiB | The program's allocator is mimalloc, maybe by another crate ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
+| "out of memory" where there is enough | Memory starts small on Windows, on small machines and with mimalloc: make the statement again, or split it ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
 
 ## More
 

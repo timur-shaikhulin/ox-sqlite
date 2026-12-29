@@ -43,11 +43,11 @@ spoils the engine's own data, the database included.
 The crates are not on crates.io yet. This takes them from this repository:
 
 ```sh
+# with rusqlite's API
 cargo add ox-rusqlite --git https://github.com/timur-shaikhulin/ox-sqlite
+# or with SQLite's own API
+cargo add ox-sqlite --git https://github.com/timur-shaikhulin/ox-sqlite
 ```
-
-For SQLite's own API:
-`cargo add ox-sqlite --git https://github.com/timur-shaikhulin/ox-sqlite`.
 
 A project that uses rusqlite 0.43 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
@@ -58,10 +58,9 @@ rusqlite = { package = "ox-rusqlite", git = "https://github.com/timur-shaikhulin
 ```
 <!-- at the release
 ```sh
-cargo add ox-rusqlite
+cargo add ox-rusqlite   # with rusqlite's API
+cargo add ox-sqlite     # or with SQLite's own API
 ```
-
-For SQLite's own API: `cargo add ox-sqlite`.
 
 A project that uses rusqlite 0.43 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
@@ -71,6 +70,14 @@ not apply to it:
 rusqlite = { package = "ox-rusqlite", version = "0.1" }
 ```
 -->
+
+A debug build of the engine is about ten times slower. These lines in your
+`Cargo.toml` keep `cargo test` and `cargo run` fast:
+
+```toml
+[profile.dev.package.ox-sqlite]
+opt-level = 3
+```
 
 The APIs may still change. What to do about an error after the move is in
 [Moving from rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do).
@@ -138,17 +145,20 @@ Beside the three above. All of them, with what to do about each, are in
 
 - **Other SQLite programs are kept out** (the `sqlite3` tool, Python) while
   your program uses a database. On [Linux](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#linux) they get
-  "disk I/O error", and a folder `app.db-journal` can stay behind if your
-  program is killed or ends with a connection open. On
+  "disk I/O error": a folder `app.db-journal` stands beside the database as long
+  as it is open. It stays if your program is killed or ends with a connection
+  open, until one of these crates opens and closes the file again. On
   [Windows](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#windows) the file cannot be read or copied.
 - **If other SQLite programs write to the same database, or containers share
   it, turn on the feature
   [`byte_range_locks`](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-feature-byte_range_locks).** All
   then see each other's locks. Without it a commit can be lost in rare cases,
-  and a database shared between containers can be damaged. It brings in
-  dependencies that have `unsafe` code.
+  and a database shared between containers can be damaged. It does not let two
+  use the file at the same time: that needs `file:app.db?vfs=unix` too, and is
+  not possible in WAL mode. It brings in dependencies that have `unsafe` code.
 - **Each connection has its own memory**: up to 4 GiB, set aside as address
-  space, and three open files in WAL mode
+  space (with the allocator mimalloc 64 MiB of real memory to start with), and
+  three open files in WAL mode
   ([connections](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process),
   [memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)).
 - **A WAL database has one name while it is open**: no hard links, no rename
