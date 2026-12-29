@@ -29,7 +29,8 @@ spoils the engine's own data, the database included.
   does. One process uses a file at a time by default, and a database in WAL mode
   cannot be shared between processes at all
   ([how to share a file](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)).
-- you need C's speed. It takes [about 1.5 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
+  Search your code for `journal_mode`: a program's own tests may not show this.
+- you need C's speed. It takes [about 1.6 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
   SQLite in C on SQLite's own benchmark (speedtest1), and
   [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
@@ -43,6 +44,9 @@ spoils the engine's own data, the database included.
 cargo add ox-rusqlite   # with rusqlite's API
 cargo add ox-sqlite     # or with SQLite's own API
 ```
+
+Rust 1.93 or newer. The documentation is on docs.rs:
+[ox-rusqlite](https://docs.rs/ox-rusqlite), [ox-sqlite](https://docs.rs/ox-sqlite).
 
 A project that uses rusqlite 0.43 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
@@ -71,9 +75,9 @@ statements and queries of sqllogictest, each run with the optimizer on and off,
 and on 46,391 cases of SQLite's fuzz corpus, and passes the 312 of rusqlite's own
 tests that apply ([how this is counted](#how-it-is-checked);
 [what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68
-open-source projects ran on 29 December 2026: 39,405 tests, 38,798
-with the same result as on C; most of the others open one file from two processes
-or read the files beside an open database
+open-source projects ran on 29 December 2026 (a 69th does not compile with
+`ox-rusqlite`): 39,405 tests, 38,796 with the same result as on C; most of the
+others open one file from two processes or read the files beside an open database
 ([the report](https://github.com/timur-shaikhulin/ox-sqlite-qa/blob/main/checks/8-real-projects/README.md)).
 AI agents write the translator; a change is accepted only when the tests against C
 pass.
@@ -139,7 +143,7 @@ Beside the three above. All of them, with what to do about each, are in
   not possible in WAL mode. It brings in dependencies that have `unsafe` code.
 - **Each connection has its own memory**: up to 4 GiB, set aside as address
   space (with an old version of the allocator mimalloc 128 MiB of real memory to
-  start with), and three open files in WAL mode
+  start with), and three open files in WAL mode, four on Linux
   ([connections](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process),
   [memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)).
 - **A WAL database has one name while it is open**: no hard links, no rename
@@ -148,7 +152,8 @@ Beside the three above. All of them, with what to do about each, are in
   ([`fork` and crashes](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#fork-and-crashes)).
 - **Very deep SQL can overflow the stack**, mostly in debug builds
   ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#deep-sql-and-the-stack)).
-- **64-bit little-endian targets only**: Linux, macOS and Windows
+- **64-bit little-endian targets only**: Linux and Windows on x86-64 and ARM64,
+  macOS on ARM64, not on Intel
   ([platforms](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#platforms-and-builds)).
 - **`ox-rusqlite` differs from rusqlite in a few places**
   ([the list](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#differences-from-rusqlite)).

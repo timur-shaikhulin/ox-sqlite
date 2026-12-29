@@ -25,8 +25,8 @@ differs from SQLite is a bug: please report it in this repository's issues.
 
 The safety costs speed: the engine is slower than SQLite's C. The measured
 numbers of this version are in [reports/STATUS.md](../reports/STATUS.md): about
-1.5 times C's time on SQLite's own benchmark. Where it shows most, as times of
-rusqlite over SQLite's C:
+1.6 times C's time on SQLite's own benchmark. Where it shows most, as times of
+what rusqlite with SQLite's C takes for the same:
 
 | What | Times | What to do |
 | --- | --- | --- |
@@ -81,7 +81,11 @@ own locks need `unsafe` code. That has a price:
   the others can use it between your transactions.
 - **A database in WAL mode cannot be shared between processes at all**, not with
   `vfs=unix` and not with `byte_range_locks`. Use another journal mode for a
-  file that several processes use.
+  file that several processes use. A program may set WAL deep in its code, and
+  its tests may never open a file from two processes: search it for `journal_mode`.
+  To change a file that is in WAL mode, run `PRAGMA journal_mode = DELETE` once
+  while no other process has it open, take the pragma for WAL out of the
+  program, and open the file with `vfs=unix` in every process.
 - Without `byte_range_locks` the lock is on the whole file, and a connection
   that can write takes it for itself even to read. So processes read at the
   same time only if they opened the file read-only, and a writer gets "database
@@ -301,7 +305,8 @@ and wait for each other's locks, as SQLite's connections do.
   and attach the file to that. With `ox-sqlite` used directly, or an `ATTACH`
   made through `capi()`, there is no error: a second `Library` gets an empty
   database of its own.
-- **In WAL mode each connection has three files open**, also one that attaches
+- **In WAL mode each connection has three files open** (on Linux also the
+  [folder](#other-differences-on-linux), so four descriptors), also one that attaches
   the file, where SQLite's connections in one process share the third. Allow for
   that in `ulimit -n` ([#174](https://github.com/timur-shaikhulin/ox-sqlite/issues/174)).
 - **A writer that does not wait is refused more often** than by SQLite in C, in
@@ -401,7 +406,7 @@ The engine works in a memory of its own, one for each instance.
 ## Platforms and builds
 
 - 64-bit little-endian targets only: Linux on x86-64 and ARM64, with glibc or
-  musl; macOS on ARM64; Windows on x86-64, and on ARM64, which CI does not run. The
+  musl; macOS on ARM64, not on Intel; Windows on x86-64, and on ARM64, which CI does not run. The
   others are refused at
   compile time.
 - SQLite is translated once with a fixed set of options. Cargo features cannot

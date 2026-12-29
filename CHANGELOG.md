@@ -10,6 +10,11 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Documentation, after the first day on crates.io: the speed on SQLite's own
+  benchmark is about 1.6 times C's time (1.56 measured; the texts of 0.1.0 say 1.5);
+  macOS on Intel is not supported; how to move a file out of WAL mode; Rust 1.93
+  and docs.rs are named beside the installation.
+
 ## 0.1.0 (2026-12-29)
 
 The first release of the two crates.
@@ -105,6 +110,7 @@ last.
 
 Entries of the time when every file here was generated and each merge was
 a version; each compares a version with the one before it.
+None of them was published on crates.io.
 
 ### 0.1.0+sqlite.3.55.0
 

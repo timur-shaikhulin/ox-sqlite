@@ -19,7 +19,8 @@ spoils the engine's own data, the database included.
   does. One process uses a file at a time by default, and a database in WAL mode
   cannot be shared between processes at all
   ([how to share a file](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)).
-- you need C's speed. It takes [about 1.5 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
+  Search your code for `journal_mode`: a program's own tests may not show this.
+- you need C's speed. It takes [about 1.6 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md) as long as
   SQLite in C on SQLite's own benchmark (speedtest1), and
   [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
@@ -33,9 +34,13 @@ spoils the engine's own data, the database included.
 cargo add ox-rusqlite
 ```
 
+Rust 1.93 or newer. The documentation is on [docs.rs](https://docs.rs/ox-rusqlite).
+The API may still change before 1.0.
+
 A project that uses rusqlite 0.43 itself, not through another crate such as
-r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
-not apply to it:
+r2d2_sqlite or rusqlite_migration
+([what to do then](#a-crate-between-your-program-and-rusqlite)), moves by one line
+of its `Cargo.toml`, if the three points above do not apply to it:
 
 ```toml
 rusqlite = { package = "ox-rusqlite", version = "0.1" }
@@ -62,7 +67,8 @@ and passes the 312 of rusqlite's own tests that apply; the engine also does on
 46,391 cases of SQLite's fuzz corpus
 ([how this is counted](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/README.md#how-it-is-checked);
 [what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68 open-source projects ran on 29
-December 2026: 39,405 tests, 38,798 with the same result as on C;
+December 2026 (a 69th does not compile with this crate): 39,405 tests, 38,796
+with the same result as on C;
 most of the others open one file from two processes or read the files beside an
 open database
 ([the report](https://github.com/timur-shaikhulin/ox-sqlite-qa/blob/main/checks/8-real-projects/README.md)).
