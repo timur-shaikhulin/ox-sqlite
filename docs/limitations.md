@@ -329,8 +329,8 @@ The engine works in a memory of its own, one for each instance.
   share an instance.
 - **With an old mimalloc, memory starts small and is real.** An allocator that
   writes the zeros of a large block itself, as the crate mimalloc did to 0.1.48
-  at least, would make all 4 GiB real memory. That is noticed when the first
-  connection is opened: a connection starts with 128 MiB then, down to 32 MiB
+  at least, would make all 4 GiB real memory. On Linux that is noticed when the
+  first connection is opened (on macOS it is not): a connection starts with 128 MiB then, down to 32 MiB
   the more there are, all of it in use from the start. It grows between calls,
   with the same consequence for a large statement as on Windows, below. Take
   mimalloc 0.1.52 or newer; `cargo tree -i mimalloc` shows whether a crate of
