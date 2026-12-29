@@ -10,6 +10,45 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+The first release of the two crates.
+
+**What they are.** SQLite 3.55.0 in safe Rust: SQLite's own code, translated to
+Rust by a program ([oxlift](https://github.com/timur-shaikhulin/oxlift)); not a
+rewrite. No C compiler, no `unsafe` code in the crates, nor in any crate they
+depend on by default. `ox-rusqlite` has the API of rusqlite 0.43, `ox-sqlite` has
+SQLite's own API. A translation of SQLite, not made or endorsed by the SQLite
+developers. Rust 1.93 or newer; Linux (glibc and musl) and Windows on x86-64 and
+ARM64, macOS on ARM64.
+
+**What was checked.** The same results as SQLite in C on the 5.9 million
+statements and queries of sqllogictest, each run with the optimizer on and off,
+and on 46,391 cases of SQLite's fuzz corpus; the 312 of rusqlite's own tests that
+apply pass. All of it ran on Linux x86-64, a part of it on Linux ARM64, macOS
+ARM64 and Windows x86-64; Windows on ARM64 is allowed and was not run. The own
+tests of 68 open-source projects ran on 29 December 2026: 39,405
+tests, 38,798 with the same result as on C. What passed on a version is in its
+[reports/STATUS.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md).
+
+**The main limits.** One process uses a database file at a time by default, and a
+database in WAL mode cannot be shared between processes at all. The crates take
+about 1.5 times as long as SQLite in C on its own benchmark, and about 3 to 8
+times where many rows or calls cross between the engine and your code, or where
+connections are opened and closed all the time. What rusqlite 0.44 changed,
+extensions written in C, encryption and raw pointers are not there. All limits,
+with what to do about each:
+[docs/limitations.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md).
+
+**What to report.** A result that differs from SQLite's, a panic, and a program
+that does not work after moving from rusqlite: for the last there is
+[a form](https://github.com/timur-shaikhulin/ox-sqlite/issues/new?template=moving-from-rusqlite.yml).
+What to do about the usual errors of a move is in
+[docs/ox-rusqlite.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do).
+
+## Before the first release
+
+What changed on `main` since the repository has its present layout, the newest
+last.
+
 - The repository has a new layout: one input (`oxlift.toml`), the
   translation in `crates/`, the platform checks in `platform/`, the
   measured state in `reports/`; the READMEs, `docs/` and `examples/` are
@@ -54,7 +93,11 @@ SQLite 3.55.0.
 - Translated again: oxlift 0.2.29.
 - Translated again: oxlift 0.2.30.
 - Translated again: oxlift 0.2.31.
-- Translated again: oxlift 0.2.32.
+- Translated again: oxlift 0.2.32. `Fts5ExtensionApi_xPhraseNext` and
+  `Fts5ExtensionApi_xPhraseNextColumn` gave wrong positions and columns from
+  the second hit on (#205). They now go on from the column and offset you pass,
+  `&mut col, &mut off`, as in C: a call written for an earlier version has to
+  pass them.
 
 ## Before the new layout
 

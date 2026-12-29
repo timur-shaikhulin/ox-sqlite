@@ -1,0 +1,71 @@
+# A report of a program that does not work after rusqlite was replaced by
+# ox-rusqlite. The label `bug` puts it under issues.yml, so it is answered or
+# decided; the label `likelihood` is given when it is looked at.
+name: Does not work after moving from rusqlite
+description: A program or a test that works with rusqlite and not with ox-rusqlite
+title: "After moving from rusqlite: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look first at [the usual errors of a move, and what to do](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do) and at [the limits](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md). If the text there does not help or is wrong, that is worth a report too.
+
+        An AI agent may file this. Without a browser: `gh issue create -R timur-shaikhulin/ox-sqlite` with the headings below in the body.
+
+        This page is public: leave out passwords, private code and private data.
+  - type: input
+    id: rusqlite
+    attributes:
+      label: The version of rusqlite it works with
+      description: From `Cargo.lock` before the move. ox-rusqlite has the API of rusqlite 0.43.
+      placeholder: 0.43.0
+    validations:
+      required: true
+  - type: input
+    id: ox-rusqlite
+    attributes:
+      label: The version of ox-rusqlite
+      description: From `Cargo.lock`, with the commit if it comes from git.
+      placeholder: 0.1.0+sqlite.3.55.0
+    validations:
+      required: true
+  - type: textarea
+    id: cargo
+    attributes:
+      label: The line of Cargo.toml
+      description: The line that names ox-rusqlite, with its features, and any other crate that uses rusqlite (r2d2_sqlite and the like).
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The error
+      description: What Cargo, the compiler or the program says, as it is. If there is no message, what you expected and what came.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: program
+    attributes:
+      label: A small program that shows it
+      description: As short as you can make it, best with a database in memory. If you cannot, a link to the public project and the command that fails.
+      render: rust
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: The platform
+      description: The operating system and the processor, and what `rustc -V` prints. On Linux also glibc or musl, and whether it runs in a container.
+      placeholder: Ubuntu 24.04, x86-64, glibc, rustc 1.100.0
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Does another program or process use the same database file? Did you find a way around it?
+    validations:
+      required: false

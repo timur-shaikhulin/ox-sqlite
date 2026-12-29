@@ -8,7 +8,9 @@ differs from SQLite is a bug: please report it in this repository's issues.
 
 - [Speed](#speed)
 - [Other processes and other SQLite programs](#other-processes-and-other-sqlite-programs)
-  - [Linux](#linux)
+  - [Linux](#linux): [the folder can stay behind](#the-folder-can-stay-behind),
+    [copies and backups](#copies-backups-and-restores),
+    [other differences](#other-differences-on-linux)
   - [Windows](#windows)
   - [The feature `byte_range_locks`](#the-feature-byte_range_locks)
 - [Connections of one process](#connections-of-one-process)
@@ -22,14 +24,44 @@ differs from SQLite is a bug: please report it in this repository's issues.
 ## Speed
 
 The safety costs speed: the engine is slower than SQLite's C. The measured
-numbers of this version are in [reports/STATUS.md](../reports/STATUS.md). Where
-it shows most:
+numbers of this version are in [reports/STATUS.md](../reports/STATUS.md): about
+1.5 times C's time on SQLite's own benchmark. Where it shows most, as times of
+rusqlite over SQLite's C:
 
-- A query that gives many rows to the program, a function of yours called for
-  many rows, the rows of a virtual table, and small reads and writes of an open
-  blob take 3 to 8 times as long as with C.
-- Opening and closing a connection takes about 4 times as long. Keep
-  connections open, or use a pool.
+| What | Times | What to do |
+| --- | --- | --- |
+| a query that gives many rows to the program ([#219](https://github.com/timur-shaikhulin/ox-sqlite/issues/219)) | 2.9 to 3.5 | let SQL sum, filter and group, and give out fewer rows |
+| a function of yours, called for many rows ([#260](https://github.com/timur-shaikhulin/ox-sqlite/issues/260), [#193](https://github.com/timur-shaikhulin/ox-sqlite/issues/193)) | 3.4 to 4.6 | use SQLite's own functions where they do |
+| reads and writes of 8 bytes in an open blob, and its `reopen` ([#239](https://github.com/timur-shaikhulin/ox-sqlite/issues/239)) | 2.9 to 3.6 | read and write larger pieces |
+| the rows of a virtual table: your own, `csv` ([#242](https://github.com/timur-shaikhulin/ox-sqlite/issues/242)) | 3.0 to 5.0 | copy a table that is read often into an ordinary one |
+| the rows of `rarray` and `generate_series` ([#242](https://github.com/timur-shaikhulin/ox-sqlite/issues/242)) | 5.8 to 9.2 | the same |
+| opening, using and closing a file ([#37](https://github.com/timur-shaikhulin/ox-sqlite/issues/37)) | 5.7 to 7.0 | keep connections open, or use a pool |
+| the same with a database in memory ([#37](https://github.com/timur-shaikhulin/ox-sqlite/issues/37)) | 3.5 to 4.3 | the same |
+
+(oxlift 0.2.31, Linux x86-64, 26 to 28 December 2026, four runs of
+[ox-sqlite-qa](https://github.com/timur-shaikhulin/ox-sqlite-qa).) Opening a file
+takes some 0.2 to 0.4 ms longer.
+
+- **A debug build is about ten times slower**, since Cargo compiles the engine
+  without optimization then. The tests of one project took 30 s with rusqlite,
+  271 s after the move, and 19 s with these lines in its `Cargo.toml`:
+
+  ```toml
+  [profile.dev.package.ox-sqlite]
+  opt-level = 3
+  ```
+
+- **Your release profile applies to the engine**, which is Rust, not a C library
+  compiled apart. With `opt-level = "z"` for your program, give the engine
+  `[profile.release.package.ox-sqlite]` with `opt-level = 3`. `lto = "thin"` and
+  `codegen-units = 1` can make it faster: one query took 0.15 s instead of 0.29.
+- **Values that cross to your code are copied.** An argument that your function
+  reads is copied first, also if it looks at one byte: some tens of µs for each MB.
+  One that it does not read is not
+  ([#193](https://github.com/timur-shaikhulin/ox-sqlite/issues/193)). The list given to `rarray` is
+  copied when it is first bound to a statement: some 25 ms for a million numbers.
+  Keep the statement and bind the same `Rc` again, and it is not copied again
+  ([#202](https://github.com/timur-shaikhulin/ox-sqlite/issues/202)).
 - Memory-mapped I/O is not used: `PRAGMA mmap_size` goes back to 0 at the first
   use of the file, as SQLite does where the system cannot map files. Results are
   the same. A larger `PRAGMA cache_size` wins part of the speed back for
@@ -85,11 +117,14 @@ file, and it can be damaged. Do not mount a database file alone into a container
 file is not shared then. Mount its folder. A container that keeps a database to
 itself is fine.
 
-**The folder can stay behind.** If your program is killed, or ends with a
-connection open (one in a `static`, or by `std::process::exit`), the folder
-stays until one of these crates opens the file and closes it again. Other SQLite
-programs get "disk I/O error" until then. Close your connections before the
-program ends. To use the file with another program first, when no program has it
+#### The folder can stay behind
+
+If your program is killed, or ends with a connection open (one in a `static`, or
+by `std::process::exit`), the folder stays until one of these crates opens the
+file and closes it again. It can also stay when two processes read a file, both
+opened read-only, and the one that ends last may not write to the folder of the
+database. Other SQLite programs get "disk I/O error" until then; no data is lost
+([#230](https://github.com/timur-shaikhulin/ox-sqlite/issues/230)). Close your connections before the program ends. To use the file with another program first, when no program has it
 open, in its folder:
 
 ```sh
@@ -109,7 +144,7 @@ after that, open the database with this crate.
   app.db-journal`, if that is a file, as the user who owns it. A program that was
   killed while it took over another program's journal leaves it so.
 
-**Copies, backups and restores.**
+#### Copies, backups and restores
 
 - After a crash, copy, rename or restore a database together with its
   `app.db-journal`, as SQLite asks for. Use `cp -r`: it may be a folder.
@@ -138,7 +173,9 @@ after that, open the database with this crate.
   `PRAGMA journal_mode` may say "database is locked" after that, until a
   connection has written.
 
-**What is left without `byte_range_locks`.** Another SQLite program can still
+#### What is left without `byte_range_locks`
+
+Another SQLite program can still
 lose a commit, or have it lost by this crate, without an error:
 
 - When another program was killed in a transaction, this crate takes its journal
@@ -156,7 +193,7 @@ lose a commit, or have it lost by this crate, without an error:
 - In a folder your program may not write to, the folder cannot be made: there
   another program is refused only if it has the file locked first.
 
-**Other differences on Linux.**
+#### Other differences on Linux
 
 - A connection opened read-only, or with `vfs=unix`, has the folder only while
   it reads or writes, and pays for it at each transaction, more than a short
@@ -167,14 +204,20 @@ lose a commit, or have it lost by this crate, without an error:
   between transactions either. In a folder where your program may not make
   files, a kept journal is what lets it write: do not open such a database with
   this crate as another user.
-- The folder takes a file descriptor: a database with a rollback journal holds
-  two while it is in use, where SQLite holds one.
-- Without a file descriptor left, the first statement on a database fails at
-  once with "disk I/O error", where SQLite says "unable to open database file".
+- The folder takes a file descriptor: a database holds two while it is in use,
+  where SQLite holds one, and four in WAL mode, where SQLite holds three. With
+  only one or two left, the first statement on a database fails at once with
+  "disk I/O error" (3850), where SQLite can still read. Raise the limit
+  (`ulimit -n`) or close files ([#110](https://github.com/timur-shaikhulin/ox-sqlite/issues/110)).
+- If another SQLite program was killed in a transaction, and the time of the
+  database's last change is a whole second (some file systems keep no finer
+  times), the first statement waits up to about 2 seconds after that change. With
+  a busy timeout of 0 it gets "database is locked" instead: try again, or keep the
+  timeout ([#263](https://github.com/timur-shaikhulin/ox-sqlite/issues/263)).
 - The default VFS is `unix-excl`, not `unix`. It matters for a shared in-memory
   database whose name gives a VFS: `file:q?vfs=unix&mode=memory&cache=shared` is
   another database than the same name without `vfs=unix`. Write the name the
-  same way everywhere.
+  same way everywhere ([#257](https://github.com/timur-shaikhulin/ox-sqlite/issues/257)).
 
 Versions 0.2.23 to 0.2.26 of oxlift kept other programs out by a link in the
 same place, which could damage or lose data after a kill and beside other
@@ -195,7 +238,8 @@ version on the same file at the same time.
   while a read-only one that was opened before it is in the middle of reading.
   Not in WAL mode.
 - A path of more than about 500 bytes cannot be opened. Names in Japanese or
-  Chinese reach that at about 168 characters
+  Chinese reach that at about 168 characters. Use a shorter folder; the whole path
+  counts, also if you give a relative one
   ([#182](https://github.com/timur-shaikhulin/ox-sqlite/issues/182)).
 - Opening a file and each write take longer the more files the process has open:
   about 1 ms more for a write beside 100, 4 ms beside 400.
@@ -210,9 +254,15 @@ version on the same file at the same time.
 
 ### The feature `byte_range_locks`
 
+<!-- until the release -->
 ```toml
 ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite", features = ["byte_range_locks"] }
 ```
+<!-- at the release
+```toml
+ox-rusqlite = { version = "0.1", features = ["byte_range_locks"] }
+```
+-->
 
 It turns SQLite's own locks on, on Linux and Windows. **Take it if other SQLite
 programs write to the same database, or if containers share it**: every program
@@ -257,8 +307,9 @@ and wait for each other's locks, as SQLite's connections do.
   and attach the file to that. With `ox-sqlite` used directly, or an `ATTACH`
   made through `capi()`, there is no error: a second `Library` gets an empty
   database of its own.
-- **In WAL mode each connection has three files open**, where SQLite's
-  connections in one process share the third. Allow for that in `ulimit -n`.
+- **In WAL mode each connection has three files open**, also one that attaches
+  the file, where SQLite's connections in one process share the third. Allow for
+  that in `ulimit -n` ([#174](https://github.com/timur-shaikhulin/ox-sqlite/issues/174)).
 - **A writer that does not wait is refused more often** than by SQLite in C, in
   WAL mode beside threads that read without a pause (some percent of its writes,
   where C had half a percent). Keep a busy timeout (the default is 5 seconds).
@@ -275,16 +326,24 @@ The engine works in a memory of its own, one for each instance.
 - **Address space.** On Linux and macOS each connection sets aside up to 4 GiB
   of addresses and uses only what it needs. A limit on addresses (`ulimit -v`)
   or `vm.overcommit_memory=2` counts all of it: then the connections of a file
-  share an instance. A global allocator without `alloc_zeroed`,
-  `MALLOC_PERTURB_` and `mlockall` make all of it real memory, for each
-  connection.
+  share an instance.
+- **With an old mimalloc, memory starts small and is real.** An allocator that
+  writes the zeros of a large block itself, as the crate mimalloc did to 0.1.48
+  at least, would make all 4 GiB real memory. On Linux that is noticed when the
+  first connection is opened (on macOS it is not): a connection starts with 128 MiB then, down to 32 MiB
+  the more there are, all of it in use from the start. It grows between calls,
+  with the same consequence for a large statement as on Windows, below. Take
+  mimalloc 0.1.52 or newer; `cargo tree -i mimalloc` shows whether a crate of
+  yours brings it. The system's allocator, jemalloc and snmalloc do not do that.
 - **On Windows memory starts small.** A connection to a file starts with
   256 MiB, the more there are the less, down to 32 MiB; one to a database in
   memory with 64 to 512 MiB. It grows between calls, not in one, so a single
   statement cannot use more than is left when it starts. One that needs more
   fails with "out of memory"; tried again, it has more. As where SQLite has no
   memory, that can end the open transaction, undone, also if the statement only
-  reads: ask `is_autocommit()` after it. The same holds on a machine with less
+  reads: ask `is_autocommit()` after it. So try such a statement a second time,
+  split large writes, and leave `temp_store` and `cache_size` as they are
+  ([#177](https://github.com/timur-shaikhulin/ox-sqlite/issues/177)). The same holds on a machine with less
   than 8 GB and under a limit on addresses.
 
 ## Files
@@ -299,10 +358,23 @@ The engine works in a memory of its own, one for each instance.
 - **A WAL database deleted and made anew** under the same name while a
   connection to it is open gets "disk I/O error" (`SQLITE_IOERR_LOCK`) until the
   old connection is closed; SQLite goes on. Close the connections first, or
-  delete `app.db-wal` and `app.db-shm` together with the file.
+  delete `app.db-wal` and `app.db-shm` together with the file ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
+- **A WAL database deleted while it is open** refuses later writes on Linux:
+  "database is locked", after the whole busy timeout, though nobody has a lock.
+  SQLite still writes to the deleted file. Nothing is lost that would have
+  stayed. Close the connections before you delete the files, in tests too.
 - **WAL needs a folder that can be written**, as in SQLite: a file in WAL mode
   has a `-shm` file beside it, and where that cannot be made even a read fails
   (`SQLITE_READONLY`, or `SQLITE_CANTOPEN` if a log was left there).
+- **`readonly_shm=1` beside a connection that writes.** A WAL database attached
+  with it (`file:app.db?readonly_shm=1`) can only be read; a write gets "attempt to
+  write a readonly database", where SQLite writes if the process has the file open
+  for writing already. Leave the parameter out to write ([#175](https://github.com/timur-shaikhulin/ox-sqlite/issues/175)).
+- **A WAL database always has a `-shm` file** while it is open, also with
+  `vfs=unix-excl` in its name, where SQLite makes none. If the last connection to
+  close is read-only, that file stays, with the `-wal` file. Keep them: the next
+  connection that can write takes both away when it closes
+  ([#247](https://github.com/timur-shaikhulin/ox-sqlite/issues/247)).
 - **A changed `TZ` is seen.** The date functions' `localtime` and `utc` use the
   environment variable `TZ` as it is at the call. With SQLite's C on Linux, a
   change while the program runs has no effect.
