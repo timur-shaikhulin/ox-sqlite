@@ -20,6 +20,6 @@ permissions:
   issues: write
 jobs:
   retry:
-    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@2ccf9ecbde0bf0e933d928d7817717c6734da143
+    uses: timur-shaikhulin/oxlift/.github/workflows/retry.yml@1fdc00de13987f5f5e283f7eec7b9026551d2dda
     with:
       run: ${{ inputs.run || '' }}
