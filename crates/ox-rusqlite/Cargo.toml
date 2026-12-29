@@ -5,9 +5,10 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.93.0"
 readme = "../../docs/ox-rusqlite.md"
-description = "rusqlite's API over SQLite 3.55.0 translated to safe Rust by oxlift"
+description = "rusqlite 0.43's API over SQLite 3.55.0 in pure Rust: SQLite's code, translated from C by a program. No C compiler, no unsafe code in the crate"
+homepage = "https://oxlift.dev"
 repository = "https://github.com/timur-shaikhulin/ox-sqlite"
-keywords = ["sqlite", "database", "sql", "safe", "rusqlite"]
+keywords = ["sqlite", "rusqlite", "database", "pure-rust", "no-unsafe"]
 categories = ["database"]
 authors = ["Timur Shaikhulin and oxlift contributors"]
 

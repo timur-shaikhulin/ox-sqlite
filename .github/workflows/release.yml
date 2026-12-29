@@ -23,6 +23,6 @@ permissions:
   actions: write
 jobs:
   release:
-    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@1fdc00de13987f5f5e283f7eec7b9026551d2dda
+    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@1f3044974dbb86d5be6c202064545ba4d853648d
     with:
       bump: ${{ inputs.bump || 'patch' }}

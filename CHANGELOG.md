@@ -93,6 +93,11 @@ last.
 - Translated again: oxlift 0.2.29.
 - Translated again: oxlift 0.2.30.
 - Translated again: oxlift 0.2.31.
+- Translated again: oxlift 0.2.32. `Fts5ExtensionApi_xPhraseNext` and
+  `Fts5ExtensionApi_xPhraseNextColumn` gave wrong positions and columns from
+  the second hit on (#205). They now go on from the column and offset you pass,
+  `&mut col, &mut off`, as in C: a call written for an earlier version has to
+  pass them.
 
 ## Before the new layout
 
