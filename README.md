@@ -157,8 +157,8 @@ Beside the three above. All of them, with what to do about each, are in
   use the file at the same time: that needs `file:app.db?vfs=unix` too, and is
   not possible in WAL mode. It brings in dependencies that have `unsafe` code.
 - **Each connection has its own memory**: up to 4 GiB, set aside as address
-  space (with the allocator mimalloc 64 MiB of real memory to start with), and
-  three open files in WAL mode
+  space (with an old version of the allocator mimalloc 128 MiB of real memory to
+  start with), and three open files in WAL mode
   ([connections](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process),
   [memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)).
 - **A WAL database has one name while it is open**: no hard links, no rename

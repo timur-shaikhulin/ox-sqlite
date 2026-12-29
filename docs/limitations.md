@@ -327,14 +327,14 @@ The engine works in a memory of its own, one for each instance.
   of addresses and uses only what it needs. A limit on addresses (`ulimit -v`)
   or `vm.overcommit_memory=2` counts all of it: then the connections of a file
   share an instance.
-- **With mimalloc, memory starts small and is real.** An allocator that writes
-  the zeros of a new block itself, as mimalloc does, would make all 4 GiB real
-  memory. The crate notices that when the first connection is opened, and a
-  connection starts with 64 MiB, down to 32 MiB the more there are, all of it in
-  use from the start. It grows between calls, with the same consequence for a
-  large statement as on Windows, below. Such an allocator can come with another
-  crate: `cargo tree -i mimalloc` shows it. The system's allocator, jemalloc and
-  snmalloc do not do that.
+- **With an old mimalloc, memory starts small and is real.** An allocator that
+  writes the zeros of a large block itself, as the crate mimalloc did to 0.1.48
+  at least, would make all 4 GiB real memory. That is noticed when the first
+  connection is opened: a connection starts with 128 MiB then, down to 32 MiB
+  the more there are, all of it in use from the start. It grows between calls,
+  with the same consequence for a large statement as on Windows, below. Take
+  mimalloc 0.1.52 or newer; `cargo tree -i mimalloc` shows whether a crate of
+  yours brings it. The system's allocator, jemalloc and snmalloc do not do that.
 - **On Windows memory starts small.** A connection to a file starts with
   256 MiB, the more there are the less, down to 32 MiB; one to a database in
   memory with 64 to 512 MiB. It grows between calls, not in one, so a single
