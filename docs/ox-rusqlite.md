@@ -29,21 +29,6 @@ spoils the engine's own data, the database included.
 
 **Install.**
 
-<!-- until the release -->
-The crate is not on crates.io yet. This takes it from its repository:
-
-```sh
-cargo add ox-rusqlite --git https://github.com/timur-shaikhulin/ox-sqlite
-```
-
-A project that uses rusqlite 0.43 itself, not through another crate such as
-r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
-not apply to it:
-
-```toml
-rusqlite = { package = "ox-rusqlite", git = "https://github.com/timur-shaikhulin/ox-sqlite" }
-```
-<!-- at the release
 ```sh
 cargo add ox-rusqlite
 ```
@@ -55,7 +40,6 @@ not apply to it:
 ```toml
 rusqlite = { package = "ox-rusqlite", version = "0.1" }
 ```
--->
 
 A debug build of the engine is about ten times slower. These lines in your
 `Cargo.toml` keep `cargo test` and `cargo run` fast:
@@ -274,21 +258,6 @@ your `Cargo.toml` does not reach such a crate. A small crate of your own that is
 named `rusqlite` and stands in its place does. Its `rusqlite/Cargo.toml`, beside
 your `src`:
 
-<!-- until the release -->
-```toml
-[package]
-name = "rusqlite"
-version = "0.43.0"
-edition = "2024"
-
-[features]
-# every name of a feature that your crates ask rusqlite for (Cargo names one that is missing)
-bundled = []
-
-[dependencies]
-ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite" }
-```
-<!-- at the release
 ```toml
 [package]
 name = "rusqlite"
@@ -302,7 +271,6 @@ bundled = []
 [dependencies]
 ox-rusqlite = "0.1"
 ```
--->
 
 Its `rusqlite/src/lib.rs`:
 

@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-29)
+
 The first release of the two crates.
 
 **What they are.** SQLite 3.55.0 in safe Rust: SQLite's own code, translated to

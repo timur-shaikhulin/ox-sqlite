@@ -39,24 +39,6 @@ spoils the engine's own data, the database included.
 
 **Install.**
 
-<!-- until the release -->
-The crates are not on crates.io yet. This takes them from this repository:
-
-```sh
-# with rusqlite's API
-cargo add ox-rusqlite --git https://github.com/timur-shaikhulin/ox-sqlite
-# or with SQLite's own API
-cargo add ox-sqlite --git https://github.com/timur-shaikhulin/ox-sqlite
-```
-
-A project that uses rusqlite 0.43 itself, not through another crate such as
-r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
-not apply to it:
-
-```toml
-rusqlite = { package = "ox-rusqlite", git = "https://github.com/timur-shaikhulin/ox-sqlite" }
-```
-<!-- at the release
 ```sh
 cargo add ox-rusqlite   # with rusqlite's API
 cargo add ox-sqlite     # or with SQLite's own API
@@ -69,7 +51,6 @@ not apply to it:
 ```toml
 rusqlite = { package = "ox-rusqlite", version = "0.1" }
 ```
--->
 
 A debug build of the engine is about ten times slower. These lines in your
 `Cargo.toml` keep `cargo test` and `cargo run` fast:
