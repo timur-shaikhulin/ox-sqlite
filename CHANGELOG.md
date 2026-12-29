@@ -25,8 +25,8 @@ statements and queries of sqllogictest, each run with the optimizer on and off,
 and on 46,391 cases of SQLite's fuzz corpus; the 312 of rusqlite's own tests that
 apply pass. All of it ran on Linux x86-64, a part of it on Linux ARM64, macOS
 ARM64 and Windows x86-64; Windows on ARM64 is allowed and was not run. The own
-tests of 68 open-source projects ran on the version of 24 December 2026: 39,405
-tests, 38,823 with the same result as on C. What passed on a version is in its
+tests of 68 open-source projects ran on 29 December 2026: 39,405
+tests, 38,798 with the same result as on C. What passed on a version is in its
 [reports/STATUS.md](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md).
 
 **The main limits.** One process uses a database file at a time by default, and a

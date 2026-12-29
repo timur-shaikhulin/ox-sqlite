@@ -50,6 +50,11 @@ takes some 0.2 to 0.4 ms longer.
   [profile.dev.package.ox-sqlite]
   opt-level = 3
   ```
+
+- **Your release profile applies to the engine**, which is Rust, not a C library
+  compiled apart. With `opt-level = "z"` for your program, give the engine
+  `[profile.release.package.ox-sqlite]` with `opt-level = 3`. `lto = "thin"` and
+  `codegen-units = 1` can make it faster: one query took 0.15 s instead of 0.29.
 - **Values that cross to your code are copied.** An argument that your function
   reads is copied first, also if it looks at one byte: some tens of µs for each MB.
   One that it does not read is not
@@ -354,6 +359,10 @@ The engine works in a memory of its own, one for each instance.
   connection to it is open gets "disk I/O error" (`SQLITE_IOERR_LOCK`) until the
   old connection is closed; SQLite goes on. Close the connections first, or
   delete `app.db-wal` and `app.db-shm` together with the file ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
+- **A WAL database deleted while it is open** refuses later writes on Linux:
+  "database is locked", after the whole busy timeout, though nobody has a lock.
+  SQLite still writes to the deleted file. Nothing is lost that would have
+  stayed. Close the connections before you delete the files, in tests too.
 - **WAL needs a folder that can be written**, as in SQLite: a file in WAL mode
   has a `-shm` file beside it, and where that cannot be made even a read fails
   (`SQLITE_READONLY`, or `SQLITE_CANTOPEN` if a log was left there).

@@ -90,7 +90,7 @@ statements and queries of sqllogictest, each run with the optimizer on and off,
 and on 46,391 cases of SQLite's fuzz corpus, and passes the 312 of rusqlite's own
 tests that apply ([how this is counted](#how-it-is-checked);
 [what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68
-open-source projects ran on the version of 24 December 2026: 39,405 tests, 38,823
+open-source projects ran on 29 December 2026: 39,405 tests, 38,798
 with the same result as on C; most of the others open one file from two processes
 or read the files beside an open database
 ([the report](https://github.com/timur-shaikhulin/ox-sqlite-qa/blob/main/checks/8-real-projects/README.md)).
