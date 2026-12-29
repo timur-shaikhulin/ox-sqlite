@@ -254,15 +254,9 @@ version on the same file at the same time.
 
 ### The feature `byte_range_locks`
 
-<!-- until the release -->
-```toml
-ox-rusqlite = { git = "https://github.com/timur-shaikhulin/ox-sqlite", features = ["byte_range_locks"] }
-```
-<!-- at the release
 ```toml
 ox-rusqlite = { version = "0.1", features = ["byte_range_locks"] }
 ```
--->
 
 It turns SQLite's own locks on, on Linux and Windows. **Take it if other SQLite
 programs write to the same database, or if containers share it**: every program
