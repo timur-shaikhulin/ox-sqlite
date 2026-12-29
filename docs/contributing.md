@@ -20,8 +20,10 @@
   `likelihood:high` is open, nor before
   [ox-sqlite-qa](https://github.com/timur-shaikhulin/ox-sqlite-qa) has
   passed on the commit it releases.
-- **Issues**: a bug has a `likelihood` label (how likely a user is to
+- **Issues**: a program that does not work after moving from rusqlite has a
+  [form](../.github/ISSUE_TEMPLATE/moving-from-rusqlite.yml); everything else is
+  a blank issue. A bug has a `likelihood` label (how likely a user is to
   meet it). A bug nothing happens to for 14 days (3 with
-  `likelihood:high`) is labelled `needs-decision`. What the owner decides not to fix is closed as
-  `known-limitation` and listed in [limitations.md](limitations.md); the
+  `likelihood:high`) is labelled `needs-decision`. What the owner decides
+  not to fix is closed as `known-limitation` and listed in [limitations.md](limitations.md); the
   README names the main ones in short.
