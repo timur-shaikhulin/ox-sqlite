@@ -10,6 +10,31 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+For 0.2.0. `ox-rusqlite` has the API of **rusqlite 0.44** (0.1 has that of 0.43).
+What a program must change, with each message of the compiler:
+[From 0.1 to 0.2](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#from-01-to-02).
+Who needs rusqlite 0.43's API stays on 0.1, which is repaired only for wrong
+results, loss of data and security.
+
+- **Changed, as in rusqlite 0.44:** `ToSql` and `SqlFnOutput` assign their value to
+  a `types::Assign`, and `ToSqlOutput` is gone; `ffi::Error::extended_code` is a
+  `NonZeroI32`; the traits of virtual tables; jiff is 1.0; `modern-full` and
+  `bundled-full` no longer bring `chrono`.
+- **New, as in rusqlite 0.44:** `Assign::write_text`; `?` on an error of
+  `std::io` or `serde_json`; `CString` and `&'static CStr` as parameters; named
+  parameters by value, `&[(":a", 1)]`.
+- **Errors that were not reported:** `finish` of a transaction or a savepoint,
+  `query_row`, `exists` and `execute_batch` said `Ok` when the commit at their end
+  failed, for example on a deferred foreign key, and the row was not there. rusqlite
+  0.44.0 does the same; repaired there after it (#2058, #2059, #2061).
+- **Wrong results:** `generate_series` with a negative step, and at the largest
+  numbers (rusqlite #2026); `ChangesetItem::op` and `pk` in a foreign key conflict
+  (#2073); `execute_batch("PRAGMA incremental_vacuum")` freed one page (#2061).
+- **An error or a value whose own code panics** (its `Display` or `Drop`, or the
+  `to_sql` of a function's result) fails the statement. It stopped the engine for
+  all its connections. A negative argument number for `Context::set_aux` did too.
+- A crate built for a platform that is not supported says which ones are.
+- Examples: full-text search and JSON.
 - Documentation, after the first day on crates.io: the speed on SQLite's own
   benchmark is about 1.6 times C's time (1.56 measured; the texts of 0.1.0 say 1.5);
   macOS on Intel is not supported; how to move a file out of WAL mode; Rust 1.93

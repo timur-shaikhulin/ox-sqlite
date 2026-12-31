@@ -259,7 +259,7 @@ version on the same file at the same time.
 ### The feature `byte_range_locks`
 
 ```toml
-ox-rusqlite = { version = "0.1", features = ["byte_range_locks"] }
+ox-rusqlite = { version = "0.2", features = ["byte_range_locks"] }
 ```
 
 It turns SQLite's own locks on, on Linux and Windows. **Take it if other SQLite

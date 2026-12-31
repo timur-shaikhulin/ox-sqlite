@@ -18,8 +18,8 @@ body:
     id: rusqlite
     attributes:
       label: The version of rusqlite it works with
-      description: From `Cargo.lock` before the move. ox-rusqlite has the API of rusqlite 0.43.
-      placeholder: 0.43.0
+      description: From `Cargo.lock` before the move. ox-rusqlite 0.2 has the API of rusqlite 0.44, ox-rusqlite 0.1 that of 0.43.
+      placeholder: 0.44.0
     validations:
       required: true
   - type: input
@@ -27,7 +27,7 @@ body:
     attributes:
       label: The version of ox-rusqlite
       description: From `Cargo.lock`, with the commit if it comes from git.
-      placeholder: 0.1.0+sqlite.3.55.0
+      placeholder: 0.2.0+sqlite.3.55.0
     validations:
       required: true
   - type: textarea

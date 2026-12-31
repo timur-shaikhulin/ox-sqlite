@@ -11,7 +11,7 @@ crates made from the same C source:
 
 | Crate | What it is |
 | --- | --- |
-| [ox-rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md) | the API of [rusqlite](https://crates.io/crates/rusqlite) 0.43 |
+| [ox-rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md) | the API of [rusqlite](https://crates.io/crates/rusqlite) 0.44 |
 | ox-sqlite (this page) | SQLite's own API, function by function |
 
 A translation of SQLite, not made or endorsed by the SQLite developers, nor by
@@ -35,8 +35,7 @@ spoils the engine's own data, the database included.
   [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
   where connections are opened and closed all the time.
-- you need what rusqlite 0.44 changed, extensions written in C, encryption, or
-  raw pointers.
+- you need extensions written in C, encryption, or raw pointers.
 
 **Install.**
 
@@ -48,13 +47,16 @@ cargo add ox-sqlite     # or with SQLite's own API
 Rust 1.93 or newer. The documentation is on docs.rs:
 [ox-rusqlite](https://docs.rs/ox-rusqlite), [ox-sqlite](https://docs.rs/ox-sqlite).
 
-A project that uses rusqlite 0.43 itself, not through another crate such as
+A project that uses rusqlite 0.44 itself, not through another crate such as
 r2d2_sqlite, moves by one line of its `Cargo.toml`, if the three points above do
 not apply to it:
 
 ```toml
-rusqlite = { package = "ox-rusqlite", version = "0.1" }
+rusqlite = { package = "ox-rusqlite", version = "0.2" }
 ```
+
+A project on rusqlite 0.43 takes `version = "0.1"`, or changes its code to 0.44's
+API: [From 0.1 to 0.2](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#from-01-to-02).
 
 A debug build of the engine is about ten times slower. These lines in your
 `Cargo.toml` keep `cargo test` and `cargo run` fast:
@@ -64,6 +66,9 @@ A debug build of the engine is about ten times slower. These lines in your
 opt-level = 3
 ```
 
+The first build takes longer with them (115 s where it was 32 s, measured once), the
+next ones do not: Cargo keeps the engine built.
+
 The APIs may still change. What to do about an error after the move is in
 [Moving from rusqlite](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#moving-from-rusqlite-errors-and-what-to-do).
 If that does not help, please report it with
@@ -72,8 +77,8 @@ an AI agent may do so too.
 
 **What proves it.** It gives the same results as SQLite in C on the 5.9 million
 statements and queries of sqllogictest, each run with the optimizer on and off,
-and on 46,391 cases of SQLite's fuzz corpus, and passes the 312 of rusqlite's own
-tests that apply ([how this is counted](#how-it-is-checked);
+and on 46,391 cases of SQLite's fuzz corpus, and passes the 304 of rusqlite's own
+tests that can be run against it ([how this is counted](#how-it-is-checked);
 [what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68
 open-source projects ran on 29 December 2026 (a 69th does not compile with
 `ox-rusqlite`): 39,405 tests, 38,796 with the same result as on C; most of the
@@ -203,7 +208,7 @@ file. A full stack or refused memory ends the program.
   SQLite's release hold: 35,930 SQL scripts, and 10,461 databases, on each
   of which one script runs;
 - **the shell's test scripts and speedtest1**: the same output as the C build;
-- **rusqlite 0.43's own test suite**, built against ox-rusqlite;
+- **rusqlite 0.44's own test suite**, built against ox-rusqlite;
 - **each crate's own tests**, which cover its API, including a virtual table, a
   VFS, an FTS5 tokenizer and a page cache written in safe Rust.
 

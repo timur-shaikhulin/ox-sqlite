@@ -86,3 +86,11 @@ path = "ox-rusqlite/user_function.rs"
 [[example]]
 name = "ox-rusqlite-wal-busy-timeout"
 path = "ox-rusqlite/wal_busy_timeout.rs"
+
+[[example]]
+name = "ox-rusqlite-full-text-search"
+path = "ox-rusqlite/full_text_search.rs"
+
+[[example]]
+name = "ox-rusqlite-json"
+path = "ox-rusqlite/json.rs"
