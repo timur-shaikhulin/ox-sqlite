@@ -25,4 +25,6 @@ jobs:
   release:
     uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@1f3044974dbb86d5be6c202064545ba4d853648d
     with:
-      bump: ${{ inputs.bump || 'patch' }}
+      # (minor until 0.2.0 is out: it changes the API, so no merge may turn it
+      # into 0.1.1; then patch again)
+      bump: ${{ inputs.bump || 'minor' }}
