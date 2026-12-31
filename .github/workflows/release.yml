@@ -23,8 +23,6 @@ permissions:
   actions: write
 jobs:
   release:
-    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@75fba01437dc4d17974bd7f3525f9313f4fbf169
+    uses: timur-shaikhulin/oxlift/.github/workflows/release.yml@c08e931bf88c079a5d08e190b809506353c63f3a
     with:
-      # (minor until 0.2.0 is out: it changes the API, so no merge may turn it
-      # into 0.1.1; then patch again)
-      bump: ${{ inputs.bump || 'minor' }}
+      bump: ${{ inputs.bump || 'patch' }}
