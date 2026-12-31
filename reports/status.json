@@ -8,7 +8,7 @@
    "verdict": "pass"
   },
   "api_ux": {
-   "result": "pass: the friendliness report is the committed one (0 to do, 78 not applicable)",
+   "result": "pass: the friendliness report is the committed one (0 to do, 84 not applicable)",
    "verdict": "pass"
   },
   "confidential": {
@@ -24,7 +24,7 @@
    "verdict": "pass"
   },
   "crt": {
-   "result": "test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s",
+   "result": "test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s",
    "verdict": "pass"
   },
   "det": {
@@ -48,7 +48,7 @@
    "verdict": "pass"
   },
   "rusqlite_api": {
-   "result": "pass: rusqlite's tests are the committed ones (312 pass, 0 fail, 55 n/a)",
+   "result": "pass: rusqlite's tests are the committed ones (304 pass, 0 fail, 66 n/a)",
    "verdict": "pass"
   },
   "safe": {
@@ -141,12 +141,12 @@
   }
  },
  "images": {
-  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8af7fa7099bc6a67dddcfc973868ecd65f199b36fe50299ee0c49cb578c85d52",
-  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:2af5ed18bbdb494fb49655054140c56edf89bdbb7ea62a9a8a446a8edcc010ab"
+  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:ee004f8df1d478ffe6bb3212011cf7764728bf3630ad4620d10c0c4ac57e6459",
+  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:07c19c4fe45d2200eac56bed10229f677fd34e73313bdfd8f222d5df09ec80a9"
  },
  "measured": {
-  "date": "2026-12-29",
-  "machine": "AMD EPYC 9V45 96-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure"
+  "date": "2026-12-31",
+  "machine": "AMD EPYC 9V74 80-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure"
  },
  "platforms": [
   {
@@ -209,8 +209,8 @@
   }
  ],
  "size": {
-  "ox-rusqlite": "package 0.3 MB (unpacked 1.1 MB; crates.io limit 10 MB); cold release build 58 s on 4 cores, peak 2.2 GB in one process",
-  "ox-sqlite": "package 3.1 MB (unpacked 26.8 MB; crates.io limit 10 MB); cold release build 53 s on 4 cores, peak 2.2 GB in one process"
+  "ox-rusqlite": "package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 54 s on 4 cores, peak 2.2 GB in one process",
+  "ox-sqlite": "package 3.1 MB (unpacked 26.8 MB; crates.io limit 10 MB); cold release build 50 s on 4 cores, peak 2.2 GB in one process"
  },
  "source": {
   "name": "sqlite",
@@ -218,16 +218,16 @@
  },
  "speed": [
   {
-   "c_seconds": 3.156,
-   "ratio": 1.56,
+   "c_seconds": 3.271,
+   "ratio": 1.52,
    "runs": 3,
-   "rust_seconds": 4.931,
+   "rust_seconds": 4.986,
    "suite": "speedtest1 --size 100 --memdb"
   },
   {
-   "c_seconds": 2.912,
-   "ratio": 1.35,
-   "rust_seconds": 3.94,
+   "c_seconds": 2.888,
+   "ratio": 1.37,
+   "rust_seconds": 3.961,
    "suite": "an application (insert, index, lookup, aggregate, json, update, fts, integrity)"
   }
  ]

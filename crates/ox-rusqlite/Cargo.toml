@@ -5,9 +5,10 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.93.0"
 readme = "../../docs/ox-rusqlite.md"
-description = "rusqlite 0.43's API over SQLite 3.55.0 in pure Rust: SQLite's code, translated from C by a program. No C compiler, no unsafe code in the crate"
+description = "rusqlite 0.44's API over SQLite 3.55.0 in pure Rust: SQLite's code, translated from C by a program. No C compiler, no unsafe code in the crate"
 homepage = "https://oxlift.dev"
 repository = "https://github.com/timur-shaikhulin/ox-sqlite"
+documentation = "https://docs.rs/ox-rusqlite"
 keywords = ["sqlite", "rusqlite", "database", "pure-rust", "no-unsafe"]
 categories = ["database"]
 authors = ["Timur Shaikhulin and oxlift contributors"]
@@ -19,10 +20,10 @@ fallible-streaming-iterator = "0.1"
 bitflags = "2.6"
 uuid = { version = "1.28", optional = true }
 url = { version = "2.1", optional = true }
-serde_json = { version = "1.0", optional = true }
+serde_json = { version = "1.0.45", optional = true }
 chrono = { version = "0.4.42", optional = true, default-features = false, features = ["clock"] }
-time = { version = "0.3.47", optional = true, features = ["formatting", "macros", "parsing"] }
-jiff = { version = "0.2", optional = true, default-features = false, features = ["std"] }
+time = { version = "0.3.52", optional = true, features = ["formatting", "macros", "parsing"] }
+jiff = { version = "1.0", optional = true, default-features = false, features = ["std"] }
 csv = { version = "1.1", optional = true }
 
 [features]
@@ -49,7 +50,7 @@ hooks = ["wal"]
 i128_blob = []
 in_gecko = ["modern_sqlite"]
 limits = []
-modern-full = ["backup", "blob", "modern_sqlite", "chrono", "collation", "column_metadata", "column_decltype", "csvtab", "extra_check", "functions", "hooks", "i128_blob", "jiff", "limits", "serde_json", "serialize", "time", "trace", "url", "uuid", "vtab", "wal", "window", "array", "series", "unlock_notify", "fallible_uint"]
+modern-full = ["backup", "blob", "modern_sqlite", "collation", "column_metadata", "column_decltype", "csvtab", "extra_check", "functions", "hooks", "i128_blob", "jiff", "limits", "serde_json", "serialize", "time", "trace", "url", "uuid", "vtab", "wal", "window", "array", "series", "unlock_notify", "fallible_uint"]
 modern_sqlite = []
 preupdate_hook = ["hooks"]
 serialize = []
@@ -59,6 +60,7 @@ trace = []
 unlock_notify = []
 vtab = []
 wal = []
+wasm-bindgen = []
 wasm32-wasi-vfs = []
 window = ["functions"]
 with-asan = []

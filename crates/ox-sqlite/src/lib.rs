@@ -3,7 +3,7 @@
 //! SQLite 3.55.0 in safe Rust, with SQLite's own API: SQLite's own code,
 //! translated to Rust by a program; not a rewrite. No C compiler, no `unsafe` code
 //! in the crate, nor in any crate it depends on by default. For the API of
-//! rusqlite 0.43 over the same engine take [ox-rusqlite](https://docs.rs/ox-rusqlite).
+//! rusqlite 0.44 over the same engine take [ox-rusqlite](https://docs.rs/ox-rusqlite).
 //! A translation of SQLite, not made or endorsed by the SQLite developers.
 //!
 //! **Use it when** you want SQLite in a program that builds without a C compiler
@@ -20,7 +20,7 @@
 //!   does. One process uses a file at a time by default, and a database in WAL mode
 //!   cannot be shared between processes at all
 //!   ([how to share a file](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#other-processes-and-other-sqlite-programs)).
-//! - you need C's speed. It takes about 1.5 times as long as SQLite in C on
+//! - you need C's speed. It takes about 1.6 times as long as SQLite in C on
 //!   SQLite's own benchmark (speedtest1), and about 3 to 8 times where many rows, or
 //!   calls of functions written in your program, cross between the engine and your
 //!   code, or where connections are opened and closed all the time.
@@ -36,10 +36,13 @@
 //! opt-level = 3
 //! ```
 //!
+//! The first build takes longer with them (115 s where it was 32 s, measured once), the
+//! next ones do not: Cargo keeps the engine built.
+//!
 //! **What proves it.** It gives the same results as SQLite in C on the 5.9 million
 //! statements and queries of sqllogictest, each run with the optimizer on and off,
 //! and on 46,391 cases of SQLite's fuzz corpus, and with ox-rusqlite over it passes
-//! the 312 of rusqlite's own tests that apply. The own tests of 68
+//! the 304 of rusqlite's own tests that can be run against it. The own tests of 68
 //! open-source projects ran over ox-rusqlite on 29 December 2026:
 //! 39,405 tests, 38,798 with the same result as on C; most of the others open one
 //! file from two processes or read the files beside an open database. AI agents
@@ -91,7 +94,7 @@
     all(target_arch = "x86_64", target_os = "windows"),
     all(target_arch = "aarch64", target_os = "windows"),
 )))]
-compile_error!("this crate is a translation of C made for x86_64-unknown-linux-gnu (LP64 little-endian guest ABI); it cannot be built for another target");
+compile_error!("this crate is a translation of C that builds for Linux (x86-64 and ARM64, glibc or musl), macOS on ARM64, and Windows (x86-64 and ARM64); it cannot be built for another target");
 
 mod crt;
 
@@ -9671,11 +9674,26 @@ mod capi {
 
     /// A library lent on (`Library::relend`).
     pub struct Relent<'a> { lib: Library<'a> }
-    impl<'a> std::ops::Deref for Relent<'a> { type Target = Library<'a>; fn deref(&self) -> &Library<'a> { &self.lib } }
-    impl<'a> std::ops::DerefMut for Relent<'a> { fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
+    impl<'a> std::ops::Deref for Relent<'a> { type Target = Library<'a>; #[inline] fn deref(&self) -> &Library<'a> { &self.lib } }
+    impl<'a> std::ops::DerefMut for Relent<'a> { #[inline] fn deref_mut(&mut self) -> &mut Library<'a> { &mut self.lib } }
+
+    /// What a library is lent on by, its memory and its state: half as
+    /// large as a `Relent`, for a value that is passed on by value.
+    #[doc(hidden)]
+    pub struct Loan<'a> { mem: &'a mut [u8], m: &'a mut Runtime }
+    impl Loan<'_> {
+        /// The library.
+        #[inline]
+        pub fn library(&mut self) -> Relent<'_> { Relent { lib: Library::lent(self.mem, self.m) } }
+
+        /// The same for less long.
+        #[inline]
+        pub fn loan(&mut self) -> Loan<'_> { Loan { mem: self.mem, m: self.m } }
+    }
 
     impl Drop for Library<'_> {
         /// Its own memory serves the next library (`Runtime::retire`).
+        #[inline]
         fn drop(&mut self) { if let Buf::Own(v) = &mut self.buf { let v = std::mem::take(v); self.m.retire(v); } }
     }
 
@@ -9783,10 +9801,16 @@ mod capi {
         /// This library lent on: a library over its memory and state for as long
         /// as it is borrowed (what a closure keeps the library it is given
         /// as, beside the call's arguments).
-        pub fn relend(&mut self) -> Relent<'_> {
+        #[inline]
+        pub fn relend(&mut self) -> Relent<'_> { let Loan { mem, m } = self.loan(); Relent { lib: Library::lent(mem, m) } }
+
+        /// `relend`, for later.
+        #[doc(hidden)]
+        #[inline]
+        pub fn loan(&mut self) -> Loan<'_> {
             let Library { buf, m } = self;
             let mem: &mut [u8] = match buf { Buf::Own(v) | Buf::Fixed(v) => &mut v[..], Buf::Lent(s) => &mut **s };
-            Relent { lib: Library { buf: Buf::Lent(mem), m: State::Lent(&mut **m) } }
+            Loan { mem, m: &mut **m }
         }
 
         /// The zero-terminated text a pointer of the library points to.

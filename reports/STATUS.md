@@ -2,26 +2,26 @@
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 
-Measured 2026-12-29 on AMD EPYC 9V45 96-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
+Measured 2026-12-31 on AMD EPYC 9V74 80-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:8af7fa7099bc6a67dddcfc973868ecd65f199b36fe50299ee0c49cb578c85d52` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:2af5ed18bbdb494fb49655054140c56edf89bdbb7ea62a9a8a446a8edcc010ab` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:ee004f8df1d478ffe6bb3212011cf7764728bf3630ad4620d10c0c4ac57e6459` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:07c19c4fe45d2200eac56bed10229f677fd34e73313bdfd8f222d5df09ec80a9` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 3.156 s | 4.931 s | 1.56× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.912 s | 3.94 s | 1.35× | not counted |
+| speedtest1 --size 100 --memdb | 3.271 s | 4.986 s | 1.52× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.888 s | 3.961 s | 1.37× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.3 MB (unpacked 1.1 MB; crates.io limit 10 MB); cold release build 58 s on 4 cores, peak 2.2 GB in one process
-- ox-sqlite: package 3.1 MB (unpacked 26.8 MB; crates.io limit 10 MB); cold release build 53 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 54 s on 4 cores, peak 2.2 GB in one process
+- ox-sqlite: package 3.1 MB (unpacked 26.8 MB; crates.io limit 10 MB); cold release build 50 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
 
@@ -41,17 +41,17 @@ A run's times move with the machine by a tenth and more. This machine does not c
 | Gate | Verdict | Result |
 | --- | --- | --- |
 | `api` | pass | pass: the API's pointer facts are the committed ones (1148 of 1148 complete) |
-| `api_ux` | pass | pass: the friendliness report is the committed one (0 to do, 78 not applicable) |
+| `api_ux` | pass | pass: the friendliness report is the committed one (0 to do, 84 not applicable) |
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 18 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s |
+| `crt` | pass | test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |
 | `no_unsafe` | pass | pass: no `unsafe` but what the list says |
 | `refusals` | pass | 54 passed, 0 failed |
-| `rusqlite_api` | pass | pass: rusqlite's tests are the committed ones (312 pass, 0 fail, 55 n/a) |
+| `rusqlite_api` | pass | pass: rusqlite's tests are the committed ones (304 pass, 0 fail, 66 n/a) |
 | `safe` | pass | 20 passed, 0 failed |
 | `safe_ext` | pass | 7 passed, 0 failed |
 | `safe_fuzz` | pass | SAME output and exit code |
