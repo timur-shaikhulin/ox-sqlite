@@ -396,8 +396,12 @@ is the same for both. The same steps move a program written for rusqlite 0.43
 itself.
 
 **Stay on 0.1** if another crate of your program needs rusqlite 0.43
-([which](#a-crate-between-your-program-and-rusqlite)). 0.1 is repaired
-only for wrong results, loss of data and security.
+([which](#a-crate-between-your-program-and-rusqlite)), and move when it has a
+release for 0.44: 0.1 gets no more versions, and repairs are made in 0.2 and later.
+What 0.2.0 repaired is still wrong in 0.1. Most of all, `finish` of a transaction,
+`query_row`, `exists` and `execute_batch` can return `Ok` when the commit at their
+end failed, for example on a deferred foreign key
+([the list](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/CHANGELOG.md#020-2026-12-31)).
 
 **Most programs** change the version in `Cargo.toml` and nothing else. What
 changed is in the traits a program implements itself (`ToSql`, `SqlFnOutput`,
