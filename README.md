@@ -18,10 +18,10 @@ A translation of SQLite, not made or endorsed by the SQLite developers, nor by
 rusqlite's.
 
 **Use it when** you want SQLite in a program that builds without a C compiler
-(also for Alpine/musl and when cross-compiling; the linker Rust needs is
-enough), or where an error in the database engine must not corrupt your
-program's memory: at worst it ends the program, with a panic as a rule, or
-spoils the engine's own data, the database included.
+(also for musl, as on Alpine, for static builds and when cross-compiling; the
+linker Rust needs is enough), or where an error in the database engine must not
+corrupt your program's memory: at worst it ends the program, with a panic as a
+rule, or spoils the engine's own data, the database included.
 
 **Do not use it when**
 
@@ -36,6 +36,12 @@ spoils the engine's own data, the database included.
   functions written in your program, cross between the engine and your code, or
   where connections are opened and closed all the time.
 - you need extensions written in C, encryption, or raw pointers.
+
+**To check it yourself.** `#![forbid(unsafe_code)]` stands in both crates, neither
+has a build script, and no C source is among the default dependencies. They do not
+contain `libsqlite3-sys`, so an advisory of `cargo audit` for that crate is not
+about them; a CVE of SQLite itself can be, and they hold SQLite 3.55.0. They are not
+related to `oxisqlite`, a crate over another engine.
 
 **Install.**
 

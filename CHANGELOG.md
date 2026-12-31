@@ -10,6 +10,15 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- **Wrong data:** a collation of the program's (`create_collation`) that panics
+  fails its statement, with `Error::UnwindingPanic`, and nothing of it is written.
+  It counted as "less", and the statement went on: a duplicate came into a primary
+  key, an index missed rows, a `DELETE` did not find its row. rusqlite 0.44 with
+  SQLite in C does that still. As when memory runs out, a transaction around the
+  statement may be rolled back.
+- The crates' descriptions and first pages say more plainly what they are for, and
+  what can be checked in the package.
+
 ## 0.2.0 (2026-12-31)
 
 For 0.2.0. `ox-rusqlite` has the API of **rusqlite 0.44** (0.1 has that of 0.43).
