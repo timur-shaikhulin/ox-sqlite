@@ -30,7 +30,7 @@
 //! `Cargo.toml`, if the three points above do not apply to it:
 //!
 //! ```toml
-//! rusqlite = { package = "ox-rusqlite", version = "0.1" }
+//! rusqlite = { package = "ox-rusqlite", version = "0.2" }
 //! ```
 //!
 //! A project on rusqlite 0.43 takes version 0.1 of this crate, or moves to rusqlite's

@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-31)
+
 For 0.2.0. `ox-rusqlite` has the API of **rusqlite 0.44** (0.1 has that of 0.43).
 What a program must change, with each message of the compiler:
 [From 0.1 to 0.2](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#from-01-to-02).
