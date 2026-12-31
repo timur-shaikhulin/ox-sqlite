@@ -15,8 +15,8 @@ SQLite 3.55.0.
 For 0.2.0. `ox-rusqlite` has the API of **rusqlite 0.44** (0.1 has that of 0.43).
 What a program must change, with each message of the compiler:
 [From 0.1 to 0.2](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/ox-rusqlite.md#from-01-to-02).
-Who needs rusqlite 0.43's API stays on 0.1, which is repaired only for wrong
-results, loss of data and security.
+Who needs rusqlite 0.43's API stays on 0.1, which gets no more versions: repairs
+are made in 0.2 and later.
 
 - **Changed, as in rusqlite 0.44:** `ToSql` and `SqlFnOutput` assign their value to
   a `types::Assign`, and `ToSqlOutput` is gone; `ffi::Error::extended_code` is a
