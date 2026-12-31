@@ -1,6 +1,6 @@
 # ox-rusqlite
 
-The API of [rusqlite](https://crates.io/crates/rusqlite) 0.43 over
+The API of [rusqlite](https://crates.io/crates/rusqlite) 0.44 over
 [SQLite 3.55.0](https://sqlite.org) in safe Rust: SQLite's own code, translated to
 Rust by a program; not a rewrite. No C compiler, no `unsafe` code in the crate,
 nor in any crate it depends on by default. The engine is a crate of its own,
@@ -25,8 +25,7 @@ spoils the engine's own data, the database included.
   [about 3 to 8 times](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed) where many rows, or calls of
   functions written in your program, cross between the engine and your code, or
   where connections are opened and closed all the time.
-- you need what rusqlite 0.44 changed, extensions written in C, encryption, or
-  raw pointers.
+- you need extensions written in C, encryption, or raw pointers.
 
 **Install.**
 
@@ -37,14 +36,17 @@ cargo add ox-rusqlite
 Rust 1.93 or newer. The documentation is on [docs.rs](https://docs.rs/ox-rusqlite).
 The API may still change before 1.0.
 
-A project that uses rusqlite 0.43 itself, not through another crate such as
+A project that uses rusqlite 0.44 itself, not through another crate such as
 r2d2_sqlite or rusqlite_migration
 ([what to do then](#a-crate-between-your-program-and-rusqlite)), moves by one line
 of its `Cargo.toml`, if the three points above do not apply to it:
 
 ```toml
-rusqlite = { package = "ox-rusqlite", version = "0.1" }
+rusqlite = { package = "ox-rusqlite", version = "0.2" }
 ```
+
+A project on rusqlite 0.43 takes `version = "0.1"`, which has that API, or changes
+its code to 0.44's: [From 0.1 to 0.2](#from-01-to-02).
 
 A debug build of the engine is about ten times slower. These lines in your
 `Cargo.toml` keep `cargo test` and `cargo run` fast:
@@ -53,6 +55,9 @@ A debug build of the engine is about ten times slower. These lines in your
 [profile.dev.package.ox-sqlite]
 opt-level = 3
 ```
+
+The first build takes longer with them (115 s where it was 32 s, measured once), the
+next ones do not: Cargo keeps the engine built.
 
 Keep the features the line has: [most names](#cargo-features) are the same. What
 to do about an error is in
@@ -63,11 +68,11 @@ an AI agent may do so too.
 
 **What proves it.** It gives the same results as SQLite in C on the 5.9 million
 statements and queries of sqllogictest, each run with the optimizer on and off,
-and passes the 312 of rusqlite's own tests that apply; the engine also does on
+and passes the 304 of rusqlite's own tests that can be run against it; the engine also does on
 46,391 cases of SQLite's fuzz corpus
 ([how this is counted](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/README.md#how-it-is-checked);
-[what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68 open-source projects ran on 29
-December 2026 (a 69th does not compile with this crate): 39,405 tests, 38,796
+[what passed on this version](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/reports/STATUS.md)). The own tests of 68 open-source projects ran on 31
+December 2026 (a 69th does not compile with this crate): 39,408 tests, 38,800
 with the same result as on C;
 most of the others open one file from two processes or read the files beside an
 open database
@@ -115,14 +120,14 @@ pattern bound to ox-sqlite's API.
 other SQLite programs, connections and their memory, files, `fork`, platforms.
 Read that page before you move a program that shares its database.
 
-The API is that of **rusqlite 0.43** (0.43.0). rusqlite's newest version is 0.44
-(10 December 2026); what it changed is not here, and is listed
-[below](#a-program-written-for-rusqlite-044).
-
-What differs from 0.43 itself:
+The API is that of **rusqlite 0.44** (0.44.0, 10 December 2026), with the repairs of
+wrong results and hidden errors that rusqlite made after it
+([below](#repaired-since-rusqlite-0440)). What differs:
 
 - **No raw pointers.** Whatever needs one is not available:
-  `Connection::handle()`, `ToSqlOutput::Pointer`, `Row::get_pointer`, and the C
+  `Connection::handle()`, `Row::get_pointer`, the six `unsafe` methods of
+  `types::Assign` (`assign_text`, `assign_blob`, `assign_ptr` and the others; use
+  `assign_transient_text` and `assign_transient_blob`), and the C
   functions in `ffi` (`ffi::sqlite3_changes` and the others). Use
   SQLite's own API instead (`Connection::capi()`). A virtual table's
   `Inserts::on_conflict` and `Updates::on_conflict` take no handle, and
@@ -131,7 +136,7 @@ What differs from 0.43 itself:
   `pointer` feature and loading C extensions are not available.
 - **`prepare_and_bind!` and `prepare_cached_and_bind!` are not available**, nor is
   the feature `rusqlite-macros` that turns them on. Bind each parameter by its
-  name ([how](#a-program-written-for-rusqlite-043)).
+  name ([how](#a-program-written-for-rusqlite-044)).
 - **SQLite's error log is not available** (`trace::config_log` and
   `trace::log`), and `PRAGMA temp_store_directory` holds for one connection
   only ([more](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#connections-of-one-process)).
@@ -139,11 +144,14 @@ What differs from 0.43 itself:
   stream to `Changegroup::add_stream`, then go through `output()?.iter()`
   ([#192](https://github.com/timur-shaikhulin/ox-sqlite/issues/192)).
 - **Virtual tables are safe traits.** `VTab` and `VTabCursor` are implemented
-  without `unsafe` and without a lifetime, and without the fields of type
-  `ffi::sqlite3_vtab`. A table and its cursors are `Send`, and a cursor borrows
-  nothing from its table. A plan's text that is not UTF-8 (`set_idx_cstr`)
-  reaches `filter` with U+FFFD for each invalid byte
-  ([#204](https://github.com/timur-shaikhulin/ox-sqlite/issues/204)).
+  without `unsafe`, and without the fields of type `ffi::sqlite3_vtab`. A cursor
+  is `Send` and borrows nothing from its table: it has a copy of what it reads, or
+  shares it in an `Arc`.
+- **A list for `rarray` can be given by reference** (`params![list]`), where
+  rusqlite 0.44 compiles and then fails with `PointerMustBePassedByValue`.
+- **A `Session` ends the preupdate hook** of its connection, and the hook is not
+  called again when the session is dropped: set it again. rusqlite 0.44.0 can
+  crash here.
 - **Values that are read are copied**: an argument that a function of yours asks
   for, and the list given to `rarray`. What that costs is in
   [Speed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed).
@@ -190,13 +198,51 @@ What differs from 0.43 itself:
   `SQLITE_PREPARE_*`, `SQLITE_DESERIALIZE_*` and `SQLITE_SERIALIZE_NOCOPY`
   are `i32`, not `u32`; their values are the same.
 
+### Repaired since rusqlite 0.44.0
+
+rusqlite's own repairs, made after 0.44.0 and not in one of its releases yet. A
+program sees them as an error it was not told of before, or as other rows:
+
+- `Transaction::finish`, `Savepoint::finish`, `query_row`, `exists` and
+  `execute_batch` return the error of a commit that fails at the end, for example
+  on a deferred foreign key. 0.44.0 says `Ok`, and the row is not there
+  (rusqlite #2058, #2059, #2061);
+- `execute_batch("PRAGMA incremental_vacuum")` frees every page it is asked for,
+  not one (#2061);
+- `generate_series` goes the way its step's sign says: `(10, 1, -3)` gives 10, 7,
+  4, 1, and `(1, 10, -3)` nothing; 0.44.0 has it the other way round. It stops at
+  the largest number. The column `step` has the step as it was given (#2026);
+- `ChangesetItem::op` and `pk` are an error in a `SQLITE_CHANGESET_FOREIGN_KEY`
+  conflict, which is of no single change (#2073);
+- a `CString` or a `&'static CStr` as a parameter is stored as its text (#2067).
+
+One gap of 0.44.0 stays, as closing it changes the API: an authorizer sees
+`ATTACH ?1`, or any file name that is not a literal, as `AuthAction::Unknown` with
+the code 24, and `DETACH` as 25. To forbid both, deny those too:
+
+```rust
+use ox_rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+use ox_rusqlite::{Connection, Result};
+
+fn main() -> Result<()> {
+    let mut db = Connection::open_in_memory()?;
+    db.authorizer(Some(|c: AuthContext<'_>| match c.action {
+        AuthAction::Attach { .. } | AuthAction::Detach { .. } => Authorization::Deny,
+        AuthAction::Unknown { code: 24 | 25, .. } => Authorization::Deny,
+        _ => Authorization::Allow,
+    }))?;
+    assert!(db.execute("ATTACH ?1 AS other", ["other.db"]).is_err());
+    Ok(())
+}
+```
+
 ### Cargo features
 
 rusqlite's names are accepted, so a line of `Cargo.toml` can keep them. These turn
 on what they do in rusqlite: `chrono`, `time`, `jiff`, `uuid`, `url`, `serde_json`
-and `i128_blob` (conversions), `csvtab`, `array`, `series`, `unlock_notify` and
+and `i128_blob` (conversions; `jiff` is jiff 1.0), `csvtab`, `array`, `series`, `unlock_notify` and
 `extra_check`. The others (`bundled`, `buildtime_bindgen`, `bundled-windows`,
-`functions`, `hooks`, `fallible_uint` and so on) change nothing, because there is no C library to
+`functions`, `hooks`, `fallible_uint`, `wasm-bindgen` and so on) change nothing, because there is no C library to
 build and the engine always has what they turn on.
 
 Cargo refuses the names of what is not available
@@ -226,11 +272,11 @@ the name of the package.
 ### Messages of Cargo
 
 ```text
-error: failed to select a version for the requirement `ox-rusqlite = "^0.43"`
-candidate versions found which didn't match: 0.1.0+sqlite.3.55.0
+error: failed to select a version for the requirement `ox-rusqlite = "^0.44"`
+candidate versions found which didn't match: 0.2.0+sqlite.3.55.0, 0.1.0+sqlite.3.55.0
 ```
 
-The version in the line is ox-rusqlite's own, `0.1`, not rusqlite's.
+The version in the line is ox-rusqlite's own, `0.2`, not rusqlite's.
 
 ```text
 package `app` depends on `ox-rusqlite` with feature `sqlcipher` but `ox-rusqlite` does not have that feature.
@@ -239,15 +285,15 @@ package `app` depends on `ox-rusqlite` with feature `rusqlite-macros` but `ox-ru
 
 Take the feature out if the program does not need what it stands for; the refused
 names are [above](#cargo-features). For `rusqlite-macros` see
-`prepare_and_bind` [below](#a-program-written-for-rusqlite-043). A database
+`prepare_and_bind` [below](#a-program-written-for-rusqlite-044). A database
 encrypted with SQLCipher cannot be read with this crate: stay with rusqlite.
 
 ```text
 error: rustc 1.88.0 is not supported by the following packages:
-  ox-rusqlite@0.1.0+sqlite.3.55.0 requires rustc 1.93.0
+  ox-rusqlite@0.2.0+sqlite.3.55.0 requires rustc 1.93.0
 ```
 
-`rustup update`: rusqlite 0.43 needs Rust 1.89, this crate 1.93.
+`rustup update`: rusqlite 0.44 needs Rust 1.89, this crate 1.93.
 
 ### A crate between your program and rusqlite
 
@@ -267,7 +313,7 @@ your `src`:
 ```toml
 [package]
 name = "rusqlite"
-version = "0.43.0"
+version = "0.44.0"
 edition = "2024"
 
 [features]
@@ -275,7 +321,7 @@ edition = "2024"
 bundled = []
 
 [dependencies]
-ox-rusqlite = "0.1"
+ox-rusqlite = "0.2"
 ```
 
 Its `rusqlite/src/lib.rs`:
@@ -288,30 +334,33 @@ And your own `Cargo.toml`:
 
 ```toml
 [dependencies]
-rusqlite = "0.43"
+rusqlite = "0.44"
 
 [patch.crates-io]
 rusqlite = { path = "rusqlite" }
 ```
 
-The other crates must be of versions that ask for rusqlite 0.43. This was run with
-`r2d2_sqlite` 0.38, `rusqlite_migration` 2.9 and `tokio-rusqlite` 0.10;
-`tokio-rusqlite` 0.11 asks for 0.44, and brings the C library back.
+The other crates must be of versions that ask for rusqlite 0.44. This was run with
+`r2d2_sqlite` 0.39 and `tokio-rusqlite` 0.11. `rusqlite_migration` 2.9,
+`deadpool-sqlite` 0.15, `async-sqlite` 0.8, `refinery` 0.10 and `reedline` 0.54 still
+asked for 0.43 on 31 December 2026: with one of them, stay on ox-rusqlite 0.1
+and put `0.43.0`, `0.1` and `0.43` in the three places above.
 
 When it is right, `cargo tree -i libsqlite3-sys` ends with "did not match any
 packages". Cargo reads `[patch.crates-io]` only in the project it builds: if
 yours is a library, each program that uses it needs the same patch.
 
-### A program written for rusqlite 0.43
+### A program written for rusqlite 0.44
 
 | Message | What to do |
 | --- | --- |
 | E0425: cannot find function `sqlite3_total_changes` in module `ffi`<br>E0599: no method named `handle` found for struct `Connection` | Use SQLite's functions through `capi()`, as below. For `sqlite3_libversion` there is `rusqlite::version()`. |
 | cannot find macro `prepare_and_bind` in this scope<br>E0432: unresolved import `rusqlite::prepare_and_bind`<br>E0433: cannot find `prepare_and_bind` in `rusqlite`<br>(or `prepare_cached_and_bind`) | Bind each parameter by its name: `let mut stmt = db.prepare("SELECT $name")?;` and `stmt.raw_bind_parameter("$name", name)?;`, then `raw_query()` as before. With `prepare_cached` the same. Or `stmt.query(named_params! {"$name": name})?`. |
 | E0599: no associated function or constant named `from_handle_owned` found for struct `Connection` | A connection that C code opened cannot be used. Open the file with `Connection::open`. |
-| E0599: no method named `get_pointer` found for reference `&ox_rusqlite::Row<'_>`<br>E0599: no variant, associated function, or constant named `from_rc` found for enum `ToSqlOutput<'a>` | A Rust value reaches SQL in the closure of a function, in the `Aux` of a virtual table, or, if it is a list, by `rarray`. |
-| E0107: trait takes 0 lifetime arguments but 1 lifetime argument was supplied<br>E0199: implementing the trait `VTabCursor` is not unsafe<br>E0599: no associated function or constant named `default` found for struct `sqlite3_vtab` | Virtual tables: write `impl VTab for Table` and `impl VTabCursor for Cursor`, without `unsafe` and `'vtab`, and `fn open(&mut self)`. Take the field `base` and `#[repr(C)]` out. |
-| lifetime may not live long enough: returning this value requires that `'1` must outlive `'static` | In a virtual table's `open`: the cursor borrows the table. Give it a copy of the rows, or share them in an `Arc`. |
+| E0599: no method named `get_pointer` found for reference `&ox_rusqlite::Row<'_>`<br>E0277: the trait bound `(Rc<T>, &CStr): ToSql` is not satisfied | A Rust value reaches SQL in the closure of a function, in the `Aux` of a virtual table, or, if it is a list, by `rarray`. |
+| E0199: implementing the trait `VTab` is not unsafe (or `VTabCursor`)<br>E0425: cannot find type `sqlite3_vtab` in this scope (or `sqlite3_vtab_cursor`; E0432 where it is imported) | Virtual tables: write `impl VTab for Table` and `impl VTabCursor for Cursor` without `unsafe`. Take the field `base`, `#[repr(C)]` and `unsafe impl Send` out. |
+| E0477: the type `Cursor<'a>` does not fulfill the required lifetime<br>E0478: lifetime bound not satisfied | A virtual table's cursor borrows its table. Give it a copy of the rows, or share them in an `Arc`: `type Cursor<'a> = Cursor;`. |
+| E0599: no method named `assign_text` found for struct `Assign<'v>` (or `assign_blob`)<br>E0425: cannot find function, tuple struct or tuple variant `SQLITE_TRANSIENT` in module `ffi` | `a.assign_transient_text(text)` and `a.assign_transient_blob(bytes)`, without `unsafe` and the destructor. |
 | E0061: this method takes 0 arguments but 1 argument was supplied | `args.on_conflict()`, without the handle and without `unsafe`. |
 | E0310: the parameter type `A` may not live long enough | In a function that is generic over an aggregate's state: add `+ 'static` to the bounds of `A`. |
 | E0308: mismatched types: expected `CString`, found `Cow<'_, CStr>`<br>E0310: the parameter type `impl Name` may not live long enough<br>E0597: `vfs` does not live long enough<br>E0658: use of unstable library feature `str_as_str` | A name that is kept: `name.as_cstr()?.into_owned()` instead of `.to_owned()`. `(*name.as_cstr()?).to_owned()` compiles with both crates. |
@@ -340,33 +389,67 @@ fn main() -> Result<()> {
 }
 ```
 
-### A program written for rusqlite 0.44
+### From 0.1 to 0.2
 
-A program for 0.44 that uses nothing of what follows moves by the same line, as
-rustyline does. rusqlite 0.44 changed traits that programs implement. The repair
-is to write the program as for 0.43 ([#195](https://github.com/timur-shaikhulin/ox-sqlite/issues/195)):
+Version 0.1 has the API of rusqlite 0.43, version 0.2 that of 0.44. A database file
+is the same for both. The same steps move a program written for rusqlite 0.43
+itself.
+
+**Stay on 0.1** if another crate of your program needs rusqlite 0.43
+([which](#a-crate-between-your-program-and-rusqlite)). 0.1 is repaired
+only for wrong results, loss of data and security.
+
+**Most programs** change the version in `Cargo.toml` and nothing else. What
+changed is in the traits a program implements itself (`ToSql`, `SqlFnOutput`,
+virtual tables), in the type of an error's code, and in jiff. A type of your own
+as a parameter now assigns its value where it returned it:
+
+```rust
+use ox_rusqlite::types::{Assign, ToSql};
+use ox_rusqlite::{Connection, Result};
+
+struct Id(i64);
+
+impl ToSql for Id {
+    // 0.1: fn to_sql(&self) -> Result<ToSqlOutput<'_>> { Ok(self.0.into()) }
+    fn to_sql(&self, a: Assign<'_>) -> Result<()> {
+        a.assign_int(self.0)
+    }
+}
+
+fn main() -> Result<()> {
+    let db = Connection::open_in_memory()?;
+    let id: i64 = db.query_row("SELECT ?1", [Id(7)], |row| row.get(0))?;
+    assert_eq!(id, 7);
+    Ok(())
+}
+```
 
 | Message | What to do |
 | --- | --- |
-| E0432: unresolved import `rusqlite::types::Assign`<br>E0050: method `to_sql` has 2 parameters but the declaration in trait `ox_rusqlite::ToSql::to_sql` has 1 | `fn to_sql(&self) -> Result<ToSqlOutput<'_>>`, which returns the value: `Ok(self.0.into())` instead of `a.assign_int(self.0)`. |
-| E0277: `?` couldn't convert the error to `ox_rusqlite::Error`<br>the trait `From<std::io::Error>` is not implemented (or `From<serde_json::Error>`) | `.map_err(\|e\| Error::ToSqlConversionFailure(Box::new(e)))?`, or an error type of your own. |
-| E0277: the trait bound `&[(&str, {integer}); 2]: Params` is not satisfied | Give the values as references, `&[(":a", &1), (":b", &2)]`, or use `named_params!`. |
-| E0277: the trait bound `CString: ToSql` is not satisfied | Bind a `&str`: `name.to_str()?`. |
-| E0277: the trait bound `jiff::civil::Date: ToSql` is not satisfied | The feature `jiff` is for jiff 0.2, as in rusqlite 0.43. |
-| E0599: no method named `get` found for type `i32` | `extended_code` is the number itself: take `.get()` out. |
-| E0432: unresolved imports `rusqlite::vtab::sqlite3_vtab`, `rusqlite::vtab::sqlite3_vtab_cursor`<br>E0199: implementing the trait `VTab` is not unsafe | Virtual tables: as in the table above, and `type Cursor` without a lifetime, `connect` with its names as `&[u8]`, `open(&mut self)`, and `filter` with `Option<&str>`. |
-| E0599: no variant, associated function, or constant named `SQLITE_LIMIT_CTES` found for enum `ox_rusqlite::limits::Limit` | `lib.sqlite3_limit(handle, ffi::Limit::SQLITE_LIMIT_CTES, 1)` with `capi()`. |
-| E0599: no variant, associated function, or constant named `SQLITE_DBCONFIG_VDBE_TRACE` found for enum `ox_rusqlite::config::DbConfig` | Take it out: with rusqlite 0.44 and its own SQLite the call only fails. |
+| E0432: unresolved import `rusqlite::types::ToSqlOutput` (or E0425)<br>E0050: method `to_sql` has 1 parameter but the declaration in trait `ox_rusqlite::ToSql::to_sql` has 2 | As above: `assign_int`, `assign_real`, `assign_transient_text`, `assign_transient_blob`, `assign_null`; `write_text` for text made piece by piece. |
+| E0061: this method takes 1 argument but 0 arguments were supplied | `self.0.to_sql()` in a `to_sql` of your own: `self.0.to_sql(a)`. |
+| E0050: method `to_sql` has 1 parameter but the declaration in trait `ox_rusqlite::functions::SqlFnOutput::to_sql` has 2 | `fn to_sql(&self, a: Assign<'_>) -> Result<SubType>`: assign the value, then return the subtype. |
+| a function that returned `ToSqlOutput` | Return a `Value`, or another type that is `ToSql`. |
+| E0308: mismatched types: expected `NonZero<i32>`, found `i32` (or found integer) | `e.extended_code.get()` to read an error's code. To make an error: `ffi::Error::new(code)`, which panics for 0. |
+| E0277: the trait bound `jiff::civil::Date: ToSql` is not satisfied | The feature `jiff` is for jiff 1.0: raise jiff in your `Cargo.toml`. |
+| E0277: the trait bound `NaiveDate: ToSql` is not satisfied | `modern-full` and `bundled-full` no longer bring `chrono`: name the feature `chrono` too. |
+| E0195: lifetime parameters or bounds on associated type `Cursor` do not match the trait declaration | A virtual table: `type Cursor<'a> = Cursor;` and `fn open(&self)`. |
+| E0053: method `connect` has an incompatible type for trait: expected `str`, found `[u8]` | `connect` and `create` get their names as `&str` and the arguments as `&[&str]`; `vtab::parameter` takes a `&str`. |
+| E0053: method `filter` has an incompatible type for trait: expected `CStr`, found `str` | `idx_str: Option<&CStr>`. `set_idx_str` returns a `Result`: add `?`. |
+| E0277: the type ... may contain interior mutability and a reference may not be safely transferable across a catch_unwind boundary | The `Aux` of a virtual table must be `RefUnwindSafe`: wrap it in `std::panic::AssertUnwindSafe`. |
+| E0599: no variant, associated function, or constant named `SQLITE_DBCONFIG_FP_DIGITS` found for enum `ox_rusqlite::config::DbConfig` | Take it out: rusqlite 0.44 has it no longer. |
 
-Without a message of the compiler, these behave as in 0.43 and not as in 0.44:
+Without a message of the compiler:
 
-- the error of a virtual table with an empty text stays empty, and a NUL in it
-  becomes `␀`; 0.44 gives SQLite's own message for both
-  ([#197](https://github.com/timur-shaikhulin/ox-sqlite/issues/197));
-- a plan's text (`IndexInfo::set_idx_str`) that is empty reaches `filter` as
-  `Some("")`, and a NUL in it becomes `␀`; 0.44 gives `None` for both;
+- errors that 0.1 did not report, and other rows of `generate_series`: see
+  [Repaired since rusqlite 0.44.0](#repaired-since-rusqlite-0440);
+- an empty text given to `IndexInfo::set_idx_str` reaches `filter` as `None`,
+  not as `Some("")`, and one with a NUL is an error;
+- the error of a virtual table whose text is empty or has a NUL shows SQLite's own
+  message;
 - the texts of a few errors, such as that of `pragma_update` for a value it does
-  not take, and of a time that is not UTF-8.
+  not take.
 
 ### When the program runs
 

@@ -15,6 +15,8 @@ of this repository.
 | a blob read and written in place | [blob.rs](ox-sqlite/blob.rs) | [blob.rs](ox-rusqlite/blob.rs) |
 | a backup | [backup.rs](ox-sqlite/backup.rs) | [backup.rs](ox-rusqlite/backup.rs) |
 | a database as bytes, and back | [serialize.rs](ox-sqlite/serialize.rs) | [serialize.rs](ox-rusqlite/serialize.rs) |
+| full-text search | the same SQL | [full_text_search.rs](ox-rusqlite/full_text_search.rs) |
+| JSON in a column | the same SQL | [json.rs](ox-rusqlite/json.rs) |
 
 Run one from this folder:
 
