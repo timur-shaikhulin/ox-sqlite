@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Translated again: oxlift 0.2.35.
+
 ## 0.2.1 (2027-01-01)
 
 - **Wrong data:** a collation of the program's (`create_collation`) that panics
