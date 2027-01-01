@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.1 (2027-01-01)
+
 - **Wrong data:** a collation of the program's (`create_collation`) that panics
   fails its statement, with `Error::UnwindingPanic`, and nothing of it is written.
   It counted as "less", and the statement went on: a duplicate came into a primary
