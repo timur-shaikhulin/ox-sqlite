@@ -16,6 +16,10 @@ SQLite 3.55.0.
   key, an index missed rows, a `DELETE` did not find its row. rusqlite 0.44 with
   SQLite in C does that still. As when memory runs out, a transaction around the
   statement may be rolled back.
+- Linux: a copy of a connection in a child made by `fork` asks whether the process
+  that opened the database has ended. If the system removed that process just then,
+  the copy took it to be there, and relied once more, to read, on a lock that may
+  have been given back.
 - The crates' descriptions and first pages say more plainly what they are for, and
   what can be checked in the package.
 
