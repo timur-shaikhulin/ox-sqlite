@@ -10,6 +10,18 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Reading rows takes fewer instructions in `ox-rusqlite`: 15% fewer a row for one
+  integer column, 9% for four columns, 10% for a string, 4% for a lookup by key
+  (x86-64, counted with callgrind). It still takes more than twice those of rusqlite
+  with SQLite in C.
+- Linux: a small read or write no longer asks the system for the process's number at
+  each lock. A lookup by key took longer by that since 0.1.0.
+- Where a connection takes over the journal of a program that was killed, it gives its
+  locks back in every case. One could stay for as long as a child process, started at
+  that moment, had the file open, and others got "database is locked".
+- [Known limitations](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-folder-can-stay-behind):
+  the folder `app.db-journal` can also stay when a read or a write of a file failed,
+  though the connection was closed.
 - Translated again: oxlift 0.2.35.
 
 ## 0.2.1 (2027-01-01)
