@@ -7,8 +7,8 @@
 //! A translation of SQLite, not made or endorsed by the SQLite developers.
 //!
 //! **Use it when** you want SQLite in a program that builds without a C compiler
-//! (also for Alpine/musl and when cross-compiling; the linker Rust needs is
-//! enough), or where an error in the database engine must not corrupt your
+//! (also for musl, as on Alpine, for static builds and when cross-compiling; the
+//! linker Rust needs is enough), or where an error in the database engine must not corrupt your
 //! program's memory: at worst it ends the program, with a panic as a rule, or
 //! spoils the engine's own data, the database included. This crate, not
 //! ox-rusqlite, is for code written against SQLite's C functions, by their names,
@@ -25,6 +25,12 @@
 //!   calls of functions written in your program, cross between the engine and your
 //!   code, or where connections are opened and closed all the time.
 //! - you need extensions written in C, encryption, or raw pointers.
+//!
+//! **To check it yourself.** `#![forbid(unsafe_code)]` stands in both crates, neither
+//! has a build script, and no C source is among the default dependencies. They do not
+//! contain `libsqlite3-sys`, so an advisory of `cargo audit` for that crate is not
+//! about them; a CVE of SQLite itself can be, and they hold SQLite 3.55.0. They are not
+//! related to `oxisqlite`, a crate over another engine.
 //!
 //! **Install.** `cargo add ox-sqlite`.
 //!
@@ -43,8 +49,8 @@
 //! statements and queries of sqllogictest, each run with the optimizer on and off,
 //! and on 46,391 cases of SQLite's fuzz corpus, and with ox-rusqlite over it passes
 //! the 304 of rusqlite's own tests that can be run against it. The own tests of 68
-//! open-source projects ran over ox-rusqlite on 29 December 2026:
-//! 39,405 tests, 38,798 with the same result as on C; most of the others open one
+//! open-source projects ran over ox-rusqlite on 31 December 2026:
+//! 39,408 tests, 38,800 with the same result as on C; most of the others open one
 //! file from two processes or read the files beside an open database. AI agents
 //! write the translator; a change is accepted only when the tests against C pass.
 //!
@@ -9933,6 +9939,25 @@ mod capi {
             });
             if let Err(e) = std::panic::catch_unwind(undo) { engine_fault(m, "undo_write", e) }
         }
+
+        /// Fails the statement that is prepared or run, from a call of the
+        /// program's that has no way to say so (a collation): as the library
+        /// does when it has no memory in the middle of a comparison. What the
+        /// statement has written is undone; its code is that of no memory.
+        #[doc(hidden)]
+        pub fn fail_call(&mut self, db: Handle<sqlite3>) {
+            let (mem, m) = self.parts();
+            let fail = std::panic::AssertUnwindSafe(|| {
+                m.live_handle(mem, db.ptr);
+                engine::ir::sqlite3OomFault(mem, m, db.ptr);
+            });
+            if let Err(e) = std::panic::catch_unwind(fail) { engine_fault(m, "fail_call", e) }
+            m.failed = true;
+        }
+
+        /// Whether `fail_call` was called since this was last asked.
+        #[doc(hidden)]
+        pub fn failed_call(&mut self) -> bool { std::mem::take(&mut self.m.failed) }
 
         /// Whether the open transaction has changed no page of any database.
         #[doc(hidden)]
