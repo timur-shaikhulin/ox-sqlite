@@ -22,6 +22,7 @@ SQLite 3.55.0.
   have been given back.
 - The crates' descriptions and first pages say more plainly what they are for, and
   what can be checked in the package.
+- Translated again: oxlift 0.2.34.
 
 ## 0.2.0 (2026-12-31)
 
