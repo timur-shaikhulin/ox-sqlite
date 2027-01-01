@@ -1,6 +1,6 @@
 [package]
 name = "ox-sqlite"
-version = "0.2.1+sqlite.3.55.0"
+version = "0.2.2+sqlite.3.55.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.93.0"

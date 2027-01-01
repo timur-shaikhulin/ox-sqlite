@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.2 (2027-01-01)
+
 - Reading rows takes fewer instructions in `ox-rusqlite`: 15% fewer a row for one
   integer column, 9% for four columns, 10% for a string, 4% for a lookup by key
   (x86-64, counted with callgrind). It still takes more than twice those of rusqlite
