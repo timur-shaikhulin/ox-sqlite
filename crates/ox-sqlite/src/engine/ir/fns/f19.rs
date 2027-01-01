@@ -3,6 +3,3408 @@
 #[allow(unused_imports)]
 use super::*;
 
+/// sqlite3.c:126322
+pub fn findConstraintFunc(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, NotUsed: u32, argv: Ptr) {
+    rt.framed(|rt| {
+        mod frame {
+            pub const t: usize = 0;
+            pub const t_2: usize = 4;
+            pub const t_3: usize = 8;
+            pub const piToken: usize = 12;
+            pub const cmp: usize = 16;
+            pub const END: usize = 32;
+        }
+        let fp = rt.alloca(mem, 20);
+        let piToken_addr: Ptr = fp + 12;
+        let mut zSql: Ptr;
+        let mut zCons: Ptr;
+        let mut v: u32;
+        let mut iOff: u32;
+        let mut iOff_2: u64;
+        let mut t: u32;
+        let mut iOff_3: u32;
+        let mut nNest: u32;
+        let mut nRet: u32;
+        let mut iOff_4: u64;
+        let mut t_2: u32;
+        let mut nTok: u32;
+        let mut nNest_2: u32;
+        mem.write(fp, frame::piToken, 0u32);
+        let pVal: Ptr = mem.read(argv, 0);
+        'sqlite3_value_text_exit: {
+            if pVal.is_null() {
+                zSql = Ptr::NULL;
+                break 'sqlite3_value_text_exit;
+            }
+            let flags: u16 = mem.read(pVal, sqlite3_value::flags);
+            'if_end8_i_i: {
+                if (flags & 514) != 514 {
+                    break 'if_end8_i_i;
+                }
+                let enc: u8 = mem.read(pVal, sqlite3_value::enc);
+                if enc != 1 {
+                    break 'if_end8_i_i;
+                }
+                zSql = mem.read(pVal, sqlite3_value::z);
+                break 'sqlite3_value_text_exit;
+            }
+            if (flags & 1) != 0 {
+                zSql = Ptr::NULL;
+                break 'sqlite3_value_text_exit;
+            }
+            zSql = valueToText(mem, rt, pVal, 1);
+        }
+        let pVal_2: Ptr = mem.read(argv, 8);
+        'cleanup42: {
+            if pVal_2.is_null() {
+                break 'cleanup42;
+            }
+            let flags_2: u16 = mem.read(pVal_2, sqlite3_value::flags);
+            'sqlite3_value_text_exit78: {
+                'if_end8_i_i68: {
+                    if (flags_2 & 514) != 514 {
+                        break 'if_end8_i_i68;
+                    }
+                    let enc_2: u8 = mem.read(pVal_2, sqlite3_value::enc);
+                    if enc_2 != 1 {
+                        break 'if_end8_i_i68;
+                    }
+                    zCons = mem.read(pVal_2, sqlite3_value::z);
+                    break 'sqlite3_value_text_exit78;
+                }
+                if (flags_2 & 1) != 0 {
+                    break 'cleanup42;
+                }
+                zCons = valueToText(mem, rt, pVal_2, 1);
+            }
+            if if zSql.is_null() { true } else { zCons.is_null() } {
+                break 'cleanup42;
+            }
+            v = 0;
+            iOff = 0;
+            loop {
+                match v {
+                    186 | 22 => {
+                        'while_cond9: loop {
+                            let z: Ptr = zSql + (((iOff as i32) as i64 as u64) as i64);
+                            let t_addr_3: Ptr = rt.local(frame::END - frame::t_3);
+                            mem.write(fp, frame::t_3, 0u32);
+                            iOff_2 = 0;
+                            loop {
+                                let idxprom: u64 = (iOff_2.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                                let call_: u64 = sqlite3GetToken(mem, z + (idxprom as i64), t_addr_3);
+                                iOff_2 = idxprom.wrapping_add(call_);
+                                t = mem.read(fp, frame::t_3);
+                                if (t & 4294967294) == 184 {
+                                    continue;
+                                }
+                                iOff_3 = iOff_2 as u32;
+                                'while_end41: {
+                                    'getConstraintToken_exit: {
+                                        if t != 22 {
+                                            break 'getConstraintToken_exit;
+                                        }
+                                        nNest = 1;
+                                        loop {
+                                            let call_2: u64 = sqlite3GetToken(mem, z + (((iOff_3 as i32) as i64 as u64) as i64), t_addr_3);
+                                            iOff_3 = iOff_3.wrapping_add(call_2 as u32);
+                                            t = mem.read(fp, frame::t_3);
+                                            'if_end26_i: {
+                                                match t {
+                                                    22 => {
+                                                        nNest = nNest.wrapping_add(1);
+                                                        t = 22;
+                                                        break 'if_end26_i;
+                                                    }
+                                                    23 => {
+                                                        mem.write(fp, frame::t_3, 22u32);
+                                                        nNest = nNest.wrapping_sub(1);
+                                                        t = 22;
+                                                        break 'if_end26_i;
+                                                    }
+                                                    186 => {
+                                                        break 'while_end41;
+                                                    }
+                                                    _ => {}
+                                                }
+                                            }
+                                            if (nNest as i32) > 0 {
+                                                continue;
+                                            }
+                                            break 'getConstraintToken_exit;
+                                        }
+                                    }
+                                    iOff = iOff_3.wrapping_add(iOff);
+                                    'while_cond9_backedge: {
+                                        match t {
+                                            120 => {
+                                                let cmp_addr: Ptr = rt.local(frame::END - frame::cmp);
+                                                mem.write(fp, frame::cmp, 0u32);
+                                                let z_2: Ptr = zSql + (((iOff as i32) as i64 as u64) as i64);
+                                                nRet = 0;
+                                                loop {
+                                                    let t_addr_2: Ptr = rt.local(frame::END - frame::t_2);
+                                                    mem.write(fp, frame::t_2, 0u32);
+                                                    let call_3: u64 = sqlite3GetToken(mem, z_2 + (((nRet as i32) as i64 as u64) as i64), t_addr_2);
+                                                    let v_2: u32 = mem.read(fp, frame::t_2);
+                                                    let add: u32 = nRet.wrapping_add(call_3 as u32);
+                                                    if v_2.wrapping_sub(186) >= 4294967294 {
+                                                        nRet = add;
+                                                        continue;
+                                                    }
+                                                    iOff = nRet.wrapping_add(iOff);
+                                                    let z_3: Ptr = zSql + (((iOff as i32) as i64 as u64) as i64);
+                                                    let t_addr: Ptr = rt.local(frame::END - frame::t);
+                                                    mem.write(fp, frame::t, 0u32);
+                                                    iOff_4 = 0;
+                                                    loop {
+                                                        let idxprom_2: u64 = (iOff_4.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                                                        let call_4: u64 = sqlite3GetToken(mem, z_3 + (idxprom_2 as i64), t_addr);
+                                                        iOff_4 = idxprom_2.wrapping_add(call_4);
+                                                        t_2 = mem.read(fp, frame::t);
+                                                        if (t_2 & 4294967294) == 184 {
+                                                            continue;
+                                                        }
+                                                        nTok = iOff_4 as u32;
+                                                        'getConstraintToken_exit110: {
+                                                            if t_2 != 22 {
+                                                                break 'getConstraintToken_exit110;
+                                                            }
+                                                            nNest_2 = 1;
+                                                            loop {
+                                                                let call_5: u64 = sqlite3GetToken(mem, z_3 + (((nTok as i32) as i64 as u64) as i64), t_addr);
+                                                                nTok = nTok.wrapping_add(call_5 as u32);
+                                                                t_2 = mem.read(fp, frame::t);
+                                                                'if_end26_i105: {
+                                                                    match t_2 {
+                                                                        22 => {
+                                                                            nNest_2 = nNest_2.wrapping_add(1);
+                                                                            t_2 = 22;
+                                                                            break 'if_end26_i105;
+                                                                        }
+                                                                        23 => {
+                                                                            mem.write(fp, frame::t, 22u32);
+                                                                            nNest_2 = nNest_2.wrapping_sub(1);
+                                                                            t_2 = 22;
+                                                                            break 'if_end26_i105;
+                                                                        }
+                                                                        186 => {
+                                                                            break 'getConstraintToken_exit110;
+                                                                        }
+                                                                        _ => {}
+                                                                    }
+                                                                }
+                                                                if (nNest_2 as i32) > 0 {
+                                                                    continue;
+                                                                }
+                                                                break 'getConstraintToken_exit110;
+                                                            }
+                                                        }
+                                                        let call_6: u32 = quotedCompare(mem, rt, ctx, t_2, z_3, nTok, zCons, cmp_addr);
+                                                        'cleanup42_critedge: {
+                                                            if call_6 != 0 {
+                                                                break 'cleanup42_critedge;
+                                                            }
+                                                            let v_3: u32 = mem.read(fp, frame::cmp);
+                                                            if v_3 != 0 {
+                                                                break 'while_cond9_backedge;
+                                                            }
+                                                            if ctx.is_null() {
+                                                                break 'cleanup42_critedge;
+                                                            }
+                                                            let pMem_2: Ptr = mem.read(ctx, 0);
+                                                            let flags_4: u16 = mem.read(pMem_2, sqlite3_value::flags);
+                                                            if (flags_4 & 36864) == 0 {
+                                                                mem.write(pMem_2, 0, 1u64);
+                                                                mem.write(pMem_2, sqlite3_value::flags, 4u16);
+                                                                break 'cleanup42_critedge;
+                                                            }
+                                                            vdbeReleaseAndSetInt64(mem, rt, pMem_2, 1);
+                                                        }
+                                                        break 'cleanup42;
+                                                    }
+                                                }
+                                            }
+                                            186 => {
+                                                break 'while_end41;
+                                            }
+                                            _ => {}
+                                        }
+                                    }
+                                    continue 'while_cond9;
+                                }
+                                if ctx.is_null() {
+                                    break 'cleanup42;
+                                }
+                                let pMem: Ptr = mem.read(ctx, 0);
+                                let flags_3: u16 = mem.read(pMem, sqlite3_value::flags);
+                                if (flags_3 & 36864) == 0 {
+                                    mem.write(pMem, 0, 0u64);
+                                    mem.write(pMem, sqlite3_value::flags, 4u16);
+                                    break 'cleanup42;
+                                }
+                                vdbeReleaseAndSetInt64(mem, rt, pMem, 0);
+                                break 'cleanup42;
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                let call_7: u64 = sqlite3GetToken(mem, zSql + (((iOff as i32) as i64 as u64) as i64), piToken_addr);
+                iOff = iOff.wrapping_add(call_7 as u32);
+                v = mem.read(fp, frame::piToken);
+            }
+        }
+        return;
+    })
+}
+
+/// sqlite3.c:124438
+pub fn renameParseSql(mem: &mut [u8], rt: &mut Runtime, p: Ptr, zDb: Ptr, db: Ptr, zSql: Ptr, bTemp: u32) -> u32 {
+    rt.framed(|rt| {
+        let mut b: Ptr;
+        let mut conv: u32;
+        let mut arrayidx: Ptr;
+        let mut conv_2: u8;
+        let mut iDb: u32;
+        let mut pDb: Ptr;
+        let mut a: Ptr;
+        let mut b_2: Ptr;
+        let mut a_2: Ptr;
+        let mut b_3: Ptr;
+        let add: Ptr = p + 8;
+        crt::c::memset(mem, rt, add, 0u8 as i32, 176u64 as u64);
+        let add_2: Ptr = p + 280;
+        crt::c::memset(mem, rt, add_2, 0u8 as i32, 168u64 as u64);
+        let pParse: Ptr = mem.read(db, sqlite3::pParse);
+        mem.write(p, Parse::pOuterParse, pParse);
+        mem.write(db, sqlite3::pParse, p);
+        mem.write(p, Parse::db, db);
+        let mallocFailed: u8 = mem.read(db, sqlite3::mallocFailed);
+        'sqlite3ParseObjectInit_exit: {
+            if mallocFailed == 0 {
+                break 'sqlite3ParseObjectInit_exit;
+            }
+            va_call(mem, rt, &[], |mem, rt, va__| sqlite3ErrorMsg(mem, rt, p, Ptr::global(g::_str_142), va__));
+        }
+        if zSql.is_null() {
+            return 7;
+        }
+        let v: u8 = mem.read(zSql, 0);
+        'if_end4: {
+            'sqlite3_strnicmp_exit: {
+                if v == 0 {
+                    b = Ptr::global(g::_str_1309);
+                    conv = 0;
+                    break 'sqlite3_strnicmp_exit;
+                }
+                arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v as i64);
+                'cond_falsesplit_i: {
+                    if (v & 223) != 67 {
+                        b = Ptr::global(g::_str_1309);
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_2: u8 = mem.read(zSql, 1);
+                    if v_2 == 0 {
+                        b = Ptr::global(g::_str_1309) + 1;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_2 as i64);
+                    if (v_2 & 223) != 82 {
+                        b = Ptr::global(g::_str_1309) + 1;
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_3: u8 = mem.read(zSql, 2);
+                    if v_3 == 0 {
+                        b = Ptr::global(g::_str_1309) + 2;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_3 as i64);
+                    if (v_3 & 223) != 69 {
+                        b = Ptr::global(g::_str_1309) + 2;
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_4: u8 = mem.read(zSql, 3);
+                    if v_4 == 0 {
+                        b = Ptr::global(g::_str_1309) + 3;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_4 as i64);
+                    if (v_4 & 223) != 65 {
+                        b = Ptr::global(g::_str_1309) + 3;
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_5: u8 = mem.read(zSql, 4);
+                    if v_5 == 0 {
+                        b = Ptr::global(g::_str_1309) + 4;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_5 as i64);
+                    if (v_5 & 223) != 84 {
+                        b = Ptr::global(g::_str_1309) + 4;
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_6: u8 = mem.read(zSql, 5);
+                    if v_6 == 0 {
+                        b = Ptr::global(g::_str_1309) + 5;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_6 as i64);
+                    if (v_6 & 223) != 69 {
+                        b = Ptr::global(g::_str_1309) + 5;
+                        break 'cond_falsesplit_i;
+                    }
+                    let v_7: u8 = mem.read(zSql, 6);
+                    if v_7 == 0 {
+                        b = Ptr::global(g::_str_1309) + 6;
+                        conv = 0;
+                        break 'sqlite3_strnicmp_exit;
+                    }
+                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_7 as i64);
+                    if v_7 == 32 {
+                        break 'if_end4;
+                    }
+                    b = Ptr::global(g::_str_1309) + 6;
+                }
+                let v_8: u8 = mem.read(arrayidx, 0);
+                conv = v_8 as u32;
+            }
+            let v_9: u8 = mem.read(b, 0);
+            let v_10: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_9 as i64), 0);
+            if conv == (v_10 as u32) {
+                break 'if_end4;
+            }
+            va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(124453), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
+            return 11;
+        }
+        'if_end10: {
+            if bTemp != 0 {
+                conv_2 = 1;
+                break 'if_end10;
+            }
+            'sqlite3FindDbName_exit: {
+                if zDb.is_null() {
+                    iDb = 4294967295;
+                    break 'sqlite3FindDbName_exit;
+                }
+                let nDb: u32 = mem.read(db, sqlite3::nDb);
+                iDb = nDb.wrapping_sub(1);
+                if (nDb as i32) <= 0 {
+                    break 'sqlite3FindDbName_exit;
+                }
+                let aDb: Ptr = mem.read(db, sqlite3::aDb);
+                pDb = aDb + (iDb as i64).wrapping_mul(32);
+                loop {
+                    a = mem.read(pDb, Db::zDbSName);
+                    'if_end_i: {
+                        if a.is_null() {
+                            break 'if_end_i;
+                        }
+                        b_2 = zDb;
+                        loop {
+                            let v_11: u8 = mem.read(a, 0);
+                            let v_12: u8 = mem.read(b_2, 0);
+                            'if_end12_i_i_i: {
+                                if v_11 == v_12 {
+                                    if v_11 == 0 {
+                                        break 'sqlite3FindDbName_exit;
+                                    }
+                                    break 'if_end12_i_i_i;
+                                }
+                                let v_13: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_11 as i64), 0);
+                                let v_14: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_12 as i64), 0);
+                                if v_13 == v_14 {
+                                    break 'if_end12_i_i_i;
+                                }
+                                break 'if_end_i;
+                            }
+                            a = a + 1;
+                            b_2 = b_2 + 1;
+                        }
+                    }
+                    'for_inc_i: {
+                        if iDb != 0 {
+                            break 'for_inc_i;
+                        }
+                        a_2 = Ptr::global(g::_str_419);
+                        b_3 = zDb;
+                        loop {
+                            let v_15: u8 = mem.read(a_2, 0);
+                            let v_16: u8 = mem.read(b_3, 0);
+                            'if_end12_i_i33_i: {
+                                if v_15 == v_16 {
+                                    if v_15 == 0 {
+                                        iDb = 0;
+                                        break 'sqlite3FindDbName_exit;
+                                    }
+                                    break 'if_end12_i_i33_i;
+                                }
+                                let v_17: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_15 as i64), 0);
+                                let v_18: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_16 as i64), 0);
+                                if v_17 == v_18 {
+                                    break 'if_end12_i_i33_i;
+                                }
+                                break 'for_inc_i;
+                            }
+                            a_2 = a_2 + 1;
+                            b_3 = b_3 + 1;
+                        }
+                    }
+                    let i: u32 = iDb.wrapping_sub(1);
+                    pDb = pDb - 32;
+                    if (iDb as i32) > 0 {
+                        iDb = i;
+                        continue;
+                    }
+                    iDb = 4294967295;
+                    break 'sqlite3FindDbName_exit;
+                }
+            }
+            conv_2 = iDb as u8;
+        }
+        mem.write(db, sqlite3::init_iDb, conv_2);
+        mem.write(p, Parse::eParseMode, 2u8);
+        mem.write(p, Parse::db, db);
+        mem.write(p, Parse::nQueryLoop, 1u16);
+        let flags: u64 = mem.read(db, sqlite3::flags);
+        mem.write(db, sqlite3::flags, flags | 274877906944);
+        let rc_2: u32 = sqlite3RunParser(mem, rt, p, zSql);
+        mem.write(db, sqlite3::flags, flags);
+        let mallocFailed_2: u8 = mem.read(db, sqlite3::mallocFailed);
+        let mut rc: u32 = if mallocFailed_2 == 0 { rc_2 } else { 7 };
+        'if_end31: {
+            if rc != 0 {
+                break 'if_end31;
+            }
+            let pNewTable: Ptr = mem.read(p, Parse::pNewTable);
+            if !pNewTable.is_null() {
+                rc = 0;
+                break 'if_end31;
+            }
+            let pNewIndex: Ptr = mem.read(p, Parse::pNewIndex);
+            if !pNewIndex.is_null() {
+                rc = 0;
+                break 'if_end31;
+            }
+            let pNewTrigger: Ptr = mem.read(p, Parse::pNewTrigger);
+            if !pNewTrigger.is_null() {
+                rc = 0;
+                break 'if_end31;
+            }
+            va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(124474), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
+            rc = 11;
+        }
+        mem.write(db, sqlite3::init_iDb, 0u8);
+        return rc;
+    })
+}
+
+/// sqlite3.c:124300
+pub fn renameColumnExprCb(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, pExpr: Ptr) -> u32 {
+    let mut pp: Ptr;
+    let mut pToken: Ptr;
+    let mut v: Ptr;
+    let p: Ptr = mem.read(pWalker, 40);
+    let op: u8 = mem.read(pExpr, Expr::op);
+    'if_end29_sink_split: {
+        match op {
+            78 => {
+                let iColumn_2: u16 = mem.read(pExpr, Expr::iColumn);
+                let iCol_2: u32 = mem.read(p, RenameCtx::iCol);
+                if iCol_2 != ((iColumn_2 as i16) as i32 as u32) {
+                    return 0;
+                }
+                let pParse_2: Ptr = mem.read(pWalker, Walker::pParse);
+                let pTriggerTab: Ptr = mem.read(pParse_2, Parse::pTriggerTab);
+                let pTab_2: Ptr = mem.read(p, RenameCtx::pTab);
+                if pTriggerTab != pTab_2 {
+                    return 0;
+                }
+                pp = pParse_2 + 440;
+                pToken = mem.read(pParse_2, 440);
+                if pToken.is_null() {
+                    return 0;
+                }
+                let p_4: Ptr = mem.read(pToken, RenameToken::p);
+                if p_4 == pExpr {
+                    break 'if_end29_sink_split;
+                }
+                loop {
+                    let pToken_2: Ptr = mem.read(pToken, 24);
+                    if pToken_2.is_null() {
+                        return 0;
+                    }
+                    let p_5: Ptr = mem.read(pToken_2, RenameToken::p);
+                    if p_5 != pExpr {
+                        pToken = pToken_2;
+                        continue;
+                    }
+                    pp = pToken + 24;
+                    if p.is_null() {
+                        return 0;
+                    }
+                    pToken = pToken_2;
+                    break 'if_end29_sink_split;
+                }
+            }
+            168 => {
+                let iColumn: u16 = mem.read(pExpr, Expr::iColumn);
+                let iCol: u32 = mem.read(p, RenameCtx::iCol);
+                if iCol != ((iColumn as i16) as i32 as u32) {
+                    return 0;
+                }
+                let flags: u32 = mem.read(pExpr, Expr::flags);
+                if (flags & 50331648) != 0 {
+                    return 0;
+                }
+                let pTab: Ptr = mem.read(p, RenameCtx::pTab);
+                let v_2: Ptr = mem.read(pExpr, 64);
+                if pTab != v_2 {
+                    return 0;
+                }
+                let pParse: Ptr = mem.read(pWalker, Walker::pParse);
+                pp = pParse + 440;
+                v = mem.read(pParse, 440);
+                if v.is_null() {
+                    return 0;
+                }
+                let p_2: Ptr = mem.read(v, RenameToken::p);
+                if p_2 == pExpr {
+                    pToken = v;
+                    break 'if_end29_sink_split;
+                }
+                loop {
+                    pToken = mem.read(v, 24);
+                    if pToken.is_null() {
+                        return 0;
+                    }
+                    let p_3: Ptr = mem.read(pToken, RenameToken::p);
+                    if p_3 != pExpr {
+                        v = pToken;
+                        continue;
+                    }
+                    pp = v + 24;
+                    if p.is_null() {
+                        return 0;
+                    }
+                    break 'if_end29_sink_split;
+                }
+            }
+            _ => {}
+        }
+        return 0;
+    }
+    let pNext: Ptr = mem.read(pToken, RenameToken::pNext);
+    mem.write(pp, 0, pNext);
+    let pList: Ptr = mem.read(p, RenameCtx::pList);
+    mem.write(pToken, RenameToken::pNext, pList);
+    mem.write(p, RenameCtx::pList, pToken);
+    let nList: u32 = mem.read(p, RenameCtx::nList);
+    mem.write(p, RenameCtx::nList, nList.wrapping_add(1));
+    return 0;
+}
+
+/// sqlite3.c:124280
+pub fn renameColumnSelectCb(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, p: Ptr) -> u32 {
+    rt.framed(|rt| {
+        let mut i: u64;
+        let mut k: u64;
+        let mut a: Ptr;
+        let mut b: Ptr;
+        let mut j: u64;
+        let mut h: u8;
+        let mut v: u8;
+        let mut z: Ptr;
+        let mut a_2: Ptr;
+        let mut b_2: Ptr;
+        let mut i_2: u64;
+        let mut a_3: Ptr;
+        let mut b_3: Ptr;
+        let mut zName: Ptr;
+        let mut zPrep: Ptr;
+        let selFlags: u32 = mem.read(p, Select::selFlags);
+        if (selFlags & 69206016) != 0 {
+            return 1;
+        }
+        let pParse: Ptr = mem.read(pWalker, Walker::pParse);
+        let pCtx: Ptr = mem.read(pWalker, 40);
+        let pSrc: Ptr = mem.read(p, Select::pSrc);
+        'renameColumnJoinCheck_exit: {
+            if pSrc.is_null() {
+                break 'renameColumnJoinCheck_exit;
+            }
+            let pTab: Ptr = mem.read(pCtx, RenameCtx::pTab);
+            if pTab.is_null() {
+                break 'renameColumnJoinCheck_exit;
+            }
+            let aCol: Ptr = mem.read(pTab, Table::aCol);
+            let iCol: u32 = mem.read(pCtx, RenameCtx::iCol);
+            let zOld: Ptr = mem.read(aCol + (((iCol as i32) as i64 as u64) as i64).wrapping_mul(16), Column::zCnName);
+            let v_2: u32 = mem.read(pSrc, 0);
+            if (v_2 as i32) <= 1 {
+                break 'renameColumnJoinCheck_exit;
+            }
+            let a_4: Ptr = pSrc + 8;
+            let cmp: bool = zOld.is_null();
+            let wide: u64 = v_2 as u64;
+            i = 1;
+            loop {
+                let pItem: Ptr = a_4 + (i as i64).wrapping_mul(72);
+                let bf: u16 = mem.read(pItem, 25);
+                'for_inc71_i: {
+                    if (bf & 2048) == 0 {
+                        break 'for_inc71_i;
+                    }
+                    let pUsing: Ptr = mem.read(pItem, 56);
+                    let v_3: u32 = mem.read(pUsing, 0);
+                    if (v_3 as i32) <= 0 {
+                        break 'for_inc71_i;
+                    }
+                    let a_5: Ptr = pUsing + 8;
+                    let wide_2: u64 = v_3 as u64;
+                    k = 0;
+                    'for_body11_i: loop {
+                        a = mem.read(a_5 + (k as i64).wrapping_mul(8), IdList_item::zName);
+                        'for_body24_i_preheader: {
+                            'for_inc_i: {
+                                if a.is_null() {
+                                    if cmp {
+                                        break 'for_body24_i_preheader;
+                                    }
+                                    break 'for_inc_i;
+                                }
+                                if cmp {
+                                    break 'for_inc_i;
+                                }
+                                b = zOld;
+                                loop {
+                                    let v_4: u8 = mem.read(a, 0);
+                                    let v_5: u8 = mem.read(b, 0);
+                                    'if_end12_i_i_i: {
+                                        if v_4 == v_5 {
+                                            if v_4 == 0 {
+                                                break 'for_body24_i_preheader;
+                                            }
+                                            break 'if_end12_i_i_i;
+                                        }
+                                        let v_6: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_4 as i64), 0);
+                                        let v_7: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_5 as i64), 0);
+                                        if v_6 == v_7 {
+                                            break 'if_end12_i_i_i;
+                                        }
+                                        break 'for_inc_i;
+                                    }
+                                    a = a + 1;
+                                    b = b + 1;
+                                }
+                            }
+                            k = k.wrapping_add(1);
+                            if k == wide_2 {
+                                break 'for_inc71_i;
+                            }
+                            continue 'for_body11_i;
+                        }
+                        j = 0;
+                        'for_body24_i: loop {
+                            let pLeft: Ptr = mem.read(a_4 + (j as i64).wrapping_mul(72), SrcItem::pSTab);
+                            'for_end38_i: {
+                                'for_inc36_i: {
+                                    if pLeft.is_null() {
+                                        break 'for_inc36_i;
+                                    }
+                                    let nCol: u16 = mem.read(pLeft, Table::nCol);
+                                    if (nCol as i16) <= 0 {
+                                        break 'for_inc36_i;
+                                    }
+                                    'sqlite3StrIHash_exit_i_i: {
+                                        if cmp {
+                                            h = 0;
+                                            break 'sqlite3StrIHash_exit_i_i;
+                                        }
+                                        v = mem.read(zOld, 0);
+                                        h = 0;
+                                        z = zOld;
+                                        while v != 0 {
+                                            let v_8: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v as i64), 0);
+                                            h = v_8.wrapping_add(h);
+                                            let z_2: Ptr = z + 1;
+                                            v = mem.read(z, 1);
+                                            z = z_2;
+                                        }
+                                    }
+                                    let aCol_2: Ptr = mem.read(pLeft, Table::aCol);
+                                    let v_9: u8 = mem.read((pLeft + 104) + ((h & 15) as i64), 0);
+                                    let arrayidx: Ptr = aCol_2 + (v_9 as i64).wrapping_mul(16);
+                                    let hName: u8 = mem.read(arrayidx, Column::hName);
+                                    'if_end_i_i: {
+                                        if hName != h {
+                                            break 'if_end_i_i;
+                                        }
+                                        a_2 = mem.read(arrayidx, Column::zCnName);
+                                        b_2 = zOld;
+                                        loop {
+                                            let v_10: u8 = mem.read(a_2, 0);
+                                            let v_11: u8 = mem.read(b_2, 0);
+                                            'if_end12_i_i126_i: {
+                                                if v_10 == v_11 {
+                                                    if v_10 == 0 {
+                                                        break 'for_end38_i;
+                                                    }
+                                                    break 'if_end12_i_i126_i;
+                                                }
+                                                let v_12: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_10 as i64), 0);
+                                                let v_13: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_11 as i64), 0);
+                                                if v_12 == v_13 {
+                                                    break 'if_end12_i_i126_i;
+                                                }
+                                                break 'if_end_i_i;
+                                            }
+                                            a_2 = a_2 + 1;
+                                            b_2 = b_2 + 1;
+                                        }
+                                    }
+                                    let wide_3: u64 = nCol as u64;
+                                    i_2 = 0;
+                                    loop {
+                                        let arrayidx_2: Ptr = aCol_2 + (i_2 as i64).wrapping_mul(16);
+                                        let hName_2: u8 = mem.read(arrayidx_2, Column::hName);
+                                        'if_end29_i_i: {
+                                            if hName_2 != h {
+                                                break 'if_end29_i_i;
+                                            }
+                                            a_3 = mem.read(arrayidx_2, Column::zCnName);
+                                            b_3 = zOld;
+                                            loop {
+                                                let v_14: u8 = mem.read(a_3, 0);
+                                                let v_15: u8 = mem.read(b_3, 0);
+                                                'if_end12_i71_i_i: {
+                                                    if v_14 == v_15 {
+                                                        if v_14 == 0 {
+                                                            break 'for_end38_i;
+                                                        }
+                                                        break 'if_end12_i71_i_i;
+                                                    }
+                                                    let v_16: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_14 as i64), 0);
+                                                    let v_17: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_15 as i64), 0);
+                                                    if v_16 == v_17 {
+                                                        break 'if_end12_i71_i_i;
+                                                    }
+                                                    break 'if_end29_i_i;
+                                                }
+                                                a_3 = a_3 + 1;
+                                                b_3 = b_3 + 1;
+                                            }
+                                        }
+                                        i_2 = i_2.wrapping_add(1);
+                                        if i_2 == wide_3 {
+                                            break 'for_inc36_i;
+                                        }
+                                    }
+                                }
+                                j = j.wrapping_add(1);
+                                if j == i {
+                                    break 'for_end38_i;
+                                }
+                                continue 'for_body24_i;
+                            }
+                            let pSTab: Ptr = mem.read(pItem, SrcItem::pSTab);
+                            if !((pLeft == pTab) | (pSTab == pTab)) {
+                                break 'for_inc71_i;
+                            }
+                            let bf_2: u16 = bf.wrapping_shr(13) & 1;
+                            zName = mem.read(pParse, Parse::pNewTable);
+                            'if_end60_i: {
+                                if zName.is_null() {
+                                    zName = mem.read(pParse, Parse::pNewTrigger);
+                                    zPrep = Ptr::global(g::_str_1312);
+                                    break 'if_end60_i;
+                                }
+                                zPrep = if bf_2 == 0 { Ptr::global(g::_str_1311) } else { Ptr::global(g::_str_1310) };
+                            }
+                            let zName_2: Ptr = mem.read(zName, 0);
+                            let p_2: Ptr = mem.read(pCtx, RenameCtx::zErr);
+                            'cleanup_i: {
+                                if p_2.is_null() {
+                                    break 'cleanup_i;
+                                }
+                                let db: Ptr = mem.read(pParse, Parse::db);
+                                sqlite3DbFreeNN(mem, rt, db, p_2);
+                            }
+                            let db_2: Ptr = mem.read(pParse, Parse::db);
+                            let call_: Ptr = va_call(mem, rt, &[Va::P(zOld), Va::P(if bf_2 == 0 { Ptr::global(g::_str_1315) } else { Ptr::global(g::_str_1314) }), Va::P(zPrep), Va::P(zName_2)], |mem, rt, va__| sqlite3MPrintf(mem, rt, db_2, Ptr::global(g::_str_1313), va__));
+                            mem.write(pCtx, RenameCtx::zErr, call_);
+                            break 'renameColumnJoinCheck_exit;
+                        }
+                    }
+                }
+                i = i.wrapping_add(1);
+                if i == wide {
+                    break 'renameColumnJoinCheck_exit;
+                }
+            }
+        }
+        renameWalkWith(mem, rt, pWalker, p);
+        return 0;
+    })
+}
+
+/// sqlite3.c:124649
+pub fn renameResolveTrigger(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const w: usize = 0;
+            pub const tmp: usize = 48;
+            pub const w_2: usize = 120;
+            pub const pNC: usize = 168;
+            pub const END: usize = 224;
+        }
+        let fp = rt.alloca(mem, 224);
+        let pNC_addr: Ptr = fp + 168;
+        let mut i: u64;
+        let mut rc_2: u32;
+        let mut pStep: Ptr;
+        let mut pSrc: Ptr;
+        let mut v_2: u32;
+        let mut v: u32;
+        let mut i_2: u64;
+        let mut rc: u32;
+        let mut i_3: u64;
+        let mut niter: u64;
+        let mut epil: u64;
+        let mut i_4: u64;
+        let mut niter_2: u64;
+        let mut epil_2: u64;
+        let mut pSrc_2: Ptr;
+        let mut i_5: u64;
+        let mut bf: u16;
+        let mut pUpsert: Ptr;
+        let db: Ptr = mem.read(pParse, Parse::db);
+        let pNew: Ptr = mem.read(pParse, Parse::pNewTrigger);
+        let v_3: Ptr = pNC_addr + 8;
+        mem.st_rec(v_3, &[0u8; 48]);
+        mem.write(fp, frame::pNC + NameContext::pParse, pParse);
+        let table: Ptr = mem.read(pNew, Trigger::table);
+        let aDb: Ptr = mem.read(db, sqlite3::aDb);
+        let pSchema: Ptr = mem.read(pNew, Trigger::pTabSchema);
+        'sqlite3SchemaToIndex_exit: {
+            if pSchema.is_null() {
+                i = 18446744073709518848;
+                break 'sqlite3SchemaToIndex_exit;
+            }
+            i = 0;
+            loop {
+                let pSchema_2: Ptr = mem.read(aDb + (i as i64).wrapping_mul(32), Db::pSchema);
+                let i_6: u64 = i.wrapping_add(1);
+                if pSchema_2 == pSchema {
+                    break 'sqlite3SchemaToIndex_exit;
+                }
+                i = i_6;
+            }
+        }
+        let zDbSName: Ptr = mem.read(aDb + (i as i64).wrapping_mul(32), Db::zDbSName);
+        let pTable: Ptr = sqlite3FindTable(mem, db, table, zDbSName);
+        mem.write(pParse, Parse::pTriggerTab, pTable);
+        let op: u8 = mem.read(pNew, Trigger::op);
+        mem.write(pParse, Parse::eTriggerOp, op);
+        'for_end142: {
+            'land_lhs_true: {
+                if pTable.is_null() {
+                    break 'land_lhs_true;
+                }
+                let eTabType: u8 = mem.read(pTable, Table::eTabType);
+                'sqlite3ViewGetColumnNames_exit: {
+                    if eTabType == 1 {
+                        break 'sqlite3ViewGetColumnNames_exit;
+                    }
+                    let nCol: u16 = mem.read(pTable, Table::nCol);
+                    if (nCol as i16) > 0 {
+                        break 'land_lhs_true;
+                    }
+                }
+                let call_: u32 = viewGetColumnNames(mem, rt, pParse, pTable);
+                if call_ == 0 {
+                    break 'land_lhs_true;
+                }
+                rc_2 = 1;
+                break 'for_end142;
+            }
+            let pExpr: Ptr = mem.read(pNew, Trigger::pWhen);
+            'if_end13: {
+                if pExpr.is_null() {
+                    rc_2 = 0;
+                    break 'if_end13;
+                }
+                let w_addr_2: Ptr = rt.local(frame::END - frame::w_2);
+                mem.write(fp, frame::pNC + NameContext::ncFlags, 0u32);
+                mem.write(fp, frame::w_2 + Walker::pParse, pParse);
+                mem.write(fp, frame::w_2 + Walker::xExprCallback, Ptr::func(f::resolveExprStep));
+                mem.write(fp, frame::w_2 + Walker::xSelectCallback, Ptr::func(f::resolveSelectStep));
+                mem.write(fp, frame::w_2 + Walker::xSelectCallback2, Ptr::NULL);
+                mem.write(fp, frame::w_2 + 40, pNC_addr);
+                let nHeight: u32 = mem.read(pExpr, Expr::nHeight);
+                let nHeight_2: u32 = mem.read(pParse, Parse::nHeight);
+                let nHeight_3: u32 = nHeight_2.wrapping_add(nHeight);
+                mem.write(pParse, Parse::nHeight, nHeight_3);
+                let db_2: Ptr = mem.read(pParse, Parse::db);
+                let mxHeight: u32 = mem.read(db_2, 156);
+                'sqlite3ResolveExprNames_exit: {
+                    if (nHeight_3 as i32) > (mxHeight as i32) {
+                        va_call(mem, rt, &[Va::U(mxHeight as u64)], |mem, rt, va__| sqlite3ErrorMsg(mem, rt, pParse, Ptr::global(g::_str_832), va__));
+                        rc_2 = 1;
+                        break 'sqlite3ResolveExprNames_exit;
+                    }
+                    sqlite3WalkExprNN(mem, rt, w_addr_2, pExpr);
+                    let nHeight_4: u32 = mem.read(pExpr, Expr::nHeight);
+                    let pParse_2: Ptr = mem.read(fp, frame::w_2 + Walker::pParse);
+                    let nHeight_5: u32 = mem.read(pParse_2, Parse::nHeight);
+                    mem.write(pParse_2, Parse::nHeight, nHeight_5.wrapping_sub(nHeight_4));
+                    let ncFlags: u32 = mem.read(fp, frame::pNC + NameContext::ncFlags);
+                    let flags: u32 = mem.read(pExpr, Expr::flags);
+                    mem.write(pExpr, Expr::flags, flags | (ncFlags & 32784));
+                    mem.write(fp, frame::pNC + NameContext::ncFlags, ncFlags);
+                    let nNcErr: u32 = mem.read(fp, frame::pNC + NameContext::nNcErr);
+                    if (nNcErr as i32) > 0 {
+                        rc_2 = 1;
+                        break 'sqlite3ResolveExprNames_exit;
+                    }
+                    let nErr: u32 = mem.read(pParse_2, Parse::nErr);
+                    rc_2 = ((nErr as i32) > 0) as u32;
+                }
+            }
+            pStep = mem.read(pNew, 56);
+            if !(if rc_2 == 0 { !pStep.is_null() } else { false }) {
+                break 'for_end142;
+            }
+            loop {
+                let pSelect: Ptr = mem.read(pStep, TriggerStep::pSelect);
+                'land_lhs_true27: {
+                    if pSelect.is_null() {
+                        break 'land_lhs_true27;
+                    }
+                    sqlite3SelectPrep(mem, rt, pParse, pSelect, pNC_addr);
+                    let nErr_2: u32 = mem.read(pParse, Parse::nErr);
+                    if nErr_2 == 0 {
+                        break 'land_lhs_true27;
+                    }
+                    rc_2 = mem.read(pParse, Parse::rc);
+                    if rc_2 == 0 {
+                        break 'land_lhs_true27;
+                    }
+                    break 'for_end142;
+                }
+                let pSrc_3: Ptr = mem.read(pStep, TriggerStep::pSrc);
+                'for_inc141: {
+                    if pSrc_3.is_null() {
+                        rc_2 = 0;
+                        break 'for_inc141;
+                    }
+                    pSrc = sqlite3SrcListDup(mem, rt, db, pSrc_3, 0);
+                    if pSrc.is_null() {
+                        rc_2 = 7;
+                        break 'for_end142;
+                    }
+                    let tmp_addr: Ptr = rt.local(frame::END - frame::tmp);
+                    let a: Ptr = pSrc + 8;
+                    { let t__ = mem.ld_rec::<72>(a); mem.st_rec(tmp_addr, &t__); }
+                    let arrayidx: Ptr = pSrc + 80;
+                    let v_4: u32 = mem.read(pSrc, 0);
+                    let mul: u64 = ((v_4.wrapping_sub(1) as i32) as i64 as u64).wrapping_mul(72);
+                    mem.memcpy(a, arrayidx, mul as u64);
+                    let arrayidx_2: Ptr = (a + (((v_4 as i32) as i64 as u64) as i64).wrapping_mul(72)) - 72;
+                    { let t__ = mem.ld_rec::<72>(tmp_addr); mem.st_rec(arrayidx_2, &t__); }
+                    v_2 = mem.read(pSrc, 0);
+                    'renameHideTarget_exit: {
+                        if (v_2 as i32) <= 0 {
+                            break 'renameHideTarget_exit;
+                        }
+                        v = v_2;
+                        i_2 = 0;
+                        loop {
+                            let pItem: Ptr = a + (i_2 as i64).wrapping_mul(72);
+                            let bf_2: u16 = mem.read(pItem, 25);
+                            'if_end_i232: {
+                                if (bf_2 & 2048) != 0 {
+                                    break 'if_end_i232;
+                                }
+                                let p: Ptr = mem.read(pItem, 56);
+                                'sqlite3ExprDelete_exit_i: {
+                                    if p.is_null() {
+                                        break 'sqlite3ExprDelete_exit_i;
+                                    }
+                                    sqlite3ExprDeleteNN(mem, rt, db, p);
+                                    v_2 = mem.read(pSrc, 0);
+                                }
+                                mem.write(pItem, 56, Ptr::NULL);
+                                v = v_2;
+                            }
+                            i_2 = i_2.wrapping_add(1);
+                            if (i_2 as i64) < (((v as i32) as i64 as u64) as i64) {
+                                continue;
+                            }
+                            break 'renameHideTarget_exit;
+                        }
+                    }
+                    let pExprList: Ptr = mem.read(pStep, TriggerStep::pExprList);
+                    let pSel: Ptr = sqlite3SelectNew(mem, rt, pParse, pExprList, pSrc, Ptr::NULL, Ptr::NULL, Ptr::NULL, Ptr::NULL, 0, Ptr::NULL);
+                    'if_end49: {
+                        if pSel.is_null() {
+                            mem.write(pStep, TriggerStep::pExprList, Ptr::NULL);
+                            rc = 7;
+                            pSrc = Ptr::NULL;
+                            break 'if_end49;
+                        }
+                        let pEList: Ptr = mem.read(pStep, TriggerStep::pExprList);
+                        'renameSetENames_exit: {
+                            if pEList.is_null() {
+                                break 'renameSetENames_exit;
+                            }
+                            let v_5: u32 = mem.read(pEList, 0);
+                            if (v_5 as i32) <= 0 {
+                                break 'renameSetENames_exit;
+                            }
+                            let wide: u64 = v_5 as u64;
+                            let xtraiter: u64 = wide & 3;
+                            'for_body_i238_epil_preheader: {
+                                if v_5 < 4 {
+                                    i_3 = 0;
+                                    break 'for_body_i238_epil_preheader;
+                                }
+                                let unroll_iter: u64 = wide & 2147483644;
+                                i_3 = 0;
+                                niter = 0;
+                                loop {
+                                    let bf_3: u16 = mem.read(pEList + (i_3 as i64).wrapping_mul(24), 25);
+                                    mem.write(pEList + (i_3 as i64).wrapping_mul(24), 25, (bf_3 & 65532) | 1);
+                                    let bf_4: u16 = mem.read(pEList + (i_3 as i64).wrapping_mul(24), 49);
+                                    mem.write(pEList + (i_3 as i64).wrapping_mul(24), 49, (bf_4 & 65532) | 1);
+                                    let bf_5: u16 = mem.read(pEList + (i_3 as i64).wrapping_mul(24), 73);
+                                    mem.write(pEList + (i_3 as i64).wrapping_mul(24), 73, (bf_5 & 65532) | 1);
+                                    let bf_6: u16 = mem.read(pEList + (i_3 as i64).wrapping_mul(24), 97);
+                                    mem.write(pEList + (i_3 as i64).wrapping_mul(24), 97, (bf_6 & 65532) | 1);
+                                    i_3 = i_3.wrapping_add(4);
+                                    niter = niter.wrapping_add(4);
+                                    if niter != unroll_iter {
+                                        continue;
+                                    }
+                                    if xtraiter == 0 {
+                                        break 'renameSetENames_exit;
+                                    }
+                                    break 'for_body_i238_epil_preheader;
+                                }
+                            }
+                            let lcmp: bool = xtraiter != 0;
+                            epil = 0;
+                            loop {
+                                let bf_7: u16 = mem.read(pEList + (i_3 as i64).wrapping_mul(24), 25);
+                                mem.write(pEList + (i_3 as i64).wrapping_mul(24), 25, (bf_7 & 65532) | 1);
+                                i_3 = i_3.wrapping_add(1);
+                                epil = epil.wrapping_add(1);
+                                if epil == xtraiter {
+                                    break 'renameSetENames_exit;
+                                }
+                            }
+                        }
+                        sqlite3SelectPrep(mem, rt, pParse, pSel, Ptr::NULL);
+                        let pEList_2: Ptr = mem.read(pStep, TriggerStep::pExprList);
+                        'sqlite3SelectDelete_exit: {
+                            if pEList_2.is_null() {
+                                let nErr_5: u32 = mem.read(pParse, Parse::nErr);
+                                rc = (nErr_5 != 0) as u32;
+                                break 'sqlite3SelectDelete_exit;
+                            }
+                            let v_6: u32 = mem.read(pEList_2, 0);
+                            'if_then46: {
+                                if (v_6 as i32) <= 0 {
+                                    let nErr_3: u32 = mem.read(pParse, Parse::nErr);
+                                    rc = (nErr_3 != 0) as u32;
+                                    break 'if_then46;
+                                }
+                                let wide_2: u64 = v_6 as u64;
+                                let xtraiter_2: u64 = wide_2 & 3;
+                                'renameSetENames_exit258: {
+                                    'for_body_i249_epil_preheader: {
+                                        if v_6 < 4 {
+                                            i_4 = 0;
+                                            break 'for_body_i249_epil_preheader;
+                                        }
+                                        let unroll_iter_2: u64 = wide_2 & 2147483644;
+                                        i_4 = 0;
+                                        niter_2 = 0;
+                                        loop {
+                                            let bf_8: u16 = mem.read(pEList_2 + (i_4 as i64).wrapping_mul(24), 25);
+                                            mem.write(pEList_2 + (i_4 as i64).wrapping_mul(24), 25, bf_8 & 65532);
+                                            let bf_9: u16 = mem.read(pEList_2 + (i_4 as i64).wrapping_mul(24), 49);
+                                            mem.write(pEList_2 + (i_4 as i64).wrapping_mul(24), 49, bf_9 & 65532);
+                                            let bf_10: u16 = mem.read(pEList_2 + (i_4 as i64).wrapping_mul(24), 73);
+                                            mem.write(pEList_2 + (i_4 as i64).wrapping_mul(24), 73, bf_10 & 65532);
+                                            let bf_11: u16 = mem.read(pEList_2 + (i_4 as i64).wrapping_mul(24), 97);
+                                            mem.write(pEList_2 + (i_4 as i64).wrapping_mul(24), 97, bf_11 & 65532);
+                                            i_4 = i_4.wrapping_add(4);
+                                            niter_2 = niter_2.wrapping_add(4);
+                                            if niter_2 != unroll_iter_2 {
+                                                continue;
+                                            }
+                                            if xtraiter_2 == 0 {
+                                                break 'renameSetENames_exit258;
+                                            }
+                                            break 'for_body_i249_epil_preheader;
+                                        }
+                                    }
+                                    let lcmp_2: bool = xtraiter_2 != 0;
+                                    epil_2 = 0;
+                                    loop {
+                                        let bf_12: u16 = mem.read(pEList_2 + (i_4 as i64).wrapping_mul(24), 25);
+                                        mem.write(pEList_2 + (i_4 as i64).wrapping_mul(24), 25, bf_12 & 65532);
+                                        i_4 = i_4.wrapping_add(1);
+                                        epil_2 = epil_2.wrapping_add(1);
+                                        if epil_2 == xtraiter_2 {
+                                            break 'renameSetENames_exit258;
+                                        }
+                                    }
+                                }
+                                let pExprList_2: Ptr = mem.read(pStep, TriggerStep::pExprList);
+                                let nErr_4: u32 = mem.read(pParse, Parse::nErr);
+                                rc = (nErr_4 != 0) as u32;
+                                if pExprList_2.is_null() {
+                                    break 'sqlite3SelectDelete_exit;
+                                }
+                            }
+                            mem.write(pSel, Select::pEList, Ptr::NULL);
+                        }
+                        mem.write(pSel, Select::pSrc, Ptr::NULL);
+                        clearSelect(mem, rt, db, pSel, 1);
+                    }
+                    mem.write(fp, frame::pNC + NameContext::pSrcList, pSrc);
+                    pSrc_2 = mem.read(pStep, TriggerStep::pSrc);
+                    'if_end91: {
+                        if pSrc_2.is_null() {
+                            break 'if_end91;
+                        }
+                        let v_7: u32 = mem.read(pSrc_2, 0);
+                        if !(if (v_7 as i32) > 0 { rc == 0 } else { false }) {
+                            break 'if_end91;
+                        }
+                        i_5 = 0;
+                        loop {
+                            let p_2: Ptr = (pSrc_2 + 8) + (i_5 as i64).wrapping_mul(72);
+                            bf = mem.read(p_2, 25);
+                            'if_end68: {
+                                if (bf & 4) == 0 {
+                                    break 'if_end68;
+                                }
+                                let v_8: Ptr = mem.read(p_2, 64);
+                                let pSelect_2: Ptr = mem.read(v_8, Subquery::pSelect);
+                                sqlite3SelectPrep(mem, rt, pParse, pSelect_2, Ptr::NULL);
+                                bf = mem.read(p_2, 25);
+                            }
+                            'if_end80: {
+                                if (bf & 2048) != 0 {
+                                    rc = 0;
+                                    break 'if_end80;
+                                }
+                                let v_9: u32 = mem.read(pSrc, 0);
+                                mem.write(pSrc, 0, v_9.wrapping_sub(1));
+                                let v_10: Ptr = mem.read(p_2, 56);
+                                rc = sqlite3ResolveExprNames(mem, rt, pNC_addr, v_10);
+                                let v_11: u32 = mem.read(pSrc, 0);
+                                mem.write(pSrc, 0, v_11.wrapping_add(1));
+                                bf = mem.read(p_2, 25);
+                            }
+                            'if_end89: {
+                                if (bf & 8) == 0 {
+                                    break 'if_end89;
+                                }
+                                let v_12: Ptr = mem.read(p_2, 40);
+                                rc = sqlite3ResolveExprListNames(mem, rt, pNC_addr, v_12);
+                            }
+                            i_5 = i_5.wrapping_add(1);
+                            pSrc_2 = mem.read(pStep, TriggerStep::pSrc);
+                            let v_13: u32 = mem.read(pSrc_2, 0);
+                            if if (i_5 as i64) < (((v_13 as i32) as i64 as u64) as i64) { rc == 0 } else { false } {
+                                continue;
+                            }
+                            break 'if_end91;
+                        }
+                    }
+                    let mallocFailed: u8 = mem.read(db, sqlite3::mallocFailed);
+                    rc_2 = if mallocFailed == 0 { rc } else { 7 };
+                    'for_end136: {
+                        if rc_2 != 0 {
+                            break 'for_end136;
+                        }
+                        let pExpr_2: Ptr = mem.read(pStep, TriggerStep::pWhere);
+                        'if_end108: {
+                            if pExpr_2.is_null() {
+                                break 'if_end108;
+                            }
+                            let w_addr: Ptr = rt.local(frame::END - frame::w);
+                            let ncFlags_2: u32 = mem.read(fp, frame::pNC + NameContext::ncFlags);
+                            mem.write(fp, frame::pNC + NameContext::ncFlags, ncFlags_2 & 4160712687);
+                            let pParse_3: Ptr = mem.read(fp, frame::pNC + NameContext::pParse);
+                            mem.write(fp, frame::w + Walker::pParse, pParse_3);
+                            mem.write(fp, frame::w + Walker::xExprCallback, Ptr::func(f::resolveExprStep));
+                            mem.write(fp, frame::w + Walker::xSelectCallback, if (ncFlags_2 & 524288) == 0 { Ptr::func(f::resolveSelectStep) } else { Ptr::NULL });
+                            mem.write(fp, frame::w + Walker::xSelectCallback2, Ptr::NULL);
+                            mem.write(fp, frame::w + 40, pNC_addr);
+                            let nHeight_6: u32 = mem.read(pExpr_2, Expr::nHeight);
+                            let nHeight_7: u32 = mem.read(pParse_3, Parse::nHeight);
+                            let nHeight_8: u32 = nHeight_7.wrapping_add(nHeight_6);
+                            mem.write(pParse_3, Parse::nHeight, nHeight_8);
+                            let db_3: Ptr = mem.read(pParse_3, Parse::db);
+                            let mxHeight_2: u32 = mem.read(db_3, 156);
+                            'if_end102_thread316: {
+                                if (nHeight_8 as i32) > (mxHeight_2 as i32) {
+                                    va_call(mem, rt, &[Va::U(mxHeight_2 as u64)], |mem, rt, va__| sqlite3ErrorMsg(mem, rt, pParse_3, Ptr::global(g::_str_832), va__));
+                                    break 'if_end102_thread316;
+                                }
+                                sqlite3WalkExprNN(mem, rt, w_addr, pExpr_2);
+                                let nHeight_9: u32 = mem.read(pExpr_2, Expr::nHeight);
+                                let pParse_4: Ptr = mem.read(fp, frame::w + Walker::pParse);
+                                let nHeight_10: u32 = mem.read(pParse_4, Parse::nHeight);
+                                mem.write(pParse_4, Parse::nHeight, nHeight_10.wrapping_sub(nHeight_9));
+                                let ncFlags_3: u32 = mem.read(fp, frame::pNC + NameContext::ncFlags);
+                                let flags_2: u32 = mem.read(pExpr_2, Expr::flags);
+                                mem.write(pExpr_2, Expr::flags, flags_2 | (ncFlags_3 & 32784));
+                                mem.write(fp, frame::pNC + NameContext::ncFlags, ncFlags_3 | (ncFlags_2 & 134254608));
+                                let nNcErr_2: u32 = mem.read(fp, frame::pNC + NameContext::nNcErr);
+                                if (nNcErr_2 as i32) > 0 {
+                                    break 'if_end102_thread316;
+                                }
+                                let nErr_6: u32 = mem.read(pParse_4, Parse::nErr);
+                                if (nErr_6 as i32) < 1 {
+                                    break 'if_end108;
+                                }
+                                rc_2 = 1;
+                                break 'for_end136;
+                            }
+                            rc_2 = 1;
+                            break 'for_end136;
+                        }
+                        let pExprList_3: Ptr = mem.read(pStep, TriggerStep::pExprList);
+                        rc_2 = sqlite3ResolveExprListNames(mem, rt, pNC_addr, pExprList_3);
+                        pUpsert = mem.read(pStep, 56);
+                        if !(if !pUpsert.is_null() { rc_2 == 0 } else { false }) {
+                            break 'for_end136;
+                        }
+                        'for_body116: loop {
+                            mem.write(pUpsert, Upsert::pUpsertSrc, pSrc);
+                            mem.write(fp, frame::pNC + 16, pUpsert);
+                            mem.write(fp, frame::pNC + NameContext::ncFlags, 512u32);
+                            let pUpsertTarget: Ptr = mem.read(pUpsert, Upsert::pUpsertTarget);
+                            let rc_3: u32 = sqlite3ResolveExprListNames(mem, rt, pNC_addr, pUpsertTarget);
+                            'if_end133_thread: {
+                                if rc_3 != 0 {
+                                    break 'if_end133_thread;
+                                }
+                                let pUpsertSet: Ptr = mem.read(pUpsert, Upsert::pUpsertSet);
+                                let rc_4: u32 = sqlite3ResolveExprListNames(mem, rt, pNC_addr, pUpsertSet);
+                                if rc_4 != 0 {
+                                    break 'if_end133_thread;
+                                }
+                                let pUpsertWhere: Ptr = mem.read(pUpsert, Upsert::pUpsertWhere);
+                                let rc_5: u32 = sqlite3ResolveExprNames(mem, rt, pNC_addr, pUpsertWhere);
+                                if rc_5 != 0 {
+                                    break 'if_end133_thread;
+                                }
+                                let pUpsertTargetWhere: Ptr = mem.read(pUpsert, Upsert::pUpsertTargetWhere);
+                                rc_2 = sqlite3ResolveExprNames(mem, rt, pNC_addr, pUpsertTargetWhere);
+                                mem.write(fp, frame::pNC + NameContext::ncFlags, 0u32);
+                                pUpsert = mem.read(pUpsert, 32);
+                                if if !pUpsert.is_null() { rc_2 == 0 } else { false } {
+                                    continue 'for_body116;
+                                }
+                                break 'for_end136;
+                            }
+                            mem.write(fp, frame::pNC + NameContext::ncFlags, 0u32);
+                            rc_2 = 1;
+                            break 'for_end136;
+                        }
+                    }
+                    mem.write(fp, frame::pNC + NameContext::pSrcList, Ptr::NULL);
+                    sqlite3SrcListDelete(mem, rt, db, pSrc);
+                }
+                pStep = mem.read(pStep, 72);
+                if if rc_2 == 0 { !pStep.is_null() } else { false } {
+                    continue;
+                }
+                break 'for_end142;
+            }
+        }
+        return rc_2;
+    })
+}
+
+/// sqlite3.c:124416
+pub fn renameColumnIdlistNames(mem: &mut [u8], pParse: Ptr, pCtx: Ptr, pIdList: Ptr, zOld: Ptr) {
+    let mut a: Ptr;
+    let mut b: Ptr;
+    let mut pToken: Ptr;
+    let mut pp: Ptr;
+    if pIdList.is_null() {
+        return;
+    }
+    let mut v: u32 = mem.read(pIdList, 0);
+    if (v as i32) <= 0 {
+        return;
+    }
+    let a_2: Ptr = pIdList + 8;
+    let cmp: bool = zOld.is_null();
+    let pp_2: Ptr = pParse + 440;
+    let mut i: u64 = 0;
+    loop {
+        let zName: Ptr = mem.read(a_2 + (i as i64).wrapping_mul(8), IdList_item::zName);
+        'if_end: {
+            if cmp | zName.is_null() {
+                break 'if_end;
+            }
+            a = zName;
+            b = zOld;
+            loop {
+                let v_2: u8 = mem.read(a, 0);
+                let v_3: u8 = mem.read(b, 0);
+                'if_end12_i_i: {
+                    if v_2 != v_3 {
+                        let v_4: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_2 as i64), 0);
+                        let v_5: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_3 as i64), 0);
+                        if v_4 == v_5 {
+                            break 'if_end12_i_i;
+                        }
+                        break 'if_end;
+                    }
+                    if v_2 != 0 {
+                        break 'if_end12_i_i;
+                    }
+                    pToken = mem.read(pParse, 440);
+                    if pToken.is_null() {
+                        break 'if_end;
+                    }
+                    let p: Ptr = mem.read(pToken, RenameToken::p);
+                    'if_then2_i: {
+                        if p == zName {
+                            pp = pp_2;
+                            break 'if_then2_i;
+                        }
+                        loop {
+                            let v_6: Ptr = mem.read(pToken, 24);
+                            if v_6.is_null() {
+                                break 'if_end;
+                            }
+                            let p_2: Ptr = mem.read(v_6, RenameToken::p);
+                            if p_2 != zName {
+                                pToken = v_6;
+                                continue;
+                            }
+                            pp = pToken + 24;
+                            pToken = v_6;
+                            break 'if_then2_i;
+                        }
+                    }
+                    let pNext: Ptr = mem.read(pToken, RenameToken::pNext);
+                    mem.write(pp, 0, pNext);
+                    let pList: Ptr = mem.read(pCtx, RenameCtx::pList);
+                    mem.write(pToken, RenameToken::pNext, pList);
+                    mem.write(pCtx, RenameCtx::pList, pToken);
+                    let nList: u32 = mem.read(pCtx, RenameCtx::nList);
+                    mem.write(pCtx, RenameCtx::nList, nList.wrapping_add(1));
+                    v = mem.read(pIdList, 0);
+                    break 'if_end;
+                }
+                a = a + 1;
+                b = b + 1;
+            }
+        }
+        i = i.wrapping_add(1);
+        if (i as i64) < (((v as i32) as i64 as u64) as i64) {
+            continue;
+        }
+        return;
+    }
+}
+
+/// sqlite3.c:124776
+pub fn renameWalkTrigger(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, pTrigger: Ptr) {
+    let mut i: u32;
+    let mut pItem: Ptr;
+    let mut pUpsert: Ptr;
+    let mut i_2: u32;
+    let mut pItem_2: Ptr;
+    let mut i_3: u32;
+    let mut pItem_3: Ptr;
+    let mut i_4: u64;
+    let mut bf: u16;
+    let mut i_5: u32;
+    let mut pItem_4: Ptr;
+    let pExpr: Ptr = mem.read(pTrigger, Trigger::pWhen);
+    'sqlite3WalkExpr_exit: {
+        if pExpr.is_null() {
+            break 'sqlite3WalkExpr_exit;
+        }
+        sqlite3WalkExprNN(mem, rt, pWalker, pExpr);
+    }
+    let mut pStep: Ptr = mem.read(pTrigger, 56);
+    while !pStep.is_null() {
+        let pSelect: Ptr = mem.read(pStep, TriggerStep::pSelect);
+        sqlite3WalkSelect(mem, rt, pWalker, pSelect);
+        let pExpr_2: Ptr = mem.read(pStep, TriggerStep::pWhere);
+        'sqlite3WalkExpr_exit79: {
+            if pExpr_2.is_null() {
+                break 'sqlite3WalkExpr_exit79;
+            }
+            sqlite3WalkExprNN(mem, rt, pWalker, pExpr_2);
+        }
+        let p: Ptr = mem.read(pStep, TriggerStep::pExprList);
+        'sqlite3WalkExprList_exit: {
+            if p.is_null() {
+                break 'sqlite3WalkExprList_exit;
+            }
+            i = mem.read(p, 0);
+            if (i as i32) <= 0 {
+                break 'sqlite3WalkExprList_exit;
+            }
+            pItem = p + 8;
+            loop {
+                let pExpr_3: Ptr = mem.read(pItem, ExprList_item::pExpr);
+                'for_body_i_backedge: {
+                    if pExpr_3.is_null() {
+                        if (i as i32) > 1 {
+                            break 'for_body_i_backedge;
+                        }
+                        break 'sqlite3WalkExprList_exit;
+                    }
+                    let call_4: u32 = sqlite3WalkExprNN(mem, rt, pWalker, pExpr_3);
+                    if if call_4 == 0 { (i as i32) > 1 } else { false } {
+                        break 'for_body_i_backedge;
+                    }
+                    break 'sqlite3WalkExprList_exit;
+                }
+                i = i.wrapping_sub(1);
+                pItem = pItem + 24;
+            }
+        }
+        pUpsert = mem.read(pStep, 56);
+        while !pUpsert.is_null() {
+            let p_2: Ptr = mem.read(pUpsert, Upsert::pUpsertTarget);
+            'sqlite3WalkExprList_exit98: {
+                if p_2.is_null() {
+                    break 'sqlite3WalkExprList_exit98;
+                }
+                i_2 = mem.read(p_2, 0);
+                if (i_2 as i32) <= 0 {
+                    break 'sqlite3WalkExprList_exit98;
+                }
+                pItem_2 = p_2 + 8;
+                loop {
+                    let pExpr_4: Ptr = mem.read(pItem_2, ExprList_item::pExpr);
+                    'for_body_i87_backedge: {
+                        if pExpr_4.is_null() {
+                            if (i_2 as i32) > 1 {
+                                break 'for_body_i87_backedge;
+                            }
+                            break 'sqlite3WalkExprList_exit98;
+                        }
+                        let call_5: u32 = sqlite3WalkExprNN(mem, rt, pWalker, pExpr_4);
+                        if if call_5 == 0 { (i_2 as i32) > 1 } else { false } {
+                            break 'for_body_i87_backedge;
+                        }
+                        break 'sqlite3WalkExprList_exit98;
+                    }
+                    i_2 = i_2.wrapping_sub(1);
+                    pItem_2 = pItem_2 + 24;
+                }
+            }
+            let p_3: Ptr = mem.read(pUpsert, Upsert::pUpsertSet);
+            'sqlite3WalkExprList_exit116: {
+                if p_3.is_null() {
+                    break 'sqlite3WalkExprList_exit116;
+                }
+                i_3 = mem.read(p_3, 0);
+                if (i_3 as i32) <= 0 {
+                    break 'sqlite3WalkExprList_exit116;
+                }
+                pItem_3 = p_3 + 8;
+                loop {
+                    let pExpr_5: Ptr = mem.read(pItem_3, ExprList_item::pExpr);
+                    'for_body_i105_backedge: {
+                        if pExpr_5.is_null() {
+                            if (i_3 as i32) > 1 {
+                                break 'for_body_i105_backedge;
+                            }
+                            break 'sqlite3WalkExprList_exit116;
+                        }
+                        let call_6: u32 = sqlite3WalkExprNN(mem, rt, pWalker, pExpr_5);
+                        if if call_6 == 0 { (i_3 as i32) > 1 } else { false } {
+                            break 'for_body_i105_backedge;
+                        }
+                        break 'sqlite3WalkExprList_exit116;
+                    }
+                    i_3 = i_3.wrapping_sub(1);
+                    pItem_3 = pItem_3 + 24;
+                }
+            }
+            let pExpr_6: Ptr = mem.read(pUpsert, Upsert::pUpsertWhere);
+            'sqlite3WalkExpr_exit121: {
+                if pExpr_6.is_null() {
+                    break 'sqlite3WalkExpr_exit121;
+                }
+                sqlite3WalkExprNN(mem, rt, pWalker, pExpr_6);
+            }
+            let pExpr_7: Ptr = mem.read(pUpsert, Upsert::pUpsertTargetWhere);
+            'sqlite3WalkExpr_exit126: {
+                if pExpr_7.is_null() {
+                    break 'sqlite3WalkExpr_exit126;
+                }
+                sqlite3WalkExprNN(mem, rt, pWalker, pExpr_7);
+            }
+            pUpsert = mem.read(pUpsert, 32);
+        }
+        let pSrc: Ptr = mem.read(pStep, TriggerStep::pSrc);
+        'if_end41: {
+            if pSrc.is_null() {
+                break 'if_end41;
+            }
+            let v: u32 = mem.read(pSrc, 0);
+            if (v as i32) <= 0 {
+                break 'if_end41;
+            }
+            let a: Ptr = pSrc + 8;
+            i_4 = 0;
+            loop {
+                let p_4: Ptr = a + (i_4 as i64).wrapping_mul(72);
+                bf = mem.read(p_4, 25);
+                'if_end: {
+                    if (bf & 4) == 0 {
+                        break 'if_end;
+                    }
+                    let v_2: Ptr = mem.read(p_4, 64);
+                    let pSelect_2: Ptr = mem.read(v_2, Subquery::pSelect);
+                    sqlite3WalkSelect(mem, rt, pWalker, pSelect_2);
+                    bf = mem.read(p_4, 25);
+                }
+                'if_end29: {
+                    if (bf & 8) == 0 {
+                        break 'if_end29;
+                    }
+                    let p_5: Ptr = mem.read(p_4, 40);
+                    if p_5.is_null() {
+                        break 'if_end29;
+                    }
+                    i_5 = mem.read(p_5, 0);
+                    if (i_5 as i32) <= 0 {
+                        break 'if_end29;
+                    }
+                    pItem_4 = p_5 + 8;
+                    loop {
+                        let pExpr_8: Ptr = mem.read(pItem_4, ExprList_item::pExpr);
+                        'for_body_i133_backedge: {
+                            'if_end29_loopexit: {
+                                if pExpr_8.is_null() {
+                                    if (i_5 as i32) > 1 {
+                                        break 'for_body_i133_backedge;
+                                    }
+                                    break 'if_end29_loopexit;
+                                }
+                                let call_10: u32 = sqlite3WalkExprNN(mem, rt, pWalker, pExpr_8);
+                                if if call_10 == 0 { (i_5 as i32) > 1 } else { false } {
+                                    break 'for_body_i133_backedge;
+                                }
+                            }
+                            bf = mem.read(p_4, 25);
+                            break 'if_end29;
+                        }
+                        i_5 = i_5.wrapping_sub(1);
+                        pItem_4 = pItem_4 + 24;
+                    }
+                }
+                'if_end38: {
+                    if (bf & 2048) != 0 {
+                        break 'if_end38;
+                    }
+                    let pExpr_9: Ptr = mem.read(p_4, 56);
+                    if pExpr_9.is_null() {
+                        break 'if_end38;
+                    }
+                    sqlite3WalkExprNN(mem, rt, pWalker, pExpr_9);
+                }
+                i_4 = i_4.wrapping_add(1);
+                let v_3: u32 = mem.read(pSrc, 0);
+                if (i_4 as i64) < (((v_3 as i32) as i64 as u64) as i64) {
+                    continue;
+                }
+                break 'if_end41;
+            }
+        }
+        pStep = mem.read(pStep, 72);
+    }
+    return;
+}
+
+/// sqlite3.c:124502
+pub fn renameEditSql(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, pRename: Ptr, zSql: Ptr, zNew: Ptr, bQuote: u32) -> u32 {
+    rt.framed(|rt| {
+        let mut and: u64;
+        let mut nOut: u64;
+        let mut cmp: bool;
+        let mut add: u64;
+        let mut n: u64;
+        let mut db: Ptr;
+        let mut zOut: Ptr;
+        let mut zBuf1: Ptr;
+        let mut zReplace: Ptr;
+        let mut nNew: u64;
+        let mut p: Ptr;
+        let mut nReplace: u64;
+        let mut rc: u32;
+        let mut pBest: Ptr;
+        let mut pToken: Ptr;
+        let mut t_z: Ptr;
+        let mut pp: Ptr;
+        let mut nReplace_2: u64;
+        let mut zReplace_2: Ptr;
+        let mut j: u64;
+        let mut i: u32;
+        let mut spec: u8;
+        let mut idxprom: u64;
+        let cmp_2: bool = zNew.is_null();
+        'if_end_i232: {
+            'if_then27: {
+                if cmp_2 {
+                    and = crt::c::strlen(mem, rt, zSql).cv();
+                    nOut = and & 1073741823;
+                    cmp = pCtx.is_null();
+                    'sqlite3DbMallocRaw_exit_i200: {
+                        'if_end_i_i204: {
+                            if cmp {
+                                add = nOut.wrapping_shl(1) | 1;
+                                n = add.wrapping_mul(3);
+                                break 'if_end_i_i204;
+                            }
+                            let v_2: Ptr = mem.read(pCtx, 0);
+                            db = mem.read(v_2, sqlite3_value::db);
+                            add = nOut.wrapping_shl(1) | 1;
+                            n = add.wrapping_mul(3);
+                            if db.is_null() {
+                                break 'if_end_i_i204;
+                            }
+                            let mallocFailed_2: u8 = mem.read(db, sqlite3::mallocFailed);
+                            if mallocFailed_2 != 0 {
+                                return 7;
+                            }
+                            zOut = dbMallocRawFinish(mem, rt, db, n);
+                            break 'sqlite3DbMallocRaw_exit_i200;
+                        }
+                        zOut = sqlite3Malloc(mem, rt, n);
+                        db = Ptr::NULL;
+                    }
+                    if zOut.is_null() {
+                        return 7;
+                    }
+                    crt::c::memset(mem, rt, zOut, 0u8 as i32, n as u64);
+                    zBuf1 = zOut + (add as i64);
+                    zReplace = (zOut + (nOut.wrapping_shl(2) as i64)) + 2;
+                    nNew = 0;
+                    p = Ptr::NULL;
+                    nReplace = 0;
+                    break 'if_then27;
+                }
+                let call_: u64 = crt::c::strlen(mem, rt, zNew).cv();
+                nNew = call_ & 1073741823;
+                and = crt::c::strlen(mem, rt, zSql).cv();
+                nOut = and & 1073741823;
+                cmp = pCtx.is_null();
+                'if_then: {
+                    if cmp {
+                        db = Ptr::NULL;
+                        break 'if_then;
+                    }
+                    let v: Ptr = mem.read(pCtx, 0);
+                    db = mem.read(v, sqlite3_value::db);
+                }
+                p = va_call(mem, rt, &[Va::P(zNew)], |mem, rt, va__| sqlite3MPrintf(mem, rt, db, Ptr::global(g::_str_1316), va__));
+                if p.is_null() {
+                    return 7;
+                }
+                let call_2: u64 = crt::c::strlen(mem, rt, p).cv();
+                nReplace = (call_2 & 1073741823).wrapping_sub(1);
+                let nList: u32 = mem.read(pRename, RenameCtx::nList);
+                let add_2: u64 = nOut.wrapping_add(1).wrapping_add(nReplace.wrapping_mul((nList as i32) as i64 as u64));
+                'sqlite3DbMallocRaw_exit_i: {
+                    if db.is_null() {
+                        zOut = sqlite3Malloc(mem, rt, add_2);
+                        break 'sqlite3DbMallocRaw_exit_i;
+                    }
+                    let mallocFailed: u8 = mem.read(db, sqlite3::mallocFailed);
+                    if mallocFailed != 0 {
+                        rc = 7;
+                        break 'if_end_i232;
+                    }
+                    zOut = dbMallocRawFinish(mem, rt, db, add_2);
+                }
+                if zOut.is_null() {
+                    rc = 7;
+                    break 'if_end_i232;
+                }
+                crt::c::memset(mem, rt, zOut, 0u8 as i32, add_2 as u64);
+                zBuf1 = Ptr::NULL;
+                zReplace = Ptr::NULL;
+            }
+            mem.memcpy(zOut, zSql, nOut as u64);
+            pBest = mem.read(pRename, RenameCtx::pList);
+            'while_end: {
+                if pBest.is_null() {
+                    break 'while_end;
+                }
+                let cmp_3: bool = bQuote == 0;
+                let mul: u32 = (and as u32).wrapping_shl(1) & 2147483646;
+                let cmp_4: bool = zReplace.is_null();
+                let sub: u64 = zSql.addr() as u64;
+                'while_body: loop {
+                    pToken = mem.read(pBest, RenameToken::pNext);
+                    'for_cond5_preheader_i: {
+                        if pToken.is_null() {
+                            break 'for_cond5_preheader_i;
+                        }
+                        t_z = mem.read(pBest, RenameToken::t_z);
+                        loop {
+                            let t_z_2: Ptr = mem.read(pToken, RenameToken::t_z);
+                            let cmp_5: bool = t_z_2.addr() > t_z.addr();
+                            pBest = if cmp_5 { pToken } else { pBest };
+                            pToken = mem.read(pToken, RenameToken::pNext);
+                            t_z = if cmp_5 { t_z_2 } else { t_z };
+                            if pToken.is_null() {
+                                break 'for_cond5_preheader_i;
+                            }
+                        }
+                    }
+                    pp = pRename;
+                    loop {
+                        let v_3: Ptr = mem.read(pp, 0);
+                        let pp_2: Ptr = v_3 + 24;
+                        if v_3 != pBest {
+                            pp = pp_2;
+                            continue;
+                        }
+                        let pNext: Ptr = mem.read(pBest, RenameToken::pNext);
+                        mem.write(pp, 0, pNext);
+                        let t_z_3: Ptr = mem.read(pBest, RenameToken::t_z);
+                        'if_end72: {
+                            if !cmp_2 {
+                                'if_else37: {
+                                    if !cmp_3 {
+                                        break 'if_else37;
+                                    }
+                                    let c: u8 = mem.read(t_z_3, 0);
+                                    let v_4: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (c as i64), 0);
+                                    if (v_4 & 70) == 0 {
+                                        break 'if_else37;
+                                    }
+                                    nReplace_2 = nNew;
+                                    zReplace_2 = zNew;
+                                    break 'if_end72;
+                                }
+                                let t_n: u32 = mem.read(pBest, RenameToken::t_n);
+                                let v_5: u8 = mem.read(t_z_3 + (t_n as i64), 0);
+                                nReplace_2 = nReplace.wrapping_add((v_5 == 34) as u64);
+                                zReplace_2 = p;
+                                break 'if_end72;
+                            }
+                            let t_n_2: u32 = mem.read(pBest, RenameToken::t_n);
+                            let conv: u64 = t_n_2 as u64;
+                            mem.memcpy(zBuf1, t_z_3, conv as u64);
+                            let t_n_3: u32 = mem.read(pBest, RenameToken::t_n);
+                            mem.write(zBuf1 + (t_n_3 as i64), 0, 0u8);
+                            let quote: u8 = mem.read(zBuf1, 0);
+                            let v_6: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (quote as i64), 0);
+                            'sqlite3Dequote_exit: {
+                                if (v_6 as i8) > -1 {
+                                    break 'sqlite3Dequote_exit;
+                                }
+                                let quote_2: u8 = if quote == 91 { 93 } else { quote };
+                                j = 0;
+                                i = 1;
+                                loop {
+                                    spec = mem.read(zBuf1 + (((i as i32) as i64 as u64) as i64), 0);
+                                    'for_inc_i: {
+                                        if spec != quote_2 {
+                                            break 'for_inc_i;
+                                        }
+                                        i = i.wrapping_add(1);
+                                        let v_7: u8 = mem.read(zBuf1 + (((i as i32) as i64 as u64) as i64), 0);
+                                        if v_7 == quote_2 {
+                                            spec = quote_2;
+                                            break 'for_inc_i;
+                                        }
+                                        mem.write(zBuf1 + (j as i64), 0, 0u8);
+                                        break 'sqlite3Dequote_exit;
+                                    }
+                                    mem.write(zBuf1 + (j as i64), 0, spec);
+                                    j = j.wrapping_add(1);
+                                    i = i.wrapping_add(1);
+                                }
+                            }
+                            let t_z_4: Ptr = mem.read(pBest, RenameToken::t_z);
+                            let t_n_4: u32 = mem.read(pBest, RenameToken::t_n);
+                            let v_8: u8 = mem.read(t_z_4 + (t_n_4 as i64), 0);
+                            va_call(mem, rt, &[Va::P(zBuf1), Va::P(if v_8 == 39 { Ptr::global(g::_str_977) } else { Ptr::global(g::_str_4) })], |mem, rt, va__| sqlite3_snprintf(mem, rt, mul, zReplace, Ptr::global(g::_str_1317), va__));
+                            if cmp_4 {
+                                nReplace_2 = 0;
+                                zReplace_2 = Ptr::NULL;
+                                break 'if_end72;
+                            }
+                            let call_4: u64 = crt::c::strlen(mem, rt, zReplace).cv();
+                            nReplace_2 = call_4 & 1073741823;
+                            zReplace_2 = zReplace;
+                        }
+                        let t_z_5: Ptr = mem.read(pBest, RenameToken::t_z);
+                        let sub_2: u64 = (t_z_5.addr() as u64).wrapping_sub(sub);
+                        let t_n_5: u32 = mem.read(pBest, RenameToken::t_n);
+                        'sqlite3DbFree_exit: {
+                            if nReplace_2 == (t_n_5 as u64) {
+                                idxprom = (sub_2.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                                break 'sqlite3DbFree_exit;
+                            }
+                            idxprom = (sub_2.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                            let arrayidx: Ptr = (zOut + (idxprom as i64)) + (nReplace_2 as i64);
+                            let idxprom_2: u64 = t_n_5.wrapping_add(sub_2 as u32) as u64;
+                            let arrayidx_2: Ptr = zOut + (idxprom_2 as i64);
+                            let sub_3: u64 = nOut.wrapping_sub(idxprom_2);
+                            mem.memcpy(arrayidx, arrayidx_2, sub_3 as u64);
+                            let t_n_6: u32 = mem.read(pBest, RenameToken::t_n);
+                            nOut = nReplace_2.wrapping_sub(t_n_6 as u64).wrapping_add(nOut);
+                            mem.write(zOut + (nOut as i64), 0, 0u8);
+                        }
+                        let arrayidx_3: Ptr = zOut + (idxprom as i64);
+                        mem.memcpy(arrayidx_3, zReplace_2, nReplace_2 as u64);
+                        sqlite3DbFreeNN(mem, rt, db, pBest);
+                        pBest = mem.read(pRename, RenameCtx::pList);
+                        if pBest.is_null() {
+                            break 'while_end;
+                        }
+                        continue 'while_body;
+                    }
+                }
+            }
+            'if_end105: {
+                if cmp {
+                    break 'if_end105;
+                }
+                setResultStrOrError(mem, rt, pCtx, zOut, 4294967295, 1, Ptr::from_addr(18446744073709551615u64 as u64));
+            }
+            sqlite3DbFreeNN(mem, rt, db, zOut);
+            if p.is_null() {
+                return 0;
+            }
+            rc = 0;
+        }
+        let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
+        if bMemstat == 0 {
+            let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
+            call::v_Ptr(mem, rt, m_xFree_2, p);
+            return rc;
+        }
+        let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
+        'sqlite3_mutex_enter_exit_i: {
+            if p_2.is_null() {
+                break 'sqlite3_mutex_enter_exit_i;
+            }
+            let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
+            call::v_Ptr(mem, rt, mutex_xMutexEnter, p_2);
+        }
+        let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
+        let N: u32 = call::u32_Ptr(mem, rt, m_xSize, p);
+        let v_9: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
+        mem.write(Ptr::global(g::sqlite3Stat), 0, v_9.wrapping_sub((N as i32) as i64 as u64));
+        let v_10: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
+        mem.write(Ptr::global(g::sqlite3Stat), 72, v_10.wrapping_sub(1));
+        let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
+        call::v_Ptr(mem, rt, m_xFree, p);
+        let p_3: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
+        if p_3.is_null() {
+            return rc;
+        }
+        let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
+        call::v_Ptr(mem, rt, mutex_xMutexLeave, p_3);
+        return rc;
+    })
+}
+
+/// sqlite3.c:124366
+pub fn renameColumnParseError(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, zWhen: Ptr, pType: Ptr, pObject: Ptr, pParse: Ptr) {
+    rt.framed(|rt| {
+        let mut zT: Ptr;
+        let mut zN: Ptr;
+        'sqlite3_value_text_exit: {
+            if pType.is_null() {
+                zT = Ptr::NULL;
+                break 'sqlite3_value_text_exit;
+            }
+            let flags: u16 = mem.read(pType, sqlite3_value::flags);
+            'if_end8_i_i: {
+                if (flags & 514) != 514 {
+                    break 'if_end8_i_i;
+                }
+                let enc: u8 = mem.read(pType, sqlite3_value::enc);
+                if enc != 1 {
+                    break 'if_end8_i_i;
+                }
+                zT = mem.read(pType, sqlite3_value::z);
+                break 'sqlite3_value_text_exit;
+            }
+            if (flags & 1) != 0 {
+                zT = Ptr::NULL;
+                break 'sqlite3_value_text_exit;
+            }
+            zT = valueToText(mem, rt, pType, 1);
+        }
+        'sqlite3_value_text_exit22: {
+            if pObject.is_null() {
+                zN = Ptr::NULL;
+                break 'sqlite3_value_text_exit22;
+            }
+            let flags_2: u16 = mem.read(pObject, sqlite3_value::flags);
+            'if_end8_i_i12: {
+                if (flags_2 & 514) != 514 {
+                    break 'if_end8_i_i12;
+                }
+                let enc_2: u8 = mem.read(pObject, sqlite3_value::enc);
+                if enc_2 != 1 {
+                    break 'if_end8_i_i12;
+                }
+                zN = mem.read(pObject, sqlite3_value::z);
+                break 'sqlite3_value_text_exit22;
+            }
+            if (flags_2 & 1) != 0 {
+                zN = Ptr::NULL;
+                break 'sqlite3_value_text_exit22;
+            }
+            zN = valueToText(mem, rt, pObject, 1);
+        }
+        let db: Ptr = mem.read(pParse, Parse::db);
+        let v: u8 = mem.read(zWhen, 0);
+        let zErrMsg: Ptr = mem.read(pParse, Parse::zErrMsg);
+        let zErr: Ptr = va_call(mem, rt, &[Va::P(zT), Va::P(zN), Va::P(if v == 0 { Ptr::global(g::_str_4) } else { Ptr::global(g::_str_977) }), Va::P(zWhen), Va::P(zErrMsg)], |mem, rt, va__| sqlite3MPrintf(mem, rt, db, Ptr::global(g::_str_1318), va__));
+        'sqlite3_result_error_exit: {
+            if pCtx.is_null() {
+                break 'sqlite3_result_error_exit;
+            }
+            mem.write(pCtx, 36, 1u32);
+            let v_2: Ptr = mem.read(pCtx, 0);
+            sqlite3VdbeMemSetStr(mem, rt, v_2, zErr, 18446744073709551615, 1, Ptr::from_addr(18446744073709551615u64 as u64));
+        }
+        if zErr.is_null() {
+            return;
+        }
+        let db_2: Ptr = mem.read(pParse, Parse::db);
+        sqlite3DbFreeNN(mem, rt, db_2, zErr);
+        return;
+    })
+}
+
+/// sqlite3.c:124818
+pub fn renameParseCleanup(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr) {
+    let db: Ptr = mem.read(pParse, Parse::db);
+    let pVdbe: Ptr = mem.read(pParse, Parse::pVdbe);
+    'if_end: {
+        if pVdbe.is_null() {
+            break 'if_end;
+        }
+        sqlite3VdbeFinalize(mem, rt, pVdbe);
+    }
+    let pTable: Ptr = mem.read(pParse, Parse::pNewTable);
+    'sqlite3DeleteTable_exit: {
+        if pTable.is_null() {
+            break 'sqlite3DeleteTable_exit;
+        }
+        let pnBytesFreed: Ptr = mem.read(db, sqlite3::pnBytesFreed);
+        'if_end3_i: {
+            if !pnBytesFreed.is_null() {
+                break 'if_end3_i;
+            }
+            let nTabRef: u32 = mem.read(pTable, Table::nTabRef);
+            let dec: u32 = nTabRef.wrapping_sub(1);
+            mem.write(pTable, Table::nTabRef, dec);
+            if dec == 0 {
+                break 'if_end3_i;
+            }
+            break 'sqlite3DeleteTable_exit;
+        }
+        deleteTable(mem, rt, db, pTable);
+    }
+    let mut pIdx: Ptr = mem.read(pParse, Parse::pNewIndex);
+    while !pIdx.is_null() {
+        let pNext: Ptr = mem.read(pIdx, Index::pNext);
+        mem.write(pParse, Parse::pNewIndex, pNext);
+        sqlite3FreeIndex(mem, rt, db, pIdx);
+        pIdx = mem.read(pParse, Parse::pNewIndex);
+    }
+    let pNewTrigger: Ptr = mem.read(pParse, Parse::pNewTrigger);
+    sqlite3DeleteTrigger(mem, rt, db, pNewTrigger);
+    let p_2: Ptr = mem.read(pParse, Parse::zErrMsg);
+    'sqlite3DbFree_exit: {
+        if p_2.is_null() {
+            break 'sqlite3DbFree_exit;
+        }
+        sqlite3DbFreeNN(mem, rt, db, p_2);
+    }
+    let mut p: Ptr = mem.read(pParse, Parse::pRename);
+    while !p.is_null() {
+        let pNext_2: Ptr = mem.read(p, RenameToken::pNext);
+        sqlite3DbFreeNN(mem, rt, db, p);
+        p = pNext_2;
+    }
+    sqlite3ParseObjectReset(mem, rt, pParse);
+    return;
+}
+
+/// sqlite3.c:125031
+pub fn renameTableExprCb(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, pExpr: Ptr) -> u32 {
+    let mut pToken: Ptr;
+    let p: Ptr = mem.read(pWalker, 40);
+    let op: u8 = mem.read(pExpr, Expr::op);
+    if op != 168 {
+        return 0;
+    }
+    let flags: u32 = mem.read(pExpr, Expr::flags);
+    if (flags & 50331648) != 0 {
+        return 0;
+    }
+    let pTab: Ptr = mem.read(p, RenameCtx::pTab);
+    let pPtr: Ptr = pExpr + 64;
+    let v_2: Ptr = mem.read(pExpr, 64);
+    if pTab != v_2 {
+        return 0;
+    }
+    let pParse: Ptr = mem.read(pWalker, Walker::pParse);
+    let mut pp: Ptr = pParse + 440;
+    let mut v: Ptr = mem.read(pParse, 440);
+    if v.is_null() {
+        return 0;
+    }
+    let p_2: Ptr = mem.read(v, RenameToken::p);
+    'if_then4_i: {
+        if p_2 == pPtr {
+            pToken = v;
+            break 'if_then4_i;
+        }
+        loop {
+            pToken = mem.read(v, 24);
+            if pToken.is_null() {
+                return 0;
+            }
+            let p_3: Ptr = mem.read(pToken, RenameToken::p);
+            if p_3 != pPtr {
+                v = pToken;
+                continue;
+            }
+            pp = v + 24;
+            if p.is_null() {
+                return 0;
+            }
+            break 'if_then4_i;
+        }
+    }
+    let pNext: Ptr = mem.read(pToken, RenameToken::pNext);
+    mem.write(pp, 0, pNext);
+    let pList: Ptr = mem.read(p, RenameCtx::pList);
+    mem.write(pToken, RenameToken::pNext, pList);
+    mem.write(p, RenameCtx::pList, pToken);
+    let nList: u32 = mem.read(p, RenameCtx::nList);
+    mem.write(p, RenameCtx::nList, nList.wrapping_add(1));
+    return 0;
+}
+
+/// sqlite3.c:125045
+pub fn renameTableSelectCb(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, pSelect: Ptr) -> u32 {
+    let mut i: u64;
+    let mut pp: Ptr;
+    let mut pToken: Ptr;
+    let p: Ptr = mem.read(pWalker, 40);
+    let pSrc: Ptr = mem.read(pSelect, Select::pSrc);
+    let selFlags: u32 = mem.read(pSelect, Select::selFlags);
+    if (selFlags & 69206016) != 0 {
+        return 1;
+    }
+    if pSrc.is_null() {
+        return 2;
+    }
+    let mut v: u32 = mem.read(pSrc, 0);
+    'for_end: {
+        if (v as i32) <= 0 {
+            break 'for_end;
+        }
+        let a: Ptr = pSrc + 8;
+        let pTab: Ptr = mem.read(p, RenameCtx::pTab);
+        let tobool: bool = p.is_null();
+        i = 0;
+        loop {
+            let pItem: Ptr = a + (i as i64).wrapping_mul(72);
+            let pSTab: Ptr = mem.read(pItem, SrcItem::pSTab);
+            'if_end7: {
+                if pSTab != pTab {
+                    break 'if_end7;
+                }
+                let pPtr: Ptr = mem.read(pItem, SrcItem::zName);
+                if pPtr.is_null() {
+                    break 'if_end7;
+                }
+                let pParse: Ptr = mem.read(pWalker, Walker::pParse);
+                pp = pParse + 440;
+                pToken = mem.read(pParse, 440);
+                if pToken.is_null() {
+                    break 'if_end7;
+                }
+                let p_2: Ptr = mem.read(pToken, RenameToken::p);
+                'if_then2_i: {
+                    if p_2 == pPtr {
+                        break 'if_then2_i;
+                    }
+                    loop {
+                        let v_2: Ptr = mem.read(pToken, 24);
+                        if v_2.is_null() {
+                            break 'if_end7;
+                        }
+                        let p_3: Ptr = mem.read(v_2, RenameToken::p);
+                        if p_3 != pPtr {
+                            pToken = v_2;
+                            continue;
+                        }
+                        pp = pToken + 24;
+                        pToken = v_2;
+                        break 'if_then2_i;
+                    }
+                }
+                if tobool {
+                    break 'if_end7;
+                }
+                let pNext: Ptr = mem.read(pToken, RenameToken::pNext);
+                mem.write(pp, 0, pNext);
+                let pList: Ptr = mem.read(p, RenameCtx::pList);
+                mem.write(pToken, RenameToken::pNext, pList);
+                mem.write(p, RenameCtx::pList, pToken);
+                let nList: u32 = mem.read(p, RenameCtx::nList);
+                mem.write(p, RenameCtx::nList, nList.wrapping_add(1));
+                v = mem.read(pSrc, 0);
+            }
+            i = i.wrapping_add(1);
+            if (i as i64) < (((v as i32) as i64 as u64) as i64) {
+                continue;
+            }
+            break 'for_end;
+        }
+    }
+    renameWalkWith(mem, rt, pWalker, pSelect);
+    return 0;
+}
+
+/// sqlite3.c:125258
+pub fn renameQuotefixExprCb(mem: &mut [u8], rt: &mut Runtime, pWalker: Ptr, pExpr: Ptr) -> u32 {
+    let op: u8 = mem.read(pExpr, Expr::op);
+    if op != 118 {
+        return 0;
+    }
+    let flags: u32 = mem.read(pExpr, Expr::flags);
+    if (flags & 128) == 0 {
+        return 0;
+    }
+    let pParse: Ptr = mem.read(pWalker, Walker::pParse);
+    let pCtx: Ptr = mem.read(pWalker, 40);
+    let mut pp: Ptr = pParse + 440;
+    let mut pToken: Ptr = mem.read(pParse, 440);
+    if pToken.is_null() {
+        return 0;
+    }
+    let p: Ptr = mem.read(pToken, RenameToken::p);
+    'if_then2_i: {
+        if p == pExpr {
+            break 'if_then2_i;
+        }
+        loop {
+            let v: Ptr = mem.read(pToken, 24);
+            if v.is_null() {
+                return 0;
+            }
+            let p_2: Ptr = mem.read(v, RenameToken::p);
+            if p_2 != pExpr {
+                pToken = v;
+                continue;
+            }
+            pp = pToken + 24;
+            pToken = v;
+            break 'if_then2_i;
+        }
+    }
+    if pCtx.is_null() {
+        return 0;
+    }
+    let pNext: Ptr = mem.read(pToken, RenameToken::pNext);
+    mem.write(pp, 0, pNext);
+    let pList: Ptr = mem.read(pCtx, RenameCtx::pList);
+    mem.write(pToken, RenameToken::pNext, pList);
+    mem.write(pCtx, RenameCtx::pList, pToken);
+    let nList: u32 = mem.read(pCtx, RenameCtx::nList);
+    mem.write(pCtx, RenameCtx::nList, nList.wrapping_add(1));
+    return 0;
+}
+
+/// sqlite3.c:125756
+pub fn getWhitespace(mem: &mut [u8], rt: &mut Runtime, z: Ptr) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const t: usize = 0;
+            pub const END: usize = 16;
+        }
+        let fp = rt.alloca(mem, 4);
+        let mut nRet: u32 = 0;
+        loop {
+            let t_addr: Ptr = rt.local(frame::END - frame::t);
+            mem.write(fp, frame::t, 0u32);
+            let call_: u64 = sqlite3GetToken(mem, z + (((nRet as i32) as i64 as u64) as i64), t_addr);
+            let v: u32 = mem.read(fp, frame::t);
+            let add: u32 = nRet.wrapping_add(call_ as u32);
+            if v.wrapping_sub(186) < 4294967294 {
+                return nRet;
+            }
+            nRet = add;
+        }
+    })
+}
+
+/// sqlite3.c:125866
+pub fn quotedCompare(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, t: u32, zQuote: Ptr, nQuote: u32, mut zCmp: Ptr, pRes: Ptr) -> u32 {
+    let mut j: u64;
+    let mut i: u32;
+    let mut spec: u8;
+    let mut c: u32;
+    let mut a: Ptr;
+    if t == 186 {
+        mem.write(pRes, 0, 1u32);
+        return 0;
+    }
+    let n: u64 = (nQuote.wrapping_add(1) as i32) as i64 as u64;
+    let zCopy: Ptr = sqlite3Malloc(mem, rt, n);
+    if zCopy.is_null() {
+        sqlite3_result_error_nomem(mem, rt, ctx);
+        return 7;
+    }
+    crt::c::memset(mem, rt, zCopy, 0u8 as i32, n as u64);
+    let conv: u64 = (nQuote as i32) as i64 as u64;
+    mem.memcpy(zCopy, zQuote, conv as u64);
+    let quote: u8 = mem.read(zCopy, 0);
+    let v: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (quote as i64), 0);
+    'if_else_i: {
+        if (v as i8) > -1 {
+            break 'if_else_i;
+        }
+        let quote_2: u8 = if quote == 91 { 93 } else { quote };
+        j = 0;
+        i = 1;
+        loop {
+            spec = mem.read(zCopy + (((i as i32) as i64 as u64) as i64), 0);
+            'for_inc_i: {
+                if spec != quote_2 {
+                    break 'for_inc_i;
+                }
+                i = i.wrapping_add(1);
+                let v_2: u8 = mem.read(zCopy + (((i as i32) as i64 as u64) as i64), 0);
+                if v_2 == quote_2 {
+                    spec = quote_2;
+                    break 'for_inc_i;
+                }
+                mem.write(zCopy + (j as i64), 0, 0u8);
+                break 'if_else_i;
+            }
+            mem.write(zCopy + (j as i64), 0, spec);
+            j = j.wrapping_add(1);
+            i = i.wrapping_add(1);
+        }
+    }
+    'if_end_i18: {
+        if zCmp.is_null() {
+            c = 1;
+            break 'if_end_i18;
+        }
+        a = zCopy;
+        loop {
+            let v_3: u8 = mem.read(a, 0);
+            let v_4: u8 = mem.read(zCmp, 0);
+            'if_end12_i_i: {
+                if v_3 == v_4 {
+                    if v_3 == 0 {
+                        c = 0;
+                        break 'if_end_i18;
+                    }
+                    break 'if_end12_i_i;
+                }
+                let v_5: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_3 as i64), 0);
+                let v_6: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_4 as i64), 0);
+                c = (v_5 as u32).wrapping_sub(v_6 as u32);
+                if c == 0 {
+                    break 'if_end12_i_i;
+                }
+                break 'if_end_i18;
+            }
+            a = a + 1;
+            zCmp = zCmp + 1;
+        }
+    }
+    mem.write(pRes, 0, c);
+    let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
+    if bMemstat == 0 {
+        let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
+        call::v_Ptr(mem, rt, m_xFree_2, zCopy);
+        return 0;
+    }
+    let p: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
+    'sqlite3_mutex_enter_exit_i: {
+        if p.is_null() {
+            break 'sqlite3_mutex_enter_exit_i;
+        }
+        let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
+        call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
+    }
+    let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
+    let N: u32 = call::u32_Ptr(mem, rt, m_xSize, zCopy);
+    let v_7: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
+    mem.write(Ptr::global(g::sqlite3Stat), 0, v_7.wrapping_sub((N as i32) as i64 as u64));
+    let v_8: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
+    mem.write(Ptr::global(g::sqlite3Stat), 72, v_8.wrapping_sub(1));
+    let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
+    call::v_Ptr(mem, rt, m_xFree, zCopy);
+    let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
+    if p_2.is_null() {
+        return 0;
+    }
+    let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
+    call::v_Ptr(mem, rt, mutex_xMutexLeave, p_2);
+    return 0;
+}
+
+/// sqlite3.c:125784
+pub fn getConstraint(mem: &mut [u8], rt: &mut Runtime, z: Ptr, mut eTok: u32) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const t: usize = 0;
+            pub const t_2: usize = 4;
+            pub const t_3: usize = 8;
+            pub const t_4: usize = 12;
+            pub const t_5: usize = 16;
+            pub const t_6: usize = 20;
+            pub const END: usize = 32;
+        }
+        let fp = rt.alloca(mem, 24);
+        let mut iOff_7: u32;
+        let mut iOff: u64;
+        let mut iOff_2: u32;
+        let mut nNest: u32;
+        let mut iOff_3: u64;
+        let mut iOff_4: u32;
+        let mut nNest_2: u32;
+        let mut nRet: u32;
+        let mut iOff_5: u64;
+        let mut iOff_6: u32;
+        let mut nNest_3: u32;
+        let mut iOff_8: u64;
+        let mut t: u32;
+        let mut n: u32;
+        let mut nNest_4: u32;
+        let mut iOff_9: u64;
+        let mut t2: u32;
+        let mut iOff_10: u32;
+        let mut nNest_5: u32;
+        'if_end: {
+            if eTok != 133 {
+                iOff_7 = 0;
+                break 'if_end;
+            }
+            let iOff_11: u32 = getConstraint(mem, rt, z, 0);
+            let z_2: Ptr = z + (((iOff_11 as i32) as i64 as u64) as i64);
+            let t_addr_6: Ptr = rt.local(frame::END - frame::t_6);
+            mem.write(fp, frame::t_6, 0u32);
+            iOff = 0;
+            loop {
+                let idxprom: u64 = (iOff.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                let call_: u64 = sqlite3GetToken(mem, z_2 + (idxprom as i64), t_addr_6);
+                iOff = idxprom.wrapping_add(call_);
+                eTok = mem.read(fp, frame::t_6);
+                if (eTok & 4294967294) == 184 {
+                    continue;
+                }
+                iOff_2 = iOff as u32;
+                'getConstraintToken_exit: {
+                    if eTok != 22 {
+                        break 'getConstraintToken_exit;
+                    }
+                    nNest = 1;
+                    loop {
+                        let call_2: u64 = sqlite3GetToken(mem, z_2 + (((iOff_2 as i32) as i64 as u64) as i64), t_addr_6);
+                        iOff_2 = iOff_2.wrapping_add(call_2 as u32);
+                        eTok = mem.read(fp, frame::t_6);
+                        'if_end26_i: {
+                            match eTok {
+                                22 => {
+                                    nNest = nNest.wrapping_add(1);
+                                    eTok = 22;
+                                    break 'if_end26_i;
+                                }
+                                23 => {
+                                    mem.write(fp, frame::t_6, 22u32);
+                                    nNest = nNest.wrapping_sub(1);
+                                    eTok = 22;
+                                    break 'if_end26_i;
+                                }
+                                186 => {
+                                    break 'getConstraintToken_exit;
+                                }
+                                _ => {}
+                            }
+                        }
+                        if (nNest as i32) > 0 {
+                            continue;
+                        }
+                        break 'getConstraintToken_exit;
+                    }
+                }
+                iOff_7 = iOff_2.wrapping_add(iOff_11);
+                break 'if_end;
+            }
+        }
+        let cmp: bool = eTok == 126;
+        'if_end22: {
+            if !cmp {
+                break 'if_end22;
+            }
+            let z_3: Ptr = z + (((iOff_7 as i32) as i64 as u64) as i64);
+            let t_addr_5: Ptr = rt.local(frame::END - frame::t_5);
+            mem.write(fp, frame::t_5, 0u32);
+            iOff_3 = 0;
+            loop {
+                let idxprom_2: u64 = (iOff_3.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                let call_3: u64 = sqlite3GetToken(mem, z_3 + (idxprom_2 as i64), t_addr_5);
+                iOff_3 = idxprom_2.wrapping_add(call_3);
+                let t_2: u32 = mem.read(fp, frame::t_5);
+                if (t_2 & 4294967294) == 184 {
+                    continue;
+                }
+                iOff_4 = iOff_3 as u32;
+                'getConstraintToken_exit150: {
+                    if t_2 != 22 {
+                        break 'getConstraintToken_exit150;
+                    }
+                    nNest_2 = 1;
+                    loop {
+                        let call_4: u64 = sqlite3GetToken(mem, z_3 + (((iOff_4 as i32) as i64 as u64) as i64), t_addr_5);
+                        iOff_4 = iOff_4.wrapping_add(call_4 as u32);
+                        let v: u32 = mem.read(fp, frame::t_5);
+                        'if_end26_i145: {
+                            match v {
+                                22 => {
+                                    nNest_2 = nNest_2.wrapping_add(1);
+                                    break 'if_end26_i145;
+                                }
+                                23 => {
+                                    mem.write(fp, frame::t_5, 22u32);
+                                    nNest_2 = nNest_2.wrapping_sub(1);
+                                    break 'if_end26_i145;
+                                }
+                                186 => {
+                                    break 'getConstraintToken_exit150;
+                                }
+                                _ => {}
+                            }
+                        }
+                        if (nNest_2 as i32) > 0 {
+                            continue;
+                        }
+                        break 'getConstraintToken_exit150;
+                    }
+                }
+                let iOff_12: u32 = iOff_4.wrapping_add(iOff_7);
+                let z_4: Ptr = z + (((iOff_12 as i32) as i64 as u64) as i64);
+                nRet = 0;
+                loop {
+                    let t_addr_4: Ptr = rt.local(frame::END - frame::t_4);
+                    mem.write(fp, frame::t_4, 0u32);
+                    let call_5: u64 = sqlite3GetToken(mem, z_4 + (((nRet as i32) as i64 as u64) as i64), t_addr_4);
+                    let v_2: u32 = mem.read(fp, frame::t_4);
+                    let add: u32 = nRet.wrapping_add(call_5 as u32);
+                    if v_2.wrapping_sub(186) >= 4294967294 {
+                        nRet = add;
+                        continue;
+                    }
+                    iOff_7 = nRet.wrapping_add(iOff_12);
+                    let z_5: Ptr = z + (((iOff_7 as i32) as i64 as u64) as i64);
+                    let v_3: u8 = mem.read(z_5, 0);
+                    if v_3 != 40 {
+                        break 'if_end22;
+                    }
+                    let t_addr_3: Ptr = rt.local(frame::END - frame::t_3);
+                    mem.write(fp, frame::t_3, 0u32);
+                    iOff_5 = 0;
+                    loop {
+                        let idxprom_3: u64 = (iOff_5.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                        let call_6: u64 = sqlite3GetToken(mem, z_5 + (idxprom_3 as i64), t_addr_3);
+                        iOff_5 = idxprom_3.wrapping_add(call_6);
+                        let t_3: u32 = mem.read(fp, frame::t_3);
+                        if (t_3 & 4294967294) == 184 {
+                            continue;
+                        }
+                        iOff_6 = iOff_5 as u32;
+                        'getConstraintToken_exit182: {
+                            if t_3 != 22 {
+                                break 'getConstraintToken_exit182;
+                            }
+                            nNest_3 = 1;
+                            loop {
+                                let call_7: u64 = sqlite3GetToken(mem, z_5 + (((iOff_6 as i32) as i64 as u64) as i64), t_addr_3);
+                                iOff_6 = iOff_6.wrapping_add(call_7 as u32);
+                                let v_4: u32 = mem.read(fp, frame::t_3);
+                                'if_end26_i177: {
+                                    match v_4 {
+                                        22 => {
+                                            nNest_3 = nNest_3.wrapping_add(1);
+                                            break 'if_end26_i177;
+                                        }
+                                        23 => {
+                                            mem.write(fp, frame::t_3, 22u32);
+                                            nNest_3 = nNest_3.wrapping_sub(1);
+                                            break 'if_end26_i177;
+                                        }
+                                        186 => {
+                                            break 'getConstraintToken_exit182;
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                                if (nNest_3 as i32) > 0 {
+                                    continue;
+                                }
+                                break 'getConstraintToken_exit182;
+                            }
+                        }
+                        iOff_7 = iOff_6.wrapping_add(iOff_7);
+                        break 'if_end22;
+                    }
+                }
+            }
+        }
+        let cmp_2: bool = eTok == 19;
+        let mut prev: u32 = 0;
+        'while_cond: loop {
+            let z_6: Ptr = z + (((iOff_7 as i32) as i64 as u64) as i64);
+            let t_addr_2: Ptr = rt.local(frame::END - frame::t_2);
+            mem.write(fp, frame::t_2, 0u32);
+            iOff_8 = 0;
+            loop {
+                let idxprom_4: u64 = (iOff_8.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                let call_8: u64 = sqlite3GetToken(mem, z_6 + (idxprom_4 as i64), t_addr_2);
+                iOff_8 = idxprom_4.wrapping_add(call_8);
+                t = mem.read(fp, frame::t_2);
+                if (t & 4294967294) == 184 {
+                    continue;
+                }
+                n = iOff_8 as u32;
+                'getConstraintToken_exit209: {
+                    if t != 22 {
+                        break 'getConstraintToken_exit209;
+                    }
+                    nNest_4 = 1;
+                    loop {
+                        let call_9: u64 = sqlite3GetToken(mem, z_6 + (((n as i32) as i64 as u64) as i64), t_addr_2);
+                        n = n.wrapping_add(call_9 as u32);
+                        t = mem.read(fp, frame::t_2);
+                        'if_end26_i204: {
+                            match t {
+                                22 => {
+                                    nNest_4 = nNest_4.wrapping_add(1);
+                                    t = 22;
+                                    break 'if_end26_i204;
+                                }
+                                23 => {
+                                    mem.write(fp, frame::t_2, 22u32);
+                                    nNest_4 = nNest_4.wrapping_sub(1);
+                                    t = 22;
+                                    break 'if_end26_i204;
+                                }
+                                186 => {
+                                    return iOff_7;
+                                }
+                                _ => {}
+                            }
+                        }
+                        if (nNest_4 as i32) > 0 {
+                            continue;
+                        }
+                        break 'getConstraintToken_exit209;
+                    }
+                }
+                match t {
+                    126 | 125 | 124 | 123 | 120 | 114 => {
+                        return iOff_7;
+                    }
+                    _ => {}
+                }
+                if (prev != 131) & (t == 121) {
+                    return iOff_7;
+                }
+                match t {
+                    186 | 133 | 96 | 25 | 24 | 23 => {
+                        return iOff_7;
+                    }
+                    _ => {}
+                }
+                if cmp_2 & (t == 132) {
+                    return iOff_7;
+                }
+                'while_cond_backedge: {
+                    if t != 19 {
+                        iOff_7 = n.wrapping_add(iOff_7);
+                        break 'while_cond_backedge;
+                    }
+                    if !cmp {
+                        return iOff_7;
+                    }
+                    let add_2: u32 = n.wrapping_add(iOff_7);
+                    let z_7: Ptr = z + (((add_2 as i32) as i64 as u64) as i64);
+                    let t_addr: Ptr = rt.local(frame::END - frame::t);
+                    mem.write(fp, frame::t, 0u32);
+                    iOff_9 = 0;
+                    loop {
+                        let idxprom_5: u64 = (iOff_9.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
+                        let call_10: u64 = sqlite3GetToken(mem, z_7 + (idxprom_5 as i64), t_addr);
+                        iOff_9 = idxprom_5.wrapping_add(call_10);
+                        t2 = mem.read(fp, frame::t);
+                        if (t2 & 4294967294) == 184 {
+                            continue;
+                        }
+                        'getConstraintToken_exit236: {
+                            if t2 != 22 {
+                                break 'getConstraintToken_exit236;
+                            }
+                            iOff_10 = iOff_9 as u32;
+                            nNest_5 = 1;
+                            loop {
+                                let call_11: u64 = sqlite3GetToken(mem, z_7 + (((iOff_10 as i32) as i64 as u64) as i64), t_addr);
+                                iOff_10 = iOff_10.wrapping_add(call_11 as u32);
+                                t2 = mem.read(fp, frame::t);
+                                'if_end26_i231: {
+                                    match t2 {
+                                        22 => {
+                                            nNest_5 = nNest_5.wrapping_add(1);
+                                            t2 = 22;
+                                            break 'if_end26_i231;
+                                        }
+                                        23 => {
+                                            mem.write(fp, frame::t, 22u32);
+                                            nNest_5 = nNest_5.wrapping_sub(1);
+                                            t2 = 22;
+                                            break 'if_end26_i231;
+                                        }
+                                        186 => {
+                                            return iOff_7;
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                                if (nNest_5 as i32) > 0 {
+                                    continue;
+                                }
+                                break 'getConstraintToken_exit236;
+                            }
+                        }
+                        if t2 == 132 {
+                            iOff_7 = add_2;
+                            break 'while_cond_backedge;
+                        }
+                        return iOff_7;
+                    }
+                }
+                prev = t;
+                continue 'while_cond;
+            }
+        }
+    })
+}
+
+/// sqlite3.c:124344
+pub fn errorMPrintf(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, zFmt: Ptr, __va: Ptr) {
+    rt.framed(|rt| {
+        mod frame {
+            pub const ap: usize = 0;
+            pub const END: usize = 32;
+        }
+        let fp = rt.alloca(mem, 24);
+        let mut db: Ptr;
+        let cmp: bool = pCtx.is_null();
+        'sqlite3_context_db_handle_exit: {
+            if cmp {
+                db = Ptr::NULL;
+                break 'sqlite3_context_db_handle_exit;
+            }
+            let v: Ptr = mem.read(pCtx, 0);
+            db = mem.read(v, sqlite3_value::db);
+        }
+        let ap_addr: Ptr = rt.local(frame::END - frame::ap);
+        mem.va_start(ap_addr, __va);
+        let zErr: Ptr = sqlite3VMPrintf(mem, rt, db, zFmt, ap_addr);
+        'if_end: {
+            if zErr.is_null() {
+                sqlite3_result_error_nomem(mem, rt, pCtx);
+                break 'if_end;
+            }
+            'sqlite3DbFree_exit: {
+                if cmp {
+                    break 'sqlite3DbFree_exit;
+                }
+                mem.write(pCtx, 36, 1u32);
+                let v_2: Ptr = mem.read(pCtx, 0);
+                sqlite3VdbeMemSetStr(mem, rt, v_2, zErr, 18446744073709551615, 1, Ptr::from_addr(18446744073709551615u64 as u64));
+            }
+            sqlite3DbFreeNN(mem, rt, db, zErr);
+        }
+        return;
+    })
+}
+
+/// sqlite3.c:181967
+pub fn row_numberStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 8);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let v_2: u64 = mem.read(p, 0);
+    mem.write(p, 0, v_2.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:181977
+pub fn row_numberValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let mut iVal: u64;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 8);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    'if_end_i: {
+        if p.is_null() {
+            iVal = 0;
+            break 'if_end_i;
+        }
+        iVal = mem.read(p, 0);
+    }
+    let pMem: Ptr = mem.read(pCtx, 0);
+    let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+    if (flags_2 & 36864) == 0 {
+        mem.write(pMem, 0, iVal);
+        mem.write(pMem, sqlite3_value::flags, 4u16);
+        return;
+    }
+    vdbeReleaseAndSetInt64(mem, rt, pMem, iVal);
+    return;
+}
+
+/// sqlite3.c:181998
+pub fn dense_rankStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    mem.write(p, CallCount::nStep, 1u64);
+    return;
+}
+
+/// sqlite3.c:182009
+pub fn dense_rankValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    let mut iVal: u64 = mem.read(p, CallCount::nValue);
+    'if_end_i: {
+        if nStep == 0 {
+            break 'if_end_i;
+        }
+        iVal = iVal.wrapping_add(1);
+        mem.write(p, CallCount::nValue, iVal);
+        mem.write(p, CallCount::nStep, 0u64);
+    }
+    let pMem: Ptr = mem.read(pCtx, 0);
+    let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+    if (flags_2 & 36864) == 0 {
+        mem.write(pMem, 0, iVal);
+        mem.write(pMem, sqlite3_value::flags, 4u16);
+        return;
+    }
+    vdbeReleaseAndSetInt64(mem, rt, pMem, iVal);
+    return;
+}
+
+/// sqlite3.c:182117
+pub fn rankStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    let inc: u64 = nStep.wrapping_add(1);
+    mem.write(p, CallCount::nStep, inc);
+    let nValue: u64 = mem.read(p, CallCount::nValue);
+    if nValue != 0 {
+        return;
+    }
+    mem.write(p, CallCount::nValue, inc);
+    return;
+}
+
+/// sqlite3.c:182133
+pub fn rankValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let iVal: u64 = mem.read(p, CallCount::nValue);
+    let pMem: Ptr = mem.read(pCtx, 0);
+    let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+    'sqlite3_result_int64_exit: {
+        if (flags_2 & 36864) == 0 {
+            mem.write(pMem, 0, iVal);
+            mem.write(pMem, sqlite3_value::flags, 4u16);
+            break 'sqlite3_result_int64_exit;
+        }
+        vdbeReleaseAndSetInt64(mem, rt, pMem, iVal);
+    }
+    mem.write(p, CallCount::nValue, 0u64);
+    return;
+}
+
+/// sqlite3.c:182148
+pub fn percent_rankStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nTotal: u64 = mem.read(p, CallCount::nTotal);
+    mem.write(p, CallCount::nTotal, nTotal.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182173
+pub fn percent_rankValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    mem.write(p, CallCount::nValue, nStep);
+    let nTotal: u64 = mem.read(p, CallCount::nTotal);
+    if (nTotal as i64) <= 1 {
+        let pMem: Ptr = mem.read(pCtx, 0);
+        let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+        'sqlite3_result_double_exit22: {
+            if (flags_2 & 36864) == 0 {
+                break 'sqlite3_result_double_exit22;
+            }
+            vdbeMemClearExternAndSetNull(mem, rt, pMem);
+        }
+        mem.write(pMem, 0, 0.0f64);
+        mem.write(pMem, sqlite3_value::flags, 8u16);
+        return;
+    }
+    let r: f64 = ((nStep as i64) as f64) / (nTotal.wrapping_sub(1) as f64);
+    let pMem_2: Ptr = mem.read(pCtx, 0);
+    let flags_3: u16 = mem.read(pMem_2, sqlite3_value::flags);
+    'sqlite3VdbeMemSetNull_exit_i_i: {
+        if (flags_3 & 36864) == 0 {
+            mem.write(pMem_2, sqlite3_value::flags, 1u16);
+            break 'sqlite3VdbeMemSetNull_exit_i_i;
+        }
+        vdbeMemClearExternAndSetNull(mem, rt, pMem_2);
+    }
+    if r.is_nan() || 0.0f64.is_nan() {
+        return;
+    }
+    mem.write(pMem_2, 0, r);
+    mem.write(pMem_2, sqlite3_value::flags, 8u16);
+    return;
+}
+
+/// sqlite3.c:182161
+pub fn percent_rankInvFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    mem.write(p, CallCount::nStep, nStep.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182194
+pub fn cume_distStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nTotal: u64 = mem.read(p, CallCount::nTotal);
+    mem.write(p, CallCount::nTotal, nTotal.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182219
+pub fn cume_distValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 0);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    let nTotal: u64 = mem.read(p, CallCount::nTotal);
+    let r: f64 = ((nStep as i64) as f64) / ((nTotal as i64) as f64);
+    let pMem: Ptr = mem.read(pCtx, 0);
+    let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+    'sqlite3VdbeMemSetNull_exit_i_i: {
+        if (flags_2 & 36864) == 0 {
+            mem.write(pMem, sqlite3_value::flags, 1u16);
+            break 'sqlite3VdbeMemSetNull_exit_i_i;
+        }
+        vdbeMemClearExternAndSetNull(mem, rt, pMem);
+    }
+    if r.is_nan() || 0.0f64.is_nan() {
+        return;
+    }
+    mem.write(pMem, 0, r);
+    mem.write(pMem, sqlite3_value::flags, 8u16);
+    return;
+}
+
+/// sqlite3.c:182207
+pub fn cume_distInvFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    let nStep: u64 = mem.read(p, CallCount::nStep);
+    mem.write(p, CallCount::nStep, nStep.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182244
+pub fn ntileStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let mut retval: u64;
+    let mut retval_2: u64;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nTotal: u64 = mem.read(p, NtileCtx::nTotal);
+    'if_end6: {
+        if nTotal != 0 {
+            break 'if_end6;
+        }
+        let pVal: Ptr = mem.read(apArg, 0);
+        let flags_2: u16 = mem.read(pVal, sqlite3_value::flags);
+        let flags_3: u32 = flags_2 as u32;
+        'sqlite3_result_error_exit: {
+            'sqlite3_value_int64_exit: {
+                if (flags_3 & 36) != 0 {
+                    retval = mem.read(pVal, 0);
+                    break 'sqlite3_value_int64_exit;
+                }
+                'sqlite3_value_int64_exit_thread: {
+                    if (flags_3 & 8) != 0 {
+                        let r: f64 = mem.read(pVal, 0);
+                        retval = if r > f64::from_bits(4890909195324358655u64) { 9223372036854775807 } else { crt::ops::f64_to_i64(r) as u64 };
+                        if r < f64::from_bits(14114281232179134463u64) {
+                            retval_2 = 9223372036854775808;
+                            break 'sqlite3_value_int64_exit_thread;
+                        }
+                        break 'sqlite3_value_int64_exit;
+                    }
+                    if (flags_3 & 18) == 0 {
+                        retval_2 = 0;
+                        break 'sqlite3_value_int64_exit_thread;
+                    }
+                    let z: Ptr = mem.read(pVal, sqlite3_value::z);
+                    if z.is_null() {
+                        retval_2 = 0;
+                        break 'sqlite3_value_int64_exit_thread;
+                    }
+                    retval = memIntValue(mem, rt, pVal);
+                    break 'sqlite3_value_int64_exit;
+                }
+                mem.write(p, NtileCtx::nParam, retval_2);
+                break 'sqlite3_result_error_exit;
+            }
+            mem.write(p, NtileCtx::nParam, retval);
+            if (retval as i64) < 1 {
+                break 'sqlite3_result_error_exit;
+            }
+            break 'if_end6;
+        }
+        mem.write(pCtx, 36, 1u32);
+        let v_2: Ptr = mem.read(pCtx, 0);
+        sqlite3VdbeMemSetStr(mem, rt, v_2, Ptr::global(g::_str_1325), 18446744073709551615, 1, Ptr::from_addr(18446744073709551615u64 as u64));
+    }
+    let nTotal_2: u64 = mem.read(p, NtileCtx::nTotal);
+    mem.write(p, NtileCtx::nTotal, nTotal_2.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182276
+pub fn ntileValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nParam: u64 = mem.read(p, NtileCtx::nParam);
+    if (nParam as i64) <= 0 {
+        return;
+    }
+    let nTotal: u64 = mem.read(p, NtileCtx::nTotal);
+    let div: u64 = (nTotal as i64).wrapping_div((nParam as i64)) as u64;
+    if (div & 4294967295) == 0 {
+        let iRow_2: u64 = mem.read(p, NtileCtx::iRow);
+        let iVal_3: u64 = iRow_2.wrapping_add(1);
+        let pMem_3: Ptr = mem.read(pCtx, 0);
+        let flags_4: u16 = mem.read(pMem_3, sqlite3_value::flags);
+        if (flags_4 & 36864) == 0 {
+            mem.write(pMem_3, 0, iVal_3);
+            mem.write(pMem_3, sqlite3_value::flags, 4u16);
+            return;
+        }
+        vdbeReleaseAndSetInt64(mem, rt, pMem_3, iVal_3);
+        return;
+    }
+    let sext: u64 = div.wrapping_shl(32);
+    let conv: u64 = (sext as i64).wrapping_shr(32) as u64;
+    let nLarge: u64 = nTotal.wrapping_sub(conv.wrapping_mul(nParam));
+    let conv_2: u64 = (sext.wrapping_add(4294967296) as i64).wrapping_shr(32) as u64;
+    let iSmall: u64 = nLarge.wrapping_mul(conv_2);
+    let iRow: u64 = mem.read(p, NtileCtx::iRow);
+    if (iRow as i64) < (iSmall as i64) {
+        let div_3: u64 = (iRow as i64).wrapping_div((conv_2 as i64)) as u64;
+        let iVal_2: u64 = div_3.wrapping_add(1);
+        let pMem_2: Ptr = mem.read(pCtx, 0);
+        let flags_3: u16 = mem.read(pMem_2, sqlite3_value::flags);
+        if (flags_3 & 36864) == 0 {
+            mem.write(pMem_2, 0, iVal_2);
+            mem.write(pMem_2, sqlite3_value::flags, 4u16);
+            return;
+        }
+        vdbeReleaseAndSetInt64(mem, rt, pMem_2, iVal_2);
+        return;
+    }
+    let div_2: u64 = (iRow.wrapping_sub(iSmall) as i64).wrapping_div((conv as i64)) as u64;
+    let iVal: u64 = nLarge.wrapping_add(1).wrapping_add(div_2);
+    let pMem: Ptr = mem.read(pCtx, 0);
+    let flags_2: u16 = mem.read(pMem, sqlite3_value::flags);
+    if (flags_2 & 36864) == 0 {
+        mem.write(pMem, 0, iVal);
+        mem.write(pMem, sqlite3_value::flags, 4u16);
+        return;
+    }
+    vdbeReleaseAndSetInt64(mem, rt, pMem, iVal);
+    return;
+}
+
+/// sqlite3.c:182264
+pub fn ntileInvFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 24);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    let iRow: u64 = mem.read(p, NtileCtx::iRow);
+    mem.write(p, NtileCtx::iRow, iRow.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182311
+pub fn last_valueStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 16);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let pOld: Ptr = mem.read(p, LastValueCtx::pVal);
+    'sqlite3_value_free_exit: {
+        if pOld.is_null() {
+            break 'sqlite3_value_free_exit;
+        }
+        let flags_2: u16 = mem.read(pOld, sqlite3_value::flags);
+        'sqlite3VdbeMemRelease_exit_i_i: {
+            'if_then_i_i_i: {
+                if (flags_2 & 36864) != 0 {
+                    break 'if_then_i_i_i;
+                }
+                let szMalloc: u32 = mem.read(pOld, sqlite3_value::szMalloc);
+                if szMalloc == 0 {
+                    break 'sqlite3VdbeMemRelease_exit_i_i;
+                }
+            }
+            vdbeMemClear(mem, rt, pOld);
+        }
+        let db: Ptr = mem.read(pOld, sqlite3_value::db);
+        sqlite3DbFreeNN(mem, rt, db, pOld);
+    }
+    let v_2: Ptr = mem.read(apArg, 0);
+    let call_: Ptr = sqlite3_value_dup(mem, rt, v_2);
+    mem.write(p, LastValueCtx::pVal, call_);
+    if call_.is_null() {
+        sqlite3_result_error_nomem(mem, rt, pCtx);
+        return;
+    }
+    let nVal: u32 = mem.read(p, LastValueCtx::nVal);
+    mem.write(p, LastValueCtx::nVal, nVal.wrapping_add(1));
+    return;
+}
+
+/// sqlite3.c:182353
+pub fn last_valueFinalizeFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 16);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let pVal: Ptr = mem.read(p, LastValueCtx::pVal);
+    if pVal.is_null() {
+        return;
+    }
+    sqlite3_result_value(mem, rt, pCtx, pVal);
+    let pOld: Ptr = mem.read(p, LastValueCtx::pVal);
+    'sqlite3_value_free_exit: {
+        if pOld.is_null() {
+            break 'sqlite3_value_free_exit;
+        }
+        let flags_2: u16 = mem.read(pOld, sqlite3_value::flags);
+        'sqlite3VdbeMemRelease_exit_i_i: {
+            'if_then_i_i_i: {
+                if (flags_2 & 36864) != 0 {
+                    break 'if_then_i_i_i;
+                }
+                let szMalloc: u32 = mem.read(pOld, sqlite3_value::szMalloc);
+                if szMalloc == 0 {
+                    break 'sqlite3VdbeMemRelease_exit_i_i;
+                }
+            }
+            vdbeMemClear(mem, rt, pOld);
+        }
+        let db: Ptr = mem.read(pOld, sqlite3_value::db);
+        sqlite3DbFreeNN(mem, rt, db, pOld);
+    }
+    mem.write(p, LastValueCtx::pVal, Ptr::NULL);
+    return;
+}
+
+/// sqlite3.c:182346
+pub fn last_valueValueFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 0);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let pVal: Ptr = mem.read(p, LastValueCtx::pVal);
+    if pVal.is_null() {
+        return;
+    }
+    sqlite3_result_value(mem, rt, pCtx, pVal);
+    return;
+}
+
+/// sqlite3.c:182329
+pub fn last_valueInvFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
+    let mut p: Ptr;
+    let v: Ptr = mem.read(pCtx, 16);
+    let flags: u16 = mem.read(v, sqlite3_value::flags);
+    'sqlite3_aggregate_context_exit: {
+        if (flags as i16) > -1 {
+            p = createAggContext(mem, rt, pCtx, 16);
+            break 'sqlite3_aggregate_context_exit;
+        }
+        p = mem.read(v, sqlite3_value::z);
+    }
+    if p.is_null() {
+        return;
+    }
+    let nVal: u32 = mem.read(p, LastValueCtx::nVal);
+    let dec: u32 = nVal.wrapping_sub(1);
+    mem.write(p, LastValueCtx::nVal, dec);
+    if dec != 0 {
+        return;
+    }
+    let pOld: Ptr = mem.read(p, LastValueCtx::pVal);
+    'sqlite3_value_free_exit: {
+        if pOld.is_null() {
+            break 'sqlite3_value_free_exit;
+        }
+        let flags_2: u16 = mem.read(pOld, sqlite3_value::flags);
+        'sqlite3VdbeMemRelease_exit_i_i: {
+            'if_then_i_i_i: {
+                if (flags_2 & 36864) != 0 {
+                    break 'if_then_i_i_i;
+                }
+                let szMalloc: u32 = mem.read(pOld, sqlite3_value::szMalloc);
+                if szMalloc == 0 {
+                    break 'sqlite3VdbeMemRelease_exit_i_i;
+                }
+            }
+            vdbeMemClear(mem, rt, pOld);
+        }
+        let db: Ptr = mem.read(pOld, sqlite3_value::db);
+        sqlite3DbFreeNN(mem, rt, db, pOld);
+    }
+    mem.write(p, LastValueCtx::pVal, Ptr::NULL);
+    return;
+}
+
 /// sqlite3.c:182030
 pub fn nth_valueStepFunc(mem: &mut [u8], rt: &mut Runtime, pCtx: Ptr, nArg: u32, apArg: Ptr) {
     let mut p: Ptr;
@@ -349,10 +3751,10 @@ pub fn dateFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv:
         mod frame {
             pub const p: usize = 0;
             pub const z: usize = 48;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 64);
         let p_addr: Ptr = fp;
-        let z_addr: Ptr = fp + 48;
         let mut M: u32;
         let mut v: Ptr;
         let mut cond: u32;
@@ -365,6 +3767,7 @@ pub fn dateFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv:
             if call_ != 0 {
                 break 'if_end48;
             }
+            let z_addr: Ptr = rt.local(frame::END - frame::z);
             let validYMD: u8 = mem.read(fp, frame::p + DateTime::validYMD);
             'computeYMD_exit: {
                 'computeYMD_exitthread_pre_split: {
@@ -461,10 +3864,10 @@ pub fn timeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv:
         mod frame {
             pub const p: usize = 0;
             pub const z: usize = 48;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 64);
         let p_addr: Ptr = fp;
-        let z_addr: Ptr = fp + 48;
         let mut m: u32;
         let mut h: u32;
         let mut bf: u8;
@@ -477,6 +3880,7 @@ pub fn timeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv:
             if call_ != 0 {
                 break 'if_end59;
             }
+            let z_addr: Ptr = rt.local(frame::END - frame::z);
             let validHMS: u8 = mem.read(fp, frame::p + DateTime::validHMS);
             'computeHMS_exit: {
                 if validHMS == 0 {
@@ -561,10 +3965,10 @@ pub fn datetimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
         mod frame {
             pub const x: usize = 0;
             pub const z: usize = 48;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 80);
         let x_addr: Ptr = fp;
-        let z_addr: Ptr = fp + 48;
         let mut s: u32;
         let mut conv: u32;
         let mut v: u8;
@@ -574,6 +3978,7 @@ pub fn datetimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
             if call_ != 0 {
                 break 'if_end114;
             }
+            let z_addr: Ptr = rt.local(frame::END - frame::z);
             computeYMD_HMS(mem, x_addr);
             let Y: u32 = mem.read(fp, frame::x + DateTime::Y);
             let cmp: bool = (Y as i32) < 0;
@@ -684,19 +4089,10 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
             pub const y_4: usize = 264;
             pub const y_5: usize = 268;
             pub const y_6: usize = 288;
+            pub const END: usize = 304;
         }
         let fp = rt.alloca(mem, 291);
-        let jan_addr: Ptr = fp;
-        let jan_addr_2: Ptr = fp + 48;
-        let jan_addr_3: Ptr = fp + 96;
-        let jan_addr_4: Ptr = fp + 144;
         let pDate_addr: Ptr = fp + 192;
-        let y_addr: Ptr = fp + 240;
-        let y_addr_2: Ptr = fp + 248;
-        let y_addr_3: Ptr = fp + 256;
-        let y_addr_4: Ptr = fp + 264;
-        let y_addr_5: Ptr = fp + 268;
-        let y_addr_6: Ptr = fp + 288;
         let mut zFmt: Ptr;
         let mut db: Ptr;
         let mut pRes: Ptr;
@@ -790,8 +4186,6 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
             computeYMD_HMS(mem, pDate_addr);
             let y_5: Ptr = pDate_addr + 20;
             let y_6: Ptr = pDate_addr + 45;
-            let y_7: Ptr = jan_addr_2 + 20;
-            let y_8: Ptr = jan_addr_2 + 45;
             j = 0;
             i = 0;
             loop {
@@ -878,16 +4272,18 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                     break 'for_inc;
                                 }
                                 71 | 103 => {
-                                    let y_12: u64 = mem.read(fp, frame::pDate);
-                                    let y_13: u32 = mem.read(fp, frame::pDate + 8);
-                                    mem.write(fp, frame::y, y_13);
-                                    let y_14: u8 = mem.read(fp, frame::pDate + 40);
-                                    let div_14: u64 = (y_12.wrapping_add(43200000) as i64).wrapping_div(86400000) as u64;
+                                    let y_addr: Ptr = rt.local(frame::END - frame::y);
+                                    let y_addr_2: Ptr = rt.local(frame::END - frame::y_2);
+                                    let y_10: u64 = mem.read(fp, frame::pDate);
+                                    let y_11: u32 = mem.read(fp, frame::pDate + 8);
+                                    mem.write(fp, frame::y, y_11);
+                                    let y_12: u8 = mem.read(fp, frame::pDate + 40);
+                                    let div_14: u64 = (y_10.wrapping_add(43200000) as i64).wrapping_div(86400000) as u64;
                                     let rem_5: u32 = ((div_14 as u32) as i32).wrapping_rem(7) as u32;
-                                    let iJD_12: u64 = y_12.wrapping_add((3u32.wrapping_sub(rem_5).wrapping_mul(86400000) as i32) as i64 as u64);
+                                    let iJD_12: u64 = y_10.wrapping_add((3u32.wrapping_sub(rem_5).wrapping_mul(86400000) as i32) as i64 as u64);
                                     'computeYMD_exit: {
                                         'if_end49_i: {
-                                            if y_14 == 0 {
+                                            if y_12 == 0 {
                                                 mem.write(fp, frame::y, 2000u32);
                                                 v_2 = y_addr_2;
                                                 cond_2 = 1;
@@ -936,6 +4332,7 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                     break 'for_inc;
                                 }
                                 106 => {
+                                    let jan_addr_4: Ptr = rt.local(frame::END - frame::jan_4);
                                     { let t__ = mem.ld_rec::<48>(pDate_addr); mem.st_rec(jan_addr_4, &t__); }
                                     mem.write(fp, frame::jan_4 + DateTime::validJD, 0u8);
                                     mem.write(fp, frame::jan_4 + DateTime::M, 1u32);
@@ -1048,6 +4445,7 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                     }
                                 }
                                 85 => {
+                                    let jan_addr_3: Ptr = rt.local(frame::END - frame::jan_3);
                                     { let t__ = mem.ld_rec::<48>(pDate_addr); mem.st_rec(jan_addr_3, &t__); }
                                     mem.write(fp, frame::jan_3 + DateTime::validJD, 0u8);
                                     mem.write(fp, frame::jan_3 + DateTime::M, 1u32);
@@ -1063,20 +4461,24 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                     break 'for_inc;
                                 }
                                 86 => {
-                                    let y_9: u64 = mem.read(fp, frame::pDate);
-                                    let y_10: u32 = mem.read(fp, frame::pDate + 8);
-                                    mem.write(fp, frame::y_3, y_10);
+                                    let y_addr_3: Ptr = rt.local(frame::END - frame::y_3);
+                                    let y_addr_4: Ptr = rt.local(frame::END - frame::y_4);
+                                    let y_addr_5: Ptr = rt.local(frame::END - frame::y_5);
+                                    let y_addr_6: Ptr = rt.local(frame::END - frame::y_6);
+                                    let y_7: u64 = mem.read(fp, frame::pDate);
+                                    let y_8: u32 = mem.read(fp, frame::pDate + 8);
+                                    mem.write(fp, frame::y_3, y_8);
                                     { let t__ = mem.ld_rec::<20>(y_5); mem.st_rec(y_addr_5, &t__); }
-                                    let y_11: u8 = mem.read(fp, frame::pDate + 40);
+                                    let y_9: u8 = mem.read(fp, frame::pDate + 40);
                                     y_2 = mem.read(fp, frame::pDate + 42);
                                     y_4 = mem.read(fp, frame::pDate + 44);
                                     { let t__ = mem.ld_rec::<3>(y_6); mem.st_rec(y_addr_6, &t__); }
-                                    let div_4: u64 = (y_9.wrapping_add(43200000) as i64).wrapping_div(86400000) as u64;
+                                    let div_4: u64 = (y_7.wrapping_add(43200000) as i64).wrapping_div(86400000) as u64;
                                     let rem_2: u32 = ((div_4 as u32) as i32).wrapping_rem(7) as u32;
-                                    iJD = y_9.wrapping_add((3u32.wrapping_sub(rem_2).wrapping_mul(86400000) as i32) as i64 as u64);
+                                    iJD = y_7.wrapping_add((3u32.wrapping_sub(rem_2).wrapping_mul(86400000) as i32) as i64 as u64);
                                     'computeYMD_exit376: {
                                         'if_end49_i367: {
-                                            if y_11 == 0 {
+                                            if y_9 == 0 {
                                                 mem.write(fp, frame::y_3, 2000u32);
                                                 v = y_addr_4;
                                                 cond = 1;
@@ -1105,13 +4507,14 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                         y = mem.read(fp, frame::y_3);
                                         y_3 = 1;
                                     }
+                                    let jan_addr_2: Ptr = rt.local(frame::END - frame::jan_2);
                                     mem.write(fp, frame::jan_2, iJD);
                                     mem.write(fp, frame::jan_2 + 8, y);
-                                    { let t__ = mem.ld_rec::<20>(y_addr_5); mem.st_rec(y_7, &t__); }
+                                    { let t__ = mem.ld_rec::<20>(y_addr_5); mem.st_rec(jan_addr_2 + 20, &t__); }
                                     mem.write(fp, frame::jan_2 + 41, y_3);
                                     mem.write(fp, frame::jan_2 + 42, y_2);
                                     mem.write(fp, frame::jan_2 + 44, y_4);
-                                    { let t__ = mem.ld_rec::<3>(y_addr_6); mem.st_rec(y_8, &t__); }
+                                    { let t__ = mem.ld_rec::<3>(y_addr_6); mem.st_rec(jan_addr_2 + 45, &t__); }
                                     mem.write(fp, frame::jan_2 + DateTime::validJD, 0u8);
                                     mem.write(fp, frame::jan_2 + DateTime::M, 1u32);
                                     mem.write(fp, frame::jan_2 + DateTime::D, 1u32);
@@ -1123,6 +4526,7 @@ pub fn strftimeFunc(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, a
                                     break 'for_inc;
                                 }
                                 87 => {
+                                    let jan_addr: Ptr = rt.local(frame::END - frame::jan);
                                     { let t__ = mem.ld_rec::<48>(pDate_addr); mem.st_rec(jan_addr, &t__); }
                                     mem.write(fp, frame::jan + DateTime::validJD, 0u8);
                                     mem.write(fp, frame::jan + DateTime::M, 1u32);
@@ -1394,26 +4798,9 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
             pub const r_4: usize = 176;
             pub const r_5: usize = 184;
             pub const iTime_3: usize = 192;
+            pub const END: usize = 208;
         }
         let fp = rt.alloca(mem, 200);
-        let r_addr: Ptr = fp;
-        let new_addr: Ptr = fp + 8;
-        let Y_addr: Ptr = fp + 56;
-        let M_addr: Ptr = fp + 60;
-        let D_addr: Ptr = fp + 64;
-        let h_addr: Ptr = fp + 68;
-        let m_addr: Ptr = fp + 72;
-        let tx_addr: Ptr = fp + 80;
-        let r_addr_2: Ptr = fp + 128;
-        let iTime_addr: Ptr = fp + 136;
-        let r_addr_3: Ptr = fp + 144;
-        let iTime_addr_2: Ptr = fp + 152;
-        let Y_addr_2: Ptr = fp + 160;
-        let M_addr_2: Ptr = fp + 164;
-        let D_addr_2: Ptr = fp + 168;
-        let r_addr_4: Ptr = fp + 176;
-        let r_addr_5: Ptr = fp + 184;
-        let iTime_addr_3: Ptr = fp + 192;
         let mut v_8: u64;
         let mut rc_4: u32;
         let mut r: f64;
@@ -1506,16 +4893,17 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
             if call_20 == 0 {
                 return 1;
             }
+            let iTime_addr_3: Ptr = rt.local(frame::END - frame::iTime_3);
             mem.write(fp, frame::iTime_3, 0u64);
-            let v_144: Ptr = mem.read(context, 24);
-            let piTime_3: Ptr = if v_144.is_null() { iTime_addr_3 } else { v_144 + 72 };
+            let v_143: Ptr = mem.read(context, 24);
+            let piTime_3: Ptr = if v_143.is_null() { iTime_addr_3 } else { v_143 + 72 };
             v_8 = mem.read(piTime_3, 0);
             'sqlite3StmtCurrentTime_exit_i: {
                 if v_8 != 0 {
                     break 'sqlite3StmtCurrentTime_exit_i;
                 }
-                let v_145: Ptr = mem.read(context, 0);
-                let db_4: Ptr = mem.read(v_145, sqlite3_value::db);
+                let v_144: Ptr = mem.read(context, 0);
+                let db_4: Ptr = mem.read(v_144, sqlite3_value::db);
                 let pVfs_3: Ptr = mem.read(db_4, sqlite3::pVfs);
                 let iVersion_3: u32 = mem.read(pVfs_3, sqlite3_vfs::iVersion);
                 'sqlite3OsCurrentTimeInt64_exit_i_i: {
@@ -1530,10 +4918,11 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                         rc_4 = call::u32_Ptr_Ptr(mem, rt, xCurrentTimeInt64_3, pVfs_3, piTime_3);
                         break 'sqlite3OsCurrentTimeInt64_exit_i_i;
                     }
+                    let r_addr_5: Ptr = rt.local(frame::END - frame::r_5);
                     let xCurrentTime_3: Ptr = mem.read(pVfs_3, sqlite3_vfs::xCurrentTime);
                     rc_4 = call::u32_Ptr_Ptr(mem, rt, xCurrentTime_3, pVfs_3, r_addr_5);
-                    let v_146: f64 = mem.read(fp, frame::r_5);
-                    let r_8: f64 = v_146 * 8.64E+7f64;
+                    let v_145: f64 = mem.read(fp, frame::r_5);
+                    let r_8: f64 = v_145 * 8.64E+7f64;
                     mem.write(piTime_3, 0, if r_8 < f64::from_bits(14114281232179134463u64) { 9223372036854775808 } else { if r_8 > f64::from_bits(4890909195324358655u64) { 9223372036854775807 } else { crt::ops::f64_to_i64(r_8) as u64 } });
                 }
                 if rc_4 == 0 {
@@ -1613,6 +5002,10 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
             if a_3.is_null() {
                 return 1;
             }
+            let r_addr_4: Ptr = rt.local(frame::END - frame::r_4);
+            let Y_addr_2: Ptr = rt.local(frame::END - frame::Y_2);
+            let M_addr_2: Ptr = rt.local(frame::END - frame::M_2);
+            let D_addr_2: Ptr = rt.local(frame::END - frame::D_2);
             let v_10: u8 = mem.read(a_3, 0);
             let cmp: bool = v_10 == 45;
             let zDate_2: Ptr = a_3 + ((cmp as u64) as i64);
@@ -1757,6 +5150,7 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                     if call_4 == 0 {
                                         break 'if_else10_i;
                                     }
+                                    let iTime_addr_2: Ptr = rt.local(frame::END - frame::iTime_2);
                                     mem.write(fp, frame::iTime_2, 0u64);
                                     let v_19: Ptr = mem.read(context, 24);
                                     let piTime: Ptr = if v_19.is_null() { iTime_addr_2 } else { v_19 + 72 };
@@ -1781,6 +5175,7 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                 rc = call::u32_Ptr_Ptr(mem, rt, xCurrentTimeInt64, pVfs, piTime);
                                                 break 'sqlite3OsCurrentTimeInt64_exit_i_i_i;
                                             }
+                                            let r_addr_3: Ptr = rt.local(frame::END - frame::r_3);
                                             let xCurrentTime: Ptr = mem.read(pVfs, sqlite3_vfs::xCurrentTime);
                                             rc = call::u32_Ptr_Ptr(mem, rt, xCurrentTime, pVfs, r_addr_3);
                                             let v_21: f64 = mem.read(fp, frame::r_3);
@@ -1874,6 +5269,7 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                 }
                                 let bf_4: u8 = mem.read(p, 44);
                                 mem.write(p, 44, bf_4 | 4);
+                                let iTime_addr: Ptr = rt.local(frame::END - frame::iTime);
                                 mem.write(fp, frame::iTime, 0u64);
                                 let v_30: Ptr = mem.read(context, 24);
                                 let piTime_2: Ptr = if v_30.is_null() { iTime_addr } else { v_30 + 72 };
@@ -1898,6 +5294,7 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                             rc_2 = call::u32_Ptr_Ptr(mem, rt, xCurrentTimeInt64_2, pVfs_2, piTime_2);
                                             break 'sqlite3OsCurrentTimeInt64_exit_i_i130_i;
                                         }
+                                        let r_addr_2: Ptr = rt.local(frame::END - frame::r_2);
                                         let xCurrentTime_2: Ptr = mem.read(pVfs_2, sqlite3_vfs::xCurrentTime);
                                         rc_2 = call::u32_Ptr_Ptr(mem, rt, xCurrentTime_2, pVfs_2, r_addr_2);
                                         let v_32: f64 = mem.read(fp, frame::r_2);
@@ -1936,7 +5333,6 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
             }
             let cmp_3: bool = context.is_null();
             let Y_2: Ptr = p + 8;
-            let v_38: Ptr = new_addr + 8;
             let wide: u64 = argc as u64;
             i = 1;
             'for_body: loop {
@@ -1982,22 +5378,23 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                 if a_13.is_null() {
                     return 1;
                 }
+                let r_addr: Ptr = rt.local(frame::END - frame::r);
                 z0 = mem.read(a_13, 0);
-                let v_39: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                let v_38: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
                 'parseModifier_exit_thread: {
                     'if_end30: {
                         'parseModifier_exit_thread294: {
                             'parseModifier_exit: {
-                                match v_39 {
+                                match v_38 {
                                     97 => {
                                         b_22 = Ptr::global(g::_str_1347);
                                         loop {
-                                            let v_141: u8 = mem.read(b_22, 0);
+                                            let v_140: u8 = mem.read(b_22, 0);
                                             'if_end12_i_i_i: {
-                                                if z0 != v_141 {
-                                                    let v_142: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                    let v_143: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_141 as i64), 0);
-                                                    if v_142 == v_143 {
+                                                if z0 != v_140 {
+                                                    let v_141: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                    let v_142: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_140 as i64), 0);
+                                                    if v_141 == v_142 {
                                                         break 'if_end12_i_i_i;
                                                     }
                                                     break 'parseModifier_exit_thread;
@@ -2040,12 +5437,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                     99 => {
                                         b_21 = Ptr::global(g::_str_1263);
                                         loop {
-                                            let v_138: u8 = mem.read(b_21, 0);
+                                            let v_137: u8 = mem.read(b_21, 0);
                                             'if_end12_i_i911_i: {
-                                                if z0 != v_138 {
-                                                    let v_139: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                    let v_140: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_138 as i64), 0);
-                                                    if v_139 == v_140 {
+                                                if z0 != v_137 {
+                                                    let v_138: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                    let v_139: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_137 as i64), 0);
+                                                    if v_138 == v_139 {
                                                         break 'if_end12_i_i911_i;
                                                     }
                                                     break 'parseModifier_exit_thread;
@@ -2074,80 +5471,80 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     conv_4 = 0;
                                                     break 'sqlite3_strnicmp_exit_i;
                                                 }
-                                                let v_117: u8 = mem.read(a_13, 1);
-                                                if v_117 == 0 {
+                                                let v_116: u8 = mem.read(a_13, 1);
+                                                if v_116 == 0 {
                                                     b_17 = Ptr::global(g::_str_1348) + 1;
                                                     conv_4 = 0;
                                                     break 'sqlite3_strnicmp_exit_i;
                                                 }
-                                                arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_117 as i64);
+                                                arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_116 as i64);
                                                 'cond_falsesplit_i_i: {
-                                                    if (v_117 & 223) != 78 {
+                                                    if (v_116 & 223) != 78 {
                                                         b_17 = Ptr::global(g::_str_1348) + 1;
                                                         break 'cond_falsesplit_i_i;
                                                     }
-                                                    let v_118: u8 = mem.read(a_13, 2);
-                                                    if v_118 == 0 {
+                                                    let v_117: u8 = mem.read(a_13, 2);
+                                                    if v_117 == 0 {
                                                         b_17 = Ptr::global(g::_str_1348) + 2;
+                                                        conv_4 = 0;
+                                                        break 'sqlite3_strnicmp_exit_i;
+                                                    }
+                                                    arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_117 as i64);
+                                                    if (v_117 & 223) != 68 {
+                                                        b_17 = Ptr::global(g::_str_1348) + 2;
+                                                        break 'cond_falsesplit_i_i;
+                                                    }
+                                                    let v_118: u8 = mem.read(a_13, 3);
+                                                    if v_118 == 0 {
+                                                        b_17 = Ptr::global(g::_str_1348) + 3;
                                                         conv_4 = 0;
                                                         break 'sqlite3_strnicmp_exit_i;
                                                     }
                                                     arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_118 as i64);
-                                                    if (v_118 & 223) != 68 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 2;
+                                                    if v_118 != 32 {
+                                                        b_17 = Ptr::global(g::_str_1348) + 3;
                                                         break 'cond_falsesplit_i_i;
                                                     }
-                                                    let v_119: u8 = mem.read(a_13, 3);
+                                                    let v_119: u8 = mem.read(a_13, 4);
                                                     if v_119 == 0 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 3;
+                                                        b_17 = Ptr::global(g::_str_1348) + 4;
                                                         conv_4 = 0;
                                                         break 'sqlite3_strnicmp_exit_i;
                                                     }
                                                     arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_119 as i64);
-                                                    if v_119 != 32 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 3;
+                                                    if (v_119 & 223) != 79 {
+                                                        b_17 = Ptr::global(g::_str_1348) + 4;
                                                         break 'cond_falsesplit_i_i;
                                                     }
-                                                    let v_120: u8 = mem.read(a_13, 4);
+                                                    let v_120: u8 = mem.read(a_13, 5);
                                                     if v_120 == 0 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 4;
+                                                        b_17 = Ptr::global(g::_str_1348) + 5;
                                                         conv_4 = 0;
                                                         break 'sqlite3_strnicmp_exit_i;
                                                     }
                                                     arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_120 as i64);
-                                                    if (v_120 & 223) != 79 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 4;
+                                                    if (v_120 & 223) != 70 {
+                                                        b_17 = Ptr::global(g::_str_1348) + 5;
                                                         break 'cond_falsesplit_i_i;
                                                     }
-                                                    let v_121: u8 = mem.read(a_13, 5);
+                                                    let v_121: u8 = mem.read(a_13, 6);
                                                     if v_121 == 0 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 5;
-                                                        conv_4 = 0;
-                                                        break 'sqlite3_strnicmp_exit_i;
-                                                    }
-                                                    arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_121 as i64);
-                                                    if (v_121 & 223) != 70 {
-                                                        b_17 = Ptr::global(g::_str_1348) + 5;
-                                                        break 'cond_falsesplit_i_i;
-                                                    }
-                                                    let v_122: u8 = mem.read(a_13, 6);
-                                                    if v_122 == 0 {
                                                         b_17 = Ptr::global(g::_str_1348) + 6;
                                                         conv_4 = 0;
                                                         break 'sqlite3_strnicmp_exit_i;
                                                     }
-                                                    arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_122 as i64);
-                                                    if v_122 == 32 {
+                                                    arrayidx_3 = Ptr::global(g::sqlite3UpperToLower) + (v_121 as i64);
+                                                    if v_121 == 32 {
                                                         break 'if_end18_i;
                                                     }
                                                     b_17 = Ptr::global(g::_str_1348) + 6;
                                                 }
-                                                let v_123: u8 = mem.read(arrayidx_3, 0);
-                                                conv_4 = v_123 as u32;
+                                                let v_122: u8 = mem.read(arrayidx_3, 0);
+                                                conv_4 = v_122 as u32;
                                             }
-                                            let v_124: u8 = mem.read(b_17, 0);
-                                            let v_125: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_124 as i64), 0);
-                                            if conv_4 == (v_125 as u32) {
+                                            let v_123: u8 = mem.read(b_17, 0);
+                                            let v_124: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_123 as i64), 0);
+                                            if conv_4 == (v_124 as u32) {
                                                 break 'if_end18_i;
                                             }
                                             break 'parseModifier_exit_thread;
@@ -2210,11 +5607,11 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                         a_10 = a_12;
                                         b_18 = Ptr::global(g::_str_1349);
                                         loop {
-                                            let v_126: u8 = mem.read(a_10, 0);
-                                            let v_127: u8 = mem.read(b_18, 0);
+                                            let v_125: u8 = mem.read(a_10, 0);
+                                            let v_126: u8 = mem.read(b_18, 0);
                                             'if_end12_i_i936_i: {
-                                                if v_126 == v_127 {
-                                                    if v_126 != 0 {
+                                                if v_125 == v_126 {
+                                                    if v_125 != 0 {
                                                         break 'if_end12_i_i936_i;
                                                     }
                                                     let Y_7: u32 = mem.read(p, DateTime::Y);
@@ -2245,19 +5642,19 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     mem.write(p, DateTime::nFloor, 0u8);
                                                     break 'parseModifier_exit_thread294;
                                                 }
+                                                let v_127: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_125 as i64), 0);
                                                 let v_128: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_126 as i64), 0);
-                                                let v_129: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_127 as i64), 0);
-                                                if v_128 == v_129 {
+                                                if v_127 == v_128 {
                                                     break 'if_end12_i_i936_i;
                                                 }
                                                 a_11 = a_12;
                                                 b_19 = Ptr::global(g::_str_1350);
                                                 loop {
-                                                    let v_130: u8 = mem.read(a_11, 0);
-                                                    let v_131: u8 = mem.read(b_19, 0);
+                                                    let v_129: u8 = mem.read(a_11, 0);
+                                                    let v_130: u8 = mem.read(b_19, 0);
                                                     'if_end12_i_i965_i: {
-                                                        if v_130 == v_131 {
-                                                            if v_130 != 0 {
+                                                        if v_129 == v_130 {
+                                                            if v_129 != 0 {
                                                                 break 'if_end12_i_i965_i;
                                                             }
                                                             mem.write(p, DateTime::M, 12u32);
@@ -2265,25 +5662,25 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                             mem.write(p, DateTime::nFloor, 0u8);
                                                             break 'parseModifier_exit_thread294;
                                                         }
+                                                        let v_131: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_129 as i64), 0);
                                                         let v_132: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_130 as i64), 0);
-                                                        let v_133: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_131 as i64), 0);
-                                                        if v_132 == v_133 {
+                                                        if v_131 == v_132 {
                                                             break 'if_end12_i_i965_i;
                                                         }
                                                         b_20 = Ptr::global(g::_str_1351);
                                                         loop {
-                                                            let v_134: u8 = mem.read(a_12, 0);
-                                                            let v_135: u8 = mem.read(b_20, 0);
+                                                            let v_133: u8 = mem.read(a_12, 0);
+                                                            let v_134: u8 = mem.read(b_20, 0);
                                                             'if_end12_i_i987_i: {
-                                                                if v_134 == v_135 {
-                                                                    if v_134 == 0 {
+                                                                if v_133 == v_134 {
+                                                                    if v_133 == 0 {
                                                                         break 'parseModifier_exit_thread294;
                                                                     }
                                                                     break 'if_end12_i_i987_i;
                                                                 }
+                                                                let v_135: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_133 as i64), 0);
                                                                 let v_136: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_134 as i64), 0);
-                                                                let v_137: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_135 as i64), 0);
-                                                                if v_136 == v_137 {
+                                                                if v_135 == v_136 {
                                                                     break 'if_end12_i_i987_i;
                                                                 }
                                                                 break 'parseModifier_exit_thread;
@@ -2303,12 +5700,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                     102 => {
                                         b_16 = Ptr::global(g::_str_1264);
                                         loop {
-                                            let v_114: u8 = mem.read(b_16, 0);
+                                            let v_113: u8 = mem.read(b_16, 0);
                                             'if_end12_i_i1009_i: {
-                                                if z0 != v_114 {
-                                                    let v_115: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                    let v_116: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_114 as i64), 0);
-                                                    if v_115 == v_116 {
+                                                if z0 != v_113 {
+                                                    let v_114: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                    let v_115: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_113 as i64), 0);
+                                                    if v_114 == v_115 {
                                                         break 'if_end12_i_i1009_i;
                                                     }
                                                     break 'parseModifier_exit_thread;
@@ -2335,12 +5732,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                     106 => {
                                         b_15 = Ptr::global(g::_str_1326);
                                         loop {
-                                            let v_111: u8 = mem.read(b_15, 0);
+                                            let v_110: u8 = mem.read(b_15, 0);
                                             'if_end12_i_i1034_i: {
-                                                if z0 != v_111 {
-                                                    let v_112: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                    let v_113: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_111 as i64), 0);
-                                                    if v_112 == v_113 {
+                                                if z0 != v_110 {
+                                                    let v_111: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                    let v_112: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_110 as i64), 0);
+                                                    if v_111 == v_112 {
                                                         break 'if_end12_i_i1034_i;
                                                     }
                                                     break 'parseModifier_exit_thread;
@@ -2371,12 +5768,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                     108 => {
                                         b_14 = Ptr::global(g::_str_1352);
                                         loop {
-                                            let v_108: u8 = mem.read(b_14, 0);
+                                            let v_107: u8 = mem.read(b_14, 0);
                                             'if_end12_i_i1056_i: {
-                                                if z0 != v_108 {
-                                                    let v_109: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                    let v_110: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_108 as i64), 0);
-                                                    if v_109 == v_110 {
+                                                if z0 != v_107 {
+                                                    let v_108: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                    let v_109: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_107 as i64), 0);
+                                                    if v_108 == v_109 {
                                                         break 'if_end12_i_i1056_i;
                                                     }
                                                     break 'parseModifier_exit_thread;
@@ -2411,13 +5808,13 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                         a_9 = a_13;
                                         b_12 = Ptr::global(g::_str_1327);
                                         'for_cond_i_i1064_i: loop {
-                                            let v_102: u8 = mem.read(b_12, 0);
+                                            let v_101: u8 = mem.read(b_12, 0);
                                             'for_cond_i_i1089_i_preheader: {
                                                 'if_end12_i_i1078_i: {
-                                                    if v_6 != v_102 {
-                                                        let v_103: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_6 as i64), 0);
-                                                        let v_104: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_102 as i64), 0);
-                                                        if v_103 == v_104 {
+                                                    if v_6 != v_101 {
+                                                        let v_102: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_6 as i64), 0);
+                                                        let v_103: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_101 as i64), 0);
+                                                        if v_102 == v_103 {
                                                             break 'if_end12_i_i1078_i;
                                                         }
                                                         break 'for_cond_i_i1089_i_preheader;
@@ -2453,12 +5850,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                             }
                                             b_13 = Ptr::global(g::_str_1353);
                                             loop {
-                                                let v_105: u8 = mem.read(b_13, 0);
+                                                let v_104: u8 = mem.read(b_13, 0);
                                                 'if_end12_i_i1103_i: {
-                                                    if z0 != v_105 {
-                                                        let v_106: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                        let v_107: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_105 as i64), 0);
-                                                        if v_106 == v_107 {
+                                                    if z0 != v_104 {
+                                                        let v_105: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                        let v_106: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_104 as i64), 0);
+                                                        if v_105 == v_106 {
                                                             break 'if_end12_i_i1103_i;
                                                         }
                                                         break 'parseModifier_exit_thread;
@@ -2481,7 +5878,8 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     cnt = 0;
                                                     iErr = 0;
                                                     'do_body_i: loop {
-                                                        mem.st_rec(v_38, &[0u8; 40]);
+                                                        let new_addr: Ptr = rt.local(frame::END - frame::new);
+                                                        mem.st_rec(new_addr + 8, &[0u8; 40]);
                                                         iGuess = iGuess.wrapping_sub(iErr);
                                                         mem.write(fp, frame::new + DateTime::iJD, iGuess);
                                                         mem.write(fp, frame::new + DateTime::validJD, 1u8);
@@ -2530,91 +5928,91 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     conv_3 = 0;
                                                     break 'sqlite3_strnicmp_exit1135_i;
                                                 }
-                                                let v_91: u8 = mem.read(a_13, 1);
-                                                if v_91 == 0 {
+                                                let v_90: u8 = mem.read(a_13, 1);
+                                                if v_90 == 0 {
                                                     b_11 = Ptr::global(g::_str_1354) + 1;
                                                     conv_3 = 0;
                                                     break 'sqlite3_strnicmp_exit1135_i;
                                                 }
-                                                arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_91 as i64);
+                                                arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_90 as i64);
                                                 'cond_falsesplit_i1123_i: {
-                                                    if (v_91 & 223) != 69 {
+                                                    if (v_90 & 223) != 69 {
                                                         b_11 = Ptr::global(g::_str_1354) + 1;
                                                         break 'cond_falsesplit_i1123_i;
                                                     }
-                                                    let v_92: u8 = mem.read(a_13, 2);
-                                                    if v_92 == 0 {
+                                                    let v_91: u8 = mem.read(a_13, 2);
+                                                    if v_91 == 0 {
                                                         b_11 = Ptr::global(g::_str_1354) + 2;
+                                                        conv_3 = 0;
+                                                        break 'sqlite3_strnicmp_exit1135_i;
+                                                    }
+                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_91 as i64);
+                                                    if (v_91 & 223) != 69 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 2;
+                                                        break 'cond_falsesplit_i1123_i;
+                                                    }
+                                                    let v_92: u8 = mem.read(a_13, 3);
+                                                    if v_92 == 0 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 3;
                                                         conv_3 = 0;
                                                         break 'sqlite3_strnicmp_exit1135_i;
                                                     }
                                                     arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_92 as i64);
-                                                    if (v_92 & 223) != 69 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 2;
+                                                    if (v_92 & 223) != 75 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 3;
                                                         break 'cond_falsesplit_i1123_i;
                                                     }
-                                                    let v_93: u8 = mem.read(a_13, 3);
+                                                    let v_93: u8 = mem.read(a_13, 4);
                                                     if v_93 == 0 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 3;
+                                                        b_11 = Ptr::global(g::_str_1354) + 4;
                                                         conv_3 = 0;
                                                         break 'sqlite3_strnicmp_exit1135_i;
                                                     }
                                                     arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_93 as i64);
-                                                    if (v_93 & 223) != 75 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 3;
+                                                    if (v_93 & 223) != 68 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 4;
                                                         break 'cond_falsesplit_i1123_i;
                                                     }
-                                                    let v_94: u8 = mem.read(a_13, 4);
+                                                    let v_94: u8 = mem.read(a_13, 5);
                                                     if v_94 == 0 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 4;
+                                                        b_11 = Ptr::global(g::_str_1354) + 5;
                                                         conv_3 = 0;
                                                         break 'sqlite3_strnicmp_exit1135_i;
                                                     }
                                                     arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_94 as i64);
-                                                    if (v_94 & 223) != 68 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 4;
+                                                    if (v_94 & 223) != 65 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 5;
                                                         break 'cond_falsesplit_i1123_i;
                                                     }
-                                                    let v_95: u8 = mem.read(a_13, 5);
+                                                    let v_95: u8 = mem.read(a_13, 6);
                                                     if v_95 == 0 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 5;
+                                                        b_11 = Ptr::global(g::_str_1354) + 6;
                                                         conv_3 = 0;
                                                         break 'sqlite3_strnicmp_exit1135_i;
                                                     }
                                                     arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_95 as i64);
-                                                    if (v_95 & 223) != 65 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 5;
+                                                    if (v_95 & 223) != 89 {
+                                                        b_11 = Ptr::global(g::_str_1354) + 6;
                                                         break 'cond_falsesplit_i1123_i;
                                                     }
-                                                    let v_96: u8 = mem.read(a_13, 6);
+                                                    let v_96: u8 = mem.read(a_13, 7);
                                                     if v_96 == 0 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 6;
-                                                        conv_3 = 0;
-                                                        break 'sqlite3_strnicmp_exit1135_i;
-                                                    }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_96 as i64);
-                                                    if (v_96 & 223) != 89 {
-                                                        b_11 = Ptr::global(g::_str_1354) + 6;
-                                                        break 'cond_falsesplit_i1123_i;
-                                                    }
-                                                    let v_97: u8 = mem.read(a_13, 7);
-                                                    if v_97 == 0 {
                                                         b_11 = Ptr::global(g::_str_1354) + 7;
                                                         conv_3 = 0;
                                                         break 'sqlite3_strnicmp_exit1135_i;
                                                     }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_97 as i64);
-                                                    if v_97 == 32 {
+                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_96 as i64);
+                                                    if v_96 == 32 {
                                                         break 'land_lhs_true202_i;
                                                     }
                                                     b_11 = Ptr::global(g::_str_1354) + 7;
                                                 }
-                                                let v_98: u8 = mem.read(arrayidx_2, 0);
-                                                conv_3 = v_98 as u32;
+                                                let v_97: u8 = mem.read(arrayidx_2, 0);
+                                                conv_3 = v_97 as u32;
                                             }
-                                            let v_99: u8 = mem.read(b_11, 0);
-                                            let v_100: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_99 as i64), 0);
-                                            if conv_3 == (v_100 as u32) {
+                                            let v_98: u8 = mem.read(b_11, 0);
+                                            let v_99: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_98 as i64), 0);
+                                            if conv_3 == (v_99 as u32) {
                                                 break 'land_lhs_true202_i;
                                             }
                                             break 'parseModifier_exit_thread;
@@ -2622,8 +6020,8 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                         let arrayidx_8: Ptr = a_13 + 8;
                                         let call_16: u32 = sqlite3AtoF(mem, arrayidx_8, r_addr);
                                         let r1: f64 = mem.read(fp, frame::r);
-                                        let v_101: f64 = r1.abs();
-                                        if !(if (call_16 as i32) > 0 { v_101 <= 6.0f64 } else { false }) {
+                                        let v_100: f64 = r1.abs();
+                                        if !(if (call_16 as i32) > 0 { v_100 <= 6.0f64 } else { false }) {
                                             break 'parseModifier_exit_thread;
                                         }
                                         let n_5: u32 = crt::ops::f64_to_i32(r1) as u32;
@@ -2671,135 +6069,135 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     conv_2 = 0;
                                                     break 'sqlite3_strnicmp_exit1166_i;
                                                 }
-                                                let v_62: u8 = mem.read(a_13, 1);
-                                                if v_62 == 0 {
+                                                let v_61: u8 = mem.read(a_13, 1);
+                                                if v_61 == 0 {
                                                     b_5 = Ptr::global(g::_str_1355) + 1;
                                                     conv_2 = 0;
                                                     break 'sqlite3_strnicmp_exit1166_i;
                                                 }
-                                                arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_62 as i64);
+                                                arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_61 as i64);
                                                 'cond_falsesplit_i1154_i: {
-                                                    if (v_62 & 223) != 84 {
+                                                    if (v_61 & 223) != 84 {
                                                         b_5 = Ptr::global(g::_str_1355) + 1;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_63: u8 = mem.read(a_13, 2);
-                                                    if v_63 == 0 {
+                                                    let v_62: u8 = mem.read(a_13, 2);
+                                                    if v_62 == 0 {
                                                         b_5 = Ptr::global(g::_str_1355) + 2;
+                                                        conv_2 = 0;
+                                                        break 'sqlite3_strnicmp_exit1166_i;
+                                                    }
+                                                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_62 as i64);
+                                                    if (v_62 & 223) != 65 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 2;
+                                                        break 'cond_falsesplit_i1154_i;
+                                                    }
+                                                    let v_63: u8 = mem.read(a_13, 3);
+                                                    if v_63 == 0 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 3;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
                                                     arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_63 as i64);
-                                                    if (v_63 & 223) != 65 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 2;
+                                                    if (v_63 & 223) != 82 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 3;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_64: u8 = mem.read(a_13, 3);
+                                                    let v_64: u8 = mem.read(a_13, 4);
                                                     if v_64 == 0 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 3;
+                                                        b_5 = Ptr::global(g::_str_1355) + 4;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
                                                     arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_64 as i64);
-                                                    if (v_64 & 223) != 82 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 3;
+                                                    if (v_64 & 223) != 84 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 4;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_65: u8 = mem.read(a_13, 4);
+                                                    let v_65: u8 = mem.read(a_13, 5);
                                                     if v_65 == 0 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 4;
+                                                        b_5 = Ptr::global(g::_str_1355) + 5;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
                                                     arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_65 as i64);
-                                                    if (v_65 & 223) != 84 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 4;
+                                                    if v_65 != 32 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 5;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_66: u8 = mem.read(a_13, 5);
+                                                    let v_66: u8 = mem.read(a_13, 6);
                                                     if v_66 == 0 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 5;
+                                                        b_5 = Ptr::global(g::_str_1355) + 6;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
                                                     arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_66 as i64);
-                                                    if v_66 != 32 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 5;
+                                                    if (v_66 & 223) != 79 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 6;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_67: u8 = mem.read(a_13, 6);
+                                                    let v_67: u8 = mem.read(a_13, 7);
                                                     if v_67 == 0 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 6;
+                                                        b_5 = Ptr::global(g::_str_1355) + 7;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
                                                     arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_67 as i64);
-                                                    if (v_67 & 223) != 79 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 6;
+                                                    if (v_67 & 223) != 70 {
+                                                        b_5 = Ptr::global(g::_str_1355) + 7;
                                                         break 'cond_falsesplit_i1154_i;
                                                     }
-                                                    let v_68: u8 = mem.read(a_13, 7);
+                                                    let v_68: u8 = mem.read(a_13, 8);
                                                     if v_68 == 0 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 7;
-                                                        conv_2 = 0;
-                                                        break 'sqlite3_strnicmp_exit1166_i;
-                                                    }
-                                                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_68 as i64);
-                                                    if (v_68 & 223) != 70 {
-                                                        b_5 = Ptr::global(g::_str_1355) + 7;
-                                                        break 'cond_falsesplit_i1154_i;
-                                                    }
-                                                    let v_69: u8 = mem.read(a_13, 8);
-                                                    if v_69 == 0 {
                                                         b_5 = Ptr::global(g::_str_1355) + 8;
                                                         conv_2 = 0;
                                                         break 'sqlite3_strnicmp_exit1166_i;
                                                     }
-                                                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_69 as i64);
-                                                    if v_69 == 32 {
+                                                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_68 as i64);
+                                                    if v_68 == 32 {
                                                         break 'if_end271_i;
                                                     }
                                                     b_5 = Ptr::global(g::_str_1355) + 8;
                                                 }
-                                                let v_70: u8 = mem.read(arrayidx, 0);
-                                                conv_2 = v_70 as u32;
+                                                let v_69: u8 = mem.read(arrayidx, 0);
+                                                conv_2 = v_69 as u32;
                                             }
-                                            let v_71: u8 = mem.read(b_5, 0);
-                                            let v_72: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_71 as i64), 0);
-                                            if conv_2 == (v_72 as u32) {
+                                            let v_70: u8 = mem.read(b_5, 0);
+                                            let v_71: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_70 as i64), 0);
+                                            if conv_2 == (v_71 as u32) {
                                                 break 'if_end271_i;
                                             }
                                             v_4 = z0;
                                             a_5 = a_13;
                                             b_6 = Ptr::global(g::_str_1341);
                                             'for_cond_i_i1169_i: loop {
-                                                let v_73: u8 = mem.read(b_6, 0);
+                                                let v_72: u8 = mem.read(b_6, 0);
                                                 'if_then265_i: {
                                                     'if_end12_i_i1183_i: {
-                                                        if v_4 == v_73 {
+                                                        if v_4 == v_72 {
                                                             if v_4 == 0 {
                                                                 break 'if_then265_i;
                                                             }
                                                             break 'if_end12_i_i1183_i;
                                                         }
-                                                        let v_74: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_4 as i64), 0);
-                                                        let v_75: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_73 as i64), 0);
-                                                        if v_74 == v_75 {
+                                                        let v_73: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_4 as i64), 0);
+                                                        let v_74: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_72 as i64), 0);
+                                                        if v_73 == v_74 {
                                                             break 'if_end12_i_i1183_i;
                                                         }
                                                         b_7 = Ptr::global(g::_str_1342);
                                                         loop {
-                                                            let v_76: u8 = mem.read(b_7, 0);
+                                                            let v_75: u8 = mem.read(b_7, 0);
                                                             'if_end12_i_i1205_i: {
-                                                                if z0 == v_76 {
+                                                                if z0 == v_75 {
                                                                     if z0 == 0 {
                                                                         break 'if_then265_i;
                                                                     }
                                                                     break 'if_end12_i_i1205_i;
                                                                 }
-                                                                let v_77: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
-                                                                let v_78: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_76 as i64), 0);
-                                                                if v_77 == v_78 {
+                                                                let v_76: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (z0 as i64), 0);
+                                                                let v_77: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_75 as i64), 0);
+                                                                if v_76 == v_77 {
                                                                     break 'if_end12_i_i1205_i;
                                                                 }
                                                                 break 'parseModifier_exit_thread;
@@ -2879,30 +6277,30 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                         a_6 = a_8;
                                         b_8 = Ptr::global(g::_str_1349);
                                         loop {
-                                            let v_79: u8 = mem.read(a_6, 0);
-                                            let v_80: u8 = mem.read(b_8, 0);
+                                            let v_78: u8 = mem.read(a_6, 0);
+                                            let v_79: u8 = mem.read(b_8, 0);
                                             'if_end12_i_i1227_i: {
-                                                if v_79 == v_80 {
-                                                    if v_79 != 0 {
+                                                if v_78 == v_79 {
+                                                    if v_78 != 0 {
                                                         break 'if_end12_i_i1227_i;
                                                     }
                                                     mem.write(p, DateTime::D, 1u32);
                                                     mem.write(p, DateTime::nFloor, 0u8);
                                                     break 'parseModifier_exit_thread294;
                                                 }
+                                                let v_80: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_78 as i64), 0);
                                                 let v_81: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_79 as i64), 0);
-                                                let v_82: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_80 as i64), 0);
-                                                if v_81 == v_82 {
+                                                if v_80 == v_81 {
                                                     break 'if_end12_i_i1227_i;
                                                 }
                                                 a_7 = a_8;
                                                 b_9 = Ptr::global(g::_str_1350);
                                                 loop {
-                                                    let v_83: u8 = mem.read(a_7, 0);
-                                                    let v_84: u8 = mem.read(b_9, 0);
+                                                    let v_82: u8 = mem.read(a_7, 0);
+                                                    let v_83: u8 = mem.read(b_9, 0);
                                                     'if_end12_i_i1249_i: {
-                                                        if v_83 == v_84 {
-                                                            if v_83 != 0 {
+                                                        if v_82 == v_83 {
+                                                            if v_82 != 0 {
                                                                 break 'if_end12_i_i1249_i;
                                                             }
                                                             mem.write(p, DateTime::M, 1u32);
@@ -2910,25 +6308,25 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                             mem.write(p, DateTime::nFloor, 0u8);
                                                             break 'parseModifier_exit_thread294;
                                                         }
+                                                        let v_84: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_82 as i64), 0);
                                                         let v_85: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_83 as i64), 0);
-                                                        let v_86: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_84 as i64), 0);
-                                                        if v_85 == v_86 {
+                                                        if v_84 == v_85 {
                                                             break 'if_end12_i_i1249_i;
                                                         }
                                                         b_10 = Ptr::global(g::_str_1351);
                                                         loop {
-                                                            let v_87: u8 = mem.read(a_8, 0);
-                                                            let v_88: u8 = mem.read(b_10, 0);
+                                                            let v_86: u8 = mem.read(a_8, 0);
+                                                            let v_87: u8 = mem.read(b_10, 0);
                                                             'if_end12_i_i1271_i: {
-                                                                if v_87 == v_88 {
-                                                                    if v_87 == 0 {
+                                                                if v_86 == v_87 {
+                                                                    if v_86 == 0 {
                                                                         break 'parseModifier_exit_thread294;
                                                                     }
                                                                     break 'if_end12_i_i1271_i;
                                                                 }
+                                                                let v_88: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_86 as i64), 0);
                                                                 let v_89: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_87 as i64), 0);
-                                                                let v_90: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_88 as i64), 0);
-                                                                if v_89 == v_90 {
+                                                                if v_88 == v_89 {
                                                                     break 'if_end12_i_i1271_i;
                                                                 }
                                                                 break 'parseModifier_exit_thread;
@@ -2946,32 +6344,37 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                         }
                                     }
                                     43 | 45 | 48 | 49 | 50 | 51 | 52 | 53 | 54 | 55 | 56 | 57 => {
+                                        let Y_addr: Ptr = rt.local(frame::END - frame::Y);
+                                        let M_addr: Ptr = rt.local(frame::END - frame::M);
+                                        let D_addr: Ptr = rt.local(frame::END - frame::D);
+                                        let h_addr: Ptr = rt.local(frame::END - frame::h);
+                                        let m_addr: Ptr = rt.local(frame::END - frame::m);
                                         'sqlite3_context_db_handle_exit_i: {
                                             if cmp_3 {
                                                 db = Ptr::NULL;
                                                 break 'sqlite3_context_db_handle_exit_i;
                                             }
-                                            let v_40: Ptr = mem.read(context, 0);
-                                            db = mem.read(v_40, sqlite3_value::db);
+                                            let v_39: Ptr = mem.read(context, 0);
+                                            db = mem.read(v_39, sqlite3_value::db);
                                         }
                                         let arrayidx_5: Ptr = a_13 + 1;
                                         n = 1;
                                         'for_cond_i: loop {
-                                            let v_41: u8 = mem.read(a_13 + (n as i64), 0);
+                                            let v_40: u8 = mem.read(a_13 + (n as i64), 0);
                                             n_2 = n as u32;
                                             'for_end_i: {
-                                                match v_41 {
+                                                match v_40 {
                                                     0 | 58 => {
                                                         break 'for_end_i;
                                                     }
                                                     _ => {}
                                                 }
-                                                let v_42: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_41 as i64), 0);
-                                                if (v_42 & 1) != 0 {
+                                                let v_41: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_40 as i64), 0);
+                                                if (v_41 & 1) != 0 {
                                                     break 'for_end_i;
                                                 }
                                                 'for_inc_i: {
-                                                    if v_41 != 45 {
+                                                    if v_40 != 45 {
                                                         break 'for_inc_i;
                                                     }
                                                     match n_2 {
@@ -3017,9 +6420,9 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     rc_3 = 1;
                                                     break 'cleanup641_i;
                                                 }
-                                                let v_43: u8 = mem.read(arrayidx_6, 0);
+                                                let v_42: u8 = mem.read(arrayidx_6, 0);
                                                 'if_end480_i: {
-                                                    if v_43 != 45 {
+                                                    if v_42 != 45 {
                                                         z2 = a_13;
                                                         break 'if_end480_i;
                                                     }
@@ -3042,27 +6445,27 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                                 rc_3 = 1;
                                                                 break 'cleanup641_i;
                                                             }
-                                                            let v_44: u32 = mem.read(fp, frame::M);
+                                                            let v_43: u32 = mem.read(fp, frame::M);
                                                             D = mem.read(fp, frame::D);
-                                                            if if (v_44 as i32) > 11 { true } else { (D as i32) > 30 } {
+                                                            if if (v_43 as i32) > 11 { true } else { (D as i32) > 30 } {
                                                                 rc_3 = 1;
                                                                 break 'cleanup641_i;
                                                             }
                                                             computeYMD_HMS(mem, p);
                                                             mem.write(p, DateTime::validJD, 0u8);
-                                                            let v_45: u32 = mem.read(fp, frame::Y);
+                                                            let v_44: u32 = mem.read(fp, frame::Y);
                                                             let Y_3: u32 = mem.read(p, DateTime::Y);
                                                             let M_2: u32 = mem.read(p, DateTime::M);
                                                             'if_end434_i: {
                                                                 if z0 == 45 {
-                                                                    add = Y_3.wrapping_sub(v_45);
-                                                                    add_2 = M_2.wrapping_sub(v_44);
+                                                                    add = Y_3.wrapping_sub(v_44);
+                                                                    add_2 = M_2.wrapping_sub(v_43);
                                                                     D = 0u32.wrapping_sub(D);
                                                                     mem.write(fp, frame::D, D);
                                                                     break 'if_end434_i;
                                                                 }
-                                                                add = Y_3.wrapping_add(v_45);
-                                                                add_2 = M_2.wrapping_add(v_44);
+                                                                add = Y_3.wrapping_add(v_44);
+                                                                add_2 = M_2.wrapping_add(v_43);
                                                             }
                                                             'cond_end446_i: {
                                                                 if (add_2 as i32) > 0 {
@@ -3105,13 +6508,13 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                             mem.write(p, DateTime::validYMD, 0u8);
                                                             let iJD: u64 = mem.read(p, DateTime::iJD);
                                                             mem.write(p, DateTime::iJD, iJD.wrapping_add(((D as i32) as i64 as u64).wrapping_mul(86400000)));
-                                                            let v_46: u8 = mem.read(a_13, 11);
-                                                            if v_46 == 0 {
+                                                            let v_45: u8 = mem.read(a_13, 11);
+                                                            if v_45 == 0 {
                                                                 rc_3 = 0;
                                                                 break 'cleanup641_i;
                                                             }
-                                                            let v_47: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_46 as i64), 0);
-                                                            if (v_47 & 1) == 0 {
+                                                            let v_46: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_45 as i64), 0);
+                                                            if (v_46 & 1) == 0 {
                                                                 rc_3 = 1;
                                                                 break 'cleanup641_i;
                                                             }
@@ -3130,11 +6533,12 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     break 'cleanup641_i;
                                                 }
                                                 let idxprom: u64 = n_2 as u64;
-                                                let v_48: u8 = mem.read(z2 + (idxprom as i64), 0);
-                                                if v_48 == 58 {
-                                                    let v_60: u8 = mem.read(z2, 0);
+                                                let v_47: u8 = mem.read(z2 + (idxprom as i64), 0);
+                                                if v_47 == 58 {
+                                                    let tx_addr: Ptr = rt.local(frame::END - frame::tx);
+                                                    let v_59: u8 = mem.read(z2, 0);
                                                     mem.st_rec(tx_addr, &[0u8; 48]);
-                                                    let call_15: u32 = parseHhMmSs(mem, rt, z2 + (((v_60.wrapping_add(198) < 246) as u64) as i64), tx_addr, 0);
+                                                    let call_15: u32 = parseHhMmSs(mem, rt, z2 + (((v_59.wrapping_add(198) < 246) as u64) as i64), tx_addr, 0);
                                                     'cleanup531_i: {
                                                         if call_15 != 0 {
                                                             rc_3 = 1;
@@ -3143,8 +6547,8 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                         let h_2: u32 = mem.read(fp, frame::tx + DateTime::h);
                                                         computeJD(mem, tx_addr);
                                                         let iJD_3: u64 = mem.read(fp, frame::tx + DateTime::iJD);
-                                                        let v_61: u64 = (iJD_3.wrapping_add(18446744073666351616) as i64).wrapping_rem(86400000) as u64;
-                                                        let spec: u64 = if h_2 == 24 { v_61.wrapping_add(86400000) } else { v_61 };
+                                                        let v_60: u64 = (iJD_3.wrapping_add(18446744073666351616) as i64).wrapping_rem(86400000) as u64;
+                                                        let spec: u64 = if h_2 == 24 { v_60.wrapping_add(86400000) } else { v_60 };
                                                         computeJD(mem, p);
                                                         mem.write(p, DateTime::validYMD, 0u8);
                                                         mem.write(p, DateTime::validHMS, 0u8);
@@ -3162,10 +6566,10 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                 }
                                                 z = a_13 + (idxprom as i64);
                                                 loop {
-                                                    let v_49: u8 = mem.read(z, 0);
-                                                    let v_50: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_49 as i64), 0);
+                                                    let v_48: u8 = mem.read(z, 0);
+                                                    let v_49: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_48 as i64), 0);
                                                     let z_2: Ptr = z + 1;
-                                                    if (v_50 & 1) != 0 {
+                                                    if (v_49 & 1) != 0 {
                                                         z = z_2;
                                                         continue;
                                                     }
@@ -3175,8 +6579,8 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                         rc_3 = 1;
                                                         break 'cleanup641_i;
                                                     }
-                                                    let v_51: u8 = mem.read_far(z + ((call_14 & 1073741823) as i64), -4096, 4095);
-                                                    let n_4: u32 = n_3.wrapping_add((0u32).wrapping_sub(((v_51 & 223) == 83) as u32));
+                                                    let v_50: u8 = mem.read_far(z + ((call_14 & 1073741823) as i64), -4096, 4095);
+                                                    let n_4: u32 = n_3.wrapping_add((0u32).wrapping_sub(((v_50 & 223) == 83) as u32));
                                                     computeJD(mem, p);
                                                     r_2 = mem.read(fp, frame::r);
                                                     let rRounder: f64 = if r_2 < 0.0f64 { -0.5f64 } else { 0.5f64 };
@@ -3185,29 +6589,29 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                     i_2 = 0;
                                                     'for_body568_i: loop {
                                                         let arrayidx_7: Ptr = Ptr::global(g::aXformType) + (i_2 as i64).wrapping_mul(16);
-                                                        let v_52: u8 = mem.read(arrayidx_7, 0);
+                                                        let v_51: u8 = mem.read(arrayidx_7, 0);
                                                         'for_end640_i: {
                                                             'for_inc638_i: {
-                                                                if n_4 != (v_52 as u32) {
+                                                                if n_4 != (v_51 as u32) {
                                                                     break 'for_inc638_i;
                                                                 }
                                                                 b_4 = z;
                                                                 a_4 = arrayidx_7;
                                                                 'land_lhs_true_i1299_i: loop {
                                                                     let a_14: Ptr = a_4 + 1;
-                                                                    let v_53: u8 = mem.read(a_4, 1);
+                                                                    let v_52: u8 = mem.read(a_4, 1);
                                                                     'land_lhs_true580_i: {
                                                                         'sqlite3_strnicmp_exit1324_i: {
-                                                                            if v_53 == 0 {
-                                                                                let v_56: u8 = mem.read(b_4, 0);
-                                                                                v_3 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_56 as i64), 0);
+                                                                            if v_52 == 0 {
+                                                                                let v_55: u8 = mem.read(b_4, 0);
+                                                                                v_3 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_55 as i64), 0);
                                                                                 conv = 0;
                                                                                 break 'sqlite3_strnicmp_exit1324_i;
                                                                             }
-                                                                            let v_54: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_53 as i64), 0);
-                                                                            let v_55: u8 = mem.read(b_4, 0);
-                                                                            v_3 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_55 as i64), 0);
-                                                                            if v_54 == v_3 {
+                                                                            let v_53: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_52 as i64), 0);
+                                                                            let v_54: u8 = mem.read(b_4, 0);
+                                                                            v_3 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_54 as i64), 0);
+                                                                            if v_53 == v_3 {
                                                                                 b_4 = b_4 + 1;
                                                                                 if a_14 == indvars {
                                                                                     break 'land_lhs_true580_i;
@@ -3215,16 +6619,16 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                                                 a_4 = a_14;
                                                                                 continue 'land_lhs_true_i1299_i;
                                                                             }
-                                                                            conv = v_54 as u32;
+                                                                            conv = v_53 as u32;
                                                                         }
                                                                         if conv == (v_3 as u32) {
                                                                             break 'land_lhs_true580_i;
                                                                         }
                                                                         break 'for_inc638_i;
                                                                     }
-                                                                    let v_57: f32 = mem.read(arrayidx_7, 8);
-                                                                    let conv_6: f64 = (-v_57) as f64;
-                                                                    let conv_7: f64 = v_57 as f64;
+                                                                    let v_56: f32 = mem.read(arrayidx_7, 8);
+                                                                    let conv_6: f64 = (-v_56) as f64;
+                                                                    let conv_7: f64 = v_56 as f64;
                                                                     if !((r_2 > conv_6) & (r_2 < conv_7)) {
                                                                         break 'for_inc638_i;
                                                                     }
@@ -3266,11 +6670,11 @@ pub fn isDate(mem: &mut [u8], rt: &mut Runtime, context: Ptr, argc: u32, argv: P
                                                                     }
                                                                     computeJD(mem, p);
                                                                     let mul: f64 = r_2 * 1000.0f64;
-                                                                    let v_58: f32 = mem.read(arrayidx_7, 12);
-                                                                    let conv_8: f64 = v_58 as f64;
-                                                                    let v_59: f64 = mul * conv_8 + rRounder;
+                                                                    let v_57: f32 = mem.read(arrayidx_7, 12);
+                                                                    let conv_8: f64 = v_57 as f64;
+                                                                    let v_58: f64 = mul * conv_8 + rRounder;
                                                                     let iJD_2: u64 = mem.read(p, DateTime::iJD);
-                                                                    mem.write(p, DateTime::iJD, iJD_2.wrapping_add(crt::ops::f64_to_i64(v_59) as u64));
+                                                                    mem.write(p, DateTime::iJD, iJD_2.wrapping_add(crt::ops::f64_to_i64(v_58) as u64));
                                                                     rc_3 = 0;
                                                                     break 'for_end640_i;
                                                                 }
@@ -3484,10 +6888,9 @@ pub fn parseHhMmSs(mem: &mut [u8], rt: &mut Runtime, zDate: Ptr, p: Ptr, bAllowT
             pub const h: usize = 8;
             pub const m: usize = 12;
             pub const s: usize = 16;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 20);
-        let nHr_addr: Ptr = fp;
-        let nMn_addr: Ptr = fp + 4;
         let h_addr: Ptr = fp + 8;
         let m_addr: Ptr = fp + 12;
         let s_addr: Ptr = fp + 16;
@@ -3590,6 +6993,8 @@ pub fn parseHhMmSs(mem: &mut [u8], rt: &mut Runtime, zDate: Ptr, p: Ptr, bAllowT
                     break 'cleanup;
                 }
             }
+            let nHr_addr: Ptr = rt.local(frame::END - frame::nHr);
+            let nMn_addr: Ptr = rt.local(frame::END - frame::nMn);
             loop {
                 let v_10: u8 = mem.read(zDate_3, 0);
                 let v_11: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_10 as i64), 0);
@@ -3780,11 +7185,11 @@ pub fn toLocaltime(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pCtx: Ptr) -> u32 {
             pub const t: usize = 0;
             pub const pTm: usize = 8;
             pub const x: usize = 64;
+            pub const END: usize = 112;
         }
         let fp = rt.alloca(mem, 112);
         let t_addr: Ptr = fp;
         let pTm_addr: Ptr = fp + 8;
-        let x_addr: Ptr = fp + 64;
         let mut retval: u32;
         let mut sub: u64;
         let mut iYearDiff: u32;
@@ -3800,6 +7205,7 @@ pub fn toLocaltime(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pCtx: Ptr) -> u32 {
             }
             'if_end13: {
                 if iJD.wrapping_add(18446531059563951615) < 18446741926323951615 {
+                    let x_addr: Ptr = rt.local(frame::END - frame::x);
                     { let t__ = mem.ld_rec::<48>(p); mem.st_rec(x_addr, &t__); }
                     computeYMD_HMS(mem, x_addr);
                     let Y: u32 = mem.read(fp, frame::x + DateTime::Y);
@@ -5537,9 +8943,9 @@ pub fn jsonValidFunc(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, argc: u32, argv
     rt.framed(|rt| {
         mod frame {
             pub const py: usize = 0;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 80);
-        let py_addr: Ptr = fp;
         let mut flags: u32;
         let mut f_: u64;
         let mut res: u64;
@@ -5595,6 +9001,7 @@ pub fn jsonValidFunc(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, argc: u32, argv
                         return;
                     }
                     4 => {
+                        let py_addr: Ptr = rt.local(frame::END - frame::py);
                         mem.st_rec(py_addr, &[0u8; 80]);
                         let call_: u32 = jsonArgIsJsonb(mem, rt, pVal_2, py_addr);
                         if call_ == 0 {
@@ -6392,9 +9799,9 @@ pub fn jsonReturnParse(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, p: Ptr) {
     rt.framed(|rt| {
         mod frame {
             pub const p: usize = 0;
+            pub const END: usize = 144;
         }
         let fp = rt.alloca(mem, 136);
-        let p_addr: Ptr = fp;
         let oom: u8 = mem.read(p, JsonParse::oom);
         if oom != 0 {
             sqlite3_result_error_nomem(mem, rt, ctx);
@@ -6450,6 +9857,7 @@ pub fn jsonReturnParse(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, p: Ptr) {
             setResultStrOrError(mem, rt, ctx, z_2, n_2, 0, Ptr::from_addr(18446744073709551615u64 as u64));
             return;
         }
+        let p_addr: Ptr = rt.local(frame::END - frame::p);
         mem.write(fp, frame::p + JsonString::pCtx, ctx);
         mem.write(fp, frame::p + JsonString::eErr, 0u8);
         mem.write(fp, frame::p + JsonString::zBuf, p_addr + 34);
@@ -6477,9 +9885,9 @@ pub fn jsonAppendSqlValue(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pValue: Ptr)
     rt.framed(|rt| {
         mod frame {
             pub const px: usize = 0;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 80);
-        let px_addr: Ptr = fp;
         let mut retval: f64;
         let mut z_2: Ptr;
         let mut n_2: u32;
@@ -6665,6 +10073,7 @@ pub fn jsonAppendSqlValue(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pValue: Ptr)
             }
             _ => {}
         }
+        let px_addr: Ptr = rt.local(frame::END - frame::px);
         mem.st_rec(px_addr, &[0u8; 80]);
         let call_: u32 = jsonArgIsJsonb(mem, rt, pValue, px_addr);
         'if_end21: {
@@ -8702,9 +12111,9 @@ pub fn jsonObjectCompute(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, isFinal: u3
     rt.framed(|rt| {
         mod frame {
             pub const pStr: usize = 0;
+            pub const END: usize = 144;
         }
         let fp = rt.alloca(mem, 136);
-        let pStr_addr: Ptr = fp;
         let mut retval: bool;
         let mut pOgStr: Ptr;
         let mut j: u64;
@@ -8740,6 +12149,7 @@ pub fn jsonObjectCompute(mem: &mut [u8], rt: &mut Runtime, ctx: Ptr, isFinal: u3
                 setResultStrOrError(mem, rt, ctx, Ptr::global(g::jsonObjectCompute_emptyObject), 1, 0, Ptr::NULL);
                 break 'if_end_i264;
             }
+            let pStr_addr: Ptr = rt.local(frame::END - frame::pStr);
             let nUsed: u64 = mem.read(pOgStr, JsonString::nUsed);
             let nAlloc: u64 = mem.read(pOgStr, JsonString::nAlloc);
             'jsonAppendRawNZ_exit: {
@@ -10320,9 +13730,9 @@ pub fn sqlite3AutoLoadExtensions(mem: &mut [u8], rt: &mut Runtime, db: Ptr) {
     rt.framed(|rt| {
         mod frame {
             pub const zErrmsg: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let zErrmsg_addr: Ptr = fp;
         let mut tobool: bool;
         let mut p: Ptr;
         let mut go: u32;
@@ -10333,6 +13743,7 @@ pub fn sqlite3AutoLoadExtensions(mem: &mut [u8], rt: &mut Runtime, db: Ptr) {
         }
         let mut i: u32 = 0;
         loop {
+            let zErrmsg_addr: Ptr = rt.local(frame::END - frame::zErrmsg);
             let bCoreMutex: u8 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bCoreMutex);
             'sqlite3_mutex_enter_exit: {
                 if bCoreMutex == 0 {
@@ -10598,10 +14009,9 @@ pub fn sqlite3Fts5Init(mem: &mut [u8], rt: &mut Runtime, db: Ptr) -> u32 {
         mod frame {
             pub const aBuiltin: usize = 0;
             pub const sPorter: usize = 96;
+            pub const END: usize = 128;
         }
         let fp = rt.alloca(mem, 128);
-        let aBuiltin_addr: Ptr = fp;
-        let sPorter_addr: Ptr = fp + 96;
         let mut i_2: u64;
         let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
         'sqlite3_malloc64_exit_i: {
@@ -10655,6 +14065,7 @@ pub fn sqlite3Fts5Init(mem: &mut [u8], rt: &mut Runtime, db: Ptr) -> u32 {
             if !cmp {
                 return rc_2;
             }
+            let aBuiltin_addr: Ptr = rt.local(frame::END - frame::aBuiltin);
             { let t__ = mem.ld_rec::<96>(Ptr::global(g::__const_sqlite3Fts5TokenizerInit_aBuiltin)); mem.st_rec(aBuiltin_addr, &t__); }
             i_2 = 0;
             loop {
@@ -10671,6 +14082,7 @@ pub fn sqlite3Fts5Init(mem: &mut [u8], rt: &mut Runtime, db: Ptr) -> u32 {
                 if !cmp_2 {
                     return rc_3;
                 }
+                let sPorter_addr: Ptr = rt.local(frame::END - frame::sPorter);
                 { let t__ = mem.ld_rec::<32>(Ptr::global(g::__const_sqlite3Fts5TokenizerInit_sPorter)); mem.st_rec(sPorter_addr, &t__); }
                 let xCreateTokenizer_v2: Ptr = mem.read(pGlobal, fts5_api::xCreateTokenizer_v2);
                 let rc_4: u32 = call::u32_Ptr_Ptr_Ptr_Ptr_Ptr(mem, rt, xCreateTokenizer_v2, pGlobal, Ptr::global(g::_str_1460), pGlobal, sPorter_addr, Ptr::NULL);
@@ -11318,3659 +14730,6 @@ pub fn unicodeClose(mem: &mut [u8], rt: &mut Runtime, pCursor: Ptr) -> u32 {
     }
     let mutex_xMutexLeave_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
     call::v_Ptr(mem, rt, mutex_xMutexLeave_2, p_5);
-    return 0;
-}
-
-/// sqlite3.c:217846
-pub fn unicodeNext(mem: &mut [u8], rt: &mut Runtime, pC: Ptr, paToken: Ptr, pnToken: Ptr, piStart: Ptr, piEnd: Ptr, piPos: Ptr) -> u32 {
-    let mut z: Ptr;
-    let mut iOut: u32;
-    let mut retval_2: u32;
-    let mut iLo: u32;
-    let mut iHi: u32;
-    let mut iRes: u32;
-    let mut iHi_2: u32;
-    let mut iLo_2: u32;
-    let mut retval: u32;
-    let mut pOld: Ptr;
-    let mut zOut: Ptr;
-    let mut iRes_2: u32;
-    let mut iLo_3: u32;
-    let mut iHi_3: u32;
-    let mut iLo_4: u32;
-    let mut iHi_4: u32;
-    let mut iRes_3: u32;
-    let mut z_2: Ptr;
-    let mut retval_4: u32;
-    let mut iLo_5: u32;
-    let mut iHi_5: u32;
-    let mut iRes_4: u32;
-    let mut iHi_6: u32;
-    let mut iLo_6: u32;
-    let mut retval_3: u32;
-    let p: Ptr = mem.read(pC, unicode_cursor::base_pTokenizer);
-    let aInput: Ptr = mem.read(pC, unicode_cursor::aInput);
-    let iOff: u32 = mem.read(pC, unicode_cursor::iOff);
-    let mut zEnd: Ptr = aInput + (((iOff as i32) as i64 as u64) as i64);
-    let nInput: u32 = mem.read(pC, unicode_cursor::nInput);
-    let idxprom: u64 = (nInput as i32) as i64 as u64;
-    let zTerm: Ptr = aInput + (idxprom as i64);
-    let v: u64 = (aInput.addr() as u64).wrapping_add(idxprom);
-    loop {
-        let zStart: u64 = zEnd.addr() as u64;
-        if zEnd.addr() >= zTerm.addr() {
-            return 101;
-        }
-        z = zEnd + 1;
-        let v_2: u8 = mem.read(zEnd, 0);
-        iOut = v_2 as u32;
-        'sqlite3FtsUnicodeIsalnum_exit_i: {
-            'if_then5_i_i: {
-                'if_end29: {
-                    if v_2 <= 191 {
-                        break 'if_end29;
-                    }
-                    let v_3: u8 = mem.read_far(Ptr::global(g::fts5Utf8Trans1) + (v_2 as i64), -4096, 3904);
-                    iOut = v_3 as u32;
-                    'while_end: {
-                        if z == zTerm {
-                            break 'while_end;
-                        }
-                        let scevgep: Ptr = (zEnd + (v as i64)) + (0u64.wrapping_sub(zStart) as i64);
-                        loop {
-                            let v_4: u8 = mem.read(z, 0);
-                            let conv: u32 = v_4 as u32;
-                            if (conv & 192) != 128 {
-                                break 'while_end;
-                            }
-                            z = z + 1;
-                            iOut = (conv & 63) | iOut.wrapping_shl(6);
-                            if z == zTerm {
-                                z = scevgep;
-                                break 'while_end;
-                            }
-                        }
-                    }
-                    if ((iOut & 4294967294) == 65534) | ((iOut < 128) | ((iOut & 4294965248) == 55296)) {
-                        iOut = 65533;
-                        break 'if_then5_i_i;
-                    }
-                }
-                if iOut < 128 {
-                    let v_5: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aAscii) + (iOut.wrapping_shr(5) as i64).wrapping_mul(4), 0);
-                    retval_2 = (v_5 ^ 4294967295).wrapping_shr((iOut & 31) as u32) & 1;
-                    zEnd = z;
-                    break 'sqlite3FtsUnicodeIsalnum_exit_i;
-                }
-                if iOut < 4194304 {
-                    break 'if_then5_i_i;
-                }
-                zEnd = z;
-                retval_2 = 1;
-                break 'sqlite3FtsUnicodeIsalnum_exit_i;
-            }
-            let key: u32 = iOut.wrapping_shl(10) | 1023;
-            iLo = 0;
-            iHi = 405;
-            iRes = 0;
-            loop {
-                let iTest: u32 = iHi.wrapping_add(iLo).wrapping_shr(1);
-                let v_6: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iTest as i64).wrapping_mul(4), 0);
-                let cmp: bool = key < v_6;
-                iRes = if cmp { iRes } else { iTest };
-                iHi = if cmp { iTest.wrapping_sub(1) } else { iHi };
-                iLo = if cmp { iLo } else { iTest.wrapping_add(1) };
-                if (iHi as i32) >= (iLo as i32) {
-                    continue;
-                }
-                let v_7: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iRes as i64).wrapping_mul(4), 0);
-                retval_2 = (iOut >= v_7.wrapping_shr(10).wrapping_add(v_7 & 1023)) as u32;
-                zEnd = z;
-                break 'sqlite3FtsUnicodeIsalnum_exit_i;
-            }
-        }
-        let nException: u32 = mem.read(p, unicode_tokenizer::nException);
-        'unicodeIsAlnum_exit: {
-            if (nException as i32) <= 0 {
-                break 'unicodeIsAlnum_exit;
-            }
-            let a: Ptr = mem.read(p, unicode_tokenizer::aiException);
-            iHi_2 = nException.wrapping_sub(1);
-            iLo_2 = 0;
-            'while_body_i5_i: loop {
-                let iTest_2: u32 = iLo_2.wrapping_add(iHi_2).wrapping_shr(1);
-                let v_8: u32 = mem.read(a + (iTest_2 as i64).wrapping_mul(4), 0);
-                'unicodeIsException_exit_loopexit_i: {
-                    if iOut == v_8 {
-                        retval = 1;
-                        break 'unicodeIsException_exit_loopexit_i;
-                    }
-                    let cmp_2: bool = (iOut as i32) > (v_8 as i32);
-                    iLo_2 = if cmp_2 { iTest_2.wrapping_add(1) } else { iLo_2 };
-                    iHi_2 = if cmp_2 { iHi_2 } else { iTest_2.wrapping_sub(1) };
-                    if (iHi_2 as i32) < (iLo_2 as i32) {
-                        retval = 0;
-                        break 'unicodeIsException_exit_loopexit_i;
-                    }
-                    continue 'while_body_i5_i;
-                }
-                retval_2 = retval ^ retval_2;
-                break 'unicodeIsAlnum_exit;
-            }
-        }
-        if retval_2 == 0 {
-            continue;
-        }
-        pOld = mem.read(pC, unicode_cursor::zToken);
-        zOut = pOld;
-        'do_body: loop {
-            let z_3: u64 = zEnd.addr() as u64;
-            let sub: u64 = zOut.addr() as u64;
-            let nAlloc: u32 = mem.read(pC, unicode_cursor::nAlloc);
-            'if_end59: {
-                if (sub.wrapping_sub(pOld.addr() as u64) as i64) < (((nAlloc.wrapping_sub(4) as i32) as i64 as u64) as i64) {
-                    break 'if_end59;
-                }
-                let n: u64 = (nAlloc.wrapping_add(64) as i32) as i64 as u64;
-                let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-                'sqlite3_realloc64_exit: {
-                    if isInit == 0 {
-                        let call_: u32 = sqlite3Initialize(mem, rt);
-                        if call_ == 0 {
-                            break 'sqlite3_realloc64_exit;
-                        }
-                        return 7;
-                    }
-                }
-                let zNew: Ptr = sqlite3Realloc(mem, rt, pOld, n);
-                if zNew.is_null() {
-                    return 7;
-                }
-                let zToken: Ptr = mem.read(pC, unicode_cursor::zToken);
-                zOut = zNew + (sub.wrapping_sub(zToken.addr() as u64) as i64);
-                mem.write(pC, unicode_cursor::zToken, zNew);
-                let nAlloc_2: u32 = mem.read(pC, unicode_cursor::nAlloc);
-                mem.write(pC, unicode_cursor::nAlloc, nAlloc_2.wrapping_add(64));
-            }
-            let eRemoveDiacritic: u32 = mem.read(p, unicode_tokenizer::eRemoveDiacritic);
-            'if_end139: {
-                'if_then62: {
-                    'sqlite3FtsUnicodeFold_exit: {
-                        if (iOut as i32) < 128 {
-                            iOut = if iOut.wrapping_sub(65) < 26 { iOut | 32 } else { iOut };
-                            break 'sqlite3FtsUnicodeFold_exit;
-                        }
-                        if iOut >= 65536 {
-                            let spec: u32 = if iOut.wrapping_add(4294900736) < 40 { iOut.wrapping_add(40) } else { iOut };
-                            mem.write(zOut, 0, ((spec.wrapping_shr(18) as u8) & 7) | 240);
-                            mem.write(zOut, 1, ((spec.wrapping_shr(12) as u8) & 63) | 128);
-                            mem.write(zOut, 2, ((spec.wrapping_shr(6) as u8) & 63) | 128);
-                            let zOut_2: Ptr = zOut + 4;
-                            mem.write(zOut, 3, ((spec as u8) & 63) | 128);
-                            zOut = zOut_2;
-                            break 'if_end139;
-                        }
-                        iRes_2 = 4294967295;
-                        iLo_3 = 0;
-                        iHi_3 = 162;
-                        loop {
-                            let iTest_3: u32 = (iHi_3.wrapping_add(iLo_3) as i32).wrapping_div(2) as u32;
-                            let iCode: u16 = mem.read(Ptr::global(g::sqlite3FtsUnicodeFold_aEntry) + (((iTest_3 as i32) as i64 as u64) as i64).wrapping_mul(4), TableEntry::iCode);
-                            let cmp_3: bool = iOut < (iCode as u32);
-                            iHi_3 = if cmp_3 { iTest_3.wrapping_sub(1) } else { iHi_3 };
-                            iLo_3 = if cmp_3 { iLo_3 } else { iTest_3.wrapping_add(1) };
-                            iRes_2 = if cmp_3 { iRes_2 } else { iTest_3 };
-                            if (iHi_3 as i32) >= (iLo_3 as i32) {
-                                continue;
-                            }
-                            let p_2: Ptr = Ptr::global(g::sqlite3FtsUnicodeFold_aEntry) + (((iRes_2 as i32) as i64 as u64) as i64).wrapping_mul(4);
-                            let iCode_2: u16 = mem.read(p_2, TableEntry::iCode);
-                            let conv_2: u32 = iCode_2 as u32;
-                            let nRange: u8 = mem.read(p_2, TableEntry::nRange);
-                            'if_end39_i: {
-                                if iOut >= (nRange as u32).wrapping_add(conv_2) {
-                                    break 'if_end39_i;
-                                }
-                                let flags: u8 = mem.read(p_2, TableEntry::flags);
-                                let conv_3: u32 = flags as u32;
-                                if (((iOut ^ conv_2) & 1) & conv_3) != 0 {
-                                    break 'if_end39_i;
-                                }
-                                let v_9: u16 = mem.read(Ptr::global(g::sqlite3Fts5UnicodeFold_aiOff) + (conv_3.wrapping_shr(1) as i64).wrapping_mul(2), 0);
-                                iOut = v_9.wrapping_add(iOut as u16) as u32;
-                            }
-                            if eRemoveDiacritic == 0 {
-                                break 'sqlite3FtsUnicodeFold_exit;
-                            }
-                            let key_2: u32 = iOut.wrapping_shl(3) | 7;
-                            iLo_4 = 0;
-                            iHi_4 = 125;
-                            iRes_3 = 0;
-                            loop {
-                                let iTest_4: u32 = (iHi_4.wrapping_add(iLo_4) as i32).wrapping_div(2) as u32;
-                                let v_10: u16 = mem.read(Ptr::global(g::__const_fts5_remove_diacritic_aDia) + (((iTest_4 as i32) as i64 as u64) as i64).wrapping_mul(2), 0);
-                                let cmp_4: bool = key_2 < (v_10 as u32);
-                                iRes_3 = if cmp_4 { iRes_3 } else { iTest_4 };
-                                iHi_4 = if cmp_4 { iTest_4.wrapping_sub(1) } else { iHi_4 };
-                                iLo_4 = if cmp_4 { iLo_4 } else { iTest_4.wrapping_add(1) };
-                                if (iHi_4 as i32) >= (iLo_4 as i32) {
-                                    continue;
-                                }
-                                let idxprom_2: u64 = (iRes_3 as i32) as i64 as u64;
-                                'if_end10_i_i: {
-                                    if eRemoveDiacritic == 2 {
-                                        break 'if_end10_i_i;
-                                    }
-                                    let v_11: u8 = mem.read(Ptr::global(g::__const_fts5_remove_diacritic_aChar) + (idxprom_2 as i64), 0);
-                                    if (v_11 as i8) > -1 {
-                                        break 'if_end10_i_i;
-                                    }
-                                    break 'sqlite3FtsUnicodeFold_exit;
-                                }
-                                let v_12: u16 = mem.read(Ptr::global(g::__const_fts5_remove_diacritic_aDia) + (idxprom_2 as i64).wrapping_mul(2), 0);
-                                let conv_4: u32 = v_12 as u32;
-                                if iOut > conv_4.wrapping_shr(3).wrapping_add(conv_4 & 7) {
-                                    break 'if_then62;
-                                }
-                                let v_13: u8 = mem.read(Ptr::global(g::__const_fts5_remove_diacritic_aChar) + (idxprom_2 as i64), 0);
-                                iOut = (v_13 & 127) as u32;
-                                break 'sqlite3FtsUnicodeFold_exit;
-                            }
-                        }
-                    }
-                    if iOut == 0 {
-                        break 'if_end139;
-                    }
-                }
-                let zOut_3: Ptr = zOut + 1;
-                if (iOut as i32) < 128 {
-                    mem.write(zOut, 0, iOut as u8);
-                    zOut = zOut_3;
-                    break 'if_end139;
-                }
-                if iOut < 2048 {
-                    mem.write(zOut, 0, (iOut.wrapping_shr(6) as u8) | 192);
-                    let zOut_5: Ptr = zOut + 2;
-                    mem.write(zOut, 1, ((iOut as u8) & 63) | 128);
-                    zOut = zOut_5;
-                    break 'if_end139;
-                }
-                mem.write(zOut, 0, (iOut.wrapping_shr(12) as u8) | 224);
-                mem.write(zOut, 1, ((iOut.wrapping_shr(6) as u8) & 63) | 128);
-                let zOut_4: Ptr = zOut + 3;
-                mem.write(zOut, 2, ((iOut as u8) & 63) | 128);
-                zOut = zOut_4;
-            }
-            'do_end: {
-                if zEnd.addr() >= zTerm.addr() {
-                    break 'do_end;
-                }
-                z_2 = zEnd + 1;
-                let v_14: u8 = mem.read(zEnd, 0);
-                iOut = v_14 as u32;
-                'sqlite3FtsUnicodeIsalnum_exit_i322: {
-                    'if_then5_i_i347: {
-                        'do_cond: {
-                            if v_14 <= 191 {
-                                break 'do_cond;
-                            }
-                            let v_15: u8 = mem.read_far(Ptr::global(g::fts5Utf8Trans1) + (v_14 as i64), -4096, 3904);
-                            iOut = v_15 as u32;
-                            'while_end168: {
-                                if z_2 == zTerm {
-                                    break 'while_end168;
-                                }
-                                let scevgep_2: Ptr = (zEnd + (v as i64)) + (0u64.wrapping_sub(z_3) as i64);
-                                loop {
-                                    let v_16: u8 = mem.read(z_2, 0);
-                                    let conv_5: u32 = v_16 as u32;
-                                    if (conv_5 & 192) != 128 {
-                                        break 'while_end168;
-                                    }
-                                    z_2 = z_2 + 1;
-                                    iOut = (conv_5 & 63) | iOut.wrapping_shl(6);
-                                    if z_2 == zTerm {
-                                        z_2 = scevgep_2;
-                                        break 'while_end168;
-                                    }
-                                }
-                            }
-                            if ((iOut & 4294967294) == 65534) | ((iOut < 128) | ((iOut & 4294965248) == 55296)) {
-                                iOut = 65533;
-                                break 'if_then5_i_i347;
-                            }
-                        }
-                        if iOut < 128 {
-                            let v_17: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aAscii) + (iOut.wrapping_shr(5) as i64).wrapping_mul(4), 0);
-                            retval_4 = (v_17 ^ 4294967295).wrapping_shr((iOut & 31) as u32) & 1;
-                            zEnd = z_2;
-                            break 'sqlite3FtsUnicodeIsalnum_exit_i322;
-                        }
-                        if iOut < 4194304 {
-                            break 'if_then5_i_i347;
-                        }
-                        zEnd = z_2;
-                        retval_4 = 1;
-                        break 'sqlite3FtsUnicodeIsalnum_exit_i322;
-                    }
-                    let key_3: u32 = iOut.wrapping_shl(10) | 1023;
-                    iLo_5 = 0;
-                    iHi_5 = 405;
-                    iRes_4 = 0;
-                    loop {
-                        let iTest_5: u32 = iHi_5.wrapping_add(iLo_5).wrapping_shr(1);
-                        let v_18: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iTest_5 as i64).wrapping_mul(4), 0);
-                        let cmp_5: bool = key_3 < v_18;
-                        iRes_4 = if cmp_5 { iRes_4 } else { iTest_5 };
-                        iHi_5 = if cmp_5 { iTest_5.wrapping_sub(1) } else { iHi_5 };
-                        iLo_5 = if cmp_5 { iLo_5 } else { iTest_5.wrapping_add(1) };
-                        if (iHi_5 as i32) >= (iLo_5 as i32) {
-                            continue;
-                        }
-                        let v_19: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iRes_4 as i64).wrapping_mul(4), 0);
-                        retval_4 = (iOut >= v_19.wrapping_shr(10).wrapping_add(v_19 & 1023)) as u32;
-                        zEnd = z_2;
-                        break 'sqlite3FtsUnicodeIsalnum_exit_i322;
-                    }
-                }
-                let nException_2: u32 = mem.read(p, unicode_tokenizer::nException);
-                'unicodeIsAlnum_exit379: {
-                    if (nException_2 as i32) <= 0 {
-                        break 'unicodeIsAlnum_exit379;
-                    }
-                    let a_2: Ptr = mem.read(p, unicode_tokenizer::aiException);
-                    iHi_6 = nException_2.wrapping_sub(1);
-                    iLo_6 = 0;
-                    'while_body_i5_i330: loop {
-                        let iTest_6: u32 = iLo_6.wrapping_add(iHi_6).wrapping_shr(1);
-                        let v_20: u32 = mem.read(a_2 + (iTest_6 as i64).wrapping_mul(4), 0);
-                        'unicodeIsException_exit_loopexit_i345: {
-                            if iOut == v_20 {
-                                retval_3 = 1;
-                                break 'unicodeIsException_exit_loopexit_i345;
-                            }
-                            let cmp_6: bool = (iOut as i32) > (v_20 as i32);
-                            iLo_6 = if cmp_6 { iTest_6.wrapping_add(1) } else { iLo_6 };
-                            iHi_6 = if cmp_6 { iHi_6 } else { iTest_6.wrapping_sub(1) };
-                            if (iHi_6 as i32) < (iLo_6 as i32) {
-                                retval_3 = 0;
-                                break 'unicodeIsException_exit_loopexit_i345;
-                            }
-                            continue 'while_body_i5_i330;
-                        }
-                        retval_4 = retval_3 ^ retval_4;
-                        break 'unicodeIsAlnum_exit379;
-                    }
-                }
-                'do_body_backedge: {
-                    if retval_4 != 0 {
-                        break 'do_body_backedge;
-                    }
-                    if iOut.wrapping_sub(818) < 4294967246 {
-                        break 'do_end;
-                    }
-                    let cmp_7: bool = iOut < 800;
-                    if (1u32.wrapping_shl(iOut.wrapping_add(if cmp_7 { 4294966528u32 } else { 4294966496u32 }) as u32) & (if cmp_7 { 134389727u32 } else { 221688u32 })) == 0 {
-                        break 'do_end;
-                    }
-                }
-                pOld = mem.read(pC, unicode_cursor::zToken);
-                continue 'do_body;
-            }
-            let aInput_2: Ptr = mem.read(pC, unicode_cursor::aInput);
-            mem.write(pC, unicode_cursor::iOff, (zEnd.addr() as u64).wrapping_sub(aInput_2.addr() as u64) as u32);
-            let zToken_2: Ptr = mem.read(pC, unicode_cursor::zToken);
-            mem.write(paToken, 0, zToken_2);
-            mem.write(pnToken, 0, (zOut.addr() as u64).wrapping_sub(zToken_2.addr() as u64) as u32);
-            let aInput_3: Ptr = mem.read(pC, unicode_cursor::aInput);
-            let sub_2: u64 = aInput_3.addr() as u64;
-            mem.write(piStart, 0, zStart.wrapping_sub(sub_2) as u32);
-            mem.write(piEnd, 0, z_3.wrapping_sub(sub_2) as u32);
-            let iToken: u32 = mem.read(pC, unicode_cursor::iToken);
-            mem.write(pC, unicode_cursor::iToken, iToken.wrapping_add(1));
-            mem.write(piPos, 0, iToken);
-            return 0;
-        }
-    }
-}
-
-/// sqlite3.c:217662
-pub fn unicodeAddExceptions(mem: &mut [u8], rt: &mut Runtime, p: Ptr, bAlnum: u32, mut zIn: Ptr, nIn: u32) -> u32 {
-    let mut z_2: Ptr;
-    let mut c: u32;
-    let mut retval: u32;
-    let mut iLo: u32;
-    let mut iHi: u32;
-    let mut iRes: u32;
-    let mut j: u32;
-    let mut z_3: Ptr;
-    let mut c_2: u32;
-    let mut retval_2: u32;
-    let mut iLo_2: u32;
-    let mut iHi_2: u32;
-    let mut iRes_2: u32;
-    let mut i_2: u32;
-    let mut i: u64;
-    let zIn_2: u64 = zIn.addr() as u64;
-    let idxprom: u64 = nIn as u64;
-    let zTerm: Ptr = zIn + (idxprom as i64);
-    if nIn == 0 {
-        return 0;
-    }
-    let mut nEntry: u32 = 0;
-    let mut z: Ptr = zIn;
-    loop {
-        let z_4: u64 = z.addr() as u64;
-        z_2 = z + 1;
-        let v: u8 = mem.read(z, 0);
-        c = v as u32;
-        'sqlite3FtsUnicodeIsalnum_exit: {
-            'if_then5_i: {
-                'if_end26: {
-                    if v <= 191 {
-                        break 'if_end26;
-                    }
-                    let v_2: u8 = mem.read_far(Ptr::global(g::fts5Utf8Trans1) + (v as i64), -4096, 3904);
-                    c = v_2 as u32;
-                    'while_end: {
-                        if z_2 == zTerm {
-                            break 'while_end;
-                        }
-                        let scevgep: Ptr = ((z + (zIn_2 as i64)) + (idxprom as i64)) + (0u64.wrapping_sub(z_4) as i64);
-                        loop {
-                            let v_3: u8 = mem.read(z_2, 0);
-                            let conv: u32 = v_3 as u32;
-                            if (conv & 192) != 128 {
-                                break 'while_end;
-                            }
-                            z_2 = z_2 + 1;
-                            c = (conv & 63) | c.wrapping_shl(6);
-                            if z_2 == zTerm {
-                                z_2 = scevgep;
-                                break 'while_end;
-                            }
-                        }
-                    }
-                    if ((c & 4294967294) == 65534) | ((c < 128) | ((c & 4294965248) == 55296)) {
-                        c = 65533;
-                        break 'if_then5_i;
-                    }
-                }
-                if c < 128 {
-                    let v_4: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aAscii) + (c.wrapping_shr(5) as i64).wrapping_mul(4), 0);
-                    retval = (v_4 ^ 4294967295).wrapping_shr((c & 31) as u32) & 1;
-                    z = z_2;
-                    break 'sqlite3FtsUnicodeIsalnum_exit;
-                }
-                if c < 4194304 {
-                    break 'if_then5_i;
-                }
-                z = z_2;
-                retval = 1;
-                break 'sqlite3FtsUnicodeIsalnum_exit;
-            }
-            let key: u32 = c.wrapping_shl(10) | 1023;
-            iLo = 0;
-            iHi = 405;
-            iRes = 0;
-            loop {
-                let iTest: u32 = iHi.wrapping_add(iLo).wrapping_shr(1);
-                let v_5: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iTest as i64).wrapping_mul(4), 0);
-                let cmp: bool = key < v_5;
-                iRes = if cmp { iRes } else { iTest };
-                iHi = if cmp { iTest.wrapping_sub(1) } else { iHi };
-                iLo = if cmp { iLo } else { iTest.wrapping_add(1) };
-                if (iHi as i32) >= (iLo as i32) {
-                    continue;
-                }
-                let v_6: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iRes as i64).wrapping_mul(4), 0);
-                retval = (c >= v_6.wrapping_shr(10).wrapping_add(v_6 & 1023)) as u32;
-                z = z_2;
-                break 'sqlite3FtsUnicodeIsalnum_exit;
-            }
-        }
-        'if_end33: {
-            if retval == bAlnum {
-                break 'if_end33;
-            }
-            if c.wrapping_sub(818) < 4294967246 {
-                nEntry = nEntry.wrapping_add(1);
-                break 'if_end33;
-            }
-            let cmp_2: bool = c < 800;
-            nEntry = nEntry.wrapping_add(((1u32.wrapping_shl(c.wrapping_add(if cmp_2 { 4294966528u32 } else { 4294966496u32 }) as u32) & (if cmp_2 { 134389727u32 } else { 221688u32 })) == 0) as u32);
-        }
-        if z.addr() < zTerm.addr() {
-            continue;
-        }
-        if nEntry == 0 {
-            return 0;
-        }
-        let pOld: Ptr = mem.read(p, unicode_tokenizer::aiException);
-        let nException: u32 = mem.read(p, unicode_tokenizer::nException);
-        let n: u64 = ((nException.wrapping_add(nEntry) as i32) as i64 as u64).wrapping_shl(2);
-        let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-        'sqlite3_realloc64_exit: {
-            if isInit == 0 {
-                let call_: u32 = sqlite3Initialize(mem, rt);
-                if call_ == 0 {
-                    break 'sqlite3_realloc64_exit;
-                }
-                return 7;
-            }
-        }
-        let aNew: Ptr = sqlite3Realloc(mem, rt, pOld, n);
-        if aNew.is_null() {
-            return 7;
-        }
-        j = mem.read(p, unicode_tokenizer::nException);
-        let scevgep_2: Ptr = aNew - 4;
-        loop {
-            let z_5: u64 = zIn.addr() as u64;
-            z_3 = zIn + 1;
-            let v_7: u8 = mem.read(zIn, 0);
-            c_2 = v_7 as u32;
-            'sqlite3FtsUnicodeIsalnum_exit226: {
-                'if_then5_i194: {
-                    'if_end85: {
-                        if v_7 <= 191 {
-                            break 'if_end85;
-                        }
-                        let v_8: u8 = mem.read_far(Ptr::global(g::fts5Utf8Trans1) + (v_7 as i64), -4096, 3904);
-                        c_2 = v_8 as u32;
-                        'while_end72: {
-                            if z_3 == zTerm {
-                                break 'while_end72;
-                            }
-                            let scevgep_3: Ptr = ((zIn + (zIn_2 as i64)) + (idxprom as i64)) + (0u64.wrapping_sub(z_5) as i64);
-                            loop {
-                                let v_9: u8 = mem.read(z_3, 0);
-                                let conv_2: u32 = v_9 as u32;
-                                if (conv_2 & 192) != 128 {
-                                    break 'while_end72;
-                                }
-                                z_3 = z_3 + 1;
-                                c_2 = (conv_2 & 63) | c_2.wrapping_shl(6);
-                                if z_3 == zTerm {
-                                    z_3 = scevgep_3;
-                                    break 'while_end72;
-                                }
-                            }
-                        }
-                        if ((c_2 & 4294967294) == 65534) | ((c_2 < 128) | ((c_2 & 4294965248) == 55296)) {
-                            c_2 = 65533;
-                            break 'if_then5_i194;
-                        }
-                    }
-                    if c_2 < 128 {
-                        let v_10: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aAscii) + (c_2.wrapping_shr(5) as i64).wrapping_mul(4), 0);
-                        retval_2 = (v_10 ^ 4294967295).wrapping_shr((c_2 & 31) as u32) & 1;
-                        zIn = z_3;
-                        break 'sqlite3FtsUnicodeIsalnum_exit226;
-                    }
-                    if c_2 < 4194304 {
-                        break 'if_then5_i194;
-                    }
-                    zIn = z_3;
-                    retval_2 = 1;
-                    break 'sqlite3FtsUnicodeIsalnum_exit226;
-                }
-                let key_2: u32 = c_2.wrapping_shl(10) | 1023;
-                iLo_2 = 0;
-                iHi_2 = 405;
-                iRes_2 = 0;
-                loop {
-                    let iTest_2: u32 = iHi_2.wrapping_add(iLo_2).wrapping_shr(1);
-                    let v_11: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iTest_2 as i64).wrapping_mul(4), 0);
-                    let cmp_3: bool = key_2 < v_11;
-                    iRes_2 = if cmp_3 { iRes_2 } else { iTest_2 };
-                    iHi_2 = if cmp_3 { iTest_2.wrapping_sub(1) } else { iHi_2 };
-                    iLo_2 = if cmp_3 { iLo_2 } else { iTest_2.wrapping_add(1) };
-                    if (iHi_2 as i32) >= (iLo_2 as i32) {
-                        continue;
-                    }
-                    let v_12: u32 = mem.read(Ptr::global(g::sqlite3FtsUnicodeIsalnum_aEntry) + (iRes_2 as i64).wrapping_mul(4), 0);
-                    retval_2 = (c_2 >= v_12.wrapping_shr(10).wrapping_add(v_12 & 1023)) as u32;
-                    zIn = z_3;
-                    break 'sqlite3FtsUnicodeIsalnum_exit226;
-                }
-            }
-            'if_end117: {
-                if retval_2 == bAlnum {
-                    break 'if_end117;
-                }
-                'for_cond_preheader: {
-                    if c_2.wrapping_sub(818) < 4294967246 {
-                        break 'for_cond_preheader;
-                    }
-                    let cmp_4: bool = c_2 < 800;
-                    if (1u32.wrapping_shl(c_2.wrapping_add(if cmp_4 { 4294966528u32 } else { 4294966496u32 }) as u32) & (if cmp_4 { 134389727u32 } else { 221688u32 })) == 0 {
-                        break 'for_cond_preheader;
-                    }
-                    break 'if_end117;
-                }
-                'for_end: {
-                    if (j as i32) <= 0 {
-                        i_2 = 0;
-                        break 'for_end;
-                    }
-                    let wide: u64 = j as u64;
-                    i = 0;
-                    loop {
-                        let v_13: u32 = mem.read(aNew + (i as i64).wrapping_mul(4), 0);
-                        if (v_13 as i32) < (c_2 as i32) {
-                            i = i.wrapping_add(1);
-                            if i == wide {
-                                i_2 = j;
-                                break 'for_end;
-                            }
-                            continue;
-                        }
-                        i_2 = i as u32;
-                        break 'for_end;
-                    }
-                }
-                'for_end113: {
-                    if (j as i32) <= (i_2 as i32) {
-                        break 'for_end113;
-                    }
-                    let v_14: u64 = j.wrapping_add(i_2 ^ 4294967295) as u64;
-                    let v_15: u64 = ((j as i32) as i64 as u64).wrapping_sub(v_14).wrapping_shl(2);
-                    let scevgep_4: Ptr = aNew + (v_15 as i64);
-                    let scevgep_5: Ptr = scevgep_2 + (v_15 as i64);
-                    let v_16: u64 = v_14.wrapping_shl(2).wrapping_add(4);
-                    mem.memcpy(scevgep_4, scevgep_5, v_16 as u64);
-                }
-                mem.write(aNew + (i_2 as i64).wrapping_mul(4), 0, c_2);
-                j = j.wrapping_add(1);
-            }
-            if zIn.addr() < zTerm.addr() {
-                continue;
-            }
-            mem.write(p, unicode_tokenizer::aiException, aNew);
-            mem.write(p, unicode_tokenizer::nException, j);
-            return 0;
-        }
-    }
-}
-
-/// sqlite3.c:209210
-pub fn simpleCreate(mem: &mut [u8], rt: &mut Runtime, argc: u32, argv: Ptr, ppTokenizer: Ptr) -> u32 {
-    let mut i: u64;
-    let mut i_2: u64;
-    let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-    'sqlite3_malloc_exit: {
-        if isInit == 0 {
-            let call_: u32 = sqlite3Initialize(mem, rt);
-            if call_ == 0 {
-                break 'sqlite3_malloc_exit;
-            }
-            return 7;
-        }
-    }
-    let t: Ptr = sqlite3Malloc(mem, rt, 136);
-    if t.is_null() {
-        return 7;
-    }
-    crt::c::memset(mem, rt, t, 0u8 as i32, 136u64 as u64);
-    'if_end32: {
-        if (argc as i32) <= 1 {
-            let delim: Ptr = t + 8;
-            i = 1;
-            loop {
-                mem.write(delim + (i as i64), 0, (0u8).wrapping_sub((((i as u32).wrapping_sub(58) < 4294967286) & (((i as u32) & 95).wrapping_sub(91) < 4294967270)) as u8));
-                let i_3: u64 = i.wrapping_add(1);
-                if i_3 == 128 {
-                    break 'if_end32;
-                }
-                mem.write(delim + (i_3 as i64), 0, (0u8).wrapping_sub((((i_3 as u32).wrapping_sub(58) < 4294967286) & (((i_3 as u32) & 95).wrapping_sub(91) < 4294967270)) as u8));
-                i = i.wrapping_add(2);
-            }
-        }
-        let v: Ptr = mem.read(argv, 8);
-        let call_2: u64 = crt::c::strlen(mem, rt, v).cv();
-        if ((call_2 as u32) as i32) <= 0 {
-            break 'if_end32;
-        }
-        let delim_2: Ptr = t + 8;
-        let wide: u64 = call_2 & 2147483647;
-        i_2 = 0;
-        loop {
-            let v_2: Ptr = mem.read(argv, 8);
-            let ch: u8 = mem.read(v_2 + (i_2 as i64), 0);
-            if (ch as i8) > -1 {
-                mem.write(delim_2 + (ch as i64), 0, 1u8);
-                i_2 = i_2.wrapping_add(1);
-                if i_2 == wide {
-                    break 'if_end32;
-                }
-                continue;
-            }
-            let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-            if bMemstat == 0 {
-                let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-                call::v_Ptr(mem, rt, m_xFree_2, t);
-                return 1;
-            }
-            let p: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-            'sqlite3_mutex_enter_exit_i: {
-                if p.is_null() {
-                    break 'sqlite3_mutex_enter_exit_i;
-                }
-                let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-                call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
-            }
-            let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-            let N: u32 = call::u32_Ptr(mem, rt, m_xSize, t);
-            let v_3: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-            mem.write(Ptr::global(g::sqlite3Stat), 0, v_3.wrapping_sub((N as i32) as i64 as u64));
-            let v_4: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-            mem.write(Ptr::global(g::sqlite3Stat), 72, v_4.wrapping_sub(1));
-            let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-            call::v_Ptr(mem, rt, m_xFree, t);
-            let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-            if p_2.is_null() {
-                return 1;
-            }
-            let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-            call::v_Ptr(mem, rt, mutex_xMutexLeave, p_2);
-            return 1;
-        }
-    }
-    mem.write(ppTokenizer, 0, t);
-    return 0;
-}
-
-/// sqlite3.c:209251
-pub fn simpleDestroy(mem: &mut [u8], rt: &mut Runtime, pTokenizer: Ptr) -> u32 {
-    if pTokenizer.is_null() {
-        return 0;
-    }
-    let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-    if bMemstat == 0 {
-        let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree_2, pTokenizer);
-        return 0;
-    }
-    let p: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    'sqlite3_mutex_enter_exit_i: {
-        if p.is_null() {
-            break 'sqlite3_mutex_enter_exit_i;
-        }
-        let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-        call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
-    }
-    let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-    let N: u32 = call::u32_Ptr(mem, rt, m_xSize, pTokenizer);
-    let v: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-    mem.write(Ptr::global(g::sqlite3Stat), 0, v.wrapping_sub((N as i32) as i64 as u64));
-    let v_2: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-    mem.write(Ptr::global(g::sqlite3Stat), 72, v_2.wrapping_sub(1));
-    let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-    call::v_Ptr(mem, rt, m_xFree, pTokenizer);
-    let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    if p_2.is_null() {
-        return 0;
-    }
-    let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-    call::v_Ptr(mem, rt, mutex_xMutexLeave, p_2);
-    return 0;
-}
-
-/// sqlite3.c:209262
-pub fn simpleOpen(mem: &mut [u8], rt: &mut Runtime, pTokenizer: Ptr, pInput: Ptr, mut nBytes: u32, ppCursor: Ptr) -> u32 {
-    let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-    'sqlite3_malloc_exit: {
-        if isInit == 0 {
-            let call_: u32 = sqlite3Initialize(mem, rt);
-            if call_ == 0 {
-                break 'sqlite3_malloc_exit;
-            }
-            return 7;
-        }
-    }
-    let c: Ptr = sqlite3Malloc(mem, rt, 48);
-    if c.is_null() {
-        return 7;
-    }
-    mem.write(c, simple_tokenizer_cursor::pInput, pInput);
-    'if_end12: {
-        if pInput.is_null() {
-            nBytes = 0;
-            break 'if_end12;
-        }
-        if (nBytes as i32) >= 0 {
-            break 'if_end12;
-        }
-        let call_2: u64 = crt::c::strlen(mem, rt, pInput).cv();
-        nBytes = call_2 as u32;
-    }
-    mem.write(c, simple_tokenizer_cursor::nBytes, nBytes);
-    mem.write(c, simple_tokenizer_cursor::iOffset, 0u32);
-    mem.write(c, simple_tokenizer_cursor::iToken, 0u32);
-    mem.write(c, simple_tokenizer_cursor::pToken, Ptr::NULL);
-    mem.write(c, simple_tokenizer_cursor::nTokenAllocated, 0u32);
-    mem.write(ppCursor, 0, c);
-    return 0;
-}
-
-/// sqlite3.c:209295
-pub fn simpleClose(mem: &mut [u8], rt: &mut Runtime, pCursor: Ptr) -> u32 {
-    let p: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-    'if_end_i3: {
-        if p.is_null() {
-            break 'if_end_i3;
-        }
-        let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-        if bMemstat == 0 {
-            let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-            call::v_Ptr(mem, rt, m_xFree_2, p);
-            break 'if_end_i3;
-        }
-        let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-        'sqlite3_mutex_enter_exit_i: {
-            if p_2.is_null() {
-                break 'sqlite3_mutex_enter_exit_i;
-            }
-            let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-            call::v_Ptr(mem, rt, mutex_xMutexEnter, p_2);
-        }
-        let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-        let N: u32 = call::u32_Ptr(mem, rt, m_xSize, p);
-        let v: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-        mem.write(Ptr::global(g::sqlite3Stat), 0, v.wrapping_sub((N as i32) as i64 as u64));
-        let v_2: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-        mem.write(Ptr::global(g::sqlite3Stat), 72, v_2.wrapping_sub(1));
-        let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree, p);
-        let p_3: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-        if p_3.is_null() {
-            break 'if_end_i3;
-        }
-        let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-        call::v_Ptr(mem, rt, mutex_xMutexLeave, p_3);
-    }
-    let bMemstat_2: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-    if bMemstat_2 == 0 {
-        let m_xFree_4: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree_4, pCursor);
-        return 0;
-    }
-    let p_4: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    'sqlite3_mutex_enter_exit_i8: {
-        if p_4.is_null() {
-            break 'sqlite3_mutex_enter_exit_i8;
-        }
-        let mutex_xMutexEnter_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-        call::v_Ptr(mem, rt, mutex_xMutexEnter_2, p_4);
-    }
-    let m_xSize_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-    let N_2: u32 = call::u32_Ptr(mem, rt, m_xSize_2, pCursor);
-    let v_3: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-    mem.write(Ptr::global(g::sqlite3Stat), 0, v_3.wrapping_sub((N_2 as i32) as i64 as u64));
-    let v_4: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-    mem.write(Ptr::global(g::sqlite3Stat), 72, v_4.wrapping_sub(1));
-    let m_xFree_3: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-    call::v_Ptr(mem, rt, m_xFree_3, pCursor);
-    let p_5: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    if p_5.is_null() {
-        return 0;
-    }
-    let mutex_xMutexLeave_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-    call::v_Ptr(mem, rt, mutex_xMutexLeave_2, p_5);
-    return 0;
-}
-
-/// sqlite3.c:209306
-pub fn simpleNext(mem: &mut [u8], rt: &mut Runtime, pCursor: Ptr, ppToken: Ptr, pnBytes: Ptr, piStartOffset: Ptr, piEndOffset: Ptr, piPosition: Ptr) -> u32 {
-    let mut indvars: u64;
-    let mut c: u8;
-    let mut v: u32;
-    let mut indvars_2: u64;
-    let mut i: u64;
-    let mut niter: u64;
-    let t: Ptr = mem.read(pCursor, sqlite3_tokenizer_cursor::pTokenizer);
-    let p: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pInput);
-    let delim: Ptr = t + 8;
-    let nBytes: u32 = mem.read(pCursor, simple_tokenizer_cursor::nBytes);
-    let mut iOffset: u32 = mem.read(pCursor, simple_tokenizer_cursor::iOffset);
-    while (iOffset as i32) < (nBytes as i32) {
-        indvars = (iOffset as i32) as i64 as u64;
-        c = mem.read(p + (indvars as i64), 0);
-        'cleanup62: {
-            'while_end: {
-                while (c as i8) > -1 {
-                    let v_2: u8 = mem.read(delim + (c as i64), 0);
-                    if v_2 == 0 {
-                        break 'while_end;
-                    }
-                    indvars = indvars.wrapping_add(1);
-                    iOffset = indvars as u32;
-                    mem.write(pCursor, simple_tokenizer_cursor::iOffset, iOffset);
-                    if nBytes == iOffset {
-                        break 'cleanup62;
-                    }
-                    c = mem.read(p + (indvars as i64), 0);
-                }
-            }
-            let iStartOffset: u32 = indvars as u32;
-            'while_end23: {
-                if (iOffset as i32) >= (nBytes as i32) {
-                    v = iOffset;
-                    break 'while_end23;
-                }
-                indvars_2 = (iOffset as i32) as i64 as u64;
-                loop {
-                    let c_2: u8 = mem.read(p + (indvars_2 as i64), 0);
-                    'while_body20: {
-                        if (c_2 as i8) <= -1 {
-                            break 'while_body20;
-                        }
-                        let v_3: u8 = mem.read(delim + (c_2 as i64), 0);
-                        if v_3 == 0 {
-                            break 'while_body20;
-                        }
-                        v = indvars_2 as u32;
-                        break 'while_end23;
-                    }
-                    indvars_2 = indvars_2.wrapping_add(1);
-                    iOffset = indvars_2 as u32;
-                    mem.write(pCursor, simple_tokenizer_cursor::iOffset, iOffset);
-                    if nBytes == iOffset {
-                        v = nBytes;
-                        break 'while_end23;
-                    }
-                }
-            }
-            if (v as i32) <= (iStartOffset as i32) {
-                break 'cleanup62;
-            }
-            let n: u32 = v.wrapping_sub(iStartOffset);
-            let nTokenAllocated: u32 = mem.read(pCursor, simple_tokenizer_cursor::nTokenAllocated);
-            'if_end35: {
-                if (n as i32) <= (nTokenAllocated as i32) {
-                    break 'if_end35;
-                }
-                let add: u32 = n.wrapping_add(20);
-                mem.write(pCursor, simple_tokenizer_cursor::nTokenAllocated, add);
-                let pOld: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-                let n_2: u64 = (add as i32) as i64 as u64;
-                let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-                'sqlite3_realloc64_exit: {
-                    if isInit == 0 {
-                        let call_: u32 = sqlite3Initialize(mem, rt);
-                        if call_ == 0 {
-                            break 'sqlite3_realloc64_exit;
-                        }
-                        return 7;
-                    }
-                }
-                let pNew: Ptr = sqlite3Realloc(mem, rt, pOld, n_2);
-                if pNew.is_null() {
-                    return 7;
-                }
-                mem.write(pCursor, simple_tokenizer_cursor::pToken, pNew);
-            }
-            'cleanup62_thread: {
-                if (n as i32) <= 0 {
-                    break 'cleanup62_thread;
-                }
-                let wide: u64 = n as u64;
-                let invariant: Ptr = p + (indvars as i64);
-                let xtraiter: u64 = wide & 1;
-                'for_body_epil_preheader: {
-                    if n == 1 {
-                        i = 0;
-                        break 'for_body_epil_preheader;
-                    }
-                    let unroll_iter: u64 = wide & 2147483646;
-                    i = 0;
-                    niter = 0;
-                    loop {
-                        let ch: u8 = mem.read(invariant + (i as i64), 0);
-                        let pToken: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-                        mem.write(pToken + (i as i64), 0, if ch.wrapping_add(191) < 26 { ch.wrapping_add(32) } else { ch });
-                        let i_2: u64 = i | 1;
-                        let ch_2: u8 = mem.read(invariant + (i_2 as i64), 0);
-                        let pToken_2: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-                        mem.write(pToken_2 + (i_2 as i64), 0, if ch_2.wrapping_add(191) < 26 { ch_2.wrapping_add(32) } else { ch_2 });
-                        i = i.wrapping_add(2);
-                        niter = niter.wrapping_add(2);
-                        if niter != unroll_iter {
-                            continue;
-                        }
-                        if xtraiter == 0 {
-                            break 'cleanup62_thread;
-                        }
-                        break 'for_body_epil_preheader;
-                    }
-                }
-                let lcmp: bool = (n & 1) != 0;
-                let ch_3: u8 = mem.read(invariant + (i as i64), 0);
-                let pToken_3: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-                mem.write(pToken_3 + (i as i64), 0, if ch_3.wrapping_add(191) < 26 { ch_3.wrapping_add(32) } else { ch_3 });
-            }
-            let pToken_4: Ptr = mem.read(pCursor, simple_tokenizer_cursor::pToken);
-            mem.write(ppToken, 0, pToken_4);
-            mem.write(pnBytes, 0, n);
-            mem.write(piStartOffset, 0, iStartOffset);
-            let iOffset_2: u32 = mem.read(pCursor, simple_tokenizer_cursor::iOffset);
-            mem.write(piEndOffset, 0, iOffset_2);
-            let iToken: u32 = mem.read(pCursor, simple_tokenizer_cursor::iToken);
-            mem.write(pCursor, simple_tokenizer_cursor::iToken, iToken.wrapping_add(1));
-            mem.write(piPosition, 0, iToken);
-            return 0;
-        }
-    }
-    return 101;
-}
-
-/// sqlite3.c:208020
-pub fn porterCreate(mem: &mut [u8], rt: &mut Runtime, argc: u32, argv: Ptr, ppTokenizer: Ptr) -> u32 {
-    let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-    'sqlite3_malloc_exit: {
-        if isInit == 0 {
-            let call_: u32 = sqlite3Initialize(mem, rt);
-            if call_ == 0 {
-                break 'sqlite3_malloc_exit;
-            }
-            return 7;
-        }
-    }
-    let t: Ptr = sqlite3Malloc(mem, rt, 8);
-    if t.is_null() {
-        return 7;
-    }
-    mem.write(t, 0, 0u64);
-    mem.write(ppTokenizer, 0, t);
-    return 0;
-}
-
-/// sqlite3.c:208039
-pub fn porterDestroy(mem: &mut [u8], rt: &mut Runtime, pTokenizer: Ptr) -> u32 {
-    if pTokenizer.is_null() {
-        return 0;
-    }
-    let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-    if bMemstat == 0 {
-        let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree_2, pTokenizer);
-        return 0;
-    }
-    let p: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    'sqlite3_mutex_enter_exit_i: {
-        if p.is_null() {
-            break 'sqlite3_mutex_enter_exit_i;
-        }
-        let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-        call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
-    }
-    let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-    let N: u32 = call::u32_Ptr(mem, rt, m_xSize, pTokenizer);
-    let v: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-    mem.write(Ptr::global(g::sqlite3Stat), 0, v.wrapping_sub((N as i32) as i64 as u64));
-    let v_2: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-    mem.write(Ptr::global(g::sqlite3Stat), 72, v_2.wrapping_sub(1));
-    let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-    call::v_Ptr(mem, rt, m_xFree, pTokenizer);
-    let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    if p_2.is_null() {
-        return 0;
-    }
-    let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-    call::v_Ptr(mem, rt, mutex_xMutexLeave, p_2);
-    return 0;
-}
-
-/// sqlite3.c:208050
-pub fn porterOpen(mem: &mut [u8], rt: &mut Runtime, pTokenizer: Ptr, zInput: Ptr, mut nInput: u32, ppCursor: Ptr) -> u32 {
-    let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-    'sqlite3_malloc_exit: {
-        if isInit == 0 {
-            let call_: u32 = sqlite3Initialize(mem, rt);
-            if call_ == 0 {
-                break 'sqlite3_malloc_exit;
-            }
-            return 7;
-        }
-    }
-    let c: Ptr = sqlite3Malloc(mem, rt, 48);
-    if c.is_null() {
-        return 7;
-    }
-    mem.write(c, porter_tokenizer_cursor::zInput, zInput);
-    'if_end12: {
-        if zInput.is_null() {
-            nInput = 0;
-            break 'if_end12;
-        }
-        if (nInput as i32) >= 0 {
-            break 'if_end12;
-        }
-        let call_2: u64 = crt::c::strlen(mem, rt, zInput).cv();
-        nInput = call_2 as u32;
-    }
-    mem.write(c, porter_tokenizer_cursor::nInput, nInput);
-    mem.write(c, porter_tokenizer_cursor::iOffset, 0u32);
-    mem.write(c, porter_tokenizer_cursor::iToken, 0u32);
-    mem.write(c, porter_tokenizer_cursor::zToken, Ptr::NULL);
-    mem.write(c, porter_tokenizer_cursor::nAllocated, 0u32);
-    mem.write(ppCursor, 0, c);
-    return 0;
-}
-
-/// sqlite3.c:208083
-pub fn porterClose(mem: &mut [u8], rt: &mut Runtime, pCursor: Ptr) -> u32 {
-    let p: Ptr = mem.read(pCursor, porter_tokenizer_cursor::zToken);
-    'if_end_i3: {
-        if p.is_null() {
-            break 'if_end_i3;
-        }
-        let bMemstat: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-        if bMemstat == 0 {
-            let m_xFree_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-            call::v_Ptr(mem, rt, m_xFree_2, p);
-            break 'if_end_i3;
-        }
-        let p_2: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-        'sqlite3_mutex_enter_exit_i: {
-            if p_2.is_null() {
-                break 'sqlite3_mutex_enter_exit_i;
-            }
-            let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-            call::v_Ptr(mem, rt, mutex_xMutexEnter, p_2);
-        }
-        let m_xSize: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-        let N: u32 = call::u32_Ptr(mem, rt, m_xSize, p);
-        let v: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-        mem.write(Ptr::global(g::sqlite3Stat), 0, v.wrapping_sub((N as i32) as i64 as u64));
-        let v_2: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-        mem.write(Ptr::global(g::sqlite3Stat), 72, v_2.wrapping_sub(1));
-        let m_xFree: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree, p);
-        let p_3: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-        if p_3.is_null() {
-            break 'if_end_i3;
-        }
-        let mutex_xMutexLeave: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-        call::v_Ptr(mem, rt, mutex_xMutexLeave, p_3);
-    }
-    let bMemstat_2: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::bMemstat);
-    if bMemstat_2 == 0 {
-        let m_xFree_4: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-        call::v_Ptr(mem, rt, m_xFree_4, pCursor);
-        return 0;
-    }
-    let p_4: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    'sqlite3_mutex_enter_exit_i8: {
-        if p_4.is_null() {
-            break 'sqlite3_mutex_enter_exit_i8;
-        }
-        let mutex_xMutexEnter_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
-        call::v_Ptr(mem, rt, mutex_xMutexEnter_2, p_4);
-    }
-    let m_xSize_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xSize);
-    let N_2: u32 = call::u32_Ptr(mem, rt, m_xSize_2, pCursor);
-    let v_3: u64 = mem.read(Ptr::global(g::sqlite3Stat), 0);
-    mem.write(Ptr::global(g::sqlite3Stat), 0, v_3.wrapping_sub((N_2 as i32) as i64 as u64));
-    let v_4: u64 = mem.read(Ptr::global(g::sqlite3Stat), 72);
-    mem.write(Ptr::global(g::sqlite3Stat), 72, v_4.wrapping_sub(1));
-    let m_xFree_3: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::m_xFree);
-    call::v_Ptr(mem, rt, m_xFree_3, pCursor);
-    let p_5: Ptr = mem.read(Ptr::global(g::mem0), Mem0Global::mutex);
-    if p_5.is_null() {
-        return 0;
-    }
-    let mutex_xMutexLeave_2: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexLeave);
-    call::v_Ptr(mem, rt, mutex_xMutexLeave_2, p_5);
-    return 0;
-}
-
-/// sqlite3.c:208555
-pub fn porterNext(mem: &mut [u8], rt: &mut Runtime, pCursor: Ptr, pzToken: Ptr, pnBytes: Ptr, piStartOffset: Ptr, piEndOffset: Ptr, piPosition: Ptr) -> u32 {
-    rt.framed(|rt| {
-        mod frame {
-            pub const zReverse: usize = 0;
-            pub const pz: usize = 32;
-        }
-        let fp = rt.alloca(mem, 40);
-        let zReverse_addr: Ptr = fp;
-        let pz_addr: Ptr = fp + 32;
-        let mut indvars: u64;
-        let mut v: u8;
-        let mut indvars_2: u64;
-        let mut n: u32;
-        let mut zOut: Ptr;
-        let mut i_5: u64;
-        let mut hasDigit_2: u32;
-        let mut niter_2: u64;
-        let mut j_3: u64;
-        let mut i_6: u64;
-        let mut i: u64;
-        let mut j: u64;
-        let mut c: u8;
-        let mut i_2: u64;
-        let mut hasDigit: u32;
-        let mut niter: u64;
-        let mut j_2: u64;
-        let mut i_3: u64;
-        let mut z_5: Ptr;
-        let mut v_2: u8;
-        let mut v_4: u8;
-        let mut z_4: Ptr;
-        let mut z_3: Ptr;
-        let mut z_2: Ptr;
-        let mut x: u8;
-        let mut retval_2: u32;
-        let mut z: Ptr;
-        let mut retval: u32;
-        let mut v_3: Ptr;
-        let mut z_22: Ptr;
-        let mut x_20: u8;
-        let mut retval_21: u32;
-        let mut z_21: Ptr;
-        let mut x_19: u8;
-        let mut retval_20: u32;
-        let mut z_20: Ptr;
-        let mut x_18: u8;
-        let mut retval_19: u32;
-        let mut z_19: Ptr;
-        let mut x_17: u8;
-        let mut retval_18: u32;
-        let mut z_18: Ptr;
-        let mut x_16: u8;
-        let mut retval_17: u32;
-        let mut z_17: Ptr;
-        let mut x_15: u8;
-        let mut retval_16: u32;
-        let mut z_16: Ptr;
-        let mut x_14: u8;
-        let mut retval_15: u32;
-        let mut z_15: Ptr;
-        let mut x_13: u8;
-        let mut retval_14: u32;
-        let mut z_14: Ptr;
-        let mut x_12: u8;
-        let mut retval_13: u32;
-        let mut z_13: Ptr;
-        let mut x_11: u8;
-        let mut retval_12: u32;
-        let mut z_12: Ptr;
-        let mut x_10: u8;
-        let mut retval_11: u32;
-        let mut z_11: Ptr;
-        let mut x_9: u8;
-        let mut retval_10: u32;
-        let mut z_10: Ptr;
-        let mut x_8: u8;
-        let mut retval_9: u32;
-        let mut z_9: Ptr;
-        let mut x_7: u8;
-        let mut retval_8: u32;
-        let mut x_6: u8;
-        let mut retval_7: u32;
-        let mut x_5: u8;
-        let mut retval_6: u32;
-        let mut z_8: Ptr;
-        let mut x_4: u8;
-        let mut retval_5: u32;
-        let mut z_7: Ptr;
-        let mut x_3: u8;
-        let mut retval_4: u32;
-        let mut z_6: Ptr;
-        let mut x_2: u8;
-        let mut retval_3: u32;
-        let mut z_29: Ptr;
-        let mut z_28: Ptr;
-        let mut x_27: u8;
-        let mut retval_28: u32;
-        let mut x_26: u8;
-        let mut z_27: Ptr;
-        let mut retval_27: u32;
-        let mut x_25: u8;
-        let mut retval_26: u32;
-        let mut z_26: Ptr;
-        let mut x_24: u8;
-        let mut retval_25: u32;
-        let mut z_25: Ptr;
-        let mut x_23: u8;
-        let mut retval_24: u32;
-        let mut x_22: u8;
-        let mut z_24: Ptr;
-        let mut retval_23: u32;
-        let mut x_21: u8;
-        let mut z_23: Ptr;
-        let mut retval_22: u32;
-        let mut v_5: Ptr;
-        let mut retval_29: u32;
-        let mut z_30: Ptr;
-        let mut i_4: u64;
-        let mut v_6: u8;
-        let z_31: Ptr = mem.read(pCursor, porter_tokenizer_cursor::zInput);
-        let arrayidx: Ptr = zReverse_addr + 23;
-        let mut iOffset: u32 = mem.read(pCursor, porter_tokenizer_cursor::iOffset);
-        let mut nInput: u32 = mem.read(pCursor, porter_tokenizer_cursor::nInput);
-        while (iOffset as i32) < (nInput as i32) {
-            indvars = (iOffset as i32) as i64 as u64;
-            v = mem.read(z_31 + (indvars as i64), 0);
-            'while_cond_backedge: {
-                'while_end: {
-                    while (v as i8) > -1 {
-                        'while_body14: {
-                            if v < 48 {
-                                break 'while_body14;
-                            }
-                            let v_7: u8 = mem.read_far(Ptr::global(g::porterIdChar) + (v as i64), -4096, 4048);
-                            if v_7 == 0 {
-                                break 'while_body14;
-                            }
-                            break 'while_end;
-                        }
-                        indvars = indvars.wrapping_add(1);
-                        iOffset = indvars as u32;
-                        mem.write(pCursor, porter_tokenizer_cursor::iOffset, iOffset);
-                        if nInput == iOffset {
-                            break 'while_cond_backedge;
-                        }
-                        v = mem.read(z_31 + (indvars as i64), 0);
-                    }
-                }
-                let iStartOffset: u32 = indvars as u32;
-                'while_end46: {
-                    if (iOffset as i32) >= (nInput as i32) {
-                        break 'while_end46;
-                    }
-                    indvars_2 = (iOffset as i32) as i64 as u64;
-                    loop {
-                        let v_8: u8 = mem.read(z_31 + (indvars_2 as i64), 0);
-                        'while_body43: {
-                            if (v_8 as i8) <= -1 {
-                                break 'while_body43;
-                            }
-                            if v_8 < 48 {
-                                iOffset = indvars_2 as u32;
-                                break 'while_end46;
-                            }
-                            let v_9: u8 = mem.read_far(Ptr::global(g::porterIdChar) + (v_8 as i64), -4096, 4048);
-                            if v_9 != 0 {
-                                break 'while_body43;
-                            }
-                            iOffset = indvars_2 as u32;
-                            break 'while_end46;
-                        }
-                        indvars_2 = indvars_2.wrapping_add(1);
-                        let v_10: u32 = indvars_2 as u32;
-                        mem.write(pCursor, porter_tokenizer_cursor::iOffset, v_10);
-                        if nInput == v_10 {
-                            iOffset = nInput;
-                            break 'while_end46;
-                        }
-                    }
-                }
-                if (iOffset as i32) <= (iStartOffset as i32) {
-                    break 'while_cond_backedge;
-                }
-                n = iOffset.wrapping_sub(iStartOffset);
-                let nAllocated: u32 = mem.read(pCursor, porter_tokenizer_cursor::nAllocated);
-                zOut = mem.read(pCursor, porter_tokenizer_cursor::zToken);
-                'if_end62: {
-                    if (n as i32) <= (nAllocated as i32) {
-                        break 'if_end62;
-                    }
-                    let add: u32 = n.wrapping_add(20);
-                    let nNew: u64 = (add as i32) as i64 as u64;
-                    let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
-                    'sqlite3_realloc64_exit: {
-                        if isInit == 0 {
-                            let call_: u32 = sqlite3Initialize(mem, rt);
-                            if call_ == 0 {
-                                break 'sqlite3_realloc64_exit;
-                            }
-                            return 7;
-                        }
-                    }
-                    zOut = sqlite3Realloc(mem, rt, zOut, nNew);
-                    if zOut.is_null() {
-                        return 7;
-                    }
-                    mem.write(pCursor, porter_tokenizer_cursor::nAllocated, add);
-                    mem.write(pCursor, porter_tokenizer_cursor::zToken, zOut);
-                }
-                let zIn: Ptr = z_31 + (indvars as i64);
-                let wide: u64 = n as u64;
-                'porter_stemmer_exit: {
-                    'cleanup447_sink_split_i: {
-                        if n.wrapping_sub(21) < 4294967278 {
-                            let xtraiter_2: u64 = wide & 1;
-                            'for_end_loopexit_i_i: {
-                                'for_body_i_i_epil_preheader: {
-                                    if n == 1 {
-                                        i_5 = 0;
-                                        hasDigit_2 = 0;
-                                        break 'for_body_i_i_epil_preheader;
-                                    }
-                                    let unroll_iter_2: u64 = wide & 4294967294;
-                                    i_5 = 0;
-                                    hasDigit_2 = 0;
-                                    niter_2 = 0;
-                                    loop {
-                                        let c_5: u8 = mem.read(zIn + (i_5 as i64), 0);
-                                        mem.write(zOut + (i_5 as i64), 0, if c_5.wrapping_add(191) < 26 { c_5 | 32 } else { c_5 });
-                                        let i_8: u64 = i_5 | 1;
-                                        let c_6: u8 = mem.read(zIn + (i_8 as i64), 0);
-                                        hasDigit_2 = if if c_6.wrapping_add(198) < 246 { c_5.wrapping_add(198) < 246 } else { false } { hasDigit_2 } else { 1 };
-                                        mem.write(zOut + (i_8 as i64), 0, if c_6.wrapping_add(191) < 26 { c_6 | 32 } else { c_6 });
-                                        i_5 = i_5.wrapping_add(2);
-                                        niter_2 = niter_2.wrapping_add(2);
-                                        if niter_2 != unroll_iter_2 {
-                                            continue;
-                                        }
-                                        if xtraiter_2 == 0 {
-                                            break 'for_end_loopexit_i_i;
-                                        }
-                                        break 'for_body_i_i_epil_preheader;
-                                    }
-                                }
-                                let lcmp_2: bool = (n & 1) != 0;
-                                let c_7: u8 = mem.read(zIn + (i_5 as i64), 0);
-                                hasDigit_2 = if c_7.wrapping_add(198) < 246 { hasDigit_2 } else { 1 };
-                                mem.write(zOut + (i_5 as i64), 0, if c_7.wrapping_add(191) < 26 { c_7 | 32 } else { c_7 });
-                            }
-                            let mx_2: u32 = if hasDigit_2 == 0 { 10u32 } else { 3u32 };
-                            if (n as i32) <= (mx_2.wrapping_shl(1) as i32) {
-                                break 'cleanup447_sink_split_i;
-                            }
-                            j_3 = mx_2 as u64;
-                            i_6 = n.wrapping_sub(mx_2) as u64;
-                            loop {
-                                let v_213: u8 = mem.read(zOut + (i_6 as i64), 0);
-                                mem.write(zOut + (j_3 as i64), 0, v_213);
-                                i_6 = i_6.wrapping_add(1);
-                                j_3 = j_3.wrapping_add(1);
-                                if i_6 < wide {
-                                    continue;
-                                }
-                                n = j_3 as u32;
-                                break 'cleanup447_sink_split_i;
-                            }
-                        }
-                        i = 0;
-                        j = 22;
-                        loop {
-                            c = mem.read(zIn + (i as i64), 0);
-                            'for_inc_i: {
-                                if c.wrapping_add(191) < 26 {
-                                    c = c | 32;
-                                    break 'for_inc_i;
-                                }
-                                if c.wrapping_add(159) < 26 {
-                                    break 'for_inc_i;
-                                }
-                                let xtraiter: u64 = wide & 1;
-                                'for_end_loopexit_i511_i: {
-                                    'for_body_i502_i_epil_preheader: {
-                                        if n == 1 {
-                                            i_2 = 0;
-                                            hasDigit = 0;
-                                            break 'for_body_i502_i_epil_preheader;
-                                        }
-                                        let unroll_iter: u64 = wide & 30;
-                                        i_2 = 0;
-                                        hasDigit = 0;
-                                        niter = 0;
-                                        loop {
-                                            let c_2: u8 = mem.read(zIn + (i_2 as i64), 0);
-                                            mem.write(zOut + (i_2 as i64), 0, if c_2.wrapping_add(191) < 26 { c_2 | 32 } else { c_2 });
-                                            let i_7: u64 = i_2 | 1;
-                                            let c_3: u8 = mem.read(zIn + (i_7 as i64), 0);
-                                            hasDigit = if if c_3.wrapping_add(198) < 246 { c_2.wrapping_add(198) < 246 } else { false } { hasDigit } else { 1 };
-                                            mem.write(zOut + (i_7 as i64), 0, if c_3.wrapping_add(191) < 26 { c_3 | 32 } else { c_3 });
-                                            i_2 = i_2.wrapping_add(2);
-                                            niter = niter.wrapping_add(2);
-                                            if niter != unroll_iter {
-                                                continue;
-                                            }
-                                            if xtraiter == 0 {
-                                                break 'for_end_loopexit_i511_i;
-                                            }
-                                            break 'for_body_i502_i_epil_preheader;
-                                        }
-                                    }
-                                    let lcmp: bool = (n & 1) != 0;
-                                    let c_4: u8 = mem.read(zIn + (i_2 as i64), 0);
-                                    hasDigit = if c_4.wrapping_add(198) < 246 { hasDigit } else { 1 };
-                                    mem.write(zOut + (i_2 as i64), 0, if c_4.wrapping_add(191) < 26 { c_4 | 32 } else { c_4 });
-                                }
-                                let mx: u32 = if hasDigit == 0 { 10u32 } else { 3u32 };
-                                if (n as i32) <= (mx.wrapping_shl(1) as i32) {
-                                    break 'cleanup447_sink_split_i;
-                                }
-                                j_2 = mx as u64;
-                                i_3 = n.wrapping_sub(mx) as u64;
-                                loop {
-                                    let v_11: u8 = mem.read(zOut + (i_3 as i64), 0);
-                                    mem.write(zOut + (j_2 as i64), 0, v_11);
-                                    i_3 = i_3.wrapping_add(1);
-                                    j_2 = j_2.wrapping_add(1);
-                                    if i_3 < wide {
-                                        continue;
-                                    }
-                                    n = j_2 as u32;
-                                    break 'cleanup447_sink_split_i;
-                                }
-                            }
-                            mem.write(zReverse_addr + (j as i64), 0, c);
-                            i = i.wrapping_add(1);
-                            let j_4: u64 = j.wrapping_sub(1);
-                            if i != wide {
-                                j = j_4;
-                                continue;
-                            }
-                            z_5 = zReverse_addr + (j as i64);
-                            mem.st_rec(arrayidx, &[0u8; 5]);
-                            let v_12: Ptr = zReverse_addr + (j_4 as i64);
-                            mem.write(fp, frame::pz, z_5);
-                            v_2 = mem.read(z_5, 0);
-                            'if_end105_i: {
-                                'if_end43_i: {
-                                    if v_2 != 115 {
-                                        break 'if_end43_i;
-                                    }
-                                    let z_32: Ptr = v_12 + 2;
-                                    v_2 = mem.read(v_12, 2);
-                                    'if_then41_i: {
-                                        match v_2 {
-                                            101 => {
-                                                z_5 = v_12 + 3;
-                                                let v_13: u8 = mem.read(v_12, 3);
-                                                match v_13 {
-                                                    115 => {
-                                                        let v_14: u8 = mem.read(v_12, 4);
-                                                        if v_14 != 115 {
-                                                            break 'if_then41_i;
-                                                        }
-                                                        mem.write(fp, frame::pz, z_5);
-                                                        v_4 = 115;
-                                                        break 'if_end105_i;
-                                                    }
-                                                    105 => {
-                                                        mem.write(fp, frame::pz, z_5);
-                                                        v_4 = 105;
-                                                        break 'if_end105_i;
-                                                    }
-                                                    _ => {}
-                                                }
-                                                break 'if_then41_i;
-                                            }
-                                            115 => {
-                                                mem.write(v_12, 2, 115u8);
-                                                v_4 = 115;
-                                                break 'if_end105_i;
-                                            }
-                                            _ => {}
-                                        }
-                                    }
-                                    mem.write(fp, frame::pz, z_32);
-                                    z_5 = z_32;
-                                }
-                                z_4 = z_5 + 3;
-                                'if_end95_i: {
-                                    'if_end95_ithread_pre_split: {
-                                        'if_then56_i: {
-                                            match v_2 {
-                                                100 => {
-                                                    let z_34: Ptr = z_5 + 1;
-                                                    let v_18: u8 = mem.read(z_5, 1);
-                                                    if v_18 != 101 {
-                                                        break 'if_end95_ithread_pre_split;
-                                                    }
-                                                    z_3 = z_5 + 2;
-                                                    v_4 = mem.read(z_5, 2);
-                                                    if v_4 != 101 {
-                                                        z_2 = z_3;
-                                                        loop {
-                                                            let call_3: u32 = isConsonant(mem, z_2);
-                                                            let z_35: Ptr = z_2 + 1;
-                                                            if call_3 != 0 {
-                                                                z_2 = z_35;
-                                                                continue;
-                                                            }
-                                                            let v_19: u8 = mem.read(z_2, 0);
-                                                            if v_19 == 0 {
-                                                                break 'if_end95_ithread_pre_split;
-                                                            }
-                                                            break 'if_then56_i;
-                                                        }
-                                                    }
-                                                    x = mem.read(z_5, 3);
-                                                    while x != 0 {
-                                                        let v_24: u8 = mem.read_far(Ptr::global(g::cType) + (((x as i8) as i64 as u64) as i64), -4096, 3999);
-                                                        'isVowel_exit_i964_i: {
-                                                            if (v_24 as i8) < 2 {
-                                                                retval_2 = 1u32.wrapping_sub((v_24 as i8) as i32 as u32);
-                                                                break 'isVowel_exit_i964_i;
-                                                            }
-                                                            retval_2 = isConsonant(mem, z_4 + 1);
-                                                        }
-                                                        if retval_2 != 0 {
-                                                            let z_36: Ptr = z_4 + 1;
-                                                            x = mem.read(z_4, 1);
-                                                            z_4 = z_36;
-                                                            continue;
-                                                        }
-                                                        loop {
-                                                            let call_8: u32 = isConsonant(mem, z_4);
-                                                            let z_37: Ptr = z_4 + 1;
-                                                            if call_8 != 0 {
-                                                                z_4 = z_37;
-                                                                continue;
-                                                            }
-                                                            let v_25: u8 = mem.read(z_4, 0);
-                                                            if v_25 == 0 {
-                                                                break 'if_end95_ithread_pre_split;
-                                                            }
-                                                            mem.write(fp, frame::pz, z_34);
-                                                            z_5 = z_34;
-                                                            v_4 = 101;
-                                                            break 'if_end105_i;
-                                                        }
-                                                    }
-                                                    break 'if_end95_ithread_pre_split;
-                                                }
-                                                103 => {
-                                                    let v_15: u8 = mem.read(z_5, 1);
-                                                    if v_15 != 110 {
-                                                        break 'if_end95_ithread_pre_split;
-                                                    }
-                                                    let v_16: u8 = mem.read(z_5, 2);
-                                                    if v_16 != 105 {
-                                                        break 'if_end95_ithread_pre_split;
-                                                    }
-                                                    z = z_4;
-                                                    loop {
-                                                        let call_2: u32 = isConsonant(mem, z);
-                                                        let z_33: Ptr = z + 1;
-                                                        if call_2 != 0 {
-                                                            z = z_33;
-                                                            continue;
-                                                        }
-                                                        let v_17: u8 = mem.read(z, 0);
-                                                        if v_17 == 0 {
-                                                            break 'if_end95_ithread_pre_split;
-                                                        }
-                                                        v_4 = mem.read(z_5, 3);
-                                                        z_3 = z_4;
-                                                        break 'if_then56_i;
-                                                    }
-                                                }
-                                                _ => {}
-                                            }
-                                            break 'if_end95_ithread_pre_split;
-                                        }
-                                        mem.write(fp, frame::pz, z_3);
-                                        'if_else66_i: {
-                                            match v_4 {
-                                                116 => {
-                                                    let v_22: u8 = mem.read(z_3, 1);
-                                                    if v_22 != 97 {
-                                                        break 'if_else66_i;
-                                                    }
-                                                    z_5 = z_3 - 1;
-                                                    mem.write_far(z_3, -4096, 4095, 101u8);
-                                                    mem.write(fp, frame::pz, z_5);
-                                                    v_4 = 101;
-                                                    break 'if_end105_i;
-                                                }
-                                                108 => {
-                                                    let v_21: u8 = mem.read(z_3, 1);
-                                                    if v_21 != 98 {
-                                                        break 'if_else66_i;
-                                                    }
-                                                    z_5 = z_3 - 1;
-                                                    mem.write_far(z_3, -4096, 4095, 101u8);
-                                                    mem.write(fp, frame::pz, z_5);
-                                                    v_4 = 101;
-                                                    break 'if_end105_i;
-                                                }
-                                                122 => {
-                                                    let v_20: u8 = mem.read(z_3, 1);
-                                                    if v_20 != 105 {
-                                                        break 'if_else66_i;
-                                                    }
-                                                    z_5 = z_3 - 1;
-                                                    mem.write_far(z_3, -4096, 4095, 101u8);
-                                                    mem.write(fp, frame::pz, z_5);
-                                                    v_4 = 101;
-                                                    break 'if_end105_i;
-                                                }
-                                                _ => {}
-                                            }
-                                        }
-                                        let call_4: u32 = isConsonant(mem, z_3);
-                                        if call_4 == 0 {
-                                            m_eq_1(mem, z_3);
-                                            z_5 = z_3;
-                                            break 'if_end95_ithread_pre_split;
-                                        }
-                                        z_5 = z_3 + 1;
-                                        let x_28: u8 = mem.read(z_3, 1);
-                                        'if_else83_i: {
-                                            if v_4 != x_28 {
-                                                break 'if_else83_i;
-                                            }
-                                            match v_4 {
-                                                108 | 115 | 122 => {
-                                                    break 'if_else83_i;
-                                                }
-                                                _ => {}
-                                            }
-                                            mem.write(fp, frame::pz, z_5);
-                                            break 'if_end95_i;
-                                        }
-                                        let call_5: u32 = m_eq_1(mem, z_3);
-                                        if ((v_4.wrapping_add(137) < 3) | (call_5 == 0)) | (x_28 == 0) {
-                                            z_5 = z_3;
-                                            break 'if_end95_ithread_pre_split;
-                                        }
-                                        let v_23: u8 = mem.read_far(Ptr::global(g::cType) + (((x_28 as i8) as i64 as u64) as i64), -4096, 3999);
-                                        'isVowel_exit_i462: {
-                                            if (v_23 as i8) < 2 {
-                                                retval = 1u32.wrapping_sub((v_23 as i8) as i32 as u32);
-                                                break 'isVowel_exit_i462;
-                                            }
-                                            retval = isConsonant(mem, z_3 + 2);
-                                        }
-                                        if retval == 0 {
-                                            z_5 = z_3;
-                                            break 'if_end95_ithread_pre_split;
-                                        }
-                                        let call_6: u32 = isConsonant(mem, z_3 + 2);
-                                        if call_6 == 0 {
-                                            z_5 = z_3;
-                                            break 'if_end95_ithread_pre_split;
-                                        }
-                                        z_5 = z_3 - 1;
-                                        mem.write(fp, frame::pz, z_5);
-                                        mem.write_far(z_3, -4096, 4095, 101u8);
-                                        v_4 = 101;
-                                        break 'if_end105_i;
-                                    }
-                                    v_4 = mem.read(z_5, 0);
-                                }
-                                if v_4 != 121 {
-                                    break 'if_end105_i;
-                                }
-                                v_3 = z_5;
-                                loop {
-                                    let z_38: Ptr = v_3 + 1;
-                                    let call_9: u32 = isConsonant(mem, z_38);
-                                    if call_9 != 0 {
-                                        v_3 = z_38;
-                                        continue;
-                                    }
-                                    let v_26: u8 = mem.read(v_3, 1);
-                                    if v_26 == 0 {
-                                        v_4 = 121;
-                                        break 'if_end105_i;
-                                    }
-                                    mem.write(z_5, 0, 105u8);
-                                    v_4 = 105;
-                                    break 'if_end105_i;
-                                }
-                            }
-                            let z_39: Ptr = z_5 + 1;
-                            let v_27: u8 = mem.read(z_5, 1);
-                            'sw_epilog_i: {
-                                match v_27 {
-                                    97 => {
-                                        z_22 = z_5 + 7;
-                                        'if_then110_i: {
-                                            if v_4 != 108 {
-                                                break 'if_then110_i;
-                                            }
-                                            let v_131: u8 = mem.read(z_5, 2);
-                                            if v_131 != 110 {
-                                                break 'if_then110_i;
-                                            }
-                                            let v_132: u8 = mem.read(z_5, 3);
-                                            if v_132 != 111 {
-                                                break 'if_then110_i;
-                                            }
-                                            let z_92: Ptr = z_5 + 4;
-                                            let v_133: u8 = mem.read(z_5, 4);
-                                            if v_133 != 105 {
-                                                break 'if_then110_i;
-                                            }
-                                            let v_134: u8 = mem.read(z_5, 5);
-                                            if v_134 != 116 {
-                                                break 'if_then110_i;
-                                            }
-                                            let v_135: u8 = mem.read(z_5, 6);
-                                            if v_135 != 97 {
-                                                break 'if_then110_i;
-                                            }
-                                            x_20 = mem.read(z_5, 7);
-                                            while x_20 != 0 {
-                                                let v_144: u8 = mem.read_far(Ptr::global(g::cType) + (((x_20 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i998_i: {
-                                                    if (v_144 as i8) < 2 {
-                                                        retval_21 = 1u32.wrapping_sub((v_144 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i998_i;
-                                                    }
-                                                    retval_21 = isConsonant(mem, z_22 + 1);
-                                                }
-                                                if retval_21 != 0 {
-                                                    let z_97: Ptr = z_22 + 1;
-                                                    x_20 = mem.read(z_22, 1);
-                                                    z_22 = z_97;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_30: u32 = isConsonant(mem, z_22);
-                                                    let z_98: Ptr = z_22 + 1;
-                                                    if call_30 != 0 {
-                                                        z_22 = z_98;
-                                                        continue;
-                                                    }
-                                                    let v_145: u8 = mem.read(z_22, 0);
-                                                    if v_145 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_5, 4, 101u8);
-                                                    mem.write(fp, frame::pz, z_92);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_93: Ptr = mem.read(fp, frame::pz);
-                                        z_21 = z_93 + 6;
-                                        let v_136: u8 = mem.read(z_93, 0);
-                                        if v_136 != 108 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_137: u8 = mem.read(z_93, 1);
-                                        if v_137 != 97 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_138: u8 = mem.read(z_93, 2);
-                                        if v_138 != 110 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_139: u8 = mem.read(z_93, 3);
-                                        if v_139 != 111 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_140: u8 = mem.read(z_93, 4);
-                                        if v_140 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_141: u8 = mem.read(z_93, 5);
-                                        if v_141 != 116 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_19 = mem.read(z_93, 6);
-                                        while x_19 != 0 {
-                                            let v_142: u8 = mem.read_far(Ptr::global(g::cType) + (((x_19 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i785: {
-                                                if (v_142 as i8) < 2 {
-                                                    retval_20 = 1u32.wrapping_sub((v_142 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i785;
-                                                }
-                                                retval_20 = isConsonant(mem, z_21 + 1);
-                                            }
-                                            if retval_20 != 0 {
-                                                let z_94: Ptr = z_21 + 1;
-                                                x_19 = mem.read(z_21, 1);
-                                                z_21 = z_94;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_29: u32 = isConsonant(mem, z_21);
-                                                let z_95: Ptr = z_21 + 1;
-                                                if call_29 != 0 {
-                                                    z_21 = z_95;
-                                                    continue;
-                                                }
-                                                let v_143: u8 = mem.read(z_21, 0);
-                                                if v_143 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_93, 5, 116u8);
-                                                mem.write(z_93, 4, 105u8);
-                                                mem.write(z_93, 3, 111u8);
-                                                let z_96: Ptr = z_93 + 2;
-                                                mem.write(z_93, 2, 110u8);
-                                                mem.write(fp, frame::pz, z_96);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    99 => {
-                                        z_20 = z_5 + 4;
-                                        'if_then116_i: {
-                                            if v_4 != 105 {
-                                                break 'if_then116_i;
-                                            }
-                                            let v_121: u8 = mem.read(z_5, 2);
-                                            if v_121 != 110 {
-                                                break 'if_then116_i;
-                                            }
-                                            let v_122: u8 = mem.read(z_5, 3);
-                                            if v_122 != 101 {
-                                                break 'if_then116_i;
-                                            }
-                                            x_18 = mem.read(z_5, 4);
-                                            while x_18 != 0 {
-                                                let v_129: u8 = mem.read_far(Ptr::global(g::cType) + (((x_18 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1026_i: {
-                                                    if (v_129 as i8) < 2 {
-                                                        retval_19 = 1u32.wrapping_sub((v_129 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1026_i;
-                                                    }
-                                                    retval_19 = isConsonant(mem, z_20 + 1);
-                                                }
-                                                if retval_19 != 0 {
-                                                    let z_90: Ptr = z_20 + 1;
-                                                    x_18 = mem.read(z_20, 1);
-                                                    z_20 = z_90;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_28: u32 = isConsonant(mem, z_20);
-                                                    let z_91: Ptr = z_20 + 1;
-                                                    if call_28 != 0 {
-                                                        z_20 = z_91;
-                                                        continue;
-                                                    }
-                                                    let v_130: u8 = mem.read(z_20, 0);
-                                                    if v_130 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_5, 1, 99u8);
-                                                    mem.write(z_5, 0, 101u8);
-                                                    mem.write(fp, frame::pz, z_5);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_87: Ptr = mem.read(fp, frame::pz);
-                                        z_19 = z_87 + 4;
-                                        let v_123: u8 = mem.read(z_87, 0);
-                                        if v_123 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_124: u8 = mem.read(z_87, 1);
-                                        if v_124 != 99 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_125: u8 = mem.read(z_87, 2);
-                                        if v_125 != 110 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_126: u8 = mem.read(z_87, 3);
-                                        if v_126 != 97 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_17 = mem.read(z_87, 4);
-                                        while x_17 != 0 {
-                                            let v_127: u8 = mem.read_far(Ptr::global(g::cType) + (((x_17 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i757: {
-                                                if (v_127 as i8) < 2 {
-                                                    retval_18 = 1u32.wrapping_sub((v_127 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i757;
-                                                }
-                                                retval_18 = isConsonant(mem, z_19 + 1);
-                                            }
-                                            if retval_18 != 0 {
-                                                let z_88: Ptr = z_19 + 1;
-                                                x_17 = mem.read(z_19, 1);
-                                                z_19 = z_88;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_27: u32 = isConsonant(mem, z_19);
-                                                let z_89: Ptr = z_19 + 1;
-                                                if call_27 != 0 {
-                                                    z_19 = z_89;
-                                                    continue;
-                                                }
-                                                let v_128: u8 = mem.read(z_19, 0);
-                                                if v_128 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_87, 3, 97u8);
-                                                mem.write(z_87, 2, 110u8);
-                                                mem.write(z_87, 1, 99u8);
-                                                mem.write(z_87, 0, 101u8);
-                                                mem.write(fp, frame::pz, z_87);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    101 => {
-                                        z_18 = z_5 + 4;
-                                        if v_4 != 114 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_117: u8 = mem.read(z_5, 2);
-                                        if v_117 != 122 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_118: u8 = mem.read(z_5, 3);
-                                        if v_118 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_16 = mem.read(z_5, 4);
-                                        while x_16 != 0 {
-                                            let v_119: u8 = mem.read_far(Ptr::global(g::cType) + (((x_16 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i1054_i: {
-                                                if (v_119 as i8) < 2 {
-                                                    retval_17 = 1u32.wrapping_sub((v_119 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i1054_i;
-                                                }
-                                                retval_17 = isConsonant(mem, z_18 + 1);
-                                            }
-                                            if retval_17 != 0 {
-                                                let z_85: Ptr = z_18 + 1;
-                                                x_16 = mem.read(z_18, 1);
-                                                z_18 = z_85;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_26: u32 = isConsonant(mem, z_18);
-                                                let z_86: Ptr = z_18 + 1;
-                                                if call_26 != 0 {
-                                                    z_18 = z_86;
-                                                    continue;
-                                                }
-                                                let v_120: u8 = mem.read(z_18, 0);
-                                                if v_120 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_5, 1, 101u8);
-                                                mem.write(fp, frame::pz, z_39);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    103 => {
-                                        z_17 = z_5 + 4;
-                                        if v_4 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_113: u8 = mem.read(z_5, 2);
-                                        if v_113 != 111 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_114: u8 = mem.read(z_5, 3);
-                                        if v_114 != 108 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_15 = mem.read(z_5, 4);
-                                        while x_15 != 0 {
-                                            let v_115: u8 = mem.read_far(Ptr::global(g::cType) + (((x_15 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i1082_i: {
-                                                if (v_115 as i8) < 2 {
-                                                    retval_16 = 1u32.wrapping_sub((v_115 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i1082_i;
-                                                }
-                                                retval_16 = isConsonant(mem, z_17 + 1);
-                                            }
-                                            if retval_16 != 0 {
-                                                let z_83: Ptr = z_17 + 1;
-                                                x_15 = mem.read(z_17, 1);
-                                                z_17 = z_83;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_25: u32 = isConsonant(mem, z_17);
-                                                let z_84: Ptr = z_17 + 1;
-                                                if call_25 != 0 {
-                                                    z_17 = z_84;
-                                                    continue;
-                                                }
-                                                let v_116: u8 = mem.read(z_17, 0);
-                                                if v_116 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_5, 1, 103u8);
-                                                mem.write(fp, frame::pz, z_39);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    108 => {
-                                        z_16 = z_5 + 3;
-                                        'land_lhs_true126_i: {
-                                            if v_4 != 105 {
-                                                break 'land_lhs_true126_i;
-                                            }
-                                            let v_96: u8 = mem.read(z_5, 2);
-                                            if v_96 != 98 {
-                                                break 'land_lhs_true126_i;
-                                            }
-                                            x_14 = mem.read(z_5, 3);
-                                            while x_14 != 0 {
-                                                let v_111: u8 = mem.read_far(Ptr::global(g::cType) + (((x_14 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1110_i: {
-                                                    if (v_111 as i8) < 2 {
-                                                        retval_15 = 1u32.wrapping_sub((v_111 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1110_i;
-                                                    }
-                                                    retval_15 = isConsonant(mem, z_16 + 1);
-                                                }
-                                                if retval_15 != 0 {
-                                                    let z_81: Ptr = z_16 + 1;
-                                                    x_14 = mem.read(z_16, 1);
-                                                    z_16 = z_81;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_24: u32 = isConsonant(mem, z_16);
-                                                    let z_82: Ptr = z_16 + 1;
-                                                    if call_24 != 0 {
-                                                        z_16 = z_82;
-                                                        continue;
-                                                    }
-                                                    let v_112: u8 = mem.read(z_16, 0);
-                                                    if v_112 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_5, 1, 108u8);
-                                                    mem.write(z_5, 0, 101u8);
-                                                    mem.write(fp, frame::pz, z_5);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_73: Ptr = mem.read(fp, frame::pz);
-                                        z_15 = z_73 + 4;
-                                        let v_97: u8 = mem.read(z_73, 0);
-                                        'if_then135_i: {
-                                            if v_97 != 105 {
-                                                break 'if_then135_i;
-                                            }
-                                            let v_98: u8 = mem.read(z_73, 1);
-                                            'while_body_i371: {
-                                                if v_98 != 108 {
-                                                    break 'while_body_i371;
-                                                }
-                                                let v_99: u8 = mem.read(z_73, 2);
-                                                if v_99 != 108 {
-                                                    break 'while_body_i371;
-                                                }
-                                                let v_100: u8 = mem.read(z_73, 3);
-                                                if v_100 != 97 {
-                                                    break 'while_body_i371;
-                                                }
-                                                x_13 = mem.read(z_73, 4);
-                                                while x_13 != 0 {
-                                                    let v_109: u8 = mem.read_far(Ptr::global(g::cType) + (((x_13 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                    'isVowel_exit_i729: {
-                                                        if (v_109 as i8) < 2 {
-                                                            retval_14 = 1u32.wrapping_sub((v_109 as i8) as i32 as u32);
-                                                            break 'isVowel_exit_i729;
-                                                        }
-                                                        retval_14 = isConsonant(mem, z_15 + 1);
-                                                    }
-                                                    if retval_14 != 0 {
-                                                        let z_78: Ptr = z_15 + 1;
-                                                        x_13 = mem.read(z_15, 1);
-                                                        z_15 = z_78;
-                                                        continue;
-                                                    }
-                                                    loop {
-                                                        let call_23: u32 = isConsonant(mem, z_15);
-                                                        let z_79: Ptr = z_15 + 1;
-                                                        if call_23 != 0 {
-                                                            z_15 = z_79;
-                                                            continue;
-                                                        }
-                                                        let v_110: u8 = mem.read(z_15, 0);
-                                                        if v_110 == 0 {
-                                                            break 'sw_epilog_i;
-                                                        }
-                                                        mem.write(z_73, 3, 97u8);
-                                                        let z_80: Ptr = z_73 + 2;
-                                                        mem.write(z_73, 2, 108u8);
-                                                        mem.write(fp, frame::pz, z_80);
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                }
-                                                break 'sw_epilog_i;
-                                            }
-                                            z_14 = z_73 + 5;
-                                            let v_101: u8 = mem.read(z_73, 1);
-                                            'while_body_i350: {
-                                                if v_101 != 108 {
-                                                    break 'while_body_i350;
-                                                }
-                                                let v_102: u8 = mem.read(z_73, 2);
-                                                if v_102 != 116 {
-                                                    break 'while_body_i350;
-                                                }
-                                                let v_103: u8 = mem.read(z_73, 3);
-                                                if v_103 != 110 {
-                                                    break 'while_body_i350;
-                                                }
-                                                let v_104: u8 = mem.read(z_73, 4);
-                                                if v_104 != 101 {
-                                                    break 'while_body_i350;
-                                                }
-                                                x_12 = mem.read(z_73, 5);
-                                                while x_12 != 0 {
-                                                    let v_107: u8 = mem.read_far(Ptr::global(g::cType) + (((x_12 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                    'isVowel_exit_i701: {
-                                                        if (v_107 as i8) < 2 {
-                                                            retval_13 = 1u32.wrapping_sub((v_107 as i8) as i32 as u32);
-                                                            break 'isVowel_exit_i701;
-                                                        }
-                                                        retval_13 = isConsonant(mem, z_14 + 1);
-                                                    }
-                                                    if retval_13 != 0 {
-                                                        let z_75: Ptr = z_14 + 1;
-                                                        x_12 = mem.read(z_14, 1);
-                                                        z_14 = z_75;
-                                                        continue;
-                                                    }
-                                                    loop {
-                                                        let call_22: u32 = isConsonant(mem, z_14);
-                                                        let z_76: Ptr = z_14 + 1;
-                                                        if call_22 != 0 {
-                                                            z_14 = z_76;
-                                                            continue;
-                                                        }
-                                                        let v_108: u8 = mem.read(z_14, 0);
-                                                        if v_108 == 0 {
-                                                            break 'sw_epilog_i;
-                                                        }
-                                                        mem.write(z_73, 4, 101u8);
-                                                        mem.write(z_73, 3, 110u8);
-                                                        let z_77: Ptr = z_73 + 2;
-                                                        mem.write(z_73, 2, 116u8);
-                                                        mem.write(fp, frame::pz, z_77);
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                }
-                                                break 'sw_epilog_i;
-                                            }
-                                            let scevgep: Ptr = z_73 + 3;
-                                            let v_105: u8 = mem.read(z_73, 1);
-                                            if v_105 != 108 {
-                                                break 'if_then135_i;
-                                            }
-                                            let v_106: u8 = mem.read(z_73, 2);
-                                            if v_106 != 101 {
-                                                break 'if_then135_i;
-                                            }
-                                            let call_21: u32 = m_gt_0(mem, rt, scevgep);
-                                            if call_21 == 0 {
-                                                break 'sw_epilog_i;
-                                            }
-                                            let z_74: Ptr = z_73 + 2;
-                                            mem.write(z_73, 2, 101u8);
-                                            mem.write(fp, frame::pz, z_74);
-                                            break 'sw_epilog_i;
-                                        }
-                                        stem(mem, rt, pz_addr, Ptr::global(g::_str_1507), Ptr::global(g::_str_1508), Ptr::func(f::m_gt_0));
-                                        break 'sw_epilog_i;
-                                    }
-                                    111 => {
-                                        z_13 = z_5 + 7;
-                                        'land_lhs_true141_i: {
-                                            if v_4 != 110 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            let v_77: u8 = mem.read(z_5, 2);
-                                            if v_77 != 105 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            let v_78: u8 = mem.read(z_5, 3);
-                                            if v_78 != 116 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            let z_63: Ptr = z_5 + 4;
-                                            let v_79: u8 = mem.read(z_5, 4);
-                                            if v_79 != 97 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            let v_80: u8 = mem.read(z_5, 5);
-                                            if v_80 != 122 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            let v_81: u8 = mem.read(z_5, 6);
-                                            if v_81 != 105 {
-                                                break 'land_lhs_true141_i;
-                                            }
-                                            x_11 = mem.read(z_5, 7);
-                                            while x_11 != 0 {
-                                                let v_94: u8 = mem.read_far(Ptr::global(g::cType) + (((x_11 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1138_i: {
-                                                    if (v_94 as i8) < 2 {
-                                                        retval_12 = 1u32.wrapping_sub((v_94 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1138_i;
-                                                    }
-                                                    retval_12 = isConsonant(mem, z_13 + 1);
-                                                }
-                                                if retval_12 != 0 {
-                                                    let z_71: Ptr = z_13 + 1;
-                                                    x_11 = mem.read(z_13, 1);
-                                                    z_13 = z_71;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_19: u32 = isConsonant(mem, z_13);
-                                                    let z_72: Ptr = z_13 + 1;
-                                                    if call_19 != 0 {
-                                                        z_13 = z_72;
-                                                        continue;
-                                                    }
-                                                    let v_95: u8 = mem.read(z_13, 0);
-                                                    if v_95 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_5, 4, 101u8);
-                                                    mem.write(fp, frame::pz, z_63);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_64: Ptr = mem.read(fp, frame::pz);
-                                        z_12 = z_64 + 5;
-                                        let v_82: u8 = mem.read(z_64, 0);
-                                        if v_82 == 110 {
-                                            let v_88: u8 = mem.read(z_64, 1);
-                                            if v_88 != 111 {
-                                                break 'sw_epilog_i;
-                                            }
-                                            let v_89: u8 = mem.read(z_64, 2);
-                                            if v_89 != 105 {
-                                                break 'sw_epilog_i;
-                                            }
-                                            let v_90: u8 = mem.read(z_64, 3);
-                                            if v_90 != 116 {
-                                                break 'sw_epilog_i;
-                                            }
-                                            let v_91: u8 = mem.read(z_64, 4);
-                                            if v_91 != 97 {
-                                                break 'sw_epilog_i;
-                                            }
-                                            x_10 = mem.read(z_64, 5);
-                                            while x_10 != 0 {
-                                                let v_92: u8 = mem.read_far(Ptr::global(g::cType) + (((x_10 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i673: {
-                                                    if (v_92 as i8) < 2 {
-                                                        retval_11 = 1u32.wrapping_sub((v_92 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i673;
-                                                    }
-                                                    retval_11 = isConsonant(mem, z_12 + 1);
-                                                }
-                                                if retval_11 != 0 {
-                                                    let z_68: Ptr = z_12 + 1;
-                                                    x_10 = mem.read(z_12, 1);
-                                                    z_12 = z_68;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_18: u32 = isConsonant(mem, z_12);
-                                                    let z_69: Ptr = z_12 + 1;
-                                                    if call_18 != 0 {
-                                                        z_12 = z_69;
-                                                        continue;
-                                                    }
-                                                    let v_93: u8 = mem.read(z_12, 0);
-                                                    if v_93 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_64, 4, 97u8);
-                                                    mem.write(z_64, 3, 116u8);
-                                                    let z_70: Ptr = z_64 + 2;
-                                                    mem.write(z_64, 2, 101u8);
-                                                    mem.write(fp, frame::pz, z_70);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        z_11 = z_64 + 4;
-                                        if v_82 != 114 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_83: u8 = mem.read(z_64, 1);
-                                        if v_83 != 111 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_84: u8 = mem.read(z_64, 2);
-                                        if v_84 != 116 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_85: u8 = mem.read(z_64, 3);
-                                        if v_85 != 97 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_9 = mem.read(z_64, 4);
-                                        while x_9 != 0 {
-                                            let v_86: u8 = mem.read_far(Ptr::global(g::cType) + (((x_9 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i645: {
-                                                if (v_86 as i8) < 2 {
-                                                    retval_10 = 1u32.wrapping_sub((v_86 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i645;
-                                                }
-                                                retval_10 = isConsonant(mem, z_11 + 1);
-                                            }
-                                            if retval_10 != 0 {
-                                                let z_65: Ptr = z_11 + 1;
-                                                x_9 = mem.read(z_11, 1);
-                                                z_11 = z_65;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_17: u32 = isConsonant(mem, z_11);
-                                                let z_66: Ptr = z_11 + 1;
-                                                if call_17 != 0 {
-                                                    z_11 = z_66;
-                                                    continue;
-                                                }
-                                                let v_87: u8 = mem.read(z_11, 0);
-                                                if v_87 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_64, 3, 97u8);
-                                                mem.write(z_64, 2, 116u8);
-                                                let z_67: Ptr = z_64 + 1;
-                                                mem.write(z_64, 1, 101u8);
-                                                mem.write(fp, frame::pz, z_67);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    115 => {
-                                        z_10 = z_5 + 5;
-                                        'land_lhs_true150_i: {
-                                            if v_4 != 109 {
-                                                break 'land_lhs_true150_i;
-                                            }
-                                            let v_47: u8 = mem.read(z_5, 2);
-                                            if v_47 != 105 {
-                                                break 'land_lhs_true150_i;
-                                            }
-                                            let z_50: Ptr = z_5 + 3;
-                                            let v_48: u8 = mem.read(z_5, 3);
-                                            if v_48 != 108 {
-                                                break 'land_lhs_true150_i;
-                                            }
-                                            let v_49: u8 = mem.read(z_5, 4);
-                                            if v_49 != 97 {
-                                                break 'land_lhs_true150_i;
-                                            }
-                                            x_8 = mem.read(z_5, 5);
-                                            while x_8 != 0 {
-                                                let v_75: u8 = mem.read_far(Ptr::global(g::cType) + (((x_8 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1166_i: {
-                                                    if (v_75 as i8) < 2 {
-                                                        retval_9 = 1u32.wrapping_sub((v_75 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1166_i;
-                                                    }
-                                                    retval_9 = isConsonant(mem, z_10 + 1);
-                                                }
-                                                if retval_9 != 0 {
-                                                    let z_61: Ptr = z_10 + 1;
-                                                    x_8 = mem.read(z_10, 1);
-                                                    z_10 = z_61;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_16: u32 = isConsonant(mem, z_10);
-                                                    let z_62: Ptr = z_10 + 1;
-                                                    if call_16 != 0 {
-                                                        z_10 = z_62;
-                                                        continue;
-                                                    }
-                                                    let v_76: u8 = mem.read(z_10, 0);
-                                                    if v_76 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(fp, frame::pz, z_50);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_51: Ptr = mem.read(fp, frame::pz);
-                                        z_9 = z_51 + 7;
-                                        let v_50: u8 = mem.read(z_51, 0);
-                                        if v_50 != 115 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_51: u8 = mem.read(z_51, 1);
-                                        'while_body_i266: {
-                                            if v_51 != 115 {
-                                                break 'while_body_i266;
-                                            }
-                                            let v_52: u8 = mem.read(z_51, 2);
-                                            if v_52 != 101 {
-                                                break 'while_body_i266;
-                                            }
-                                            let v_53: u8 = mem.read(z_51, 3);
-                                            if v_53 != 110 {
-                                                break 'while_body_i266;
-                                            }
-                                            let v_54: u8 = mem.read(z_51, 4);
-                                            if v_54 != 101 {
-                                                break 'while_body_i266;
-                                            }
-                                            let v_55: u8 = mem.read(z_51, 5);
-                                            if v_55 != 118 {
-                                                break 'while_body_i266;
-                                            }
-                                            let v_56: u8 = mem.read(z_51, 6);
-                                            if v_56 != 105 {
-                                                break 'while_body_i266;
-                                            }
-                                            x_7 = mem.read(z_51, 7);
-                                            while x_7 != 0 {
-                                                let v_73: u8 = mem.read_far(Ptr::global(g::cType) + (((x_7 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i617: {
-                                                    if (v_73 as i8) < 2 {
-                                                        retval_8 = 1u32.wrapping_sub((v_73 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i617;
-                                                    }
-                                                    retval_8 = isConsonant(mem, z_9 + 1);
-                                                }
-                                                if retval_8 != 0 {
-                                                    let z_58: Ptr = z_9 + 1;
-                                                    x_7 = mem.read(z_9, 1);
-                                                    z_9 = z_58;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_15: u32 = isConsonant(mem, z_9);
-                                                    let z_59: Ptr = z_9 + 1;
-                                                    if call_15 != 0 {
-                                                        z_9 = z_59;
-                                                        continue;
-                                                    }
-                                                    let v_74: u8 = mem.read(z_9, 0);
-                                                    if v_74 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_51, 6, 105u8);
-                                                    mem.write(z_51, 5, 118u8);
-                                                    let z_60: Ptr = z_51 + 4;
-                                                    mem.write(z_51, 4, 101u8);
-                                                    mem.write(fp, frame::pz, z_60);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_57: u8 = mem.read(z_51, 1);
-                                        'while_body_i245: {
-                                            if v_57 != 115 {
-                                                break 'while_body_i245;
-                                            }
-                                            let v_58: u8 = mem.read(z_51, 2);
-                                            if v_58 != 101 {
-                                                break 'while_body_i245;
-                                            }
-                                            let v_59: u8 = mem.read(z_51, 3);
-                                            if v_59 != 110 {
-                                                break 'while_body_i245;
-                                            }
-                                            let v_60: u8 = mem.read(z_51, 4);
-                                            if v_60 != 108 {
-                                                break 'while_body_i245;
-                                            }
-                                            let v_61: u8 = mem.read(z_51, 5);
-                                            if v_61 != 117 {
-                                                break 'while_body_i245;
-                                            }
-                                            let v_62: u8 = mem.read(z_51, 6);
-                                            if v_62 != 102 {
-                                                break 'while_body_i245;
-                                            }
-                                            x_6 = mem.read(z_51, 7);
-                                            while x_6 != 0 {
-                                                let v_71: u8 = mem.read_far(Ptr::global(g::cType) + (((x_6 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i589: {
-                                                    if (v_71 as i8) < 2 {
-                                                        retval_7 = 1u32.wrapping_sub((v_71 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i589;
-                                                    }
-                                                    retval_7 = isConsonant(mem, z_9 + 1);
-                                                }
-                                                if retval_7 != 0 {
-                                                    let z_55: Ptr = z_9 + 1;
-                                                    x_6 = mem.read(z_9, 1);
-                                                    z_9 = z_55;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_14: u32 = isConsonant(mem, z_9);
-                                                    let z_56: Ptr = z_9 + 1;
-                                                    if call_14 != 0 {
-                                                        z_9 = z_56;
-                                                        continue;
-                                                    }
-                                                    let v_72: u8 = mem.read(z_9, 0);
-                                                    if v_72 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_51, 6, 102u8);
-                                                    mem.write(z_51, 5, 117u8);
-                                                    let z_57: Ptr = z_51 + 4;
-                                                    mem.write(z_51, 4, 108u8);
-                                                    mem.write(fp, frame::pz, z_57);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_63: u8 = mem.read(z_51, 1);
-                                        if v_63 != 115 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_64: u8 = mem.read(z_51, 2);
-                                        if v_64 != 101 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_65: u8 = mem.read(z_51, 3);
-                                        if v_65 != 110 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_66: u8 = mem.read(z_51, 4);
-                                        if v_66 != 115 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_67: u8 = mem.read(z_51, 5);
-                                        if v_67 != 117 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_68: u8 = mem.read(z_51, 6);
-                                        if v_68 != 111 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_5 = mem.read(z_51, 7);
-                                        while x_5 != 0 {
-                                            let v_69: u8 = mem.read_far(Ptr::global(g::cType) + (((x_5 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i561: {
-                                                if (v_69 as i8) < 2 {
-                                                    retval_6 = 1u32.wrapping_sub((v_69 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i561;
-                                                }
-                                                retval_6 = isConsonant(mem, z_9 + 1);
-                                            }
-                                            if retval_6 != 0 {
-                                                let z_52: Ptr = z_9 + 1;
-                                                x_5 = mem.read(z_9, 1);
-                                                z_9 = z_52;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_13: u32 = isConsonant(mem, z_9);
-                                                let z_53: Ptr = z_9 + 1;
-                                                if call_13 != 0 {
-                                                    z_9 = z_53;
-                                                    continue;
-                                                }
-                                                let v_70: u8 = mem.read(z_9, 0);
-                                                if v_70 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_51, 6, 111u8);
-                                                mem.write(z_51, 5, 117u8);
-                                                let z_54: Ptr = z_51 + 4;
-                                                mem.write(z_51, 4, 115u8);
-                                                mem.write(fp, frame::pz, z_54);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    116 => {
-                                        z_8 = z_5 + 5;
-                                        'land_lhs_true162_i: {
-                                            if v_4 != 105 {
-                                                break 'land_lhs_true162_i;
-                                            }
-                                            let v_28: u8 = mem.read(z_5, 2);
-                                            if v_28 != 105 {
-                                                break 'land_lhs_true162_i;
-                                            }
-                                            let z_40: Ptr = z_5 + 3;
-                                            let v_29: u8 = mem.read(z_5, 3);
-                                            if v_29 != 108 {
-                                                break 'land_lhs_true162_i;
-                                            }
-                                            let v_30: u8 = mem.read(z_5, 4);
-                                            if v_30 != 97 {
-                                                break 'land_lhs_true162_i;
-                                            }
-                                            x_4 = mem.read(z_5, 5);
-                                            while x_4 != 0 {
-                                                let v_45: u8 = mem.read_far(Ptr::global(g::cType) + (((x_4 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1194_i: {
-                                                    if (v_45 as i8) < 2 {
-                                                        retval_5 = 1u32.wrapping_sub((v_45 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1194_i;
-                                                    }
-                                                    retval_5 = isConsonant(mem, z_8 + 1);
-                                                }
-                                                if retval_5 != 0 {
-                                                    let z_48: Ptr = z_8 + 1;
-                                                    x_4 = mem.read(z_8, 1);
-                                                    z_8 = z_48;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_12: u32 = isConsonant(mem, z_8);
-                                                    let z_49: Ptr = z_8 + 1;
-                                                    if call_12 != 0 {
-                                                        z_8 = z_49;
-                                                        continue;
-                                                    }
-                                                    let v_46: u8 = mem.read(z_8, 0);
-                                                    if v_46 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(fp, frame::pz, z_40);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        let z_41: Ptr = mem.read(fp, frame::pz);
-                                        z_7 = z_41 + 5;
-                                        let v_31: u8 = mem.read(z_41, 0);
-                                        if v_31 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_32: u8 = mem.read(z_41, 1);
-                                        'while_body_i203: {
-                                            if v_32 != 116 {
-                                                break 'while_body_i203;
-                                            }
-                                            let v_33: u8 = mem.read(z_41, 2);
-                                            if v_33 != 105 {
-                                                break 'while_body_i203;
-                                            }
-                                            let v_34: u8 = mem.read(z_41, 3);
-                                            if v_34 != 118 {
-                                                break 'while_body_i203;
-                                            }
-                                            let v_35: u8 = mem.read(z_41, 4);
-                                            if v_35 != 105 {
-                                                break 'while_body_i203;
-                                            }
-                                            x_3 = mem.read(z_41, 5);
-                                            while x_3 != 0 {
-                                                let v_43: u8 = mem.read_far(Ptr::global(g::cType) + (((x_3 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i533: {
-                                                    if (v_43 as i8) < 2 {
-                                                        retval_4 = 1u32.wrapping_sub((v_43 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i533;
-                                                    }
-                                                    retval_4 = isConsonant(mem, z_7 + 1);
-                                                }
-                                                if retval_4 != 0 {
-                                                    let z_45: Ptr = z_7 + 1;
-                                                    x_3 = mem.read(z_7, 1);
-                                                    z_7 = z_45;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_11: u32 = isConsonant(mem, z_7);
-                                                    let z_46: Ptr = z_7 + 1;
-                                                    if call_11 != 0 {
-                                                        z_7 = z_46;
-                                                        continue;
-                                                    }
-                                                    let v_44: u8 = mem.read(z_7, 0);
-                                                    if v_44 == 0 {
-                                                        break 'sw_epilog_i;
-                                                    }
-                                                    mem.write(z_41, 4, 105u8);
-                                                    mem.write(z_41, 3, 118u8);
-                                                    let z_47: Ptr = z_41 + 2;
-                                                    mem.write(z_41, 2, 101u8);
-                                                    mem.write(fp, frame::pz, z_47);
-                                                    break 'sw_epilog_i;
-                                                }
-                                            }
-                                            break 'sw_epilog_i;
-                                        }
-                                        z_6 = z_41 + 6;
-                                        let v_36: u8 = mem.read(z_41, 1);
-                                        if v_36 != 116 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_37: u8 = mem.read(z_41, 2);
-                                        if v_37 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_38: u8 = mem.read(z_41, 3);
-                                        if v_38 != 108 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_39: u8 = mem.read(z_41, 4);
-                                        if v_39 != 105 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        let v_40: u8 = mem.read(z_41, 5);
-                                        if v_40 != 98 {
-                                            break 'sw_epilog_i;
-                                        }
-                                        x_2 = mem.read(z_41, 6);
-                                        while x_2 != 0 {
-                                            let v_41: u8 = mem.read_far(Ptr::global(g::cType) + (((x_2 as i8) as i64 as u64) as i64), -4096, 3999);
-                                            'isVowel_exit_i505: {
-                                                if (v_41 as i8) < 2 {
-                                                    retval_3 = 1u32.wrapping_sub((v_41 as i8) as i32 as u32);
-                                                    break 'isVowel_exit_i505;
-                                                }
-                                                retval_3 = isConsonant(mem, z_6 + 1);
-                                            }
-                                            if retval_3 != 0 {
-                                                let z_42: Ptr = z_6 + 1;
-                                                x_2 = mem.read(z_6, 1);
-                                                z_6 = z_42;
-                                                continue;
-                                            }
-                                            loop {
-                                                let call_10: u32 = isConsonant(mem, z_6);
-                                                let z_43: Ptr = z_6 + 1;
-                                                if call_10 != 0 {
-                                                    z_6 = z_43;
-                                                    continue;
-                                                }
-                                                let v_42: u8 = mem.read(z_6, 0);
-                                                if v_42 == 0 {
-                                                    break 'sw_epilog_i;
-                                                }
-                                                mem.write(z_41, 5, 98u8);
-                                                mem.write(z_41, 4, 108u8);
-                                                let z_44: Ptr = z_41 + 3;
-                                                mem.write(z_41, 3, 101u8);
-                                                mem.write(fp, frame::pz, z_44);
-                                                break 'sw_epilog_i;
-                                            }
-                                        }
-                                        break 'sw_epilog_i;
-                                    }
-                                    _ => {}
-                                }
-                            }
-                            z_29 = mem.read(fp, frame::pz);
-                            let v_146: u8 = mem.read(z_29, 0);
-                            'sw_epilog189_i: {
-                                'sw_epilog189_i_sink_split: {
-                                    match v_146 {
-                                        101 => {
-                                            z_28 = z_29 + 5;
-                                            let v_166: u8 = mem.read(z_29, 1);
-                                            match v_166 {
-                                                116 => {
-                                                    let v_177: u8 = mem.read(z_29, 2);
-                                                    if v_177 != 97 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let z_111: Ptr = z_29 + 3;
-                                                    let v_178: u8 = mem.read(z_29, 3);
-                                                    if v_178 != 99 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let v_179: u8 = mem.read(z_29, 4);
-                                                    if v_179 != 105 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    x_27 = mem.read(z_29, 5);
-                                                    while x_27 != 0 {
-                                                        let v_180: u8 = mem.read_far(Ptr::global(g::cType) + (((x_27 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                        'isVowel_exit_i1222_i: {
-                                                            if (v_180 as i8) < 2 {
-                                                                retval_28 = 1u32.wrapping_sub((v_180 as i8) as i32 as u32);
-                                                                break 'isVowel_exit_i1222_i;
-                                                            }
-                                                            retval_28 = isConsonant(mem, z_28 + 1);
-                                                        }
-                                                        if retval_28 != 0 {
-                                                            let z_112: Ptr = z_28 + 1;
-                                                            x_27 = mem.read(z_28, 1);
-                                                            z_28 = z_112;
-                                                            continue;
-                                                        }
-                                                        loop {
-                                                            let call_37: u32 = isConsonant(mem, z_28);
-                                                            let z_113: Ptr = z_28 + 1;
-                                                            if call_37 != 0 {
-                                                                z_28 = z_113;
-                                                                continue;
-                                                            }
-                                                            let v_181: u8 = mem.read(z_28, 0);
-                                                            if v_181 == 0 {
-                                                                break 'sw_epilog189_i;
-                                                            }
-                                                            z_28 = z_111;
-                                                            break 'sw_epilog189_i_sink_split;
-                                                        }
-                                                    }
-                                                    break 'sw_epilog189_i;
-                                                }
-                                                118 => {
-                                                    let v_172: u8 = mem.read(z_29, 2);
-                                                    if v_172 != 105 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let v_173: u8 = mem.read(z_29, 3);
-                                                    if v_173 != 116 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let v_174: u8 = mem.read(z_29, 4);
-                                                    if v_174 != 97 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    x_26 = mem.read(z_29, 5);
-                                                    z_27 = z_28;
-                                                    while x_26 != 0 {
-                                                        let v_175: u8 = mem.read_far(Ptr::global(g::cType) + (((x_26 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                        'isVowel_exit_i179: {
-                                                            if (v_175 as i8) < 2 {
-                                                                retval_27 = 1u32.wrapping_sub((v_175 as i8) as i32 as u32);
-                                                                break 'isVowel_exit_i179;
-                                                            }
-                                                            retval_27 = isConsonant(mem, z_27 + 1);
-                                                        }
-                                                        if retval_27 != 0 {
-                                                            let z_109: Ptr = z_27 + 1;
-                                                            x_26 = mem.read(z_27, 1);
-                                                            z_27 = z_109;
-                                                            continue;
-                                                        }
-                                                        loop {
-                                                            let call_36: u32 = isConsonant(mem, z_27);
-                                                            let z_110: Ptr = z_27 + 1;
-                                                            if call_36 != 0 {
-                                                                z_27 = z_110;
-                                                                continue;
-                                                            }
-                                                            let v_176: u8 = mem.read(z_27, 0);
-                                                            if v_176 == 0 {
-                                                                break 'sw_epilog189_i;
-                                                            }
-                                                            break 'sw_epilog189_i_sink_split;
-                                                        }
-                                                    }
-                                                    break 'sw_epilog189_i;
-                                                }
-                                                122 => {
-                                                    let v_167: u8 = mem.read(z_29, 2);
-                                                    if v_167 != 105 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let v_168: u8 = mem.read(z_29, 3);
-                                                    if v_168 != 108 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    let v_169: u8 = mem.read(z_29, 4);
-                                                    if v_169 != 97 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    x_25 = mem.read(z_29, 5);
-                                                    while x_25 != 0 {
-                                                        let v_170: u8 = mem.read_far(Ptr::global(g::cType) + (((x_25 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                        'isVowel_exit_i477: {
-                                                            if (v_170 as i8) < 2 {
-                                                                retval_26 = 1u32.wrapping_sub((v_170 as i8) as i32 as u32);
-                                                                break 'isVowel_exit_i477;
-                                                            }
-                                                            retval_26 = isConsonant(mem, z_28 + 1);
-                                                        }
-                                                        if retval_26 != 0 {
-                                                            let z_107: Ptr = z_28 + 1;
-                                                            x_25 = mem.read(z_28, 1);
-                                                            z_28 = z_107;
-                                                            continue;
-                                                        }
-                                                        loop {
-                                                            let call_35: u32 = isConsonant(mem, z_28);
-                                                            let z_108: Ptr = z_28 + 1;
-                                                            if call_35 != 0 {
-                                                                z_28 = z_108;
-                                                                continue;
-                                                            }
-                                                            let v_171: u8 = mem.read(z_28, 0);
-                                                            if v_171 == 0 {
-                                                                break 'sw_epilog189_i;
-                                                            }
-                                                            mem.write(z_29, 4, 97u8);
-                                                            z_28 = z_29 + 3;
-                                                            mem.write(z_29, 3, 108u8);
-                                                            break 'sw_epilog189_i_sink_split;
-                                                        }
-                                                    }
-                                                    break 'sw_epilog189_i;
-                                                }
-                                                _ => {}
-                                            }
-                                            break 'sw_epilog189_i;
-                                        }
-                                        105 => {
-                                            z_26 = z_29 + 5;
-                                            let v_160: u8 = mem.read(z_29, 1);
-                                            if v_160 != 116 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            let v_161: u8 = mem.read(z_29, 2);
-                                            if v_161 != 105 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            z_28 = z_29 + 3;
-                                            let v_162: u8 = mem.read(z_29, 3);
-                                            if v_162 != 99 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            let v_163: u8 = mem.read(z_29, 4);
-                                            if v_163 != 105 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            x_24 = mem.read(z_29, 5);
-                                            while x_24 != 0 {
-                                                let v_164: u8 = mem.read_far(Ptr::global(g::cType) + (((x_24 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1250_i: {
-                                                    if (v_164 as i8) < 2 {
-                                                        retval_25 = 1u32.wrapping_sub((v_164 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1250_i;
-                                                    }
-                                                    retval_25 = isConsonant(mem, z_26 + 1);
-                                                }
-                                                if retval_25 != 0 {
-                                                    let z_105: Ptr = z_26 + 1;
-                                                    x_24 = mem.read(z_26, 1);
-                                                    z_26 = z_105;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_34: u32 = isConsonant(mem, z_26);
-                                                    let z_106: Ptr = z_26 + 1;
-                                                    if call_34 != 0 {
-                                                        z_26 = z_106;
-                                                        continue;
-                                                    }
-                                                    let v_165: u8 = mem.read(z_26, 0);
-                                                    if v_165 == 0 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    break 'sw_epilog189_i_sink_split;
-                                                }
-                                            }
-                                            break 'sw_epilog189_i;
-                                        }
-                                        108 => {
-                                            z_25 = z_29 + 4;
-                                            let v_152: u8 = mem.read(z_29, 1);
-                                            if v_152 == 97 {
-                                                z_28 = z_29 + 2;
-                                                let v_156: u8 = mem.read(z_29, 2);
-                                                if v_156 != 99 {
-                                                    break 'sw_epilog189_i;
-                                                }
-                                                let v_157: u8 = mem.read(z_29, 3);
-                                                if v_157 != 105 {
-                                                    break 'sw_epilog189_i;
-                                                }
-                                                x_23 = mem.read(z_29, 4);
-                                                while x_23 != 0 {
-                                                    let v_158: u8 = mem.read_far(Ptr::global(g::cType) + (((x_23 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                    'isVowel_exit_i1278_i: {
-                                                        if (v_158 as i8) < 2 {
-                                                            retval_24 = 1u32.wrapping_sub((v_158 as i8) as i32 as u32);
-                                                            break 'isVowel_exit_i1278_i;
-                                                        }
-                                                        retval_24 = isConsonant(mem, z_25 + 1);
-                                                    }
-                                                    if retval_24 != 0 {
-                                                        let z_103: Ptr = z_25 + 1;
-                                                        x_23 = mem.read(z_25, 1);
-                                                        z_25 = z_103;
-                                                        continue;
-                                                    }
-                                                    loop {
-                                                        let call_33: u32 = isConsonant(mem, z_25);
-                                                        let z_104: Ptr = z_25 + 1;
-                                                        if call_33 != 0 {
-                                                            z_25 = z_104;
-                                                            continue;
-                                                        }
-                                                        let v_159: u8 = mem.read(z_25, 0);
-                                                        if v_159 == 0 {
-                                                            break 'sw_epilog189_i;
-                                                        }
-                                                        break 'sw_epilog189_i_sink_split;
-                                                    }
-                                                }
-                                                break 'sw_epilog189_i;
-                                            }
-                                            z_28 = z_29 + 3;
-                                            if v_152 != 117 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            let v_153: u8 = mem.read(z_29, 2);
-                                            if v_153 != 102 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            x_22 = mem.read(z_29, 3);
-                                            z_24 = z_28;
-                                            while x_22 != 0 {
-                                                let v_154: u8 = mem.read_far(Ptr::global(g::cType) + (((x_22 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i: {
-                                                    if (v_154 as i8) < 2 {
-                                                        retval_23 = 1u32.wrapping_sub((v_154 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i;
-                                                    }
-                                                    retval_23 = isConsonant(mem, z_24 + 1);
-                                                }
-                                                if retval_23 != 0 {
-                                                    let z_101: Ptr = z_24 + 1;
-                                                    x_22 = mem.read(z_24, 1);
-                                                    z_24 = z_101;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_32: u32 = isConsonant(mem, z_24);
-                                                    let z_102: Ptr = z_24 + 1;
-                                                    if call_32 != 0 {
-                                                        z_24 = z_102;
-                                                        continue;
-                                                    }
-                                                    let v_155: u8 = mem.read(z_24, 0);
-                                                    if v_155 == 0 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    break 'sw_epilog189_i_sink_split;
-                                                }
-                                            }
-                                            break 'sw_epilog189_i;
-                                        }
-                                        115 => {
-                                            z_28 = z_29 + 4;
-                                            let v_147: u8 = mem.read(z_29, 1);
-                                            if v_147 != 115 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            let v_148: u8 = mem.read(z_29, 2);
-                                            if v_148 != 101 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            let v_149: u8 = mem.read(z_29, 3);
-                                            if v_149 != 110 {
-                                                break 'sw_epilog189_i;
-                                            }
-                                            x_21 = mem.read(z_29, 4);
-                                            z_23 = z_28;
-                                            while x_21 != 0 {
-                                                let v_150: u8 = mem.read_far(Ptr::global(g::cType) + (((x_21 as i8) as i64 as u64) as i64), -4096, 3999);
-                                                'isVowel_exit_i1306_i: {
-                                                    if (v_150 as i8) < 2 {
-                                                        retval_22 = 1u32.wrapping_sub((v_150 as i8) as i32 as u32);
-                                                        break 'isVowel_exit_i1306_i;
-                                                    }
-                                                    retval_22 = isConsonant(mem, z_23 + 1);
-                                                }
-                                                if retval_22 != 0 {
-                                                    let z_99: Ptr = z_23 + 1;
-                                                    x_21 = mem.read(z_23, 1);
-                                                    z_23 = z_99;
-                                                    continue;
-                                                }
-                                                loop {
-                                                    let call_31: u32 = isConsonant(mem, z_23);
-                                                    let z_100: Ptr = z_23 + 1;
-                                                    if call_31 != 0 {
-                                                        z_23 = z_100;
-                                                        continue;
-                                                    }
-                                                    let v_151: u8 = mem.read(z_23, 0);
-                                                    if v_151 == 0 {
-                                                        break 'sw_epilog189_i;
-                                                    }
-                                                    break 'sw_epilog189_i_sink_split;
-                                                }
-                                            }
-                                            break 'sw_epilog189_i;
-                                        }
-                                        _ => {}
-                                    }
-                                    break 'sw_epilog189_i;
-                                }
-                                mem.write(fp, frame::pz, z_28);
-                                z_29 = z_28;
-                            }
-                            let v_182: u8 = mem.read(z_29, 1);
-                            'sw_epilog399_i: {
-                                match v_182 {
-                                    97 => {
-                                        let v_207: u8 = mem.read(z_29, 0);
-                                        if v_207 != 108 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_126: Ptr = z_29 + 2;
-                                        let call_53: u32 = m_gt_1(mem, rt, z_126);
-                                        if call_53 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_126);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    99 => {
-                                        let v_204: u8 = mem.read(z_29, 0);
-                                        if v_204 != 101 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_205: u8 = mem.read(z_29, 2);
-                                        if v_205 != 110 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_206: u8 = mem.read(z_29, 3);
-                                        match v_206 {
-                                            97 | 101 => {
-                                                let z_125: Ptr = z_29 + 4;
-                                                let call_52: u32 = m_gt_1(mem, rt, z_125);
-                                                if call_52 == 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                mem.write(fp, frame::pz, z_125);
-                                                break 'sw_epilog399_i;
-                                            }
-                                            _ => {}
-                                        }
-                                        break 'sw_epilog399_i;
-                                    }
-                                    101 => {
-                                        let v_203: u8 = mem.read(z_29, 0);
-                                        if v_203 != 114 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_124: Ptr = z_29 + 2;
-                                        let call_51: u32 = m_gt_1(mem, rt, z_124);
-                                        if call_51 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_124);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    105 => {
-                                        let v_202: u8 = mem.read(z_29, 0);
-                                        if v_202 != 99 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_123: Ptr = z_29 + 2;
-                                        let call_50: u32 = m_gt_1(mem, rt, z_123);
-                                        if call_50 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_123);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    108 => {
-                                        let v_199: u8 = mem.read(z_29, 0);
-                                        if v_199 != 101 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_200: u8 = mem.read(z_29, 2);
-                                        if v_200 != 98 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_201: u8 = mem.read(z_29, 3);
-                                        match v_201 {
-                                            97 | 105 => {
-                                                let z_122: Ptr = z_29 + 4;
-                                                let call_49: u32 = m_gt_1(mem, rt, z_122);
-                                                if call_49 == 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                mem.write(fp, frame::pz, z_122);
-                                                break 'sw_epilog399_i;
-                                            }
-                                            _ => {}
-                                        }
-                                        break 'sw_epilog399_i;
-                                    }
-                                    110 => {
-                                        let v_195: u8 = mem.read(z_29, 0);
-                                        if v_195 != 116 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_196: u8 = mem.read(z_29, 2);
-                                        match v_196 {
-                                            97 => {
-                                                let z_121: Ptr = z_29 + 3;
-                                                let call_48: u32 = m_gt_1(mem, rt, z_121);
-                                                if call_48 == 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                mem.write(fp, frame::pz, z_121);
-                                                break 'sw_epilog399_i;
-                                            }
-                                            101 => {
-                                                let z_120: Ptr = z_29 + 5;
-                                                let v_197: u8 = mem.read(z_29, 3);
-                                                'land_lhs_true307_i: {
-                                                    if v_197 != 109 {
-                                                        break 'land_lhs_true307_i;
-                                                    }
-                                                    let v_198: u8 = mem.read(z_29, 4);
-                                                    if v_198 != 101 {
-                                                        break 'land_lhs_true307_i;
-                                                    }
-                                                    let call_47: u32 = m_gt_1(mem, rt, z_120);
-                                                    if call_47 == 0 {
-                                                        break 'sw_epilog399_i;
-                                                    }
-                                                    mem.write(fp, frame::pz, z_120);
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                let call_45: u32 = stem(mem, rt, pz_addr, Ptr::global(g::_str_1530), Ptr::global(g::_str_4), Ptr::func(f::m_gt_1));
-                                                if call_45 != 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                stem(mem, rt, pz_addr, Ptr::global(g::_str_1531), Ptr::global(g::_str_4), Ptr::func(f::m_gt_1));
-                                                break 'sw_epilog399_i;
-                                            }
-                                            _ => {}
-                                        }
-                                        break 'sw_epilog399_i;
-                                    }
-                                    111 => {
-                                        let v_192: u8 = mem.read(z_29, 0);
-                                        if v_192 == 117 {
-                                            let z_119: Ptr = z_29 + 2;
-                                            let call_44: u32 = m_gt_1(mem, rt, z_119);
-                                            if call_44 == 0 {
-                                                break 'sw_epilog399_i;
-                                            }
-                                            mem.write(fp, frame::pz, z_119);
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_118: Ptr = z_29 + 3;
-                                        let v_193: u8 = mem.read(z_29, 3);
-                                        if !((v_193.wrapping_add(141) < 2) & (v_192 == 110)) {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_194: u8 = mem.read(z_29, 2);
-                                        if v_194 != 105 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let call_43: u32 = m_gt_1(mem, rt, z_118);
-                                        if call_43 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_118);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    115 => {
-                                        let v_190: u8 = mem.read(z_29, 0);
-                                        if v_190 != 109 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_191: u8 = mem.read(z_29, 2);
-                                        if v_191 != 105 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_117: Ptr = z_29 + 3;
-                                        let call_42: u32 = m_gt_1(mem, rt, z_117);
-                                        if call_42 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_117);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    116 => {
-                                        let z_116: Ptr = z_29 + 3;
-                                        let v_187: u8 = mem.read(z_29, 0);
-                                        match v_187 {
-                                            101 => {
-                                                let v_189: u8 = mem.read(z_29, 2);
-                                                if v_189 != 97 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                let call_41: u32 = m_gt_1(mem, rt, z_116);
-                                                if call_41 == 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                mem.write(fp, frame::pz, z_116);
-                                                break 'sw_epilog399_i;
-                                            }
-                                            105 => {
-                                                let v_188: u8 = mem.read(z_29, 2);
-                                                if v_188 != 105 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                let call_40: u32 = m_gt_1(mem, rt, z_116);
-                                                if call_40 == 0 {
-                                                    break 'sw_epilog399_i;
-                                                }
-                                                mem.write(fp, frame::pz, z_116);
-                                                break 'sw_epilog399_i;
-                                            }
-                                            _ => {}
-                                        }
-                                        break 'sw_epilog399_i;
-                                    }
-                                    117 => {
-                                        let v_185: u8 = mem.read(z_29, 0);
-                                        if v_185 != 115 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_186: u8 = mem.read(z_29, 2);
-                                        if v_186 != 111 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_115: Ptr = z_29 + 3;
-                                        let call_39: u32 = m_gt_1(mem, rt, z_115);
-                                        if call_39 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_115);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    118 | 122 => {
-                                        let v_183: u8 = mem.read(z_29, 0);
-                                        if v_183 != 101 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let v_184: u8 = mem.read(z_29, 2);
-                                        if v_184 != 105 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        let z_114: Ptr = z_29 + 3;
-                                        let call_38: u32 = m_gt_1(mem, rt, z_114);
-                                        if call_38 == 0 {
-                                            break 'sw_epilog399_i;
-                                        }
-                                        mem.write(fp, frame::pz, z_114);
-                                        break 'sw_epilog399_i;
-                                    }
-                                    _ => {}
-                                }
-                            }
-                            v_5 = mem.read(fp, frame::pz);
-                            let v_208: u8 = mem.read(v_5, 0);
-                            'if_end422_i: {
-                                if v_208 != 101 {
-                                    break 'if_end422_i;
-                                }
-                                let z_127: Ptr = v_5 + 1;
-                                let call_54: u32 = m_gt_1(mem, rt, z_127);
-                                'if_end422_sink_split_i: {
-                                    if call_54 != 0 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    let call_55: u32 = m_eq_1(mem, z_127);
-                                    if call_55 == 0 {
-                                        break 'if_end422_i;
-                                    }
-                                    let call_56: u32 = isConsonant(mem, z_127);
-                                    if call_56 == 0 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    let v_209: u8 = mem.read(v_5, 1);
-                                    if v_209.wrapping_add(137) < 3 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    let x_29: u8 = mem.read(v_5, 2);
-                                    if x_29 == 0 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    let v_210: u8 = mem.read_far(Ptr::global(g::cType) + (((x_29 as i8) as i64 as u64) as i64), -4096, 3999);
-                                    'isVowel_exit_i_i: {
-                                        if (v_210 as i8) < 2 {
-                                            retval_29 = 1u32.wrapping_sub((v_210 as i8) as i32 as u32);
-                                            break 'isVowel_exit_i_i;
-                                        }
-                                        retval_29 = isConsonant(mem, v_5 + 3);
-                                    }
-                                    if retval_29 == 0 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    let call_57: u32 = isConsonant(mem, v_5 + 3);
-                                    if call_57 == 0 {
-                                        break 'if_end422_sink_split_i;
-                                    }
-                                    break 'if_end422_i;
-                                }
-                                mem.write(fp, frame::pz, z_127);
-                                v_5 = z_127;
-                            }
-                            let call_58: u32 = m_gt_1(mem, rt, v_5);
-                            'if_end437_i: {
-                                if call_58 == 0 {
-                                    z_30 = v_5;
-                                    break 'if_end437_i;
-                                }
-                                let v_211: u8 = mem.read(v_5, 0);
-                                if v_211 != 108 {
-                                    z_30 = v_5;
-                                    break 'if_end437_i;
-                                }
-                                z_30 = v_5 + 1;
-                                let v_212: u8 = mem.read(v_5, 1);
-                                if v_212 != 108 {
-                                    z_30 = v_5;
-                                    break 'if_end437_i;
-                                }
-                                mem.write(fp, frame::pz, z_30);
-                            }
-                            let call_59: u64 = crt::c::strlen(mem, rt, z_30).cv();
-                            mem.write(pnBytes, 0, call_59 as u32);
-                            i_4 = (call_59.wrapping_shl(32) as i64).wrapping_shr(32) as u64;
-                            mem.write(zOut + (i_4 as i64), 0, 0u8);
-                            v_6 = mem.read(z_30, 0);
-                            while v_6 != 0 {
-                                let z_128: Ptr = z_30 + 1;
-                                i_4 = i_4.wrapping_sub(1);
-                                mem.write(zOut + (i_4 as i64), 0, v_6);
-                                v_6 = mem.read(z_30, 1);
-                                z_30 = z_128;
-                            }
-                            break 'porter_stemmer_exit;
-                        }
-                    }
-                    mem.write(zOut + (((n as i32) as i64 as u64) as i64), 0, 0u8);
-                    mem.write(pnBytes, 0, n);
-                }
-                let zToken: Ptr = mem.read(pCursor, porter_tokenizer_cursor::zToken);
-                mem.write(pzToken, 0, zToken);
-                mem.write(piStartOffset, 0, iStartOffset);
-                let iOffset_2: u32 = mem.read(pCursor, porter_tokenizer_cursor::iOffset);
-                mem.write(piEndOffset, 0, iOffset_2);
-                let iToken: u32 = mem.read(pCursor, porter_tokenizer_cursor::iToken);
-                mem.write(pCursor, porter_tokenizer_cursor::iToken, iToken.wrapping_add(1));
-                mem.write(piPosition, 0, iToken);
-                return 0;
-            }
-            iOffset = mem.read(pCursor, porter_tokenizer_cursor::iOffset);
-            nInput = mem.read(pCursor, porter_tokenizer_cursor::nInput);
-        }
-        return 101;
-    })
-}
-
-/// sqlite3.c:208230
-pub fn stem(mem: &mut [u8], rt: &mut Runtime, pz: Ptr, mut zFrom: Ptr, mut zTo: Ptr, xCond: Ptr) -> u32 {
-    let mut z: Ptr = mem.read(pz, 0);
-    let mut v: u8 = mem.read(zFrom, 0);
-    while v != 0 {
-        let v_3: u8 = mem.read(z, 0);
-        if v != v_3 {
-            return 0;
-        }
-        z = z + 1;
-        let zFrom_2: Ptr = zFrom + 1;
-        v = mem.read(zFrom, 1);
-        zFrom = zFrom_2;
-    }
-    'if_end11: {
-        if xCond.is_null() {
-            break 'if_end11;
-        }
-        let call_: u32 = call::u32_Ptr(mem, rt, xCond, z);
-        if call_ == 0 {
-            return 1;
-        }
-    }
-    let mut v_2: u8 = mem.read(zTo, 0);
-    while v_2 != 0 {
-        let zTo_2: Ptr = zTo + 1;
-        let z_2: Ptr = z - 1;
-        mem.write_far(z, -4096, 4095, v_2);
-        v_2 = mem.read(zTo, 1);
-        z = z_2;
-        zTo = zTo_2;
-    }
-    mem.write(pz, 0, z);
-    return 1;
-}
-
-/// sqlite3.c:208149
-pub fn m_gt_0(mem: &mut [u8], rt: &mut Runtime, mut z: Ptr) -> u32 {
-    let mut retval: u32;
-    let mut x: u8 = mem.read(z, 0);
-    while x != 0 {
-        let v: u8 = mem.read_far(Ptr::global(g::cType) + (((x as i8) as i64 as u64) as i64), -4096, 3999);
-        'isVowel_exit: {
-            if (v as i8) < 2 {
-                retval = 1u32.wrapping_sub((v as i8) as i32 as u32);
-                break 'isVowel_exit;
-            }
-            retval = isConsonant(mem, z + 1);
-        }
-        if retval != 0 {
-            let z_2: Ptr = z + 1;
-            x = mem.read(z, 1);
-            z = z_2;
-            continue;
-        }
-        loop {
-            let call_: u32 = isConsonant(mem, z);
-            let z_3: Ptr = z + 1;
-            if call_ != 0 {
-                z = z_3;
-                continue;
-            }
-            let v_2: u8 = mem.read(z, 0);
-            let conv: u32 = (v_2 != 0) as u32;
-            return conv;
-        }
-    }
     return 0;
 }
 

@@ -1119,9 +1119,9 @@ pub fn sqlite3_create_function16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zFun
     rt.framed(|rt| {
         mod frame {
             pub const pMem: usize = 0;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 56);
-        let pMem_addr: Ptr = fp;
         let mut v: Ptr;
         let mut rc: u32;
         let mut rc_2: u32;
@@ -1145,6 +1145,7 @@ pub fn sqlite3_create_function16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zFun
                             let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
                             call::v_Ptr(mem, rt, mutex_xMutexEnter, p_2);
                         }
+                        let pMem_addr: Ptr = rt.local(frame::END - frame::pMem);
                         mem.st_rec(pMem_addr, &[0u8; 56]);
                         mem.write(fp, frame::pMem + sqlite3_value::db, db);
                         sqlite3VdbeMemSetStr(mem, rt, pMem_addr, zFunctionName, 18446744073709551615, 2, Ptr::NULL);
@@ -3827,9 +3828,9 @@ pub fn sqlite3_create_collation16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zNa
     rt.framed(|rt| {
         mod frame {
             pub const pMem: usize = 0;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 56);
-        let pMem_addr: Ptr = fp;
         let mut v: Ptr;
         let mut rc: u32;
         let mut rc_2: u32;
@@ -3853,6 +3854,7 @@ pub fn sqlite3_create_collation16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zNa
                             let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
                             call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
                         }
+                        let pMem_addr: Ptr = rt.local(frame::END - frame::pMem);
                         mem.st_rec(pMem_addr, &[0u8; 56]);
                         mem.write(fp, frame::pMem + sqlite3_value::db, db);
                         sqlite3VdbeMemSetStr(mem, rt, pMem_addr, zName, 18446744073709551615, 2, Ptr::NULL);
@@ -6170,11 +6172,10 @@ pub fn sqlite3_test_control(mem: &mut [u8], rt: &mut Runtime, op: u32, __va: Ptr
             pub const i: usize = 0;
             pub const ap: usize = 16;
             pub const x: usize = 40;
+            pub const END: usize = 48;
         }
         let fp = rt.alloca(mem, 44);
-        let i_addr: Ptr = fp;
         let ap_addr: Ptr = fp + 16;
-        let x_addr: Ptr = fp + 40;
         let mut rc: u32;
         let mut x_5: u32;
         let mut vaarg_28: Ptr;
@@ -6403,6 +6404,7 @@ pub fn sqlite3_test_control(mem: &mut [u8], rt: &mut Runtime, op: u32, __va: Ptr
                         mem.write(fp, frame::ap + 8, vaarg_26 + 8);
                     }
                     let aProg: Ptr = mem.read(vaarg_26, 0);
+                    let i_addr: Ptr = rt.local(frame::END - frame::i);
                     let cmp: bool = (sz as i32) < 1;
                     pBitvec = sqlite3Malloc(mem, rt, 512);
                     let tobool_2: bool = pBitvec.is_null();
@@ -6840,6 +6842,7 @@ pub fn sqlite3_test_control(mem: &mut [u8], rt: &mut Runtime, op: u32, __va: Ptr
                     break 'sw_epilog628;
                 }
                 12 => {
+                    let x_addr: Ptr = rt.local(frame::END - frame::x);
                     mem.write(fp, frame::x, 0u32);
                     rc = mem.read(fp, frame::x);
                     break 'sw_epilog628;
@@ -9269,10 +9272,9 @@ pub fn sqlite3_snapshot_recover(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: 
         mod frame {
             pub const pSize: usize = 0;
             pub const pLoc: usize = 8;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 32);
-        let pSize_addr: Ptr = fp;
-        let pLoc_addr: Ptr = fp + 8;
         let mut v_2: Ptr;
         let mut iDb: u32;
         let mut aDb: Ptr;
@@ -9500,6 +9502,7 @@ pub fn sqlite3_snapshot_recover(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: 
                                             }
                                             mem.write(pWal, Wal::ckptLock, 1u8);
                                             let szPage: u32 = mem.read(pWal, Wal::szPage);
+                                            let pSize_addr: Ptr = rt.local(frame::END - frame::pSize);
                                             let id_2: Ptr = mem.read(pWal, Wal::pDbFd);
                                             let pMethods_2: Ptr = mem.read(id_2, sqlite3_file::pMethods);
                                             let xFileSize: Ptr = mem.read(pMethods_2, sqlite3_io_methods::xFileSize);
@@ -9517,10 +9520,10 @@ pub fn sqlite3_snapshot_recover(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: 
                                                     rc = 0;
                                                     break 'if_end_i45_sink_split_i_i;
                                                 }
-                                                let ppPage: Ptr = pLoc_addr + 8;
                                                 let conv: u64 = (szPage as i32) as i64 as u64;
                                                 let conv_2: u64 = (szPage.wrapping_add(24) as i32) as i64 as u64;
                                                 'for_body_i_i_i: loop {
+                                                    let pLoc_addr: Ptr = rt.local(frame::END - frame::pLoc);
                                                     let div: u64 = (i_2.wrapping_add(4096) as u64).wrapping_add(17592186040353).wrapping_shr(12);
                                                     let iHash: u32 = div as u32;
                                                     let nWiData: u32 = mem.read(pWal, Wal::nWiData);
@@ -9538,7 +9541,7 @@ pub fn sqlite3_snapshot_recover(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: 
                                                                 rc = 0;
                                                                 break 'if_then_i_i40_i_i;
                                                             }
-                                                            rc = walIndexPageRealloc(mem, rt, pWal, iHash, ppPage);
+                                                            rc = walIndexPageRealloc(mem, rt, pWal, iHash, pLoc_addr + 8);
                                                             aPgno = mem.read(fp, frame::pLoc + WalHashLoc::aPgno);
                                                             if !aPgno.is_null() {
                                                                 break 'if_then_i_i40_i_i;
@@ -10749,16 +10752,10 @@ pub fn sqlite3session_diff(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, zFro
             pub const abPK: usize = 40;
             pub const azCol: usize = 48;
             pub const ppStmt_2: usize = 56;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 64);
-        let ppStmt_addr: Ptr = fp;
         let pDiffCtx_addr: Ptr = fp + 8;
-        let pTo_addr: Ptr = fp + 24;
-        let nCol_addr: Ptr = fp + 32;
-        let bRowid_addr: Ptr = fp + 36;
-        let abPK_addr: Ptr = fp + 40;
-        let azCol_addr: Ptr = fp + 48;
-        let ppStmt_addr_2: Ptr = fp + 56;
         let mut v: Ptr;
         let mut v_2: Ptr;
         let mut bHasPk_2: bool;
@@ -10831,6 +10828,7 @@ pub fn sqlite3session_diff(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, zFro
             if rc != 0 {
                 break 'diff_out;
             }
+            let pTo_addr: Ptr = rt.local(frame::END - frame::pTo);
             let bAutoAttach: u32 = mem.read(pSession, sqlite3_session::bAutoAttach);
             mem.write(pSession, sqlite3_session::bAutoAttach, bAutoAttach.wrapping_add(1));
             rc = sessionFindTable(mem, rt, pSession, zTbl, pTo_addr);
@@ -10851,15 +10849,20 @@ pub fn sqlite3session_diff(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, zFro
                 if rc != 0 {
                     break 'cleanup116;
                 }
+                let nCol_addr: Ptr = rt.local(frame::END - frame::nCol);
                 mem.write(fp, frame::nCol, 0u32);
+                let bRowid_addr: Ptr = rt.local(frame::END - frame::bRowid);
                 mem.write(fp, frame::bRowid, 0u32);
+                let abPK_addr: Ptr = rt.local(frame::END - frame::abPK);
                 mem.write(fp, frame::abPK, Ptr::NULL);
+                let azCol_addr: Ptr = rt.local(frame::END - frame::azCol);
                 mem.write(fp, frame::azCol, Ptr::NULL);
                 let zDbExists: Ptr = va_call(mem, rt, &[Va::P(zFrom)], |mem, rt, va__| sqlite3_mprintf(mem, rt, Ptr::global(g::_str_48), va__));
                 if zDbExists.is_null() {
                     rc = 7;
                     break 'cleanup116;
                 }
+                let ppStmt_addr_2: Ptr = rt.local(frame::END - frame::ppStmt_2);
                 mem.write(fp, frame::ppStmt_2, Ptr::NULL);
                 rc = sqlite3LockAndPrepare(mem, rt, db, zDbExists, 4294967295, 128, Ptr::NULL, ppStmt_addr_2, Ptr::NULL);
                 let cmp: bool = rc != 1;
@@ -11223,6 +11226,7 @@ pub fn sqlite3session_diff(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, zFro
                             rc = 7;
                             break 'if_end23_i;
                         }
+                        let ppStmt_addr: Ptr = rt.local(frame::END - frame::ppStmt);
                         let db_4: Ptr = mem.read(pSession, sqlite3_session::db);
                         rc = sqlite3LockAndPrepare(mem, rt, db_4, zStmt, 4294967295, 128, Ptr::NULL, ppStmt_addr, Ptr::NULL);
                         'if_end_i219: {
@@ -11547,9 +11551,9 @@ pub fn sessionInitTable(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, pTab: P
     rt.framed(|rt| {
         mod frame {
             pub const abPK: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let abPK_addr: Ptr = fp;
         let mut rc: u32;
         let mut i: u64;
         let mut a: Ptr;
@@ -11565,6 +11569,7 @@ pub fn sessionInitTable(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr, pTab: P
                 }
                 break 'lor_rhs;
             }
+            let abPK_addr: Ptr = rt.local(frame::END - frame::abPK);
             let azCol: Ptr = pTab + 32;
             let p: Ptr = mem.read(pTab, SessionTable::azCol);
             'sqlite3_free_exit: {
@@ -12110,9 +12115,9 @@ pub fn sessionDiffFindNew(mem: &mut [u8], rt: &mut Runtime, op: u32, pSession: P
     rt.framed(|rt| {
         mod frame {
             pub const ppStmt: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let ppStmt_addr: Ptr = fp;
         let mut iRowid: u64;
         let bRowid: u32 = mem.read(pTab, SessionTable::bRowid);
         let zTbl: Ptr = mem.read(pTab, SessionTable::zName);
@@ -12120,6 +12125,7 @@ pub fn sessionDiffFindNew(mem: &mut [u8], rt: &mut Runtime, op: u32, pSession: P
         if zStmt.is_null() {
             return 7;
         }
+        let ppStmt_addr: Ptr = rt.local(frame::END - frame::ppStmt);
         let db: Ptr = mem.read(pSession, sqlite3_session::db);
         let mut rc: u32 = sqlite3LockAndPrepare(mem, rt, db, zStmt, 4294967295, 128, Ptr::NULL, ppStmt_addr, Ptr::NULL);
         'if_end_i: {
@@ -12320,9 +12326,9 @@ pub fn xPreUpdate(mem: &mut [u8], rt: &mut Runtime, mut pCtx: Ptr, db: Ptr, op: 
     rt.framed(|rt| {
         mod frame {
             pub const pTab: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let pTab_addr: Ptr = fp;
         let mut nDb: u32;
         let mut b: Ptr;
         let mut retval: u32;
@@ -12344,6 +12350,7 @@ pub fn xPreUpdate(mem: &mut [u8], rt: &mut Runtime, mut pCtx: Ptr, db: Ptr, op: 
         }
         let cmp_2: bool = op == 23;
         loop {
+            let pTab_addr: Ptr = rt.local(frame::END - frame::pTab);
             let bEnable: u32 = mem.read(pCtx, sqlite3_session::bEnable);
             'cleanup: {
                 if bEnable == 0 {
@@ -13079,17 +13086,11 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
             pub const p_2: usize = 40;
             pub const pRc_2: usize = 56;
             pub const pSel: usize = 64;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 72);
-        let piVal_addr: Ptr = fp;
-        let pRc_addr: Ptr = fp + 4;
-        let p_addr: Ptr = fp + 8;
-        let piVal_addr_2: Ptr = fp + 24;
-        let piVal_addr_3: Ptr = fp + 28;
-        let piVal_addr_4: Ptr = fp + 32;
         let p_addr_2: Ptr = fp + 40;
         let pRc_addr_2: Ptr = fp + 56;
-        let pSel_addr: Ptr = fp + 64;
         let mut v: Ptr;
         let mut v_2: Ptr;
         let mut pTab: Ptr;
@@ -13280,6 +13281,7 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                         continue 'for_body;
                                     }
                                     let zName: Ptr = mem.read(pTab, SessionTable::zName);
+                                    let pSel_addr: Ptr = rt.local(frame::END - frame::pSel);
                                     mem.write(fp, frame::pSel, Ptr::NULL);
                                     let nOldCol: u32 = mem.read(pTab, SessionTable::nCol);
                                     let rc_3: u32 = sessionReinitTable(mem, rt, pSession, pTab);
@@ -13417,6 +13419,7 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                                                             break 'sw_epilog_i;
                                                                         }
                                                                         3 => {
+                                                                            let piVal_addr_3: Ptr = rt.local(frame::END - frame::piVal_3);
                                                                             let v_6: u8 = mem.read(a, 1);
                                                                             'sessionVarintGet_exit_i: {
                                                                                 if (v_6 as i8) > -1 {
@@ -13443,6 +13446,7 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                                                         }
                                                                         _ => {}
                                                                     }
+                                                                    let piVal_addr_4: Ptr = rt.local(frame::END - frame::piVal_4);
                                                                     let v_27: u8 = mem.read(a, 1);
                                                                     'sessionVarintGet_exit110_i: {
                                                                         if (v_27 as i8) > -1 {
@@ -13712,6 +13716,7 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                                                                     }
                                                                                     _ => {}
                                                                                 }
+                                                                                let piVal_addr: Ptr = rt.local(frame::END - frame::piVal);
                                                                                 let v_31: u8 = mem.read(a_2, 1);
                                                                                 'sessionVarintGet_exit_i369: {
                                                                                     if (v_31 as i8) > -1 {
@@ -13925,7 +13930,9 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                                                     }
                                                                 }
                                                                 let abPK_4: Ptr = mem.read(pTab, SessionTable::abPK);
+                                                                let pRc_addr: Ptr = rt.local(frame::END - frame::pRc);
                                                                 mem.write(fp, frame::pRc, 0u32);
+                                                                let p_addr: Ptr = rt.local(frame::END - frame::p);
                                                                 mem.st_rec(p_addr, &[0u8; 16]);
                                                                 let nRewind_2: u32 = mem.read(fp, frame::p_2 + SessionBuffer::nBuf);
                                                                 pCsr = mem.read(pChange, SessionChange::aRecord);
@@ -14208,6 +14215,7 @@ pub fn sessionGenerateChangeset(mem: &mut [u8], rt: &mut Runtime, pSession: Ptr,
                                                                                                         }
                                                                                                         _ => {}
                                                                                                     }
+                                                                                                    let piVal_addr_2: Ptr = rt.local(frame::END - frame::piVal_2);
                                                                                                     let aBuf: Ptr = pCsr + 1;
                                                                                                     let v_45: u8 = mem.read(pCsr, 1);
                                                                                                     'if_end_i_i431: {

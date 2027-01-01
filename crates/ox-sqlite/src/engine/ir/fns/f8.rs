@@ -3,6 +3,230 @@
 #[allow(unused_imports)]
 use super::*;
 
+/// sqlite3.c:81504
+pub fn insertCell(mem: &mut [u8], rt: &mut Runtime, pPage: Ptr, i: u32, pCell: Ptr, sz: u32, mut pTemp: Ptr, iChild: u32) -> u32 {
+    rt.framed(|rt| {
+        mod frame {
+            pub const rc: usize = 0;
+            pub const rc_2: usize = 4;
+            pub const END: usize = 16;
+        }
+        let fp = rt.alloca(mem, 8);
+        let mut rc: u32;
+        let mut top: u32;
+        let mut v: u32;
+        let mut rc_2: u32;
+        let mut idx: u32;
+        let nOverflow: u8 = mem.read(pPage, MemPage::nOverflow);
+        'if_end72: {
+            'if_then: {
+                if nOverflow != 0 {
+                    break 'if_then;
+                }
+                let add: u32 = sz.wrapping_add(2);
+                let nFree: u32 = mem.read(pPage, MemPage::nFree);
+                if (add as i32) > (nFree as i32) {
+                    break 'if_then;
+                }
+                let pPg: Ptr = mem.read(pPage, MemPage::pDbPage);
+                let pPager: Ptr = mem.read(pPg, PgHdr::pPager);
+                let flags: u16 = mem.read(pPg, PgHdr::flags);
+                'if_end13: {
+                    'sqlite3PagerWrite_exit: {
+                        'if_else_i124: {
+                            if (flags & 4) == 0 {
+                                break 'if_else_i124;
+                            }
+                            let dbSize: u32 = mem.read(pPager, Pager::dbSize);
+                            let pgno: u32 = mem.read(pPg, PgHdr::pgno);
+                            if dbSize < pgno {
+                                break 'if_else_i124;
+                            }
+                            let nSavepoint: u32 = mem.read(pPager, Pager::nSavepoint);
+                            if nSavepoint == 0 {
+                                break 'if_end13;
+                            }
+                            rc = subjournalPageIfRequired(mem, rt, pPg);
+                            break 'sqlite3PagerWrite_exit;
+                        }
+                        let errCode: u32 = mem.read(pPager, Pager::errCode);
+                        if errCode != 0 {
+                            return errCode;
+                        }
+                        let sectorSize: u32 = mem.read(pPager, Pager::sectorSize);
+                        let pageSize: u64 = mem.read(pPager, Pager::pageSize);
+                        if sectorSize > (pageSize as u32) {
+                            rc = pagerWriteLargeSector(mem, rt, pPg);
+                            break 'sqlite3PagerWrite_exit;
+                        }
+                        rc = pager_write(mem, rt, pPg);
+                    }
+                    if rc == 0 {
+                        break 'if_end13;
+                    }
+                    return rc;
+                }
+                let data: Ptr = mem.read(pPage, MemPage::aData);
+                let hdrOffset: u8 = mem.read(pPage, MemPage::hdrOffset);
+                let rc_addr: Ptr = rt.local(frame::END - frame::rc);
+                mem.write(fp, frame::rc, 0u32);
+                let cellOffset: u16 = mem.read(pPage, MemPage::cellOffset);
+                let nCell: u16 = mem.read(pPage, MemPage::nCell);
+                let gap: u32 = (nCell as u32).wrapping_shl(1).wrapping_add(cellOffset as u32);
+                let v_2: Ptr = data + (hdrOffset as i64);
+                let v_3: u8 = mem.read(v_2, 5);
+                let v_4: u8 = mem.read(v_2, 6);
+                top = (v_3 as u32).wrapping_shl(8) | (v_4 as u32);
+                'allocateSpace_exit_thread: {
+                    'if_end22_i: {
+                        'allocateSpace_exit_thread_sink_split: {
+                            if gap <= top {
+                                let pBt: Ptr = mem.read(pPage, MemPage::pBt);
+                                let usableSize: u32 = mem.read(pBt, BtShared::usableSize);
+                                if (top as i32) > (usableSize as i32) {
+                                    v = 76009;
+                                    break 'allocateSpace_exit_thread_sink_split;
+                                }
+                                break 'if_end22_i;
+                            }
+                            if top != 0 {
+                                v = 76006;
+                                break 'allocateSpace_exit_thread_sink_split;
+                            }
+                            let pBt_2: Ptr = mem.read(pPage, MemPage::pBt);
+                            let usableSize_2: u32 = mem.read(pBt_2, BtShared::usableSize);
+                            if usableSize_2 == 65536 {
+                                top = 65536;
+                                break 'if_end22_i;
+                            }
+                            v = 76006;
+                        }
+                        va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(v as u64), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
+                        rc_2 = 11;
+                        break 'allocateSpace_exit_thread;
+                    }
+                    let v_5: u8 = mem.read(v_2, 2);
+                    'if_end17: {
+                        'if_end52_i: {
+                            'if_then36_i: {
+                                if v_5 == 0 {
+                                    let v_6: u8 = mem.read(v_2, 1);
+                                    if if v_6 == 0 { true } else { gap.wrapping_add(2) > top } {
+                                        break 'if_end52_i;
+                                    }
+                                    break 'if_then36_i;
+                                }
+                                if gap.wrapping_add(2) > top {
+                                    break 'if_end52_i;
+                                }
+                            }
+                            let pSpace: Ptr = pageFindSlot(mem, rt, pPage, sz, rc_addr);
+                            if pSpace.is_null() {
+                                rc_2 = mem.read(fp, frame::rc);
+                                if rc_2 == 0 {
+                                    break 'if_end52_i;
+                                }
+                                break 'allocateSpace_exit_thread;
+                            }
+                            idx = (pSpace.addr() as u64).wrapping_sub(data.addr() as u64) as u32;
+                            if (gap as i32) < (idx as i32) {
+                                break 'if_end17;
+                            }
+                            va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(76026), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
+                            return 11;
+                        }
+                        'allocateSpace_exit_thread140: {
+                            if (add.wrapping_add(gap) as i32) <= (top as i32) {
+                                break 'allocateSpace_exit_thread140;
+                            }
+                            let nFree_2: u32 = mem.read(pPage, MemPage::nFree);
+                            let sub: u32 = nFree_2.wrapping_sub(add);
+                            let spec: u32 = (sub as i32).min(4) as u32;
+                            rc_2 = defragmentPage(mem, rt, pPage, spec);
+                            if rc_2 != 0 {
+                                break 'allocateSpace_exit_thread;
+                            }
+                            let v_7: u8 = mem.read(v_2, 5);
+                            let v_8: u8 = mem.read(v_2, 6);
+                            top = (((v_7 as u32).wrapping_shl(8) | (v_8 as u32)).wrapping_add(65535) & 65535).wrapping_add(1);
+                        }
+                        idx = top.wrapping_sub(sz);
+                        mem.write(v_2, 5, idx.wrapping_shr(8) as u8);
+                        mem.write(v_2, 6, idx as u8);
+                    }
+                    let nFree_3: u32 = mem.read(pPage, MemPage::nFree);
+                    mem.write(pPage, MemPage::nFree, nFree_3.wrapping_sub(add & 65535));
+                    let p: Ptr = data + (((idx as i32) as i64 as u64) as i64);
+                    let arrayidx: Ptr = p + 4;
+                    let add_2: Ptr = pCell + 4;
+                    let conv: u64 = (sz.wrapping_sub(4) as i32) as i64 as u64;
+                    mem.memcpy(arrayidx, add_2, conv as u64);
+                    let x: u32 = iChild.swap_bytes();
+                    mem.write(p, 0, x);
+                    let aCellIdx: Ptr = mem.read(pPage, MemPage::aCellIdx);
+                    let pIns: Ptr = aCellIdx + (((i.wrapping_shl(1) as i32) as i64 as u64) as i64);
+                    let nCell_2: u16 = mem.read(pPage, MemPage::nCell);
+                    let conv_2: u32 = nCell_2 as u32;
+                    'if_end40: {
+                        if (i as i32) >= (conv_2 as i32) {
+                            break 'if_end40;
+                        }
+                        let add_3: Ptr = pIns + 2;
+                        let conv_3: u64 = conv_2.wrapping_sub(i).wrapping_shl(1) as u64;
+                        mem.memcpy(add_3, pIns, conv_3 as u64);
+                    }
+                    mem.write(pIns, 0, idx.wrapping_shr(8) as u8);
+                    mem.write(pIns, 1, idx as u8);
+                    let nCell_3: u16 = mem.read(pPage, MemPage::nCell);
+                    mem.write(pPage, MemPage::nCell, nCell_3.wrapping_add(1));
+                    let hdrOffset_2: u8 = mem.read(pPage, MemPage::hdrOffset);
+                    let v_9: u8 = mem.read(data + (hdrOffset_2 as i64), 4);
+                    let inc: u8 = v_9.wrapping_add(1);
+                    mem.write(data + (hdrOffset_2 as i64), 4, inc);
+                    'if_end62: {
+                        if inc != 0 {
+                            break 'if_end62;
+                        }
+                        let hdrOffset_3: u8 = mem.read(pPage, MemPage::hdrOffset);
+                        let v_10: u8 = mem.read(data + (hdrOffset_3 as i64), 3);
+                        mem.write(data + (hdrOffset_3 as i64), 3, v_10.wrapping_add(1));
+                    }
+                    let pBt_3: Ptr = mem.read(pPage, MemPage::pBt);
+                    let autoVacuum: u8 = mem.read(pBt_3, BtShared::autoVacuum);
+                    if autoVacuum == 0 {
+                        break 'if_end72;
+                    }
+                    let rc_addr_2: Ptr = rt.local(frame::END - frame::rc_2);
+                    mem.write(fp, frame::rc_2, 0u32);
+                    ptrmapPutOvflPtr(mem, rt, pPage, pPage, pCell, rc_addr_2);
+                    let v_11: u32 = mem.read(fp, frame::rc_2);
+                    if v_11 == 0 {
+                        break 'if_end72;
+                    }
+                    return v_11;
+                }
+                return rc_2;
+            }
+            'if_end: {
+                if pTemp.is_null() {
+                    pTemp = pCell;
+                    break 'if_end;
+                }
+                let conv_4: u64 = (sz as i32) as i64 as u64;
+                mem.memcpy(pTemp, pCell, conv_4 as u64);
+            }
+            let x_2: u32 = iChild.swap_bytes();
+            mem.write(pTemp, 0, x_2);
+            let nOverflow_2: u8 = mem.read(pPage, MemPage::nOverflow);
+            mem.write(pPage, MemPage::nOverflow, nOverflow_2.wrapping_add(1));
+            let idxprom: u64 = nOverflow_2 as u64;
+            mem.write((pPage + 40) + (idxprom as i64).wrapping_mul(8), 0, pTemp);
+            mem.write((pPage + 28) + (idxprom as i64).wrapping_mul(2), 0, i as u16);
+        }
+        return 0;
+    })
+}
+
 /// sqlite3.c:82051
 pub fn editPage(mem: &mut [u8], rt: &mut Runtime, pPg: Ptr, iOld: u32, iNew: u32, nNew: u32, pCArray: Ptr) -> u32 {
     rt.framed(|rt| {
@@ -316,9 +540,9 @@ pub fn pageInsertArray(mem: &mut [u8], rt: &mut Runtime, pPg: Ptr, pBegin: Ptr, 
     rt.framed(|rt| {
         mod frame {
             pub const rc: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 4);
-        let rc_addr: Ptr = fp;
         let mut k_2: u32;
         let mut pEnd: Ptr;
         let mut i: u64;
@@ -347,6 +571,7 @@ pub fn pageInsertArray(mem: &mut [u8], rt: &mut Runtime, pPg: Ptr, pBegin: Ptr, 
             i = (iFirst as i32) as i64 as u64;
             let v_2: u64 = (iEnd as i32) as i64 as u64;
             'while_cond: loop {
+                let rc_addr: Ptr = rt.local(frame::END - frame::rc);
                 let szCell: Ptr = mem.read(pCArray, CellArray::szCell);
                 let v_3: u16 = mem.read(szCell + (i as i64).wrapping_mul(2), 0);
                 let sz: u32 = v_3 as u32;
@@ -418,12 +643,9 @@ pub fn vdbeSorterSort(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: Ptr) 
             pub const pp_2: usize = 16;
             pub const bCached_2: usize = 24;
             pub const aSlot: usize = 32;
+            pub const END: usize = 544;
         }
         let fp = rt.alloca(mem, 544);
-        let pp_addr: Ptr = fp;
-        let bCached_addr: Ptr = fp + 8;
-        let pp_addr_2: Ptr = fp + 16;
-        let bCached_addr_2: Ptr = fp + 24;
         let aSlot_addr: Ptr = fp + 32;
         let mut p: Ptr;
         let mut retval_2: u32;
@@ -524,7 +746,9 @@ pub fn vdbeSorterSort(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: Ptr) 
                         i = 0;
                         'for_body: loop {
                             let arrayidx_2: Ptr = aSlot_addr + (i as i64).wrapping_mul(8);
+                            let pp_addr_2: Ptr = rt.local(frame::END - frame::pp_2);
                             mem.write(fp, frame::pp_2, Ptr::NULL);
+                            let bCached_addr_2: Ptr = rt.local(frame::END - frame::bCached_2);
                             mem.write(fp, frame::bCached_2, 0u32);
                             pp = pp_addr_2;
                             'for_cond_i_outer: loop {
@@ -588,7 +812,9 @@ pub fn vdbeSorterSort(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: Ptr) 
                         p1_2 = p2_2;
                         break 'for_inc38;
                     }
+                    let pp_addr: Ptr = rt.local(frame::END - frame::pp);
                     mem.write(fp, frame::pp, Ptr::NULL);
+                    let bCached_addr: Ptr = rt.local(frame::END - frame::bCached);
                     mem.write(fp, frame::bCached, 0u32);
                     pp_2 = pp_addr;
                     'for_cond_i82_outer: loop {
@@ -972,10 +1198,9 @@ pub fn vdbeSorterCompareRealInt(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pb
         mod frame {
             pub const m: usize = 0;
             pub const m_2: usize = 56;
+            pub const END: usize = 112;
         }
         let fp = rt.alloca(mem, 112);
-        let m_addr: Ptr = fp;
-        let m_addr_2: Ptr = fp + 56;
         let mut v: u8;
         let mut r1: f64;
         let mut r2: f64;
@@ -996,6 +1221,7 @@ pub fn vdbeSorterCompareRealInt(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pb
                     r1 = f64::from_bits(x_2);
                     break 'vdbeSorterGetReal_exit;
                 }
+                let m_addr_2: Ptr = rt.local(frame::END - frame::m_2);
                 mem.write(fp, frame::m_2, 0u64);
                 let v_3: u8 = mem.read(pKey1, 0);
                 sqlite3VdbeSerialGet(mem, pKey1 + (v_3 as i64), v_2 as u32, m_addr_2);
@@ -1011,6 +1237,7 @@ pub fn vdbeSorterCompareRealInt(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pb
                     r2 = f64::from_bits(x_4);
                     break 'vdbeSorterGetReal_exit34;
                 }
+                let m_addr: Ptr = rt.local(frame::END - frame::m);
                 mem.write(fp, frame::m, 0u64);
                 let v_6: u8 = mem.read(pKey2, 0);
                 sqlite3VdbeSerialGet(mem, pKey2 + (v_6 as i64), v as u32, m_addr);
@@ -1068,13 +1295,9 @@ pub fn vdbeSorterListToPMA(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: 
             pub const pp: usize = 32;
             pub const pArg_2: usize = 40;
             pub const p_3: usize = 48;
+            pub const END: usize = 112;
         }
         let fp = rt.alloca(mem, 104);
-        let p_addr: Ptr = fp;
-        let p_addr_2: Ptr = fp + 10;
-        let pArg_addr: Ptr = fp + 24;
-        let pp_addr: Ptr = fp + 32;
-        let pArg_addr_2: Ptr = fp + 40;
         let p_addr_3: Ptr = fp + 48;
         let mut rc: u32;
         let mut id: Ptr;
@@ -1110,6 +1333,7 @@ pub fn vdbeSorterListToPMA(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: 
             let file_iEof: u64 = mem.read(pTask, SortSubtask::file_iEof);
             let szPMA: u64 = mem.read(pList, SorterList::szPMA);
             let add_3: u64 = file_iEof.wrapping_add(9).wrapping_add(szPMA);
+            let pArg_addr: Ptr = rt.local(frame::END - frame::pArg);
             mem.write(fp, frame::pArg, add_3);
             let nMaxSorterMmap: u32 = mem.read(db, sqlite3::nMaxSorterMmap);
             'if_end14: {
@@ -1121,7 +1345,9 @@ pub fn vdbeSorterListToPMA(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: 
                 if (iVersion as i32) <= 2 {
                     break 'if_end14;
                 }
+                let pp_addr: Ptr = rt.local(frame::END - frame::pp);
                 mem.write(fp, frame::pp, Ptr::NULL);
+                let pArg_addr_2: Ptr = rt.local(frame::END - frame::pArg_2);
                 mem.write(fp, frame::pArg_2, 4096u32);
                 let xFileControl: Ptr = mem.read(pMethods, sqlite3_io_methods::xFileControl);
                 call::u32_Ptr_u32_Ptr(mem, rt, xFileControl, pFd, 6, pArg_addr_2);
@@ -1177,6 +1403,7 @@ pub fn vdbeSorterListToPMA(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: 
             let nPMA: u32 = mem.read(pTask, SortSubtask::nPMA);
             mem.write(pTask, SortSubtask::nPMA, nPMA.wrapping_add(1));
             let iVal: u64 = mem.read(pList, SorterList::szPMA);
+            let p_addr_2: Ptr = rt.local(frame::END - frame::p_2);
             'vdbePmaWriteVarint_exit: {
                 'land_rhs_lr_ph_i_i: {
                     if iVal < 128 {
@@ -1251,6 +1478,7 @@ pub fn vdbeSorterListToPMA(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, pList: 
                     let p_3: Ptr = mem.read(p, 8);
                     nData = mem.read(p, SorterRecord::nVal);
                     let iVal_2: u64 = (nData as i32) as i64 as u64;
+                    let p_addr: Ptr = rt.local(frame::END - frame::p);
                     'vdbePmaWriteVarint_exit116: {
                         'land_rhs_lr_ph_i_i71: {
                             if nData < 128 {
@@ -1408,13 +1636,10 @@ pub fn vdbeSorterOpenTempFile(mem: &mut [u8], rt: &mut Runtime, db: Ptr, nExtend
             pub const pArg_2: usize = 16;
             pub const pOutFlags: usize = 20;
             pub const pArg_3: usize = 24;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 32);
-        let pArg_addr: Ptr = fp;
-        let pp_addr: Ptr = fp + 8;
-        let pArg_addr_2: Ptr = fp + 16;
         let pOutFlags_addr: Ptr = fp + 20;
-        let pArg_addr_3: Ptr = fp + 24;
         let mut rc: u32;
         let xCallback: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::xTestCallback);
         'cleanup: {
@@ -1474,6 +1699,7 @@ pub fn vdbeSorterOpenTempFile(mem: &mut [u8], rt: &mut Runtime, db: Ptr, nExtend
                 }
                 mem.write(ppFd, 0, p);
                 mem.write(fp, frame::pOutFlags, 0u32);
+                let pArg_addr_3: Ptr = rt.local(frame::END - frame::pArg_3);
                 mem.write(fp, frame::pArg_3, 68719476736u64);
                 let pMethods: Ptr = mem.read(p, sqlite3_file::pMethods);
                 'sqlite3OsFileControlHint_exit: {
@@ -1488,6 +1714,7 @@ pub fn vdbeSorterOpenTempFile(mem: &mut [u8], rt: &mut Runtime, db: Ptr, nExtend
                         break 'if_end5;
                     }
                     let pFd: Ptr = mem.read(ppFd, 0);
+                    let pArg_addr: Ptr = rt.local(frame::END - frame::pArg);
                     mem.write(fp, frame::pArg, nExtend);
                     let nMaxSorterMmap: u32 = mem.read(db, sqlite3::nMaxSorterMmap);
                     'vdbeSorterExtendFile_exit: {
@@ -1499,7 +1726,9 @@ pub fn vdbeSorterOpenTempFile(mem: &mut [u8], rt: &mut Runtime, db: Ptr, nExtend
                         if (iVersion as i32) <= 2 {
                             break 'vdbeSorterExtendFile_exit;
                         }
+                        let pp_addr: Ptr = rt.local(frame::END - frame::pp);
                         mem.write(fp, frame::pp, Ptr::NULL);
+                        let pArg_addr_2: Ptr = rt.local(frame::END - frame::pArg_2);
                         mem.write(fp, frame::pArg_2, 4096u32);
                         let xFileControl_2: Ptr = mem.read(pMethods_2, sqlite3_io_methods::xFileControl);
                         call::u32_Ptr_u32_Ptr(mem, rt, xFileControl_2, pFd, 6, pArg_addr_2);
@@ -1744,9 +1973,9 @@ pub fn vdbePmaReaderIncrMergeInit(mem: &mut [u8], rt: &mut Runtime, pReadr: Ptr,
     rt.framed(|rt| {
         mod frame {
             pub const bCached: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 4);
-        let bCached_addr: Ptr = fp;
         let mut i: u64;
         let mut rc: u32;
         let mut indvars: u64;
@@ -1819,6 +2048,7 @@ pub fn vdbePmaReaderIncrMergeInit(mem: &mut [u8], rt: &mut Runtime, pReadr: Ptr,
                             break 'vdbeMergeEngineCompare_exit;
                         }
                         let pTask_2: Ptr = mem.read(pMerger, MergeEngine::pTask);
+                        let bCached_addr: Ptr = rt.local(frame::END - frame::bCached);
                         mem.write(fp, frame::bCached, 0u32);
                         let xCompare: Ptr = mem.read(pTask_2, SortSubtask::xCompare);
                         let aKey: Ptr = mem.read(p1, PmaReader::aKey);
@@ -1899,9 +2129,9 @@ pub fn vdbeMergeEngineLevel0(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, nPMA:
     rt.framed(|rt| {
         mod frame {
             pub const nByte: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let nByte_addr: Ptr = fp;
         let mut rc: u32;
         let mut cmp: bool;
         let mut i: u64;
@@ -1960,6 +2190,7 @@ pub fn vdbeMergeEngineLevel0(mem: &mut [u8], rt: &mut Runtime, pTask: Ptr, nPMA:
                                     if rc != 0 {
                                         break 'for_cond_preheader_i_sink_split;
                                     }
+                                    let nByte_addr: Ptr = rt.local(frame::END - frame::nByte);
                                     mem.write(fp, frame::nByte, 0u64);
                                     rc = vdbePmaReadVarint(mem, rt, pReadr, nByte_addr);
                                     let iReadOff: u64 = mem.read(pReadr, PmaReader::iReadOff);
@@ -2129,10 +2360,9 @@ pub fn vdbePmaReadVarint(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pnOut: Ptr) -
         mod frame {
             pub const p: usize = 0;
             pub const a: usize = 16;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 24);
-        let p_addr: Ptr = fp;
-        let a_addr: Ptr = fp + 16;
         let mut iKey: u64;
         let mut p_2: Ptr;
         let mut iKey_3: u64;
@@ -2267,6 +2497,8 @@ pub fn vdbePmaReadVarint(mem: &mut [u8], rt: &mut Runtime, p: Ptr, pnOut: Ptr) -
             mem.write(p, PmaReader::iReadOff, iReadOff_3.wrapping_add((p_3.addr() as u64).wrapping_sub(p_5.addr() as u64).wrapping_add(1) & 255));
             return 0;
         }
+        let p_addr: Ptr = rt.local(frame::END - frame::p);
+        let a_addr: Ptr = rt.local(frame::END - frame::a);
         let mut i: u32 = 0;
         loop {
             let rc: u32 = vdbePmaReadBlob(mem, rt, p, 1, a_addr);
@@ -2339,9 +2571,9 @@ pub fn vdbePmaReaderNext(mem: &mut [u8], rt: &mut Runtime, pReadr: Ptr) -> u32 {
         mod frame {
             pub const f: usize = 0;
             pub const nRec: usize = 16;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 24);
-        let f_addr: Ptr = fp;
         let nRec_addr: Ptr = fp + 16;
         let mut rc: u32;
         mem.write(fp, frame::nRec, 0u64);
@@ -2383,6 +2615,7 @@ pub fn vdbePmaReaderNext(mem: &mut [u8], rt: &mut Runtime, pReadr: Ptr) -> u32 {
                         if rc != 0 {
                             break 'cleanup;
                         }
+                        let f_addr: Ptr = rt.local(frame::END - frame::f);
                         let aFile: Ptr = pIncr + 40;
                         { let t__ = mem.ld_rec::<16>(aFile); mem.st_rec(f_addr, &t__); }
                         let arrayidx: Ptr = pIncr + 56;
@@ -2464,9 +2697,9 @@ pub fn vdbePmaReadBlob(mem: &mut [u8], rt: &mut Runtime, p: Ptr, nByte: u32, ppO
     rt.framed(|rt| {
         mod frame {
             pub const aNext: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let aNext_addr: Ptr = fp;
         let mut aNew: Ptr;
         let mut nNew: u64;
         let aMap: Ptr = mem.read(p, PmaReader::aMap);
@@ -2537,6 +2770,7 @@ pub fn vdbePmaReadBlob(mem: &mut [u8], rt: &mut Runtime, p: Ptr, nByte: u32, ppO
         mem.write(p, PmaReader::iReadOff, iReadOff_2.wrapping_add(conv_3));
         let mut nCopy: u32 = nByte.wrapping_sub(nAvail);
         while (nCopy as i32) > 0 {
+            let aNext_addr: Ptr = rt.local(frame::END - frame::aNext);
             mem.write(fp, frame::aNext, Ptr::NULL);
             let nBuffer_2: u32 = mem.read(p, PmaReader::nBuffer);
             let nCopy_2: u32 = (nCopy as i32).min(nBuffer_2 as i32) as u32;
@@ -2565,11 +2799,10 @@ pub fn vdbeIncrPopulate(mem: &mut [u8], rt: &mut Runtime, pIncr: Ptr) -> u32 {
             pub const p: usize = 0;
             pub const p_2: usize = 16;
             pub const dummy: usize = 72;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 76);
-        let p_addr: Ptr = fp;
         let p_addr_2: Ptr = fp + 16;
-        let dummy_addr: Ptr = fp + 72;
         let mut call_: u32;
         let mut iBufStart: u32;
         let mut iWriteOff: u64;
@@ -2609,6 +2842,7 @@ pub fn vdbeIncrPopulate(mem: &mut [u8], rt: &mut Runtime, pIncr: Ptr) -> u32 {
         let mut add: u64 = 0;
         let mut add_2: u32 = iBufStart;
         'while_body: loop {
+            let dummy_addr: Ptr = rt.local(frame::END - frame::dummy);
             let aReadr: Ptr = mem.read(pMerger, MergeEngine::aReadr);
             let aTree: Ptr = mem.read(pMerger, MergeEngine::aTree);
             let v_2: u32 = mem.read(aTree, 4);
@@ -2634,6 +2868,7 @@ pub fn vdbeIncrPopulate(mem: &mut [u8], rt: &mut Runtime, pIncr: Ptr) -> u32 {
                         if (iWriteOff.wrapping_add(v_3).wrapping_add((add_2 as i32) as i64 as u64).wrapping_add(i as u64) as i64) > (iStart.wrapping_add((mxSz as i32) as i64 as u64) as i64) {
                             break 'b25;
                         }
+                        let p_addr: Ptr = rt.local(frame::END - frame::p);
                         'vdbePmaWriteVarint_exit: {
                             'land_rhs_lr_ph_i_i: {
                                 if nKey < 128 {
@@ -2758,9 +2993,9 @@ pub fn vdbeMergeEngineStep(mem: &mut [u8], rt: &mut Runtime, pMerger: Ptr, pbEof
     rt.framed(|rt| {
         mod frame {
             pub const bCached: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 4);
-        let bCached_addr: Ptr = fp;
         let mut aTree: Ptr;
         let mut i: u32;
         let mut pReadr2: Ptr;
@@ -2773,6 +3008,7 @@ pub fn vdbeMergeEngineStep(mem: &mut [u8], rt: &mut Runtime, pMerger: Ptr, pbEof
         if rc != 0 {
             return rc;
         }
+        let bCached_addr: Ptr = rt.local(frame::END - frame::bCached);
         mem.write(fp, frame::bCached, 0u32);
         let nTree: u32 = mem.read(pMerger, MergeEngine::nTree);
         let add: u32 = nTree.wrapping_add(iPrev);
@@ -4273,9 +4509,9 @@ pub fn analysisLoader(mem: &mut [u8], rt: &mut Runtime, pData: Ptr, argc: u32, a
     rt.framed(|rt| {
         mod frame {
             pub const fakeIdx: usize = 0;
+            pub const END: usize = 160;
         }
         let fp = rt.alloca(mem, 160);
-        let fakeIdx_addr: Ptr = fp;
         let mut b: Ptr;
         let mut pIndex: Ptr;
         let mut aiRowEst: Ptr;
@@ -4373,6 +4609,7 @@ pub fn analysisLoader(mem: &mut [u8], rt: &mut Runtime, pData: Ptr, argc: u32, a
                 return 0;
             }
         }
+        let fakeIdx_addr: Ptr = rt.local(frame::END - frame::fakeIdx);
         let szTabRow: u16 = mem.read(pTable, Table::szTabRow);
         mem.write(fp, frame::fakeIdx + Index::szIdxRow, szTabRow);
         decodeIntArray(mem, rt, z, 1, Ptr::NULL, pTable + 58, fakeIdx_addr);
@@ -4434,9 +4671,9 @@ pub fn decodeIntArray(mem: &mut [u8], rt: &mut Runtime, zIntArray: Ptr, nOut: u3
     rt.framed(|rt| {
         mod frame {
             pub const x: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 4);
-        let x_addr: Ptr = fp;
         let mut i: u64;
         let mut x: u64;
         let mut y: u16;
@@ -4540,6 +4777,7 @@ pub fn decodeIntArray(mem: &mut [u8], rt: &mut Runtime, zIntArray: Ptr, nOut: u3
                     mem.write(pIndex, 99, bf);
                     break 'if_end65;
                 }
+                let x_addr: Ptr = rt.local(frame::END - frame::x);
                 mem.write(fp, frame::x, 0u32);
                 sqlite3GetInt32(mem, z + 3, x_addr);
                 let sz: u32 = mem.read(fp, frame::x);
@@ -5098,15 +5336,9 @@ pub fn checkList(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, isFreeList: u32,
             pub const ePtrmapType_3: usize = 16;
             pub const iPtrmapParent_3: usize = 20;
             pub const ppPage: usize = 24;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 32);
-        let ePtrmapType_addr: Ptr = fp;
-        let iPtrmapParent_addr: Ptr = fp + 4;
-        let ePtrmapType_addr_2: Ptr = fp + 8;
-        let iPtrmapParent_addr_2: Ptr = fp + 12;
-        let ePtrmapType_addr_3: Ptr = fp + 16;
-        let iPtrmapParent_addr_3: Ptr = fp + 20;
-        let ppPage_addr: Ptr = fp + 24;
         let mut N_3: u32;
         let mut N_2: u32;
         let mut v: Ptr;
@@ -5126,6 +5358,7 @@ pub fn checkList(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, isFreeList: u32,
                     N_3 = N_2;
                     break 'while_end;
                 }
+                let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
                 let nCkPage: u32 = mem.read(pCheck, IntegrityCk::nCkPage);
                 'cleanup_thread: {
                     if iPage.wrapping_sub(1) >= nCkPage {
@@ -5161,6 +5394,8 @@ pub fn checkList(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, isFreeList: u32,
                                     }
                                     let x_3: u32 = mem.read(pOvflData, 0);
                                     let i_2: u32 = x_3.swap_bytes();
+                                    let ePtrmapType_addr: Ptr = rt.local(frame::END - frame::ePtrmapType);
+                                    let iPtrmapParent_addr: Ptr = rt.local(frame::END - frame::iPtrmapParent);
                                     let rc_4: u32 = ptrmapGet(mem, rt, pBt_3, i_2, ePtrmapType_addr, iPtrmapParent_addr);
                                     'checkPtrmap_exit146: {
                                         'checkOom_exit_i138: {
@@ -5200,6 +5435,8 @@ pub fn checkList(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, isFreeList: u32,
                                     if autoVacuum == 0 {
                                         break 'if_end12;
                                     }
+                                    let ePtrmapType_addr_3: Ptr = rt.local(frame::END - frame::ePtrmapType_3);
+                                    let iPtrmapParent_addr_3: Ptr = rt.local(frame::END - frame::iPtrmapParent_3);
                                     let rc_2: u32 = ptrmapGet(mem, rt, pBt, iPage, ePtrmapType_addr_3, iPtrmapParent_addr_3);
                                     'checkPtrmap_exit: {
                                         'checkOom_exit_i: {
@@ -5251,6 +5488,8 @@ pub fn checkList(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, isFreeList: u32,
                                             if autoVacuum_2 == 0 {
                                                 break 'if_end24;
                                             }
+                                            let ePtrmapType_addr_2: Ptr = rt.local(frame::END - frame::ePtrmapType_2);
+                                            let iPtrmapParent_addr_2: Ptr = rt.local(frame::END - frame::iPtrmapParent_2);
                                             let rc_3: u32 = ptrmapGet(mem, rt, pBt_2, iFreePage, ePtrmapType_addr_2, iPtrmapParent_addr_2);
                                             'checkPtrmap_exit110: {
                                                 'checkOom_exit_i102: {
@@ -5512,11 +5751,10 @@ pub fn checkTreePage(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, iPage: u32, 
             pub const ppPage: usize = 0;
             pub const maxKey: usize = 8;
             pub const info: usize = 16;
+            pub const END: usize = 48;
         }
         let fp = rt.alloca(mem, 40);
-        let ppPage_addr: Ptr = fp;
         let maxKey_addr: Ptr = fp + 8;
-        let info_addr: Ptr = fp + 16;
         let mut depth: u32;
         let mut prev: u32;
         let mut i: u32;
@@ -5605,6 +5843,7 @@ pub fn checkTreePage(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, iPage: u32, 
         mem.write(pCheck, IntegrityCk::v1, iPage);
         let nAbove: u8 = mem.read(pCheck, IntegrityCk::nAbove);
         mem.write(pCheck, IntegrityCk::nAbove, nAbove.wrapping_add(1));
+        let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
         let pPager: Ptr = mem.read(pBt, BtShared::pPager);
         let xGet: Ptr = mem.read(pPager, Pager::xGet);
         let rc: u32 = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager, iPage, ppPage_addr, 0);
@@ -5736,6 +5975,7 @@ pub fn checkTreePage(mem: &mut [u8], rt: &mut Runtime, pCheck: Ptr, iPage: u32, 
                             if mxErr_2 == 0 {
                                 break 'for_end;
                             }
+                            let info_addr: Ptr = rt.local(frame::END - frame::info);
                             mem.write(pCheck, IntegrityCk::v2, i);
                             let v_9: u16 = mem.read(pCellIdx, 0);
                             let v_10: u16 = v_9.swap_bytes();
@@ -6110,10 +6350,9 @@ pub fn rowSetEntrySort(mem: &mut [u8], rt: &mut Runtime, mut pIn: Ptr) -> Ptr {
             pub const pTail: usize = 0;
             pub const pTail_2: usize = 24;
             pub const aBucket: usize = 48;
+            pub const END: usize = 368;
         }
         let fp = rt.alloca(mem, 368);
-        let pTail_addr: Ptr = fp;
-        let pTail_addr_2: Ptr = fp + 24;
         let aBucket_addr: Ptr = fp + 48;
         let mut pA: Ptr;
         let mut arrayidx: Ptr;
@@ -6139,6 +6378,7 @@ pub fn rowSetEntrySort(mem: &mut [u8], rt: &mut Runtime, mut pIn: Ptr) -> Ptr {
                     i = 0;
                     'for_body: loop {
                         let arrayidx_2: Ptr = aBucket_addr + (i as i64).wrapping_mul(8);
+                        let pTail_addr_2: Ptr = rt.local(frame::END - frame::pTail_2);
                         pTail = pTail_addr_2;
                         'for_cond_i_outer: loop {
                             let v: u64 = mem.read(pA, RowSetEntry::v);
@@ -6207,6 +6447,7 @@ pub fn rowSetEntrySort(mem: &mut [u8], rt: &mut Runtime, mut pIn: Ptr) -> Ptr {
                     pA = pB;
                     break 'for_inc23;
                 }
+                let pTail_addr: Ptr = rt.local(frame::END - frame::pTail);
                 pTail_2 = pTail_addr;
                 'for_cond_i44_outer: loop {
                     let v_3: u64 = mem.read(pA, RowSetEntry::v);
@@ -6262,9 +6503,9 @@ pub fn rowSetTreeToList(mem: &mut [u8], rt: &mut Runtime, mut pIn: Ptr, mut ppFi
     rt.framed(|rt| {
         mod frame {
             pub const p: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let p_addr: Ptr = fp;
         loop {
             let pLeft: Ptr = mem.read(pIn, RowSetEntry::pLeft);
             'if_end: {
@@ -6272,6 +6513,7 @@ pub fn rowSetTreeToList(mem: &mut [u8], rt: &mut Runtime, mut pIn: Ptr, mut ppFi
                     mem.write(ppFirst, 0, pIn);
                     break 'if_end;
                 }
+                let p_addr: Ptr = rt.local(frame::END - frame::p);
                 rowSetTreeToList(mem, rt, pLeft, ppFirst, p_addr);
                 let v: Ptr = mem.read(fp, frame::p);
                 mem.write(v, RowSetEntry::pRight, pIn);
@@ -7038,10 +7280,10 @@ pub fn sqlite3BtreeCopyFile(mem: &mut [u8], rt: &mut Runtime, pTo: Ptr, pFrom: P
         mod frame {
             pub const b: usize = 0;
             pub const pArg: usize = 80;
+            pub const END: usize = 96;
         }
         let fp = rt.alloca(mem, 88);
         let b_addr: Ptr = fp;
-        let pArg_addr: Ptr = fp + 80;
         let mut rc: u32;
         let mut p: Ptr;
         let sharable: u8 = mem.read(pTo, Btree::sharable);
@@ -7079,6 +7321,7 @@ pub fn sqlite3BtreeCopyFile(mem: &mut [u8], rt: &mut Runtime, pTo: Ptr, pFrom: P
                 if pMethods.is_null() {
                     break 'if_end11;
                 }
+                let pArg_addr: Ptr = rt.local(frame::END - frame::pArg);
                 let pBt_2: Ptr = mem.read(pFrom, Btree::pBt);
                 let pageSize: u32 = mem.read(pBt_2, BtShared::pageSize);
                 let nPage: u32 = mem.read(pBt_2, BtShared::nPage);
@@ -10436,12 +10679,9 @@ pub fn jsonEachNext(mem: &mut [u8], rt: &mut Runtime, cur: Ptr) -> u32 {
             pub const pSz_2: usize = 4;
             pub const pSz_3: usize = 8;
             pub const pSz_4: usize = 12;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 16);
-        let pSz_addr: Ptr = fp;
-        let pSz_addr_2: Ptr = fp + 4;
-        let pSz_addr_3: Ptr = fp + 8;
-        let pSz_addr_4: Ptr = fp + 12;
         let mut eType_2: u8;
         let mut i_3: u32;
         let mut v_3: u32;
@@ -10471,6 +10711,7 @@ pub fn jsonEachNext(mem: &mut [u8], rt: &mut Runtime, cur: Ptr) -> u32 {
         let bRecursive: u8 = mem.read(cur, JsonEachCursor::bRecursive);
         'if_end130: {
             if bRecursive == 0 {
+                let pSz_addr_4: Ptr = rt.local(frame::END - frame::pSz_4);
                 eType_2 = mem.read(cur, JsonEachCursor::eType);
                 'jsonSkipLabel_exit282: {
                     if eType_2 != 12 {
@@ -10478,6 +10719,7 @@ pub fn jsonEachNext(mem: &mut [u8], rt: &mut Runtime, cur: Ptr) -> u32 {
                         v_3 = mem.read(cur, 200);
                         break 'jsonSkipLabel_exit282;
                     }
+                    let pSz_addr: Ptr = rt.local(frame::END - frame::pSz);
                     let pParse_3: Ptr = cur + 192;
                     let i_4: u32 = mem.read(cur, JsonEachCursor::i);
                     v_3 = mem.read(cur, 200);
@@ -10575,6 +10817,7 @@ pub fn jsonEachNext(mem: &mut [u8], rt: &mut Runtime, cur: Ptr) -> u32 {
                 let call_: u32 = jsonEachMalformedInput(mem, rt, cur);
                 return call_;
             }
+            let pSz_addr_3: Ptr = rt.local(frame::END - frame::pSz_3);
             eType = mem.read(cur, JsonEachCursor::eType);
             'jsonSkipLabel_exit: {
                 if eType != 12 {
@@ -10583,6 +10826,7 @@ pub fn jsonEachNext(mem: &mut [u8], rt: &mut Runtime, cur: Ptr) -> u32 {
                     i = i_2;
                     break 'jsonSkipLabel_exit;
                 }
+                let pSz_addr_2: Ptr = rt.local(frame::END - frame::pSz_2);
                 let pParse: Ptr = cur + 192;
                 i_2 = mem.read(cur, JsonEachCursor::i);
                 v = mem.read(cur, 200);
@@ -10858,11 +11102,9 @@ pub fn jsonEachColumn(mem: &mut [u8], rt: &mut Runtime, cur: Ptr, ctx: Ptr, iCol
             pub const pSz: usize = 0;
             pub const pSz_2: usize = 4;
             pub const pSz_3: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 12);
-        let pSz_addr: Ptr = fp;
-        let pSz_addr_2: Ptr = fp + 4;
-        let pSz_addr_3: Ptr = fp + 8;
         let mut i_3: u32;
         let mut sz_3: u32;
         let mut n_4: u32;
@@ -10939,6 +11181,7 @@ pub fn jsonEachColumn(mem: &mut [u8], rt: &mut Runtime, cur: Ptr, ctx: Ptr, iCol
                         i_3 = mem.read(cur, JsonEachCursor::i);
                         break 'jsonSkipLabel_exit;
                     }
+                    let pSz_addr_3: Ptr = rt.local(frame::END - frame::pSz_3);
                     let pParse_3: Ptr = cur + 192;
                     let i_7: u32 = mem.read(cur, JsonEachCursor::i);
                     let v_12: u32 = mem.read(cur, 200);
@@ -11009,6 +11252,7 @@ pub fn jsonEachColumn(mem: &mut [u8], rt: &mut Runtime, cur: Ptr, ctx: Ptr, iCol
                         i_2 = mem.read(cur, JsonEachCursor::i);
                         break 'jsonSkipLabel_exit234;
                     }
+                    let pSz_addr_2: Ptr = rt.local(frame::END - frame::pSz_2);
                     let pParse_2: Ptr = cur + 192;
                     let i_6: u32 = mem.read(cur, JsonEachCursor::i);
                     let v_7: u32 = mem.read(cur, 200);
@@ -11074,6 +11318,7 @@ pub fn jsonEachColumn(mem: &mut [u8], rt: &mut Runtime, cur: Ptr, ctx: Ptr, iCol
                         i = mem.read(cur, JsonEachCursor::i);
                         break 'jsonSkipLabel_exit286;
                     }
+                    let pSz_addr: Ptr = rt.local(frame::END - frame::pSz);
                     let pParse: Ptr = cur + 192;
                     let i_5: u32 = mem.read(cur, JsonEachCursor::i);
                     let v_2: u32 = mem.read(cur, 200);
@@ -11772,12 +12017,10 @@ pub fn jsonLookupStep(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut iRoot: 
             pub const v: usize = 8;
             pub const ix: usize = 88;
             pub const v_2: usize = 168;
+            pub const END: usize = 256;
         }
         let fp = rt.alloca(mem, 248);
         let pSz_addr: Ptr = fp;
-        let v_addr: Ptr = fp + 8;
-        let ix_addr: Ptr = fp + 88;
-        let v_addr_2: Ptr = fp + 168;
         let mut sz_5: u32;
         let mut n_7: u32;
         let mut x_7: u8;
@@ -12244,6 +12487,8 @@ pub fn jsonLookupStep(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut iRoot: 
                         iRoot = 4294967294;
                         break 'cleanup483;
                     }
+                    let v_addr: Ptr = rt.local(frame::END - frame::v);
+                    let ix_addr: Ptr = rt.local(frame::END - frame::ix);
                     let idxprom_6: u64 = i_2 as u64;
                     'cleanup295: {
                         'if_end242: {
@@ -12517,6 +12762,7 @@ pub fn jsonLookupStep(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut iRoot: 
                         iRoot = 4294967294;
                         break 'cleanup483;
                     }
+                    let v_addr_2: Ptr = rt.local(frame::END - frame::v_2);
                     let rc_2: u32 = jsonCreateEditSubstructure(mem, rt, pParse, v_addr_2, zPath + (i.wrapping_add(1) as i64));
                     'if_end469: {
                         if rc_2 > 4294967290 {
@@ -12556,10 +12802,10 @@ pub fn jsonbValidityCheck(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, i: u32,
         mod frame {
             pub const pSz: usize = 0;
             pub const c: usize = 4;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
         let pSz_addr: Ptr = fp;
-        let c_addr: Ptr = fp + 4;
         let mut j_6: u32;
         let mut x: u8;
         let mut n: u32;
@@ -12945,6 +13191,7 @@ pub fn jsonbValidityCheck(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, i: u32,
                                 if !cmp {
                                     break 'cleanup573;
                                 }
+                                let c_addr: Ptr = rt.local(frame::END - frame::c);
                                 mem.write(fp, frame::c, 0u32);
                                 let szC: u32 = jsonUnescapeOneChar(mem, arrayidx, iEnd.wrapping_sub(j_4), c_addr);
                                 let v_11: u32 = mem.read(fp, frame::c);
@@ -13399,1542 +13646,5 @@ pub fn sqlite3Utf8ReadLimited(mem: &mut [u8], z: Ptr, n: u32, piOut: Ptr) -> u32
     }
     mem.write(piOut, 0, c);
     return i;
-}
-
-/// sqlite3.c:219930
-pub fn jsonTranslateTextToBlob(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut i: u32) -> u32 {
-    let mut cDelim: u8;
-    let mut j_11: u32;
-    let mut opcode: u8;
-    let mut c_2: u8;
-    let mut v_7: u32;
-    let mut j_12: u32;
-    let mut t: u8;
-    let mut iStart: u32;
-    let mut v_3: u32;
-    let mut j_6: u32;
-    let mut j_7: u32;
-    let mut v: u32;
-    let mut iBlob: u32;
-    let mut j: u32 = 0;
-    let mut x: u32 = 0;
-    let mut j_5: u32 = 0;
-    let mut j_4: u32 = 0;
-    let mut Guard: bool;
-    let mut j_3: u32;
-    let mut j_2: u32;
-    let mut eType: u8;
-    let mut k: u32;
-    let mut v_2: u32;
-    let mut j_10: u32;
-    let mut arrayidx: Ptr;
-    let mut b: Ptr;
-    let mut conv: u32;
-    let mut b_2: Ptr;
-    let mut conv_2: u32;
-    let mut arrayidx_2: Ptr;
-    let mut v_4: u32;
-    let mut j_9: u32;
-    let mut v_5: u8;
-    let mut cmp: bool;
-    let mut j_8: u32;
-    let mut c: u8;
-    let mut v_6: u32;
-    let mut k_2: u64;
-    let mut b_3: Ptr;
-    let mut dec: u32;
-    let mut a: Ptr;
-    let mut v_8: u8;
-    let mut conv_3: u32;
-    let z: Ptr = mem.read(pParse, JsonParse::zJson);
-    loop {
-        let zLeft: Ptr = z + (i as i64);
-        cDelim = mem.read(zLeft, 0);
-        'json_parse_restart_backedge: {
-            'sw_bb951: {
-                'for_body987_preheader: {
-                    'parse_number_finish: {
-                        'for_cond779_outer_outer: {
-                            'parse_number_2_sink_split: {
-                                'parse_number: {
-                                    if (cDelim as i8) < 45 {
-                                        'sw_bb943: {
-                                            if (cDelim as i8) < 13 {
-                                                if (cDelim as i8) >= 0 {
-                                                    if (cDelim as i8) < 9 {
-                                                        if cDelim == 0 {
-                                                            return 0;
-                                                        }
-                                                        break 'for_body987_preheader;
-                                                    }
-                                                    if (cDelim as i8) < 11 {
-                                                        break 'sw_bb943;
-                                                    }
-                                                    break 'sw_bb951;
-                                                }
-                                                if (cDelim as i8) < -31 {
-                                                    if cDelim == 194 {
-                                                        break 'sw_bb951;
-                                                    }
-                                                    break 'for_body987_preheader;
-                                                }
-                                                if (cDelim as i8) < -17 {
-                                                    if (cDelim as i8) <= -29 {
-                                                        break 'sw_bb951;
-                                                    }
-                                                    break 'for_body987_preheader;
-                                                }
-                                                if cDelim == 239 {
-                                                    break 'sw_bb951;
-                                                }
-                                                break 'for_body987_preheader;
-                                            }
-                                            'parse_string: {
-                                                if (cDelim as i8) < 39 {
-                                                    if (cDelim as i8) < 32 {
-                                                        if cDelim == 13 {
-                                                            break 'sw_bb943;
-                                                        }
-                                                        break 'for_body987_preheader;
-                                                    }
-                                                    if (cDelim as i8) < 34 {
-                                                        if cDelim == 32 {
-                                                            break 'sw_bb943;
-                                                        }
-                                                        break 'for_body987_preheader;
-                                                    }
-                                                    if cDelim == 34 {
-                                                        break 'parse_string;
-                                                    }
-                                                    break 'for_body987_preheader;
-                                                }
-                                                if (cDelim as i8) < 43 {
-                                                    if cDelim != 39 {
-                                                        break 'for_body987_preheader;
-                                                    }
-                                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                    cDelim = mem.read(zLeft, 0);
-                                                    break 'parse_string;
-                                                }
-                                                if (cDelim as i8) < 44 {
-                                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                    cDelim = mem.read(zLeft, 0);
-                                                    break 'parse_number;
-                                                }
-                                                mem.write(pParse, JsonParse::iErr, i);
-                                                return 4294967292;
-                                            }
-                                            let j_15: u32 = i.wrapping_add(1);
-                                            j_11 = j_15;
-                                            opcode = 7;
-                                            loop {
-                                                c_2 = mem.read(z + (j_11 as i64), 0);
-                                                let v_79: u8 = mem.read(Ptr::global(g::jsonIsOk) + (c_2 as i64), 0);
-                                                'if_end366: {
-                                                    if v_79 == 0 {
-                                                        break 'if_end366;
-                                                    }
-                                                    loop {
-                                                        let add_10: u32 = j_11.wrapping_add(1);
-                                                        c_2 = mem.read(z + (add_10 as i64), 0);
-                                                        let v_80: u8 = mem.read(Ptr::global(g::jsonIsOk) + (c_2 as i64), 0);
-                                                        if v_80 == 0 {
-                                                            j_11 = add_10;
-                                                            break 'if_end366;
-                                                        }
-                                                        let add_11: u32 = j_11.wrapping_add(2);
-                                                        c_2 = mem.read(z + (add_11 as i64), 0);
-                                                        let v_81: u8 = mem.read(Ptr::global(g::jsonIsOk) + (c_2 as i64), 0);
-                                                        if v_81 == 0 {
-                                                            j_11 = add_11;
-                                                            break 'if_end366;
-                                                        }
-                                                        j_11 = j_11.wrapping_add(3);
-                                                        c_2 = mem.read(z + (j_11 as i64), 0);
-                                                        let v_82: u8 = mem.read(Ptr::global(g::jsonIsOk) + (c_2 as i64), 0);
-                                                        if v_82 == 0 {
-                                                            break 'if_end366;
-                                                        }
-                                                    }
-                                                }
-                                                if c_2 == cDelim {
-                                                    let sub_8: u32 = j_11.wrapping_add(i ^ 4294967295);
-                                                    let szPayload_5: u64 = sub_8 as u64;
-                                                    let aPayload_3: Ptr = z + (j_15 as i64);
-                                                    let nBlob_14: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                    let conv_10: u64 = nBlob_14 as u64;
-                                                    let nBlobAlloc_8: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                                    'jsonBlobAppendNode_exit1638: {
-                                                        if szPayload_5.wrapping_add(9).wrapping_add(conv_10) > (nBlobAlloc_8 as u64) {
-                                                            jsonBlobExpandAndAppendNode(mem, rt, pParse, opcode, szPayload_5, aPayload_3);
-                                                            break 'jsonBlobAppendNode_exit1638;
-                                                        }
-                                                        let aBlob_11: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                        let a_6: Ptr = aBlob_11 + (conv_10 as i64);
-                                                        'if_then65_i1621: {
-                                                            if sub_8 < 12 {
-                                                                mem.write(a_6, 0, (sub_8 as u8).wrapping_shl(4) | opcode);
-                                                                v_7 = 1;
-                                                                break 'if_then65_i1621;
-                                                            }
-                                                            if sub_8 < 256 {
-                                                                mem.write(a_6, 0, opcode | 192);
-                                                                mem.write(a_6, 1, sub_8 as u8);
-                                                                v_7 = 2;
-                                                                break 'if_then65_i1621;
-                                                            }
-                                                            if sub_8 < 65536 {
-                                                                mem.write(a_6, 0, opcode | 208);
-                                                                mem.write(a_6, 1, sub_8.wrapping_shr(8) as u8);
-                                                                mem.write(a_6, 2, sub_8 as u8);
-                                                                v_7 = 3;
-                                                                break 'if_then65_i1621;
-                                                            }
-                                                            mem.write(a_6, 0, opcode | 224);
-                                                            mem.write(a_6, 1, sub_8.wrapping_shr(24) as u8);
-                                                            mem.write(a_6, 2, sub_8.wrapping_shr(16) as u8);
-                                                            mem.write(a_6, 3, sub_8.wrapping_shr(8) as u8);
-                                                            mem.write(a_6, 4, sub_8 as u8);
-                                                            v_7 = 5;
-                                                        }
-                                                        let nBlob_15: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                        let conv_11: u32 = nBlob_15.wrapping_add(v_7).wrapping_add(sub_8);
-                                                        mem.write(pParse, JsonParse::nBlob, conv_11);
-                                                        let aBlob_12: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                        let arrayidx_6: Ptr = aBlob_12 + ((conv_11 as u64).wrapping_sub(szPayload_5) as i64);
-                                                        mem.memcpy(arrayidx_6, aPayload_3, szPayload_5 as u64);
-                                                    }
-                                                    let add_13: u32 = j_11.wrapping_add(1);
-                                                    return add_13;
-                                                }
-                                                'if_end531: {
-                                                    if c_2 != 92 {
-                                                        if (c_2 as i8) >= 32 {
-                                                            opcode = if c_2 == 34 { 9 } else { opcode };
-                                                            j_12 = j_11;
-                                                            break 'if_end531;
-                                                        }
-                                                        if c_2 == 0 {
-                                                            mem.write(pParse, JsonParse::iErr, j_11);
-                                                            return 4294967295;
-                                                        }
-                                                        mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                        j_12 = j_11;
-                                                        opcode = 9;
-                                                        break 'if_end531;
-                                                    }
-                                                    j_12 = j_11.wrapping_add(1);
-                                                    let c_5: u8 = mem.read(z + (j_12 as i64), 0);
-                                                    'if_then489: {
-                                                        'if_else506: {
-                                                            'if_then423: {
-                                                                if (c_5 as i8) < 98 {
-                                                                    if (c_5 as i8) >= 39 {
-                                                                        if (c_5 as i8) < 48 {
-                                                                            if (c_5 as i8) >= 47 {
-                                                                                break 'if_then423;
-                                                                            }
-                                                                            if c_5 == 39 {
-                                                                                break 'if_then489;
-                                                                            }
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        if (c_5 as i8) >= 92 {
-                                                                            if c_5 == 92 {
-                                                                                break 'if_then423;
-                                                                            }
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        if c_5 != 48 {
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        let v_95: u8 = mem.read(z + (j_11.wrapping_add(2) as i64), 0);
-                                                                        if v_95.wrapping_add(198) < 246 {
-                                                                            break 'if_then489;
-                                                                        }
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    if (c_5 as i8) >= 13 {
-                                                                        if (c_5 as i8) >= 34 {
-                                                                            if c_5 == 34 {
-                                                                                break 'if_then423;
-                                                                            }
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        if c_5 != 13 {
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        let add_12: u32 = j_11.wrapping_add(2);
-                                                                        let v_96: u8 = mem.read(z + (add_12 as i64), 0);
-                                                                        j_12 = if v_96 == 10 { add_12 } else { j_12 };
-                                                                        mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                                        opcode = 9;
-                                                                        break 'if_end531;
-                                                                    }
-                                                                    if (c_5 as i8) >= 10 {
-                                                                        if c_5 == 10 {
-                                                                            break 'if_then489;
-                                                                        }
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    if c_5 != 226 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    let v_97: u8 = mem.read(z + (j_11.wrapping_add(2) as i64), 0);
-                                                                    if v_97 != 128 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    let v_98: u8 = mem.read(z + (j_11.wrapping_add(3) as i64), 0);
-                                                                    if (v_98 & 254) == 168 {
-                                                                        break 'if_then489;
-                                                                    }
-                                                                    break 'if_else506;
-                                                                }
-                                                                if (c_5 as i8) < 116 {
-                                                                    if (c_5 as i8) < 110 {
-                                                                        if (c_5 as i8) < 102 {
-                                                                            if c_5 == 98 {
-                                                                                break 'if_then423;
-                                                                            }
-                                                                            break 'if_else506;
-                                                                        }
-                                                                        if c_5 == 102 {
-                                                                            break 'if_then423;
-                                                                        }
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    if (c_5 as i8) < 114 {
-                                                                        if c_5 == 110 {
-                                                                            break 'if_then423;
-                                                                        }
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    if c_5 == 114 {
-                                                                        break 'if_then423;
-                                                                    }
-                                                                    break 'if_else506;
-                                                                }
-                                                                if (c_5 as i8) < 118 {
-                                                                    if (c_5 as i8) < 117 {
-                                                                        break 'if_then423;
-                                                                    }
-                                                                    let z_5: Ptr = z + (j_11.wrapping_add(2) as i64);
-                                                                    let v_87: u8 = mem.read(z_5, 0);
-                                                                    let v_88: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_87 as i64), 0);
-                                                                    if (v_88 & 8) == 0 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    let v_89: u8 = mem.read(z_5, 1);
-                                                                    let v_90: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_89 as i64), 0);
-                                                                    if (v_90 & 8) == 0 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    let v_91: u8 = mem.read(z_5, 2);
-                                                                    let v_92: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_91 as i64), 0);
-                                                                    if (v_92 & 8) == 0 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    let v_93: u8 = mem.read(z_5, 3);
-                                                                    let v_94: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_93 as i64), 0);
-                                                                    if (v_94 & 8) == 0 {
-                                                                        break 'if_else506;
-                                                                    }
-                                                                    break 'if_then423;
-                                                                }
-                                                                if (c_5 as i8) < 120 {
-                                                                    if c_5 == 118 {
-                                                                        break 'if_then489;
-                                                                    }
-                                                                    break 'if_else506;
-                                                                }
-                                                                if c_5 != 120 {
-                                                                    break 'if_else506;
-                                                                }
-                                                                let z_4: Ptr = z + (j_11.wrapping_add(2) as i64);
-                                                                let v_83: u8 = mem.read(z_4, 0);
-                                                                let v_84: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_83 as i64), 0);
-                                                                if (v_84 & 8) == 0 {
-                                                                    break 'if_else506;
-                                                                }
-                                                                let v_85: u8 = mem.read(z_4, 1);
-                                                                let v_86: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_85 as i64), 0);
-                                                                if (v_86 & 8) == 0 {
-                                                                    break 'if_else506;
-                                                                }
-                                                                break 'if_then489;
-                                                            }
-                                                            opcode = if opcode == 7 { 8 } else { opcode };
-                                                            break 'if_end531;
-                                                        }
-                                                        mem.write(pParse, JsonParse::iErr, j_12);
-                                                        return 4294967295;
-                                                    }
-                                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                    opcode = 9;
-                                                }
-                                                j_11 = j_12.wrapping_add(1);
-                                            }
-                                        }
-                                        let add_14: u32 = i.wrapping_add(1);
-                                        let call_11: u64 = crt::c::strspn(mem, rt, z + (add_14 as i64), Ptr::global(g::jsonSpaces)).cv();
-                                        i = add_14.wrapping_add(call_11 as u32);
-                                        break 'json_parse_restart_backedge;
-                                    }
-                                    if (cDelim as i8) < 93 {
-                                        if (cDelim as i8) < 48 {
-                                            if (cDelim as i8) < 46 {
-                                                break 'parse_number;
-                                            }
-                                            if (cDelim as i8) >= 47 {
-                                                break 'sw_bb951;
-                                            }
-                                            let v_50: u8 = mem.read(z + (i.wrapping_add(1) as i64), 0);
-                                            if v_50.wrapping_add(198) >= 246 {
-                                                t = 3;
-                                                break 'parse_number_2_sink_split;
-                                            }
-                                            mem.write(pParse, JsonParse::iErr, i);
-                                            return 4294967295;
-                                        }
-                                        if (cDelim as i8) < 58 {
-                                            break 'parse_number;
-                                        }
-                                        if (cDelim as i8) < 91 {
-                                            if cDelim != 58 {
-                                                break 'for_body987_preheader;
-                                            }
-                                            mem.write(pParse, JsonParse::iErr, i);
-                                            return 4294967291;
-                                        }
-                                        if cDelim != 91 {
-                                            break 'for_body987_preheader;
-                                        }
-                                        let iThis_2: u32 = mem.read(pParse, JsonParse::nBlob);
-                                        let nJson_2: u32 = mem.read(pParse, JsonParse::nJson);
-                                        let sub_3: u32 = nJson_2.wrapping_sub(i);
-                                        let szPayload_3: u64 = sub_3 as u64;
-                                        let conv_7: u64 = iThis_2 as u64;
-                                        let nBlobAlloc_6: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                        'jsonBlobAppendNode_exit1583: {
-                                            if conv_7.wrapping_add(9).wrapping_add(szPayload_3) > (nBlobAlloc_6 as u64) {
-                                                jsonBlobExpandAndAppendNode(mem, rt, pParse, 11, szPayload_3, Ptr::NULL);
-                                                iStart = mem.read(pParse, JsonParse::nBlob);
-                                                break 'jsonBlobAppendNode_exit1583;
-                                            }
-                                            let aBlob_8: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                            let a_4: Ptr = aBlob_8 + (conv_7 as i64);
-                                            'if_end64_i1568: {
-                                                if sub_3 < 12 {
-                                                    mem.write(a_4, 0, (sub_3 as u8).wrapping_shl(4) | 11);
-                                                    v_3 = 1;
-                                                    break 'if_end64_i1568;
-                                                }
-                                                if sub_3 < 256 {
-                                                    mem.write(a_4, 0, 203u8);
-                                                    mem.write(a_4, 1, sub_3 as u8);
-                                                    v_3 = 2;
-                                                    break 'if_end64_i1568;
-                                                }
-                                                if sub_3 < 65536 {
-                                                    mem.write(a_4, 0, 219u8);
-                                                    mem.write(a_4, 1, sub_3.wrapping_shr(8) as u8);
-                                                    mem.write(a_4, 2, sub_3 as u8);
-                                                    v_3 = 3;
-                                                    break 'if_end64_i1568;
-                                                }
-                                                mem.write(a_4, 0, 235u8);
-                                                mem.write(a_4, 1, sub_3.wrapping_shr(24) as u8);
-                                                mem.write(a_4, 2, sub_3.wrapping_shr(16) as u8);
-                                                mem.write(a_4, 3, sub_3.wrapping_shr(8) as u8);
-                                                mem.write(a_4, 4, sub_3 as u8);
-                                                v_3 = 5;
-                                            }
-                                            let nBlob_9: u32 = mem.read(pParse, JsonParse::nBlob);
-                                            iStart = nBlob_9.wrapping_add(v_3);
-                                            mem.write(pParse, JsonParse::nBlob, iStart);
-                                        }
-                                        let oom_2: u8 = mem.read(pParse, JsonParse::oom);
-                                        if oom_2 != 0 {
-                                            return 4294967295;
-                                        }
-                                        let iDepth_3: u16 = mem.read(pParse, JsonParse::iDepth);
-                                        let inc_2: u16 = iDepth_3.wrapping_add(1);
-                                        mem.write(pParse, JsonParse::iDepth, inc_2);
-                                        if inc_2 > 1000 {
-                                            mem.write(pParse, JsonParse::iErr, i);
-                                            return 4294967295;
-                                        }
-                                        j_6 = i.wrapping_add(1);
-                                        j_7 = jsonTranslateTextToBlob(mem, rt, pParse, j_6);
-                                        'for_end324: {
-                                            'if_then247: {
-                                                if (j_7 as i32) < 1 {
-                                                    break 'if_then247;
-                                                }
-                                                loop {
-                                                    let v_47: u8 = mem.read(z + (j_7 as i64), 0);
-                                                    'for_inc322: {
-                                                        'if_else278: {
-                                                            if (v_47 as i8) < 93 {
-                                                                if v_47 == 44 {
-                                                                    break 'for_inc322;
-                                                                }
-                                                                break 'if_else278;
-                                                            }
-                                                            if v_47 == 93 {
-                                                                break 'for_end324;
-                                                            }
-                                                        }
-                                                        let v_48: u8 = mem.read(Ptr::global(g::jsonIsSpace) + (v_47 as i64), 0);
-                                                        'if_end307: {
-                                                            if v_48 == 0 {
-                                                                break 'if_end307;
-                                                            }
-                                                            let add_6: u32 = j_7.wrapping_add(1);
-                                                            let call_9: u64 = crt::c::strspn(mem, rt, z + (add_6 as i64), Ptr::global(g::jsonSpaces)).cv();
-                                                            j_7 = add_6.wrapping_add(call_9 as u32);
-                                                            let v_49: u8 = mem.read(z + (j_7 as i64), 0);
-                                                            if (v_49 as i8) < 93 {
-                                                                if v_49 == 44 {
-                                                                    break 'for_inc322;
-                                                                }
-                                                                break 'if_end307;
-                                                            }
-                                                            if v_49 == 93 {
-                                                                break 'for_end324;
-                                                            }
-                                                        }
-                                                        let x_4: u32 = jsonTranslateTextToBlob(mem, rt, pParse, j_7);
-                                                        'if_end320: {
-                                                            if (x_4 as i32) < -3 {
-                                                                if x_4 != 4294967292 {
-                                                                    break 'if_end320;
-                                                                }
-                                                                j_7 = mem.read(pParse, JsonParse::iErr);
-                                                                break 'for_inc322;
-                                                            }
-                                                            if x_4 != 4294967293 {
-                                                                break 'if_end320;
-                                                            }
-                                                            j_7 = mem.read(pParse, JsonParse::iErr);
-                                                            break 'for_end324;
-                                                        }
-                                                        mem.write(pParse, JsonParse::iErr, j_7);
-                                                        return 4294967295;
-                                                    }
-                                                    j_6 = j_7.wrapping_add(1);
-                                                    j_7 = jsonTranslateTextToBlob(mem, rt, pParse, j_6);
-                                                    if (j_7 as i32) < 1 {
-                                                        break 'if_then247;
-                                                    }
-                                                }
-                                            }
-                                            'if_then261: {
-                                                if (j_7 as i32) >= -1 {
-                                                    if j_7 == 4294967295 {
-                                                        return j_7;
-                                                    }
-                                                    break 'if_then261;
-                                                }
-                                                if j_7 != 4294967293 {
-                                                    break 'if_then261;
-                                                }
-                                                j_7 = mem.read(pParse, JsonParse::iErr);
-                                                let nBlob_10: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                if nBlob_10 == iStart {
-                                                    break 'for_end324;
-                                                }
-                                                mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                break 'for_end324;
-                                            }
-                                            mem.write(pParse, JsonParse::iErr, j_6);
-                                            return 4294967295;
-                                        }
-                                        let nBlob_11: u32 = mem.read(pParse, JsonParse::nBlob);
-                                        jsonBlobChangePayloadSize(mem, rt, pParse, iThis_2, nBlob_11.wrapping_sub(iStart));
-                                        let iDepth_4: u16 = mem.read(pParse, JsonParse::iDepth);
-                                        mem.write(pParse, JsonParse::iDepth, iDepth_4.wrapping_add(65535));
-                                        let add_7: u32 = j_7.wrapping_add(1);
-                                        return add_7;
-                                    }
-                                    if (cDelim as i8) < 116 {
-                                        if (cDelim as i8) < 102 {
-                                            if cDelim != 93 {
-                                                break 'for_body987_preheader;
-                                            }
-                                            mem.write(pParse, JsonParse::iErr, i);
-                                            return 4294967293;
-                                        }
-                                        if (cDelim as i8) >= 110 {
-                                            if cDelim != 110 {
-                                                break 'for_body987_preheader;
-                                            }
-                                            let call_7: u32 = crt::c::strncmp(mem, rt, zLeft, Ptr::global(g::_str_1), 4).cv();
-                                            if call_7 != 0 {
-                                                break 'for_body987_preheader;
-                                            }
-                                            let add_4: u32 = i.wrapping_add(4);
-                                            let v_43: u8 = mem.read(z + (add_4 as i64), 0);
-                                            let v_44: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_43 as i64), 0);
-                                            if (v_44 & 6) != 0 {
-                                                break 'for_body987_preheader;
-                                            }
-                                            let nBlob_7: u32 = mem.read(pParse, JsonParse::nBlob);
-                                            let nBlobAlloc_4: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                            if nBlob_7 < nBlobAlloc_4 {
-                                                let aBlob_6: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                mem.write(pParse, JsonParse::nBlob, nBlob_7.wrapping_add(1));
-                                                mem.write(aBlob_6 + (nBlob_7 as i64), 0, 0u8);
-                                                return add_4;
-                                            }
-                                            jsonBlobExpandAndAppendOneByte(mem, rt, pParse, 0);
-                                            return add_4;
-                                        }
-                                        if cDelim != 102 {
-                                            break 'for_body987_preheader;
-                                        }
-                                        let call_8: u32 = crt::c::strncmp(mem, rt, zLeft, Ptr::global(g::_str_643), 5).cv();
-                                        'if_end575: {
-                                            if call_8 != 0 {
-                                                break 'if_end575;
-                                            }
-                                            let add_5: u32 = i.wrapping_add(5);
-                                            let v_45: u8 = mem.read(z + (add_5 as i64), 0);
-                                            let v_46: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_45 as i64), 0);
-                                            if (v_46 & 6) != 0 {
-                                                break 'if_end575;
-                                            }
-                                            let nBlob_8: u32 = mem.read(pParse, JsonParse::nBlob);
-                                            let nBlobAlloc_5: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                            if nBlob_8 < nBlobAlloc_5 {
-                                                let aBlob_7: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                mem.write(pParse, JsonParse::nBlob, nBlob_8.wrapping_add(1));
-                                                mem.write(aBlob_7 + (nBlob_8 as i64), 0, 2u8);
-                                                return add_5;
-                                            }
-                                            jsonBlobExpandAndAppendOneByte(mem, rt, pParse, 2);
-                                            return add_5;
-                                        }
-                                        mem.write(pParse, JsonParse::iErr, i);
-                                        return 4294967295;
-                                    }
-                                    if (cDelim as i8) < 123 {
-                                        if cDelim != 116 {
-                                            break 'for_body987_preheader;
-                                        }
-                                        let call_6: u32 = crt::c::strncmp(mem, rt, zLeft, Ptr::global(g::_str_642), 4).cv();
-                                        'if_end556: {
-                                            if call_6 != 0 {
-                                                break 'if_end556;
-                                            }
-                                            let add_3: u32 = i.wrapping_add(4);
-                                            let v_41: u8 = mem.read(z + (add_3 as i64), 0);
-                                            let v_42: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_41 as i64), 0);
-                                            if (v_42 & 6) != 0 {
-                                                break 'if_end556;
-                                            }
-                                            let nBlob_6: u32 = mem.read(pParse, JsonParse::nBlob);
-                                            let nBlobAlloc_3: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                            if nBlob_6 < nBlobAlloc_3 {
-                                                let aBlob_5: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                mem.write(pParse, JsonParse::nBlob, nBlob_6.wrapping_add(1));
-                                                mem.write(aBlob_5 + (nBlob_6 as i64), 0, 1u8);
-                                                return add_3;
-                                            }
-                                            jsonBlobExpandAndAppendOneByte(mem, rt, pParse, 1);
-                                            return add_3;
-                                        }
-                                        mem.write(pParse, JsonParse::iErr, i);
-                                        return 4294967295;
-                                    }
-                                    if (cDelim as i8) >= 125 {
-                                        if cDelim != 125 {
-                                            break 'for_body987_preheader;
-                                        }
-                                        mem.write(pParse, JsonParse::iErr, i);
-                                        return 4294967294;
-                                    }
-                                    if cDelim != 123 {
-                                        break 'for_body987_preheader;
-                                    }
-                                    let iThis: u32 = mem.read(pParse, JsonParse::nBlob);
-                                    let nJson: u32 = mem.read(pParse, JsonParse::nJson);
-                                    let sub: u32 = nJson.wrapping_sub(i);
-                                    let szPayload: u64 = sub as u64;
-                                    let conv_4: u64 = iThis as u64;
-                                    let nBlobAlloc: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                    'jsonBlobAppendNode_exit: {
-                                        if conv_4.wrapping_add(9).wrapping_add(szPayload) > (nBlobAlloc as u64) {
-                                            jsonBlobExpandAndAppendNode(mem, rt, pParse, 12, szPayload, Ptr::NULL);
-                                            break 'jsonBlobAppendNode_exit;
-                                        }
-                                        let aBlob: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                        let a_2: Ptr = aBlob + (conv_4 as i64);
-                                        'if_end64_i: {
-                                            if sub < 12 {
-                                                mem.write(a_2, 0, (sub as u8).wrapping_shl(4) | 12);
-                                                v = 1;
-                                                break 'if_end64_i;
-                                            }
-                                            if sub < 256 {
-                                                mem.write(a_2, 0, 204u8);
-                                                mem.write(a_2, 1, sub as u8);
-                                                v = 2;
-                                                break 'if_end64_i;
-                                            }
-                                            if sub < 65536 {
-                                                mem.write(a_2, 0, 220u8);
-                                                mem.write(a_2, 1, sub.wrapping_shr(8) as u8);
-                                                mem.write(a_2, 2, sub as u8);
-                                                v = 3;
-                                                break 'if_end64_i;
-                                            }
-                                            mem.write(a_2, 0, 236u8);
-                                            mem.write(a_2, 1, sub.wrapping_shr(24) as u8);
-                                            mem.write(a_2, 2, sub.wrapping_shr(16) as u8);
-                                            mem.write(a_2, 3, sub.wrapping_shr(8) as u8);
-                                            mem.write(a_2, 4, sub as u8);
-                                            v = 5;
-                                        }
-                                        let nBlob: u32 = mem.read(pParse, JsonParse::nBlob);
-                                        mem.write(pParse, JsonParse::nBlob, nBlob.wrapping_add(v));
-                                    }
-                                    let iDepth: u16 = mem.read(pParse, JsonParse::iDepth);
-                                    let inc: u16 = iDepth.wrapping_add(1);
-                                    mem.write(pParse, JsonParse::iDepth, inc);
-                                    if inc > 1000 {
-                                        mem.write(pParse, JsonParse::iErr, i);
-                                        return 4294967295;
-                                    }
-                                    let iStart_2: u32 = mem.read(pParse, JsonParse::nBlob);
-                                    iBlob = iStart_2;
-                                    'for_cond: loop {
-                                        j = i.wrapping_add(1);
-                                        x = jsonTranslateTextToBlob(mem, rt, pParse, j);
-                                        'for_end: {
-                                            'irr_guard: {
-                                                if (x as i32) >= 1 {
-                                                    j_5 = x;
-                                                    j_4 = j;
-                                                    Guard = true;
-                                                    break 'irr_guard;
-                                                }
-                                                if x != 4294967294 {
-                                                    Guard = false;
-                                                    break 'irr_guard;
-                                                }
-                                                i = mem.read(pParse, JsonParse::iErr);
-                                                let nBlob_4: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                if nBlob_4 == iStart_2 {
-                                                    break 'for_end;
-                                                }
-                                                mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                break 'for_end;
-                                            }
-                                            'irr_guard: loop {
-                                                'json_parse_label_identifier: {
-                                                    if !Guard {
-                                                        j_4 = j;
-                                                        break 'json_parse_label_identifier;
-                                                    }
-                                                    let oom: u8 = mem.read(pParse, JsonParse::oom);
-                                                    if oom != 0 {
-                                                        return 4294967295;
-                                                    }
-                                                    let aBlob_2: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                    let v_9: u8 = mem.read(aBlob_2 + (iBlob as i64), 0);
-                                                    if (v_9 & 15).wrapping_add(245) < 252 {
-                                                        let call_2: u32 = json5Whitespace(mem, z + (j_4 as i64));
-                                                        let v_17: u8 = mem.read(z + (call_2.wrapping_add(j_4) as i64), 0);
-                                                        let v_18: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_17 as i64), 0);
-                                                        if (v_18 & 66) == 0 {
-                                                            mem.write(pParse, JsonParse::iErr, j_4);
-                                                            return 4294967295;
-                                                        }
-                                                        mem.write(pParse, JsonParse::nBlob, iBlob);
-                                                        x = 0;
-                                                        break 'json_parse_label_identifier;
-                                                    }
-                                                    let v_10: u8 = mem.read(z + (j_5 as i64), 0);
-                                                    'parse_object_value: {
-                                                        if v_10 == 58 {
-                                                            j_3 = j_5.wrapping_add(1);
-                                                            break 'parse_object_value;
-                                                        }
-                                                        let v_11: u8 = mem.read(Ptr::global(g::jsonIsSpace) + (v_10 as i64), 0);
-                                                        'if_end137: {
-                                                            if v_11 == 0 {
-                                                                j_2 = j_5;
-                                                                break 'if_end137;
-                                                            }
-                                                            loop {
-                                                                j_2 = j_5.wrapping_add(1);
-                                                                let v_12: u8 = mem.read(z + (j_2 as i64), 0);
-                                                                let v_13: u8 = mem.read(Ptr::global(g::jsonIsSpace) + (v_12 as i64), 0);
-                                                                if v_13 != 0 {
-                                                                    j_5 = j_2;
-                                                                    continue;
-                                                                }
-                                                                if v_12 != 58 {
-                                                                    break 'if_end137;
-                                                                }
-                                                                j_3 = j_5.wrapping_add(2);
-                                                                break 'parse_object_value;
-                                                            }
-                                                        }
-                                                        let x_2: u32 = jsonTranslateTextToBlob(mem, rt, pParse, j_2);
-                                                        'if_then144: {
-                                                            if (x_2 as i32) >= -1 {
-                                                                if x_2 == 4294967295 {
-                                                                    return x_2;
-                                                                }
-                                                                break 'if_then144;
-                                                            }
-                                                            if x_2 != 4294967291 {
-                                                                break 'if_then144;
-                                                            }
-                                                            let iErr: u32 = mem.read(pParse, JsonParse::iErr);
-                                                            j_3 = iErr.wrapping_add(1);
-                                                            break 'parse_object_value;
-                                                        }
-                                                        mem.write(pParse, JsonParse::iErr, j_2);
-                                                        return 4294967295;
-                                                    }
-                                                    i = jsonTranslateTextToBlob(mem, rt, pParse, j_3);
-                                                    if (i as i32) < 1 {
-                                                        if i == 4294967295 {
-                                                            return 4294967295;
-                                                        }
-                                                        mem.write(pParse, JsonParse::iErr, j_3);
-                                                        return 4294967295;
-                                                    }
-                                                    let v_14: u8 = mem.read(z + (i as i64), 0);
-                                                    'cleanup: {
-                                                        'if_else174: {
-                                                            if (v_14 as i8) < 125 {
-                                                                if v_14 == 44 {
-                                                                    break 'cleanup;
-                                                                }
-                                                                break 'if_else174;
-                                                            }
-                                                            if v_14 == 125 {
-                                                                break 'for_end;
-                                                            }
-                                                        }
-                                                        let v_15: u8 = mem.read(Ptr::global(g::jsonIsSpace) + (v_14 as i64), 0);
-                                                        'if_end203: {
-                                                            if v_15 == 0 {
-                                                                break 'if_end203;
-                                                            }
-                                                            let add: u32 = i.wrapping_add(1);
-                                                            let call_: u64 = crt::c::strspn(mem, rt, z + (add as i64), Ptr::global(g::jsonSpaces)).cv();
-                                                            i = add.wrapping_add(call_ as u32);
-                                                            let v_16: u8 = mem.read(z + (i as i64), 0);
-                                                            if (v_16 as i8) < 125 {
-                                                                if v_16 == 44 {
-                                                                    break 'cleanup;
-                                                                }
-                                                                break 'if_end203;
-                                                            }
-                                                            if v_16 == 125 {
-                                                                break 'for_end;
-                                                            }
-                                                        }
-                                                        let x_3: u32 = jsonTranslateTextToBlob(mem, rt, pParse, i);
-                                                        'if_end216: {
-                                                            if (x_3 as i32) < -2 {
-                                                                if x_3 != 4294967292 {
-                                                                    break 'if_end216;
-                                                                }
-                                                                i = mem.read(pParse, JsonParse::iErr);
-                                                                break 'cleanup;
-                                                            }
-                                                            if x_3 != 4294967294 {
-                                                                break 'if_end216;
-                                                            }
-                                                            i = mem.read(pParse, JsonParse::iErr);
-                                                            break 'for_end;
-                                                        }
-                                                        mem.write(pParse, JsonParse::iErr, i);
-                                                        return 4294967295;
-                                                    }
-                                                    iBlob = mem.read(pParse, JsonParse::nBlob);
-                                                    continue 'for_cond;
-                                                }
-                                                let call_3: u32 = json5Whitespace(mem, z + (j_4 as i64));
-                                                j_4 = call_3.wrapping_add(j_4);
-                                                let aPayload: Ptr = z + (j_4 as i64);
-                                                let v_19: u8 = mem.read(aPayload, 0);
-                                                let v_20: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_19 as i64), 0);
-                                                'while_cond_preheader: {
-                                                    if (v_20 & 66) != 0 {
-                                                        eType = 7;
-                                                        break 'while_cond_preheader;
-                                                    }
-                                                    'if_else: {
-                                                        if v_19 != 92 {
-                                                            break 'if_else;
-                                                        }
-                                                        let z_2: Ptr = z + (j_4.wrapping_add(1) as i64);
-                                                        let v_21: u8 = mem.read(z_2, 0);
-                                                        if v_21 != 117 {
-                                                            break 'if_else;
-                                                        }
-                                                        let v_22: u8 = mem.read(z_2, 1);
-                                                        let v_23: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_22 as i64), 0);
-                                                        if (v_23 & 8) == 0 {
-                                                            break 'if_else;
-                                                        }
-                                                        let v_24: u8 = mem.read(z_2, 2);
-                                                        let v_25: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_24 as i64), 0);
-                                                        if (v_25 & 8) == 0 {
-                                                            break 'if_else;
-                                                        }
-                                                        let v_26: u8 = mem.read(z_2, 3);
-                                                        let v_27: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_26 as i64), 0);
-                                                        if (v_27 & 8) == 0 {
-                                                            break 'if_else;
-                                                        }
-                                                        let v_28: u8 = mem.read(z_2, 4);
-                                                        let v_29: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_28 as i64), 0);
-                                                        if (v_29 & 8) == 0 {
-                                                            break 'if_else;
-                                                        }
-                                                        eType = 8;
-                                                        break 'while_cond_preheader;
-                                                    }
-                                                    if x == 4294967295 {
-                                                        return 4294967295;
-                                                    }
-                                                    mem.write(pParse, JsonParse::iErr, j_4);
-                                                    return 4294967295;
-                                                }
-                                                j_5 = j_4;
-                                                'while_cond_outer: loop {
-                                                    k = j_5;
-                                                    'while_cond: loop {
-                                                        j_5 = k.wrapping_add(1);
-                                                        let arrayidx_3: Ptr = z + (((j_5 as i32) as i64 as u64) as i64);
-                                                        let v_30: u8 = mem.read(arrayidx_3, 0);
-                                                        let v_31: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_30 as i64), 0);
-                                                        'lor_rhs: {
-                                                            if (v_31 & 70) == 0 {
-                                                                break 'lor_rhs;
-                                                            }
-                                                            let call_4: u32 = json5Whitespace(mem, arrayidx_3);
-                                                            if call_4 == 0 {
-                                                                k = j_5;
-                                                                continue 'while_cond;
-                                                            }
-                                                        }
-                                                        'while_end: {
-                                                            if v_30 != 92 {
-                                                                break 'while_end;
-                                                            }
-                                                            let z_3: Ptr = z + (((k.wrapping_add(2) as i32) as i64 as u64) as i64);
-                                                            let v_32: u8 = mem.read(z_3, 0);
-                                                            if v_32 != 117 {
-                                                                break 'while_end;
-                                                            }
-                                                            let v_33: u8 = mem.read(z_3, 1);
-                                                            let v_34: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_33 as i64), 0);
-                                                            if (v_34 & 8) == 0 {
-                                                                break 'while_end;
-                                                            }
-                                                            let v_35: u8 = mem.read(z_3, 2);
-                                                            let v_36: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_35 as i64), 0);
-                                                            if (v_36 & 8) == 0 {
-                                                                break 'while_end;
-                                                            }
-                                                            let v_37: u8 = mem.read(z_3, 3);
-                                                            let v_38: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_37 as i64), 0);
-                                                            if (v_38 & 8) == 0 {
-                                                                break 'while_end;
-                                                            }
-                                                            let v_39: u8 = mem.read(z_3, 4);
-                                                            let v_40: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_39 as i64), 0);
-                                                            if (v_40 & 8) == 0 {
-                                                                break 'while_end;
-                                                            }
-                                                            eType = 8;
-                                                            continue 'while_cond_outer;
-                                                        }
-                                                        let sub_2: u32 = j_5.wrapping_sub(j_4);
-                                                        let szPayload_2: u64 = sub_2 as u64;
-                                                        let nBlob_2: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                        let conv_5: u64 = nBlob_2 as u64;
-                                                        let nBlobAlloc_2: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                                        'jsonBlobAppendNode_exit1541: {
-                                                            if szPayload_2.wrapping_add(9).wrapping_add(conv_5) > (nBlobAlloc_2 as u64) {
-                                                                jsonBlobExpandAndAppendNode(mem, rt, pParse, eType, szPayload_2, aPayload);
-                                                                break 'jsonBlobAppendNode_exit1541;
-                                                            }
-                                                            let aBlob_3: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                            let a_3: Ptr = aBlob_3 + (conv_5 as i64);
-                                                            'if_then65_i: {
-                                                                if sub_2 < 12 {
-                                                                    mem.write(a_3, 0, (sub_2 as u8).wrapping_shl(4) | eType);
-                                                                    v_2 = 1;
-                                                                    break 'if_then65_i;
-                                                                }
-                                                                if sub_2 < 256 {
-                                                                    mem.write(a_3, 0, eType | 192);
-                                                                    mem.write(a_3, 1, sub_2 as u8);
-                                                                    v_2 = 2;
-                                                                    break 'if_then65_i;
-                                                                }
-                                                                if sub_2 < 65536 {
-                                                                    mem.write(a_3, 0, eType | 208);
-                                                                    mem.write(a_3, 1, sub_2.wrapping_shr(8) as u8);
-                                                                    mem.write(a_3, 2, sub_2 as u8);
-                                                                    v_2 = 3;
-                                                                    break 'if_then65_i;
-                                                                }
-                                                                mem.write(a_3, 0, eType | 224);
-                                                                mem.write(a_3, 1, sub_2.wrapping_shr(24) as u8);
-                                                                mem.write(a_3, 2, sub_2.wrapping_shr(16) as u8);
-                                                                mem.write(a_3, 3, sub_2.wrapping_shr(8) as u8);
-                                                                mem.write(a_3, 4, sub_2 as u8);
-                                                                v_2 = 5;
-                                                            }
-                                                            let nBlob_3: u32 = mem.read(pParse, JsonParse::nBlob);
-                                                            let conv_6: u32 = v_2.wrapping_add(sub_2).wrapping_add(nBlob_3);
-                                                            mem.write(pParse, JsonParse::nBlob, conv_6);
-                                                            let aBlob_4: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                                            let arrayidx_4: Ptr = aBlob_4 + ((conv_6 as u64).wrapping_sub(szPayload_2) as i64);
-                                                            mem.memcpy(arrayidx_4, aPayload, szPayload_2 as u64);
-                                                        }
-                                                        mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                        Guard = true;
-                                                        continue 'irr_guard;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        let nBlob_5: u32 = mem.read(pParse, JsonParse::nBlob);
-                                        jsonBlobChangePayloadSize(mem, rt, pParse, iThis, nBlob_5.wrapping_sub(iStart_2));
-                                        let iDepth_2: u16 = mem.read(pParse, JsonParse::iDepth);
-                                        mem.write(pParse, JsonParse::iDepth, iDepth_2.wrapping_add(65535));
-                                        let add_2: u32 = i.wrapping_add(1);
-                                        return add_2;
-                                    }
-                                }
-                                if (cDelim as i8) >= 49 {
-                                    t = 0;
-                                    break 'for_cond779_outer_outer;
-                                }
-                                let add_8: u32 = i.wrapping_add(1);
-                                let zLeft_2: Ptr = z + (add_8 as i64);
-                                let v_51: u8 = mem.read(zLeft_2, 0);
-                                if cDelim == 48 {
-                                    'land_lhs_true616: {
-                                        'if_else639: {
-                                            if (v_51 as i8) < 120 {
-                                                if v_51 == 88 {
-                                                    break 'land_lhs_true616;
-                                                }
-                                                break 'if_else639;
-                                            }
-                                            if v_51 == 120 {
-                                                break 'land_lhs_true616;
-                                            }
-                                        }
-                                        if v_51.wrapping_add(198) < 246 {
-                                            t = 0;
-                                            break 'for_cond779_outer_outer;
-                                        }
-                                        mem.write(pParse, JsonParse::iErr, add_8);
-                                        return 4294967295;
-                                    }
-                                    let v_71: u8 = mem.read(z + (i.wrapping_add(2) as i64), 0);
-                                    let v_72: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_71 as i64), 0);
-                                    if (v_72 & 8) == 0 {
-                                        t = 0;
-                                        break 'for_cond779_outer_outer;
-                                    }
-                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                    j_10 = i.wrapping_add(3);
-                                    loop {
-                                        let v_73: u8 = mem.read(z + (j_10 as i64), 0);
-                                        let v_74: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_73 as i64), 0);
-                                        let j_14: u32 = j_10.wrapping_add(1);
-                                        if (v_74 & 8) == 0 {
-                                            t = 1;
-                                            break 'parse_number_finish;
-                                        }
-                                        j_10 = j_14;
-                                    }
-                                }
-                                if v_51.wrapping_add(198) >= 246 {
-                                    if v_51 != 48 {
-                                        t = 0;
-                                        break 'for_cond779_outer_outer;
-                                    }
-                                    let v_52: u8 = mem.read(z + (i.wrapping_add(2) as i64), 0);
-                                    if v_52.wrapping_add(198) >= 246 {
-                                        mem.write(pParse, JsonParse::iErr, add_8);
-                                        return 4294967295;
-                                    }
-                                    'land_lhs_true746: {
-                                        if (v_52 as i8) < 120 {
-                                            if v_52 == 88 {
-                                                break 'land_lhs_true746;
-                                            }
-                                            t = 0;
-                                            break 'for_cond779_outer_outer;
-                                        }
-                                        if v_52 == 120 {
-                                            break 'land_lhs_true746;
-                                        }
-                                        t = 0;
-                                        break 'for_cond779_outer_outer;
-                                    }
-                                    let v_53: u8 = mem.read(z + (i.wrapping_add(3) as i64), 0);
-                                    let v_54: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_53 as i64), 0);
-                                    if (v_54 & 8) == 0 {
-                                        t = 0;
-                                        break 'for_cond779_outer_outer;
-                                    }
-                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                    j_10 = i.wrapping_add(4);
-                                    loop {
-                                        let v_55: u8 = mem.read(z + (j_10 as i64), 0);
-                                        let v_56: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_55 as i64), 0);
-                                        let j_13: u32 = j_10.wrapping_add(1);
-                                        if (v_56 & 8) == 0 {
-                                            t = 1;
-                                            break 'parse_number_finish;
-                                        }
-                                        j_10 = j_13;
-                                    }
-                                }
-                                'if_end711: {
-                                    if (v_51 as i8) < 73 {
-                                        if v_51 == 46 {
-                                            t = 1;
-                                            break 'parse_number_2_sink_split;
-                                        }
-                                        break 'if_end711;
-                                    }
-                                    'land_rhs_i1659: {
-                                        if (v_51 as i8) < 105 {
-                                            if v_51 == 73 {
-                                                break 'land_rhs_i1659;
-                                            }
-                                            break 'if_end711;
-                                        }
-                                        if v_51 == 105 {
-                                            break 'land_rhs_i1659;
-                                        }
-                                        break 'if_end711;
-                                    }
-                                    arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_51 as i64);
-                                    'if_then683: {
-                                        'sqlite3_strnicmp_exit: {
-                                            'cond_falsesplit_i: {
-                                                if (v_51 & 223) != 73 {
-                                                    b = Ptr::global(g::_str_644);
-                                                    break 'cond_falsesplit_i;
-                                                }
-                                                let v_57: u8 = mem.read(zLeft_2, 1);
-                                                if v_57 == 0 {
-                                                    b = Ptr::global(g::_str_644) + 1;
-                                                    conv = 0;
-                                                    break 'sqlite3_strnicmp_exit;
-                                                }
-                                                arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_57 as i64);
-                                                if (v_57 & 223) != 78 {
-                                                    b = Ptr::global(g::_str_644) + 1;
-                                                    break 'cond_falsesplit_i;
-                                                }
-                                                let v_58: u8 = mem.read(zLeft_2, 2);
-                                                if v_58 == 0 {
-                                                    b = Ptr::global(g::_str_644) + 2;
-                                                    conv = 0;
-                                                    break 'sqlite3_strnicmp_exit;
-                                                }
-                                                arrayidx = Ptr::global(g::sqlite3UpperToLower) + (v_58 as i64);
-                                                if (v_58 & 223) == 70 {
-                                                    break 'if_then683;
-                                                }
-                                                b = Ptr::global(g::_str_644) + 2;
-                                            }
-                                            let v_59: u8 = mem.read(arrayidx, 0);
-                                            conv = v_59 as u32;
-                                        }
-                                        let v_60: u8 = mem.read(b, 0);
-                                        let v_61: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_60 as i64), 0);
-                                        if conv == (v_61 as u32) {
-                                            break 'if_then683;
-                                        }
-                                        break 'if_end711;
-                                    }
-                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                    let v_62: u8 = mem.read(zLeft, 0);
-                                    'land_lhs_true_i1667_preheader: {
-                                        if v_62 == 45 {
-                                            jsonBlobAppendNode(mem, rt, pParse, 5, 6, Ptr::global(g::_str_645));
-                                            break 'land_lhs_true_i1667_preheader;
-                                        }
-                                        jsonBlobAppendNode(mem, rt, pParse, 5, 5, Ptr::global(g::_str_646));
-                                    }
-                                    let zLeft_3: Ptr = z + (i.wrapping_add(4) as i64);
-                                    let v_63: u8 = mem.read(zLeft_3, 0);
-                                    'sqlite3_strnicmp_exit1692_thread1813: {
-                                        'sqlite3_strnicmp_exit1692_thread: {
-                                            'sqlite3_strnicmp_exit1692: {
-                                                if v_63 == 0 {
-                                                    b_2 = Ptr::global(g::_str_647);
-                                                    conv_2 = 0;
-                                                    break 'sqlite3_strnicmp_exit1692;
-                                                }
-                                                arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_63 as i64);
-                                                'cond_falsesplit_i1679: {
-                                                    if (v_63 & 223) != 73 {
-                                                        b_2 = Ptr::global(g::_str_647);
-                                                        break 'cond_falsesplit_i1679;
-                                                    }
-                                                    let v_64: u8 = mem.read(zLeft_3, 1);
-                                                    if v_64 == 0 {
-                                                        b_2 = Ptr::global(g::_str_647) + 1;
-                                                        conv_2 = 0;
-                                                        break 'sqlite3_strnicmp_exit1692;
-                                                    }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_64 as i64);
-                                                    if (v_64 & 223) != 78 {
-                                                        b_2 = Ptr::global(g::_str_647) + 1;
-                                                        break 'cond_falsesplit_i1679;
-                                                    }
-                                                    let v_65: u8 = mem.read(zLeft_3, 2);
-                                                    if v_65 == 0 {
-                                                        b_2 = Ptr::global(g::_str_647) + 2;
-                                                        conv_2 = 0;
-                                                        break 'sqlite3_strnicmp_exit1692;
-                                                    }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_65 as i64);
-                                                    if (v_65 & 223) != 73 {
-                                                        b_2 = Ptr::global(g::_str_647) + 2;
-                                                        break 'cond_falsesplit_i1679;
-                                                    }
-                                                    let v_66: u8 = mem.read(zLeft_3, 3);
-                                                    if v_66 == 0 {
-                                                        b_2 = Ptr::global(g::_str_647) + 3;
-                                                        conv_2 = 0;
-                                                        break 'sqlite3_strnicmp_exit1692;
-                                                    }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_66 as i64);
-                                                    if (v_66 & 223) != 84 {
-                                                        b_2 = Ptr::global(g::_str_647) + 3;
-                                                        break 'cond_falsesplit_i1679;
-                                                    }
-                                                    let v_67: u8 = mem.read(zLeft_3, 4);
-                                                    if v_67 == 0 {
-                                                        b_2 = Ptr::global(g::_str_647) + 4;
-                                                        conv_2 = 0;
-                                                        break 'sqlite3_strnicmp_exit1692;
-                                                    }
-                                                    arrayidx_2 = Ptr::global(g::sqlite3UpperToLower) + (v_67 as i64);
-                                                    if (v_67 & 223) == 89 {
-                                                        break 'sqlite3_strnicmp_exit1692_thread;
-                                                    }
-                                                    b_2 = Ptr::global(g::_str_647) + 4;
-                                                }
-                                                let v_68: u8 = mem.read(arrayidx_2, 0);
-                                                conv_2 = v_68 as u32;
-                                            }
-                                            let v_69: u8 = mem.read(b_2, 0);
-                                            let v_70: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_69 as i64), 0);
-                                            if conv_2 == (v_70 as u32) {
-                                                break 'sqlite3_strnicmp_exit1692_thread;
-                                            }
-                                            v_4 = 4;
-                                            break 'sqlite3_strnicmp_exit1692_thread1813;
-                                        }
-                                        v_4 = 9;
-                                    }
-                                    let add_9: u32 = v_4.wrapping_add(i);
-                                    return add_9;
-                                }
-                                mem.write(pParse, JsonParse::iErr, i);
-                                return 4294967295;
-                            }
-                            mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                        }
-                        let or: u8 = t | 2;
-                        j_10 = i;
-                        'for_cond779_outer: loop {
-                            j_9 = j_10;
-                            loop {
-                                j_10 = j_9.wrapping_add(1);
-                                let c_3: u8 = mem.read(z + (j_10 as i64), 0);
-                                if c_3.wrapping_add(198) >= 246 {
-                                    j_9 = j_10;
-                                    continue;
-                                }
-                                'if_then797: {
-                                    if c_3 == 46 {
-                                        if (t & 2) == 0 {
-                                            t = or;
-                                            continue 'for_cond779_outer;
-                                        }
-                                        break 'if_then797;
-                                    }
-                                    v_5 = mem.read(z + (j_9 as i64), 0);
-                                    cmp = (v_5 as i8) < 48;
-                                    'for_end883: {
-                                        if (c_3 & 223) != 69 {
-                                            break 'for_end883;
-                                        }
-                                        'if_else843: {
-                                            'if_end850: {
-                                                if !cmp {
-                                                    break 'if_end850;
-                                                }
-                                                if v_5 != 46 {
-                                                    break 'if_else843;
-                                                }
-                                                let sub_4: u32 = j_9.wrapping_sub(1);
-                                                if sub_4 < i {
-                                                    break 'if_else843;
-                                                }
-                                                let v_75: u8 = mem.read(z + (sub_4 as i64), 0);
-                                                if v_75.wrapping_add(198) < 246 {
-                                                    break 'if_else843;
-                                                }
-                                                mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                t = t | 1;
-                                            }
-                                            t = t | 2;
-                                            j_8 = j_9.wrapping_add(2);
-                                            c = mem.read(z + (j_8 as i64), 0);
-                                            'if_end869: {
-                                                'if_then864: {
-                                                    if (c as i8) < 45 {
-                                                        if c == 43 {
-                                                            break 'if_then864;
-                                                        }
-                                                        j_8 = j_10;
-                                                        break 'if_end869;
-                                                    }
-                                                    if c == 45 {
-                                                        break 'if_then864;
-                                                    }
-                                                    j_8 = j_10;
-                                                    break 'if_end869;
-                                                }
-                                                c = mem.read(z + (j_9.wrapping_add(3) as i64), 0);
-                                            }
-                                            if c.wrapping_add(198) < 246 {
-                                                mem.write(pParse, JsonParse::iErr, j_8);
-                                                return 4294967295;
-                                            }
-                                            loop {
-                                                j_10 = j_8.wrapping_add(1);
-                                                let c_4: u8 = mem.read(z + (j_10 as i64), 0);
-                                                if c_4.wrapping_add(198) >= 246 {
-                                                    j_8 = j_10;
-                                                    continue;
-                                                }
-                                                if c_4 == 46 {
-                                                    break 'if_then797;
-                                                }
-                                                v_5 = mem.read(z + (j_8 as i64), 0);
-                                                cmp = (v_5 as i8) < 48;
-                                                if (c_4 & 223) != 69 {
-                                                    j_9 = j_8;
-                                                    break 'for_end883;
-                                                }
-                                                'if_end846_1: {
-                                                    if !cmp {
-                                                        break 'if_end846_1;
-                                                    }
-                                                    if v_5 != 46 {
-                                                        break 'if_else843;
-                                                    }
-                                                    let sub_7: u32 = j_8.wrapping_sub(1);
-                                                    if sub_7 < i {
-                                                        break 'if_else843;
-                                                    }
-                                                    let v_78: u8 = mem.read(z + (sub_7 as i64), 0);
-                                                    if v_78.wrapping_add(198) < 246 {
-                                                        break 'if_else843;
-                                                    }
-                                                    mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                                }
-                                                mem.write(pParse, JsonParse::iErr, j_10);
-                                                return 4294967295;
-                                            }
-                                        }
-                                        mem.write(pParse, JsonParse::iErr, j_10);
-                                        return 4294967295;
-                                    }
-                                    if !cmp {
-                                        break 'parse_number_finish;
-                                    }
-                                    'if_else915: {
-                                        if v_5 != 46 {
-                                            break 'if_else915;
-                                        }
-                                        let sub_5: u32 = j_9.wrapping_sub(1);
-                                        if sub_5 < i {
-                                            break 'if_else915;
-                                        }
-                                        let v_76: u8 = mem.read(z + (sub_5 as i64), 0);
-                                        if v_76.wrapping_add(198) < 246 {
-                                            break 'if_else915;
-                                        }
-                                        mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                                        t = t | 1;
-                                        break 'parse_number_finish;
-                                    }
-                                    mem.write(pParse, JsonParse::iErr, j_10);
-                                    return 4294967295;
-                                }
-                                mem.write(pParse, JsonParse::iErr, j_10);
-                                return 4294967295;
-                            }
-                        }
-                    }
-                    let v_77: u8 = mem.read(zLeft, 0);
-                    let i_2: u32 = i.wrapping_add((v_77 == 43) as u32);
-                    let eType_2: u8 = t.wrapping_add(3);
-                    let sub_6: u32 = j_10.wrapping_sub(i_2);
-                    let szPayload_4: u64 = sub_6 as u64;
-                    let aPayload_2: Ptr = z + (i_2 as i64);
-                    let nBlob_12: u32 = mem.read(pParse, JsonParse::nBlob);
-                    let conv_8: u64 = nBlob_12 as u64;
-                    let nBlobAlloc_7: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                    if conv_8.wrapping_add(9).wrapping_add(szPayload_4) > (nBlobAlloc_7 as u64) {
-                        jsonBlobExpandAndAppendNode(mem, rt, pParse, eType_2, szPayload_4, aPayload_2);
-                        return j_10;
-                    }
-                    let aBlob_9: Ptr = mem.read(pParse, JsonParse::aBlob);
-                    let a_5: Ptr = aBlob_9 + (conv_8 as i64);
-                    'if_then65_i1723: {
-                        if sub_6 < 12 {
-                            mem.write(a_5, 0, (sub_6 as u8).wrapping_shl(4) | eType_2);
-                            v_6 = 1;
-                            break 'if_then65_i1723;
-                        }
-                        if sub_6 < 256 {
-                            mem.write(a_5, 0, eType_2 | 192);
-                            mem.write(a_5, 1, sub_6 as u8);
-                            v_6 = 2;
-                            break 'if_then65_i1723;
-                        }
-                        if sub_6 < 65536 {
-                            mem.write(a_5, 0, eType_2 | 208);
-                            mem.write(a_5, 1, sub_6.wrapping_shr(8) as u8);
-                            mem.write(a_5, 2, sub_6 as u8);
-                            v_6 = 3;
-                            break 'if_then65_i1723;
-                        }
-                        mem.write(a_5, 0, eType_2 | 224);
-                        mem.write(a_5, 1, sub_6.wrapping_shr(24) as u8);
-                        mem.write(a_5, 2, sub_6.wrapping_shr(16) as u8);
-                        mem.write(a_5, 3, sub_6.wrapping_shr(8) as u8);
-                        mem.write(a_5, 4, sub_6 as u8);
-                        v_6 = 5;
-                    }
-                    let nBlob_13: u32 = mem.read(pParse, JsonParse::nBlob);
-                    let conv_9: u32 = v_6.wrapping_add(sub_6).wrapping_add(nBlob_13);
-                    mem.write(pParse, JsonParse::nBlob, conv_9);
-                    let aBlob_10: Ptr = mem.read(pParse, JsonParse::aBlob);
-                    let arrayidx_5: Ptr = aBlob_10 + ((conv_9 as u64).wrapping_sub(szPayload_4) as i64);
-                    mem.memcpy(arrayidx_5, aPayload_2, szPayload_4 as u64);
-                    return j_10;
-                }
-                k_2 = 0;
-                loop {
-                    let arrayidx_7: Ptr = Ptr::global(g::aNanInfName) + (k_2 as i64).wrapping_mul(24);
-                    let c1: u8 = mem.read(arrayidx_7, NanInfName::c1);
-                    'for_inc1035: {
-                        'if_else_i1752: {
-                            if cDelim == c1 {
-                                break 'if_else_i1752;
-                            }
-                            let c2: u8 = mem.read(arrayidx_7, NanInfName::c2);
-                            if cDelim == c2 {
-                                break 'if_else_i1752;
-                            }
-                            break 'for_inc1035;
-                        }
-                        let n: u8 = mem.read(arrayidx_7, NanInfName::n);
-                        let nn: u32 = (n as i8) as i32 as u32;
-                        b_3 = mem.read(arrayidx_7, NanInfName::zMatch);
-                        dec = nn;
-                        a = zLeft;
-                        'land_lhs_true_i1754: loop {
-                            let dec_2: u32 = dec.wrapping_sub(1);
-                            let v_99: u8 = mem.read(a, 0);
-                            'if_end1014: {
-                                'sqlite3_strnicmp_exit1779: {
-                                    if v_99 == 0 {
-                                        let v_102: u8 = mem.read(b_3, 0);
-                                        v_8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_102 as i64), 0);
-                                        conv_3 = 0;
-                                        break 'sqlite3_strnicmp_exit1779;
-                                    }
-                                    let v_100: u8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_99 as i64), 0);
-                                    let v_101: u8 = mem.read(b_3, 0);
-                                    v_8 = mem.read(Ptr::global(g::sqlite3UpperToLower) + (v_101 as i64), 0);
-                                    if v_100 == v_8 {
-                                        a = a + 1;
-                                        b_3 = b_3 + 1;
-                                        if dec > 1 {
-                                            dec = dec_2;
-                                            continue 'land_lhs_true_i1754;
-                                        }
-                                        break 'if_end1014;
-                                    }
-                                    conv_3 = v_100 as u32;
-                                }
-                                if conv_3 == (v_8 as u32) {
-                                    break 'if_end1014;
-                                }
-                                break 'for_inc1035;
-                            }
-                            let add_15: u32 = i.wrapping_add(nn);
-                            let v_103: u8 = mem.read(z + (add_15 as i64), 0);
-                            let v_104: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_103 as i64), 0);
-                            if (v_104 & 6) != 0 {
-                                break 'for_inc1035;
-                            }
-                            'if_end1032: {
-                                if k_2 < 2 {
-                                    jsonBlobAppendNode(mem, rt, pParse, 5, 5, Ptr::global(g::_str_646));
-                                    break 'if_end1032;
-                                }
-                                let nBlob_16: u32 = mem.read(pParse, JsonParse::nBlob);
-                                let nBlobAlloc_9: u32 = mem.read(pParse, JsonParse::nBlobAlloc);
-                                if nBlob_16 < nBlobAlloc_9 {
-                                    let aBlob_13: Ptr = mem.read(pParse, JsonParse::aBlob);
-                                    mem.write(pParse, JsonParse::nBlob, nBlob_16.wrapping_add(1));
-                                    mem.write(aBlob_13 + (nBlob_16 as i64), 0, 0u8);
-                                    break 'if_end1032;
-                                }
-                                jsonBlobExpandAndAppendOneByte(mem, rt, pParse, 0);
-                            }
-                            mem.write(pParse, JsonParse::hasNonstd, 1u8);
-                            return add_15;
-                        }
-                    }
-                    k_2 = k_2.wrapping_add(1);
-                    if k_2 != 5 {
-                        continue;
-                    }
-                    mem.write(pParse, JsonParse::iErr, i);
-                    return 4294967295;
-                }
-            }
-            let j_16: u32 = json5Whitespace(mem, zLeft);
-            if j_16 == 0 {
-                mem.write(pParse, JsonParse::iErr, i);
-                return 4294967295;
-            }
-            i = j_16.wrapping_add(i);
-            mem.write(pParse, JsonParse::hasNonstd, 1u8);
-        }
-    }
 }
 

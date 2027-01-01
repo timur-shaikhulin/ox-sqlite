@@ -15,16 +15,9 @@ pub fn sqlite3BtreeCreateTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, piTable
             pub const pPageMove: usize = 32;
             pub const eType: usize = 40;
             pub const iPtrPage: usize = 44;
+            pub const END: usize = 48;
         }
         let fp = rt.alloca(mem, 48);
-        let ppPage_addr: Ptr = fp;
-        let ppPage_addr_2: Ptr = fp + 8;
-        let pMeta_addr: Ptr = fp + 16;
-        let rc_addr: Ptr = fp + 20;
-        let pgnoMove_addr: Ptr = fp + 24;
-        let pPageMove_addr: Ptr = fp + 32;
-        let eType_addr: Ptr = fp + 40;
-        let iPtrPage_addr: Ptr = fp + 44;
         let mut rc: u32;
         let mut pPage: Ptr;
         let mut p_2: Ptr;
@@ -45,6 +38,9 @@ pub fn sqlite3BtreeCreateTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, piTable
             btreeLockCarefully(mem, rt, p);
         }
         let pBt: Ptr = mem.read(p, Btree::pBt);
+        let ppPage_addr_2: Ptr = rt.local(frame::END - frame::ppPage_2);
+        let pMeta_addr: Ptr = rt.local(frame::END - frame::pMeta);
+        let rc_addr: Ptr = rt.local(frame::END - frame::rc);
         let autoVacuum: u8 = mem.read(pBt, BtShared::autoVacuum);
         'btreeCreateTable_exit: {
             'if_end68_i: {
@@ -57,6 +53,8 @@ pub fn sqlite3BtreeCreateTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, piTable
                     pPage = mem.read(fp, frame::ppPage_2);
                     break 'if_end68_i;
                 }
+                let pgnoMove_addr: Ptr = rt.local(frame::END - frame::pgnoMove);
+                let pPageMove_addr: Ptr = rt.local(frame::END - frame::pPageMove);
                 p_2 = mem.read(pBt, 16);
                 while !p_2.is_null() {
                     let curFlags: u8 = mem.read(p_2, BtCursor::curFlags);
@@ -147,7 +145,9 @@ pub fn sqlite3BtreeCreateTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, piTable
                                     mem.write(fp, frame::ppPage_2, pPage);
                                     break 'if_end51_i;
                                 }
+                                let eType_addr: Ptr = rt.local(frame::END - frame::eType);
                                 mem.write(fp, frame::eType, 0u8);
+                                let iPtrPage_addr: Ptr = rt.local(frame::END - frame::iPtrPage);
                                 mem.write(fp, frame::iPtrPage, 0u32);
                                 let p_3: Ptr = mem.read(pBt, 16);
                                 'saveAllCursors_exit_i: {
@@ -186,6 +186,7 @@ pub fn sqlite3BtreeCreateTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, piTable
                                     if rc != 0 {
                                         break 'cleanup_thread_i;
                                     }
+                                    let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
                                     let pPager_2: Ptr = mem.read(pBt, BtShared::pPager);
                                     let xGet: Ptr = mem.read(pPager_2, Pager::xGet);
                                     rc = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager_2, pgno, ppPage_addr, 0);
@@ -1337,10 +1338,10 @@ pub fn sqlite3VdbeRecordUnpack(mem: &mut [u8], rt: &mut Runtime, nKey: u32, pKey
         mod frame {
             pub const szHdr: usize = 0;
             pub const serial_type: usize = 4;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
         let szHdr_addr: Ptr = fp;
-        let serial_type_addr: Ptr = fp + 4;
         let mut d: u32;
         let mut idx: u32;
         let mut serial_type: u32;
@@ -1367,6 +1368,7 @@ pub fn sqlite3VdbeRecordUnpack(mem: &mut [u8], rt: &mut Runtime, nKey: u32, pKey
                 if !(if idx < d { d_2 <= nKey } else { false }) {
                     break 'while_end;
                 }
+                let serial_type_addr: Ptr = rt.local(frame::END - frame::serial_type);
                 let arrayidx: Ptr = pKey + (idx as i64);
                 let v_2: u8 = mem.read(arrayidx, 0);
                 'cond_end23: {
@@ -1674,20 +1676,11 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
             pub const x: usize = 96;
             pub const info_2: usize = 144;
             pub const info_3: usize = 168;
+            pub const END: usize = 192;
         }
         let fp = rt.alloca(mem, 192);
-        let info_addr: Ptr = fp;
-        let rc_addr: Ptr = fp + 24;
-        let pRC_addr: Ptr = fp + 28;
-        let rc_addr_2: Ptr = fp + 32;
-        let pgnoOvfl_addr: Ptr = fp + 36;
-        let pOvfl_addr: Ptr = fp + 40;
         let rc_addr_3: Ptr = fp + 48;
         let loc_addr: Ptr = fp + 52;
-        let r_addr: Ptr = fp + 56;
-        let x_addr: Ptr = fp + 96;
-        let info_addr_2: Ptr = fp + 144;
-        let info_addr_3: Ptr = fp + 168;
         let mut p: Ptr;
         let mut rc_2: u32;
         let mut p_2: Ptr;
@@ -1807,6 +1800,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                                 rc_2 = btreeMoveto(mem, rt, pCur, pKey, nKey, flags.wrapping_shr(3) & 1, loc_addr);
                                 break 'if_end85;
                             }
+                            let r_addr: Ptr = rt.local(frame::END - frame::r);
                             mem.write(fp, frame::r + UnpackedRecord::pKeyInfo, pKeyInfo);
                             let aMem: Ptr = mem.read(pX, BtreePayload::aMem);
                             mem.write(fp, frame::r + UnpackedRecord::aMem, aMem);
@@ -1830,6 +1824,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                     if info_nKey != nKey_2 {
                         break 'if_end107;
                     }
+                    let x_addr: Ptr = rt.local(frame::END - frame::x);
                     let pKey_2: Ptr = mem.read(pX, BtreePayload::pKey);
                     mem.write(fp, frame::x + BtreePayload::pData, pKey_2);
                     mem.write(fp, frame::x + BtreePayload::nData, info_nKey as u32);
@@ -1942,6 +1937,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                     if szNew <= (maxLocal as u32) {
                         break 'if_end164;
                     }
+                    let info_addr_2: Ptr = rt.local(frame::END - frame::info_2);
                     let xParseCell: Ptr = mem.read(pPage, MemPage::xParseCell);
                     call::v_Ptr_Ptr_Ptr(mem, rt, xParseCell, pPage, newCell, info_addr_2);
                     let nPayload_2: u32 = mem.read(fp, frame::info_2 + CellInfo::nPayload);
@@ -1963,6 +1959,8 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                     }
                     break 'if_end164;
                 }
+                let rc_addr_2: Ptr = rt.local(frame::END - frame::rc_2);
+                let pgnoOvfl_addr: Ptr = rt.local(frame::END - frame::pgnoOvfl);
                 let childPtrSize: u8 = mem.read(pPage, MemPage::childPtrSize);
                 let nHeader_2: u32 = childPtrSize as u32;
                 let intKey: u8 = mem.read(pPage, MemPage::intKey);
@@ -2120,6 +2118,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                             if spaceLeft != 0 {
                                 continue;
                             }
+                            let pOvfl_addr: Ptr = rt.local(frame::END - frame::pOvfl);
                             mem.write(fp, frame::pOvfl, Ptr::NULL);
                             let pgnoPtrmap: u32 = mem.read(fp, frame::pgnoOvfl);
                             let autoVacuum_2: u8 = mem.read(pBt_5, BtShared::autoVacuum);
@@ -2289,6 +2288,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                     mem.write(pCur, BtCursor::curFlags, curFlags_4 & 249);
                     break 'if_end266;
                 }
+                let info_addr_3: Ptr = rt.local(frame::END - frame::info_3);
                 let nCell_2: u16 = mem.read(pPage, MemPage::nCell);
                 'cleanup246_thread: {
                     if ix_ >= nCell_2 {
@@ -2467,6 +2467,7 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                     }
                     let data: Ptr = mem.read(pPage, MemPage::aData);
                     let hdrOffset: u8 = mem.read(pPage, MemPage::hdrOffset);
+                    let rc_addr: Ptr = rt.local(frame::END - frame::rc);
                     mem.write(fp, frame::rc, 0u32);
                     let cellOffset: u16 = mem.read(pPage, MemPage::cellOffset);
                     let nCell_3: u16 = mem.read(pPage, MemPage::nCell);
@@ -2591,7 +2592,9 @@ pub fn sqlite3BtreeInsert(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pX: Ptr, 
                         if autoVacuum_5 == 0 {
                             break 'if_end59_i;
                         }
+                        let pRC_addr: Ptr = rt.local(frame::END - frame::pRC);
                         mem.write(fp, frame::pRC, 0u32);
+                        let info_addr: Ptr = rt.local(frame::END - frame::info);
                         let xParseCell_3: Ptr = mem.read(pPage, MemPage::xParseCell);
                         call::v_Ptr_Ptr_Ptr(mem, rt, xParseCell_3, pPage, newCell, info_addr);
                         let nLocal_4: u16 = mem.read(fp, frame::info + CellInfo::nLocal);
@@ -3088,11 +3091,9 @@ pub fn sqlite3VdbeFindIndexKey(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pIdx
             pub const pMem2: usize = 0;
             pub const szHdr: usize = 56;
             pub const iSerial: usize = 60;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 64);
-        let pMem2_addr: Ptr = fp;
-        let szHdr_addr: Ptr = fp + 56;
-        let iSerial_addr: Ptr = fp + 60;
         let mut res: u32;
         let mut rc: u32;
         let mut ii: u64;
@@ -3245,6 +3246,7 @@ pub fn sqlite3VdbeFindIndexKey(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pIdx
                                 }
                                 ii_3 = 0;
                                 'for_body43: loop {
+                                    let pMem2_addr: Ptr = rt.local(frame::END - frame::pMem2);
                                     mem.st_rec(pMem2_addr, &[0u8; 56]);
                                     let pKeyInfo: Ptr = mem.read(p, UnpackedRecord::pKeyInfo);
                                     let v_4: u8 = mem.read(pKeyInfo, 4);
@@ -3271,6 +3273,7 @@ pub fn sqlite3VdbeFindIndexKey(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pIdx
                                             if rc != 0 {
                                                 break 'if_end_i139_i;
                                             }
+                                            let szHdr_addr: Ptr = rt.local(frame::END - frame::szHdr);
                                             let v_6: u8 = mem.read(p_2, 0);
                                             'if_end_i139_sink_split_i: {
                                                 'if_else25_i: {
@@ -3298,6 +3301,7 @@ pub fn sqlite3VdbeFindIndexKey(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, pIdx
                                                 ii_4 = 0;
                                                 idxRec_2 = idxRec;
                                                 'for_body_i: loop {
+                                                    let iSerial_addr: Ptr = rt.local(frame::END - frame::iSerial);
                                                     'cleanup_thread_i: {
                                                         if idxHdr >= idxRec {
                                                             va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(94551), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
@@ -3550,9 +3554,9 @@ pub fn vdbeIndexKeyCompare(mem: &mut [u8], rt: &mut Runtime, pCsr: Ptr, pMem: Pt
     rt.framed(|rt| {
         mod frame {
             pub const pMem: usize = 0;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 56);
-        let pMem_addr: Ptr = fp;
         let mut ret: u32;
         getCellInfo(mem, rt, pCsr);
         let nKey: u32 = mem.read(pCsr, BtCursor::info_nPayload);
@@ -3564,6 +3568,7 @@ pub fn vdbeIndexKeyCompare(mem: &mut [u8], rt: &mut Runtime, pCsr: Ptr, pMem: Pt
         if (flags & 16) == 0 {
             return 0;
         }
+        let pMem_addr: Ptr = rt.local(frame::END - frame::pMem);
         mem.st_rec(pMem_addr, &[0u8; 56]);
         let info_nLocal: u16 = mem.read(pCsr, BtCursor::info_nLocal);
         let amt: u32 = info_nLocal as u32;
@@ -3716,12 +3721,11 @@ pub fn sqlite3VdbeRecordCompareWithSkip(mem: &mut [u8], rt: &mut Runtime, nKey1:
             pub const pMem: usize = 8;
             pub const s: usize = 64;
             pub const serial_type: usize = 68;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 72);
         let szHdr_addr: Ptr = fp;
         let pMem_addr: Ptr = fp + 8;
-        let s_addr: Ptr = fp + 64;
-        let serial_type_addr: Ptr = fp + 68;
         let mut szHdr1: u32;
         let mut d1: u32;
         let mut i: u64;
@@ -3754,6 +3758,7 @@ pub fn sqlite3VdbeRecordCompareWithSkip(mem: &mut [u8], rt: &mut Runtime, nKey1:
                 i = 0;
                 break 'if_end19;
             }
+            let s_addr: Ptr = rt.local(frame::END - frame::s);
             let arrayidx: Ptr = pKey1 + 1;
             let v: u8 = mem.read(pKey1, 1);
             'sqlite3VdbeSerialTypeLen_exit: {
@@ -3792,6 +3797,7 @@ pub fn sqlite3VdbeRecordCompareWithSkip(mem: &mut [u8], rt: &mut Runtime, nKey1:
             }
             let prcErr: Ptr = pPKey2 + 31;
             'while_cond: loop {
+                let serial_type_addr: Ptr = rt.local(frame::END - frame::serial_type);
                 let flags: u16 = mem.read(pRhs, sqlite3_value::flags);
                 let conv: u32 = flags as u32;
                 'cleanup340_thread: {
@@ -4233,11 +4239,9 @@ pub fn sqlite3BtreeDropTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, iTable: u
             pub const ppPage: usize = 0;
             pub const ppPage_2: usize = 8;
             pub const ppPage_3: usize = 16;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 24);
-        let ppPage_addr: Ptr = fp;
-        let ppPage_addr_2: Ptr = fp + 8;
-        let ppPage_addr_3: Ptr = fp + 16;
         let mut rc: u32;
         let mut x: u32;
         let mut maxRootPgno: u32;
@@ -4268,6 +4272,7 @@ pub fn sqlite3BtreeDropTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, iTable: u
             if rc != 0 {
                 break 'btreeDropTable_exit;
             }
+            let ppPage_addr_2: Ptr = rt.local(frame::END - frame::ppPage_2);
             let pPager: Ptr = mem.read(pBt, BtShared::pPager);
             let xGet: Ptr = mem.read(pPager, Pager::xGet);
             rc = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager, iTable, ppPage_addr_2, 0);
@@ -4385,6 +4390,7 @@ pub fn sqlite3BtreeDropTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, iTable: u
                     }
                     break 'btreeDropTable_exit;
                 }
+                let ppPage_addr_3: Ptr = rt.local(frame::END - frame::ppPage_3);
                 let pPg: Ptr = mem.read(pPage, MemPage::pDbPage);
                 let flags: u16 = mem.read(pPg, PgHdr::flags);
                 'releasePage_exit119_i: {
@@ -4406,6 +4412,7 @@ pub fn sqlite3BtreeDropTable(mem: &mut [u8], rt: &mut Runtime, p: Ptr, iTable: u
                     let xUnfetch: Ptr = mem.read(pMethods, sqlite3_io_methods::xUnfetch);
                     call::u32_Ptr_u64_Ptr(mem, rt, xUnfetch, id, pageSize.wrapping_mul(pgno_2.wrapping_sub(1) as u64), p_2);
                 }
+                let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
                 let pPager_3: Ptr = mem.read(pBt, BtShared::pPager);
                 let xGet_2: Ptr = mem.read(pPager_3, Pager::xGet);
                 rc = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet_2, pPager_3, maxRootPgno, ppPage_addr, 0);
@@ -5223,10 +5230,9 @@ pub fn sqlite3InitCallback(mem: &mut [u8], rt: &mut Runtime, pInit: Ptr, argc: u
         mod frame {
             pub const pStmt: usize = 0;
             pub const zEnd: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 16);
-        let pStmt_addr: Ptr = fp;
-        let zEnd_addr: Ptr = fp + 8;
         let mut v_3: Ptr;
         let mut v: u8;
         let mut i: u64;
@@ -5275,6 +5281,8 @@ pub fn sqlite3InitCallback(mem: &mut [u8], rt: &mut Runtime, pInit: Ptr, argc: u
                             break 'if_else90;
                         }
                         let saved_iDb: u8 = mem.read(db, sqlite3::init_iDb);
+                        let pStmt_addr: Ptr = rt.local(frame::END - frame::pStmt);
+                        let zEnd_addr: Ptr = rt.local(frame::END - frame::zEnd);
                         mem.write(db, sqlite3::init_iDb, iDb as u8);
                         v = mem.read(z, 0);
                         'if_end43: {
@@ -5472,9 +5480,9 @@ pub fn sqlite3AnalysisLoad(mem: &mut [u8], rt: &mut Runtime, db: Ptr, iDb: u32) 
         mod frame {
             pub const ppStmt: usize = 0;
             pub const sInfo: usize = 8;
+            pub const END: usize = 32;
         }
         let fp = rt.alloca(mem, 24);
-        let ppStmt_addr: Ptr = fp;
         let sInfo_addr: Ptr = fp + 8;
         let mut p: Ptr;
         let mut nSample: u32;
@@ -5672,6 +5680,7 @@ pub fn sqlite3AnalysisLoad(mem: &mut [u8], rt: &mut Runtime, db: Ptr, iDb: u32) 
                     rc = 0;
                     break 'loadStat4_exit;
                 }
+                let ppStmt_addr: Ptr = rt.local(frame::END - frame::ppStmt);
                 mem.write(fp, frame::ppStmt, Ptr::NULL);
                 let zSql_2: Ptr = va_call(mem, rt, &[Va::P(zDb)], |mem, rt, va__| sqlite3MPrintf(mem, rt, db, Ptr::global(g::_str_426), va__));
                 'loadStatTbl_exit: {
@@ -6337,13 +6346,9 @@ pub fn sqlite3RowSetTest(mem: &mut [u8], rt: &mut Runtime, pRowSet: Ptr, iBatch:
             pub const pList_2: usize = 32;
             pub const pAux: usize = 40;
             pub const pTail_2: usize = 48;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 56);
-        let pList_addr: Ptr = fp;
-        let pTail_addr: Ptr = fp + 8;
-        let pList_addr_2: Ptr = fp + 32;
-        let pAux_addr: Ptr = fp + 40;
-        let pTail_addr_2: Ptr = fp + 48;
         let mut pLeft: Ptr;
         let mut ppPrevTree: Ptr;
         let mut pTree: Ptr;
@@ -6385,6 +6390,7 @@ pub fn sqlite3RowSetTest(mem: &mut [u8], rt: &mut Runtime, pRowSet: Ptr, iBatch:
                             ppPrevTree = pTree + 8;
                             let pLeft_2: Ptr = mem.read(pTree, RowSetEntry::pLeft);
                             if pLeft_2.is_null() {
+                                let pList_addr_2: Ptr = rt.local(frame::END - frame::pList_2);
                                 let pRight: Ptr = pLeft + 8;
                                 p = mem.read(pLeft, RowSetEntry::pRight);
                                 mem.st_rec(pRight, &[0u8; 16]);
@@ -6405,9 +6411,12 @@ pub fn sqlite3RowSetTest(mem: &mut [u8], rt: &mut Runtime, pRowSet: Ptr, iBatch:
                                 mem.write(pTree, RowSetEntry::pLeft, pLeft);
                                 break 'if_end28;
                             }
+                            let pAux_addr: Ptr = rt.local(frame::END - frame::pAux);
+                            let pTail_addr_2: Ptr = rt.local(frame::END - frame::pTail_2);
                             rowSetTreeToList(mem, rt, pLeft_2, pAux_addr, pTail_addr_2);
                             mem.write(pTree, RowSetEntry::pLeft, Ptr::NULL);
                             pA = mem.read(fp, frame::pAux);
+                            let pTail_addr: Ptr = rt.local(frame::END - frame::pTail);
                             pTail = pTail_addr;
                             'for_cond_i_outer: loop {
                                 let v_2: u64 = mem.read(pA, RowSetEntry::v);
@@ -6489,6 +6498,7 @@ pub fn sqlite3RowSetTest(mem: &mut [u8], rt: &mut Runtime, pRowSet: Ptr, iBatch:
                         break 'if_end28;
                     }
                     mem.st_rec(pTree_2, &[0u8; 16]);
+                    let pList_addr: Ptr = rt.local(frame::END - frame::pList);
                     let pRight_2: Ptr = pLeft + 8;
                     p_2 = mem.read(pLeft, RowSetEntry::pRight);
                     mem.st_rec(pRight_2, &[0u8; 16]);
@@ -6553,10 +6563,9 @@ pub fn sqlite3PagerCloseWal(mem: &mut [u8], rt: &mut Runtime, pPager: Ptr, db: P
         mod frame {
             pub const pArg: usize = 0;
             pub const pResOut: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 12);
-        let pArg_addr: Ptr = fp;
-        let pResOut_addr: Ptr = fp + 8;
         let mut eLock: u8;
         let mut rc: u32;
         let mut getPageNormal_: Ptr;
@@ -6565,6 +6574,7 @@ pub fn sqlite3PagerCloseWal(mem: &mut [u8], rt: &mut Runtime, pPager: Ptr, db: P
             if !pWal.is_null() {
                 break 'if_then13;
             }
+            let pResOut_addr: Ptr = rt.local(frame::END - frame::pResOut);
             mem.write(fp, frame::pResOut, 0u32);
             eLock = mem.read(pPager, Pager::eLock);
             'if_end: {
@@ -6676,6 +6686,7 @@ pub fn sqlite3PagerCloseWal(mem: &mut [u8], rt: &mut Runtime, pPager: Ptr, db: P
             if (iVersion as i32) <= 2 {
                 break 'pagerFixMaplimit_exit;
             }
+            let pArg_addr: Ptr = rt.local(frame::END - frame::pArg);
             let sz: u64 = mem.read(pPager, Pager::szMmap);
             mem.write(fp, frame::pArg, sz);
             let cmp: bool = (sz as i64) > 0;
@@ -6898,13 +6909,12 @@ pub fn sqlite3RunVacuum(mem: &mut [u8], rt: &mut Runtime, pzErrMsg: Ptr, db: Ptr
             pub const zDbVacuum: usize = 16;
             pub const pSize: usize = 64;
             pub const meta: usize = 72;
+            pub const END: usize = 80;
         }
         let fp = rt.alloca(mem, 76);
         let v_addr: Ptr = fp;
         let iRandom_addr: Ptr = fp + 8;
         let zDbVacuum_addr: Ptr = fp + 16;
-        let pSize_addr: Ptr = fp + 64;
-        let meta_addr: Ptr = fp + 72;
         let mut z_4: Ptr;
         let mut rc: u32;
         let mut z_3: Ptr;
@@ -7128,6 +7138,7 @@ pub fn sqlite3RunVacuum(mem: &mut [u8], rt: &mut Runtime, pzErrMsg: Ptr, db: Ptr
                     let pBt_7: Ptr = mem.read(pTemp, Btree::pBt);
                     let pPager_3: Ptr = mem.read(pBt_7, BtShared::pPager);
                     let id: Ptr = mem.read(pPager_3, Pager::fd);
+                    let pSize_addr: Ptr = rt.local(frame::END - frame::pSize);
                     mem.write(fp, frame::pSize, 0u64);
                     let pMethods: Ptr = mem.read(id, sqlite3_file::pMethods);
                     'if_end46: {
@@ -7413,6 +7424,7 @@ pub fn sqlite3RunVacuum(mem: &mut [u8], rt: &mut Runtime, pzErrMsg: Ptr, db: Ptr
                 if rc != 0 {
                     break 'end_of_vacuum;
                 }
+                let meta_addr: Ptr = rt.local(frame::END - frame::meta);
                 i = 0;
                 'for_body: loop {
                     let arrayidx_3: Ptr = Ptr::global(g::sqlite3RunVacuum_aCopy) + (i as i64);
@@ -7725,10 +7737,9 @@ pub fn filterHash(mem: &mut [u8], rt: &mut Runtime, aMem: Ptr, pOp: Ptr) -> u64 
         mod frame {
             pub const x: usize = 0;
             pub const x_2: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 16);
-        let x_addr: Ptr = fp;
-        let x_addr_2: Ptr = fp + 8;
         let v: u32 = mem.read(pOp, 16);
         if (v as i32) <= 0 {
             return 0;
@@ -7753,6 +7764,7 @@ pub fn filterHash(mem: &mut [u8], rt: &mut Runtime, aMem: Ptr, pOp: Ptr) -> u64 
                     break 'if_end61;
                 }
                 if (flags_2 & 2) != 0 {
+                    let x_addr: Ptr = rt.local(frame::END - frame::x);
                     let n: u32 = mem.read(p, sqlite3_value::n);
                     let conv: u64 = (n as i32) as i64 as u64;
                     let h_2: u64 = h.wrapping_add(conv);
@@ -7776,6 +7788,7 @@ pub fn filterHash(mem: &mut [u8], rt: &mut Runtime, aMem: Ptr, pOp: Ptr) -> u64 
                     break 'if_end61;
                 }
                 let n_2: u32 = mem.read(p, sqlite3_value::n);
+                let x_addr_2: Ptr = rt.local(frame::END - frame::x_2);
                 mem.write(fp, frame::x_2, 0u64);
                 'if_end46: {
                     if n_2 == 0 {
@@ -7929,9 +7942,9 @@ pub fn sqlite3VdbeMemNumerify(mem: &mut [u8], rt: &mut Runtime, pMem: Ptr) {
     rt.framed(|rt| {
         mod frame {
             pub const ix: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let ix_addr: Ptr = fp;
         let mut ix_: u64;
         let mut v: u16;
         let mut flags: u16 = mem.read(pMem, sqlite3_value::flags);
@@ -7939,6 +7952,7 @@ pub fn sqlite3VdbeMemNumerify(mem: &mut [u8], rt: &mut Runtime, pMem: Ptr) {
             if (flags & 45) != 0 {
                 break 'if_end25;
             }
+            let ix_addr: Ptr = rt.local(frame::END - frame::ix);
             let rc: u32 = sqlite3MemRealValueRC(mem, rt, pMem, pMem);
             'if_end: {
                 'if_then12: {
@@ -9661,10 +9675,9 @@ pub fn clearCellOverflow(mem: &mut [u8], rt: &mut Runtime, pPage: Ptr, pCell: Pt
         mod frame {
             pub const iNext: usize = 0;
             pub const pOvfl: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 16);
-        let iNext_addr: Ptr = fp;
-        let pOvfl_addr: Ptr = fp + 8;
         let mut rc: u32;
         let mut pOvfl: Ptr;
         let mut pDbPage: Ptr;
@@ -9689,7 +9702,9 @@ pub fn clearCellOverflow(mem: &mut [u8], rt: &mut Runtime, pPage: Ptr, pCell: Pt
         let mut ovflPgno: u32 = x.swap_bytes();
         'while_body: loop {
             nOvfl = nOvfl.wrapping_sub(1);
+            let iNext_addr: Ptr = rt.local(frame::END - frame::iNext);
             mem.write(fp, frame::iNext, 0u32);
+            let pOvfl_addr: Ptr = rt.local(frame::END - frame::pOvfl);
             mem.write(fp, frame::pOvfl, Ptr::NULL);
             'cleanup_thread: {
                 'if_then21: {
@@ -9818,11 +9833,9 @@ pub fn getOverflowPage(mem: &mut [u8], rt: &mut Runtime, pBt: Ptr, ovfl: u32, pp
             pub const ppPage: usize = 0;
             pub const pgno: usize = 8;
             pub const eType: usize = 12;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 13);
-        let ppPage_addr: Ptr = fp;
-        let pgno_addr: Ptr = fp + 8;
-        let eType_addr: Ptr = fp + 12;
         let mut iGuess: u32;
         let mut next: u32;
         let mut ret: u32;
@@ -9835,6 +9848,8 @@ pub fn getOverflowPage(mem: &mut [u8], rt: &mut Runtime, pBt: Ptr, ovfl: u32, pp
                 if autoVacuum == 0 {
                     break 'if_then18;
                 }
+                let pgno_addr: Ptr = rt.local(frame::END - frame::pgno);
+                let eType_addr: Ptr = rt.local(frame::END - frame::eType);
                 let v: u32 = mem.read(Ptr::global(g::sqlite3PendingByte), 0);
                 iGuess = ovfl;
                 loop {
@@ -9891,6 +9906,7 @@ pub fn getOverflowPage(mem: &mut [u8], rt: &mut Runtime, pBt: Ptr, ovfl: u32, pp
                     iGuess = next;
                 }
             }
+            let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
             let pPager: Ptr = mem.read(pBt, BtShared::pPager);
             let xGet: Ptr = mem.read(pPager, Pager::xGet);
             rc = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager, ovfl, ppPage_addr, if ppPage.is_null() { 2u32 } else { 0u32 });
@@ -10559,11 +10575,9 @@ pub fn accessPayload(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, offset: u32, m
             pub const piRead: usize = 0;
             pub const nextPage: usize = 4;
             pub const ppPage: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 16);
-        let piRead_addr: Ptr = fp;
-        let nextPage_addr: Ptr = fp + 4;
-        let ppPage_addr: Ptr = fp + 8;
         let mut offset_2: u32;
         let mut pBuf_2: Ptr;
         let mut rc: u32;
@@ -10660,6 +10674,7 @@ pub fn accessPayload(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, offset: u32, m
             }
             let usableSize_2: u32 = mem.read(pBt, BtShared::usableSize);
             let ovflSize: u32 = usableSize_2.wrapping_sub(4);
+            let nextPage_addr: Ptr = rt.local(frame::END - frame::nextPage);
             let info_nLocal_2: u16 = mem.read(pCur, BtCursor::info_nLocal);
             let idxprom: u64 = info_nLocal_2 as u64;
             let x: u32 = mem.read(aPayload + (idxprom as i64), 0);
@@ -10780,6 +10795,7 @@ pub fn accessPayload(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, offset: u32, m
                                         if pWal.is_null() {
                                             break 'sqlite3PagerDirectReadOk_exit;
                                         }
+                                        let piRead_addr: Ptr = rt.local(frame::END - frame::piRead);
                                         mem.write(fp, frame::piRead, 0u32);
                                         walFindFrame(mem, rt, pWal, pgno, piRead_addr);
                                         let v_2: u32 = mem.read(fp, frame::piRead);
@@ -10812,6 +10828,7 @@ pub fn accessPayload(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, offset: u32, m
                                     offset_2 = 0;
                                     break 'if_end201;
                                 }
+                                let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
                                 let pPager_4: Ptr = mem.read(pBt, BtShared::pPager);
                                 let xGet: Ptr = mem.read(pPager_4, Pager::xGet);
                                 rc = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager_4, pgno, ppPage_addr, flags_2);
@@ -11126,9 +11143,9 @@ pub fn btreeNext(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
     rt.framed(|rt| {
         mod frame {
             pub const skipNext: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 4);
-        let skipNext_addr: Ptr = fp;
         let mut rc: u32;
         let ix_: Ptr = pCur + 86;
         let apPage: Ptr = pCur + 144;
@@ -11142,6 +11159,7 @@ pub fn btreeNext(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                     if eState <= 2 {
                         break 'if_end;
                     }
+                    let skipNext_addr: Ptr = rt.local(frame::END - frame::skipNext);
                     mem.write(fp, frame::skipNext, 0u32);
                     if eState == 4 {
                         let rc_2: u32 = mem.read(pCur, BtCursor::skipNext);
@@ -11789,32 +11807,9 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
             pub const pChild: usize = 552;
             pub const pgnoChild: usize = 560;
             pub const pSpace: usize = 564;
+            pub const END: usize = 592;
         }
         let fp = rt.alloca(mem, 577);
-        let info_addr: Ptr = fp;
-        let pRC_addr: Ptr = fp + 24;
-        let apOld_addr: Ptr = fp + 32;
-        let apNew_addr: Ptr = fp + 64;
-        let apDiv_addr: Ptr = fp + 112;
-        let cntNew_addr: Ptr = fp + 128;
-        let cntOld_addr: Ptr = fp + 160;
-        let szNew_addr: Ptr = fp + 192;
-        let pgno_addr: Ptr = fp + 212;
-        let abDone_addr: Ptr = fp + 216;
-        let aPgno_addr: Ptr = fp + 224;
-        let p_addr: Ptr = fp + 248;
-        let pNew_addr: Ptr = fp + 352;
-        let info_addr_2: Ptr = fp + 360;
-        let info_addr_3: Ptr = fp + 384;
-        let pNew_addr_2: Ptr = fp + 408;
-        let pRC_addr_2: Ptr = fp + 416;
-        let pgnoNew_addr: Ptr = fp + 420;
-        let pCell_addr: Ptr = fp + 424;
-        let szCell_addr: Ptr = fp + 432;
-        let b_addr: Ptr = fp + 440;
-        let pRC_addr_3: Ptr = fp + 544;
-        let pChild_addr: Ptr = fp + 552;
-        let pgnoChild_addr: Ptr = fp + 560;
         let pSpace_addr: Ptr = fp + 564;
         let mut rc: u32;
         let mut iPage: u8;
@@ -11907,8 +11902,6 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
         let aiIdx: Ptr = pCur + 88;
         let pOut_2: Ptr = pSpace_addr + 4;
         let sub_2: u64 = pSpace_addr.addr() as u64;
-        let ixNx: Ptr = p_addr + 80;
-        let apEnd: Ptr = p_addr + 32;
         let mut pPage: Ptr = mem.read(pCur, BtCursor::pPage);
         let mut p: Ptr = Ptr::NULL;
         'do_body: loop {
@@ -11969,7 +11962,10 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                             }
                             pOther = mem.read(pOther, 40);
                         }
+                        let pRC_addr_3: Ptr = rt.local(frame::END - frame::pRC_3);
+                        let pChild_addr: Ptr = rt.local(frame::END - frame::pChild);
                         mem.write(fp, frame::pChild, Ptr::NULL);
+                        let pgnoChild_addr: Ptr = rt.local(frame::END - frame::pgnoChild);
                         mem.write(fp, frame::pgnoChild, 0u32);
                         let pBt_2: Ptr = mem.read(pPage, MemPage::pBt);
                         let pPg: Ptr = mem.read(pPage, MemPage::pDbPage);
@@ -12249,6 +12245,9 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                 break 'if_else88;
                             }
                             let pBt_6: Ptr = mem.read(pPage, MemPage::pBt);
+                            let pNew_addr_2: Ptr = rt.local(frame::END - frame::pNew_2);
+                            let pRC_addr_2: Ptr = rt.local(frame::END - frame::pRC_2);
+                            let pgnoNew_addr: Ptr = rt.local(frame::END - frame::pgnoNew);
                             'balance_quick_exit: {
                                 if v_11 == 0 {
                                     va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(82195), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
@@ -12259,11 +12258,14 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                 if rc != 0 {
                                     break 'balance_quick_exit;
                                 }
+                                let pCell_addr: Ptr = rt.local(frame::END - frame::pCell);
                                 let pCell_2: Ptr = mem.read(pPage, 40);
                                 mem.write(fp, frame::pCell, pCell_2);
+                                let szCell_addr: Ptr = rt.local(frame::END - frame::szCell);
                                 let xCellSize: Ptr = mem.read(pPage, MemPage::xCellSize);
                                 let szCell: u16 = call::u16_Ptr_Ptr(mem, rt, xCellSize, pPage, pCell_2);
                                 mem.write(fp, frame::szCell, szCell);
+                                let b_addr: Ptr = rt.local(frame::END - frame::b);
                                 let pPage_5: Ptr = mem.read(fp, frame::pNew_2);
                                 let data_2: Ptr = mem.read(pPage_5, MemPage::aData);
                                 let pBt_7: Ptr = mem.read(pPage_5, MemPage::pBt);
@@ -12365,6 +12367,7 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                         break 'if_end30_i;
                                     }
                                     let pCell_3: Ptr = mem.read(fp, frame::pCell);
+                                    let info_addr_3: Ptr = rt.local(frame::END - frame::info_3);
                                     let v_16: u32 = mem.read(fp, frame::pRC_2);
                                     'ptrmapPutOvflPtr_exit_i: {
                                         if v_16 != 0 {
@@ -12469,6 +12472,17 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                         let hints: u8 = mem.read(pCur, BtCursor::hints);
                         let v_22: u8 = hints & 1;
                         let bBulk: u32 = v_22 as u32;
+                        let pRC_addr: Ptr = rt.local(frame::END - frame::pRC);
+                        let apOld_addr: Ptr = rt.local(frame::END - frame::apOld);
+                        let apNew_addr: Ptr = rt.local(frame::END - frame::apNew);
+                        let apDiv_addr: Ptr = rt.local(frame::END - frame::apDiv);
+                        let cntNew_addr: Ptr = rt.local(frame::END - frame::cntNew);
+                        let cntOld_addr: Ptr = rt.local(frame::END - frame::cntOld);
+                        let szNew_addr: Ptr = rt.local(frame::END - frame::szNew);
+                        let pgno_addr: Ptr = rt.local(frame::END - frame::pgno);
+                        let abDone_addr: Ptr = rt.local(frame::END - frame::abDone);
+                        let aPgno_addr: Ptr = rt.local(frame::END - frame::aPgno);
+                        let p_addr: Ptr = rt.local(frame::END - frame::p);
                         mem.st_rec(abDone_addr, &[0u8; 5]);
                         mem.st_rec(p_addr, &[0u8; 100]);
                         mem.write(fp, frame::p + 100, 2147483647u32);
@@ -12840,9 +12854,9 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                     let p_8: Ptr = mem.read(apOld_addr + (i_4 as i64).wrapping_mul(8), 0);
                                                     let aDataEnd_3: Ptr = mem.read(p_8, MemPage::aDataEnd);
                                                     let idxprom_4: u64 = (k_2 as i32) as i64 as u64;
-                                                    mem.write(apEnd + (idxprom_4 as i64).wrapping_mul(8), 0, aDataEnd_3);
+                                                    mem.write((p_addr + 32) + (idxprom_4 as i64).wrapping_mul(8), 0, aDataEnd_3);
                                                     let v_53: u32 = mem.read(cntOld_addr + (i_4 as i64).wrapping_mul(4), 0);
-                                                    let arrayidx_14: Ptr = ixNx + (idxprom_4 as i64).wrapping_mul(4);
+                                                    let arrayidx_14: Ptr = (p_addr + 80) + (idxprom_4 as i64).wrapping_mul(4);
                                                     mem.write(arrayidx_14, 0, v_53);
                                                     'if_end427_i: {
                                                         if k_2 == 0 {
@@ -12859,8 +12873,8 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                         k_3 = k_3.wrapping_add(1);
                                                         let aDataEnd_4: Ptr = mem.read(pParent, MemPage::aDataEnd);
                                                         let idxprom_5: u64 = (k_3 as i32) as i64 as u64;
-                                                        mem.write(apEnd + (idxprom_5 as i64).wrapping_mul(8), 0, aDataEnd_4);
-                                                        mem.write(ixNx + (idxprom_5 as i64).wrapping_mul(4), 0, v_53.wrapping_add(1));
+                                                        mem.write((p_addr + 32) + (idxprom_5 as i64).wrapping_mul(8), 0, aDataEnd_4);
+                                                        mem.write((p_addr + 80) + (idxprom_5 as i64).wrapping_mul(4), 0, v_53.wrapping_add(1));
                                                     }
                                                     let nFree_5: u32 = mem.read(p_8, MemPage::nFree);
                                                     sub = add_4.wrapping_sub(nFree_5);
@@ -13143,6 +13157,7 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                             let wide_4: u64 = k_4 as u64;
                                                             i_7 = 0;
                                                             loop {
+                                                                let pNew_addr: Ptr = rt.local(frame::END - frame::pNew);
                                                                 'for_inc758_i: {
                                                                     'cleanup755_thread_i: {
                                                                         if i_7 > v_25 {
@@ -13505,6 +13520,7 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                                         if retval_6 <= minLocal_2 {
                                                                             break 'if_end947_i;
                                                                         }
+                                                                        let info_addr: Ptr = rt.local(frame::END - frame::info);
                                                                         'ptrmapPutOvflPtr_exit_i311: {
                                                                             if rc != 0 {
                                                                                 break 'ptrmapPutOvflPtr_exit_i311;
@@ -13590,6 +13606,7 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                                         pTemp = t__5;
                                                                         break 'if_end1019_i;
                                                                     }
+                                                                    let info_addr_2: Ptr = rt.local(frame::END - frame::info_2);
                                                                     j_5 = j_5.wrapping_sub(1);
                                                                     let xParseCell_3: Ptr = mem.read(pNew_3, MemPage::xParseCell);
                                                                     let v_94: Ptr = mem.read(apCell_2 + (((j_5 as i32) as i64 as u64) as i64).wrapping_mul(8), 0);
@@ -13615,14 +13632,14 @@ pub fn balance(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr) -> u32 {
                                                                 }
                                                                 k_5 = 0;
                                                                 loop {
-                                                                    let v_97: u32 = mem.read(ixNx + (k_5 as i64).wrapping_mul(4), 0);
+                                                                    let v_97: u32 = mem.read((p_addr + 80) + (k_5 as i64).wrapping_mul(4), 0);
                                                                     let k_6: u64 = k_5.wrapping_add(1);
                                                                     if (v_97 as i32) <= (j_5 as i32) {
                                                                         k_5 = k_6;
                                                                         continue;
                                                                     }
                                                                     iOvflSpace = sz_3.wrapping_add(iOvflSpace);
-                                                                    let pSrcEnd: Ptr = mem.read(apEnd + (k_5 as i64).wrapping_mul(8), 0);
+                                                                    let pSrcEnd: Ptr = mem.read((p_addr + 32) + (k_5 as i64).wrapping_mul(8), 0);
                                                                     if if pCell.addr() < pSrcEnd.addr() { (pCell + (((sz_3 as i32) as i64 as u64) as i64)).addr() > pSrcEnd.addr() } else { false } {
                                                                         va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(83063), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
                                                                         rc = 11;
@@ -14070,9 +14087,9 @@ pub fn btreeOverwriteOverflowCell(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, p
     rt.framed(|rt| {
         mod frame {
             pub const ppPage: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let ppPage_addr: Ptr = fp;
         let mut pPage: Ptr;
         let mut p: Ptr;
         let mut rc: u32;
@@ -14100,6 +14117,7 @@ pub fn btreeOverwriteOverflowCell(mem: &mut [u8], rt: &mut Runtime, pCur: Ptr, p
                 va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(83517), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
                 return 11;
             }
+            let ppPage_addr: Ptr = rt.local(frame::END - frame::ppPage);
             let pPager: Ptr = mem.read(pBt, BtShared::pPager);
             let xGet: Ptr = mem.read(pPager, Pager::xGet);
             let rc_3: u32 = call::u32_Ptr_u32_Ptr_u32(mem, rt, xGet, pPager, ovflPgno, ppPage_addr, 0);
@@ -14772,229 +14790,6 @@ pub fn rebuildPage(mem: &mut [u8], rt: &mut Runtime, pCArray: Ptr, iFirst: u32, 
                 }
             }
         }
-    })
-}
-
-/// sqlite3.c:81504
-pub fn insertCell(mem: &mut [u8], rt: &mut Runtime, pPage: Ptr, i: u32, pCell: Ptr, sz: u32, mut pTemp: Ptr, iChild: u32) -> u32 {
-    rt.framed(|rt| {
-        mod frame {
-            pub const rc: usize = 0;
-            pub const rc_2: usize = 4;
-        }
-        let fp = rt.alloca(mem, 8);
-        let rc_addr: Ptr = fp;
-        let rc_addr_2: Ptr = fp + 4;
-        let mut rc: u32;
-        let mut top: u32;
-        let mut v: u32;
-        let mut rc_2: u32;
-        let mut idx: u32;
-        let nOverflow: u8 = mem.read(pPage, MemPage::nOverflow);
-        'if_end72: {
-            'if_then: {
-                if nOverflow != 0 {
-                    break 'if_then;
-                }
-                let add: u32 = sz.wrapping_add(2);
-                let nFree: u32 = mem.read(pPage, MemPage::nFree);
-                if (add as i32) > (nFree as i32) {
-                    break 'if_then;
-                }
-                let pPg: Ptr = mem.read(pPage, MemPage::pDbPage);
-                let pPager: Ptr = mem.read(pPg, PgHdr::pPager);
-                let flags: u16 = mem.read(pPg, PgHdr::flags);
-                'if_end13: {
-                    'sqlite3PagerWrite_exit: {
-                        'if_else_i124: {
-                            if (flags & 4) == 0 {
-                                break 'if_else_i124;
-                            }
-                            let dbSize: u32 = mem.read(pPager, Pager::dbSize);
-                            let pgno: u32 = mem.read(pPg, PgHdr::pgno);
-                            if dbSize < pgno {
-                                break 'if_else_i124;
-                            }
-                            let nSavepoint: u32 = mem.read(pPager, Pager::nSavepoint);
-                            if nSavepoint == 0 {
-                                break 'if_end13;
-                            }
-                            rc = subjournalPageIfRequired(mem, rt, pPg);
-                            break 'sqlite3PagerWrite_exit;
-                        }
-                        let errCode: u32 = mem.read(pPager, Pager::errCode);
-                        if errCode != 0 {
-                            return errCode;
-                        }
-                        let sectorSize: u32 = mem.read(pPager, Pager::sectorSize);
-                        let pageSize: u64 = mem.read(pPager, Pager::pageSize);
-                        if sectorSize > (pageSize as u32) {
-                            rc = pagerWriteLargeSector(mem, rt, pPg);
-                            break 'sqlite3PagerWrite_exit;
-                        }
-                        rc = pager_write(mem, rt, pPg);
-                    }
-                    if rc == 0 {
-                        break 'if_end13;
-                    }
-                    return rc;
-                }
-                let data: Ptr = mem.read(pPage, MemPage::aData);
-                let hdrOffset: u8 = mem.read(pPage, MemPage::hdrOffset);
-                mem.write(fp, frame::rc, 0u32);
-                let cellOffset: u16 = mem.read(pPage, MemPage::cellOffset);
-                let nCell: u16 = mem.read(pPage, MemPage::nCell);
-                let gap: u32 = (nCell as u32).wrapping_shl(1).wrapping_add(cellOffset as u32);
-                let v_2: Ptr = data + (hdrOffset as i64);
-                let v_3: u8 = mem.read(v_2, 5);
-                let v_4: u8 = mem.read(v_2, 6);
-                top = (v_3 as u32).wrapping_shl(8) | (v_4 as u32);
-                'allocateSpace_exit_thread: {
-                    'if_end22_i: {
-                        'allocateSpace_exit_thread_sink_split: {
-                            if gap <= top {
-                                let pBt: Ptr = mem.read(pPage, MemPage::pBt);
-                                let usableSize: u32 = mem.read(pBt, BtShared::usableSize);
-                                if (top as i32) > (usableSize as i32) {
-                                    v = 76009;
-                                    break 'allocateSpace_exit_thread_sink_split;
-                                }
-                                break 'if_end22_i;
-                            }
-                            if top != 0 {
-                                v = 76006;
-                                break 'allocateSpace_exit_thread_sink_split;
-                            }
-                            let pBt_2: Ptr = mem.read(pPage, MemPage::pBt);
-                            let usableSize_2: u32 = mem.read(pBt_2, BtShared::usableSize);
-                            if usableSize_2 == 65536 {
-                                top = 65536;
-                                break 'if_end22_i;
-                            }
-                            v = 76006;
-                        }
-                        va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(v as u64), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
-                        rc_2 = 11;
-                        break 'allocateSpace_exit_thread;
-                    }
-                    let v_5: u8 = mem.read(v_2, 2);
-                    'if_end17: {
-                        'if_end52_i: {
-                            'if_then36_i: {
-                                if v_5 == 0 {
-                                    let v_6: u8 = mem.read(v_2, 1);
-                                    if if v_6 == 0 { true } else { gap.wrapping_add(2) > top } {
-                                        break 'if_end52_i;
-                                    }
-                                    break 'if_then36_i;
-                                }
-                                if gap.wrapping_add(2) > top {
-                                    break 'if_end52_i;
-                                }
-                            }
-                            let pSpace: Ptr = pageFindSlot(mem, rt, pPage, sz, rc_addr);
-                            if pSpace.is_null() {
-                                rc_2 = mem.read(fp, frame::rc);
-                                if rc_2 == 0 {
-                                    break 'if_end52_i;
-                                }
-                                break 'allocateSpace_exit_thread;
-                            }
-                            idx = (pSpace.addr() as u64).wrapping_sub(data.addr() as u64) as u32;
-                            if (gap as i32) < (idx as i32) {
-                                break 'if_end17;
-                            }
-                            va_call(mem, rt, &[Va::P(Ptr::global(g::_str_131)), Va::U(76026), Va::P(Ptr::global(g::_str_59) + 20)], |mem, rt, va__| sqlite3_log(mem, rt, 11, Ptr::global(g::_str_105), va__));
-                            return 11;
-                        }
-                        'allocateSpace_exit_thread140: {
-                            if (add.wrapping_add(gap) as i32) <= (top as i32) {
-                                break 'allocateSpace_exit_thread140;
-                            }
-                            let nFree_2: u32 = mem.read(pPage, MemPage::nFree);
-                            let sub: u32 = nFree_2.wrapping_sub(add);
-                            let spec: u32 = (sub as i32).min(4) as u32;
-                            rc_2 = defragmentPage(mem, rt, pPage, spec);
-                            if rc_2 != 0 {
-                                break 'allocateSpace_exit_thread;
-                            }
-                            let v_7: u8 = mem.read(v_2, 5);
-                            let v_8: u8 = mem.read(v_2, 6);
-                            top = (((v_7 as u32).wrapping_shl(8) | (v_8 as u32)).wrapping_add(65535) & 65535).wrapping_add(1);
-                        }
-                        idx = top.wrapping_sub(sz);
-                        mem.write(v_2, 5, idx.wrapping_shr(8) as u8);
-                        mem.write(v_2, 6, idx as u8);
-                    }
-                    let nFree_3: u32 = mem.read(pPage, MemPage::nFree);
-                    mem.write(pPage, MemPage::nFree, nFree_3.wrapping_sub(add & 65535));
-                    let p: Ptr = data + (((idx as i32) as i64 as u64) as i64);
-                    let arrayidx: Ptr = p + 4;
-                    let add_2: Ptr = pCell + 4;
-                    let conv: u64 = (sz.wrapping_sub(4) as i32) as i64 as u64;
-                    mem.memcpy(arrayidx, add_2, conv as u64);
-                    let x: u32 = iChild.swap_bytes();
-                    mem.write(p, 0, x);
-                    let aCellIdx: Ptr = mem.read(pPage, MemPage::aCellIdx);
-                    let pIns: Ptr = aCellIdx + (((i.wrapping_shl(1) as i32) as i64 as u64) as i64);
-                    let nCell_2: u16 = mem.read(pPage, MemPage::nCell);
-                    let conv_2: u32 = nCell_2 as u32;
-                    'if_end40: {
-                        if (i as i32) >= (conv_2 as i32) {
-                            break 'if_end40;
-                        }
-                        let add_3: Ptr = pIns + 2;
-                        let conv_3: u64 = conv_2.wrapping_sub(i).wrapping_shl(1) as u64;
-                        mem.memcpy(add_3, pIns, conv_3 as u64);
-                    }
-                    mem.write(pIns, 0, idx.wrapping_shr(8) as u8);
-                    mem.write(pIns, 1, idx as u8);
-                    let nCell_3: u16 = mem.read(pPage, MemPage::nCell);
-                    mem.write(pPage, MemPage::nCell, nCell_3.wrapping_add(1));
-                    let hdrOffset_2: u8 = mem.read(pPage, MemPage::hdrOffset);
-                    let v_9: u8 = mem.read(data + (hdrOffset_2 as i64), 4);
-                    let inc: u8 = v_9.wrapping_add(1);
-                    mem.write(data + (hdrOffset_2 as i64), 4, inc);
-                    'if_end62: {
-                        if inc != 0 {
-                            break 'if_end62;
-                        }
-                        let hdrOffset_3: u8 = mem.read(pPage, MemPage::hdrOffset);
-                        let v_10: u8 = mem.read(data + (hdrOffset_3 as i64), 3);
-                        mem.write(data + (hdrOffset_3 as i64), 3, v_10.wrapping_add(1));
-                    }
-                    let pBt_3: Ptr = mem.read(pPage, MemPage::pBt);
-                    let autoVacuum: u8 = mem.read(pBt_3, BtShared::autoVacuum);
-                    if autoVacuum == 0 {
-                        break 'if_end72;
-                    }
-                    mem.write(fp, frame::rc_2, 0u32);
-                    ptrmapPutOvflPtr(mem, rt, pPage, pPage, pCell, rc_addr_2);
-                    let v_11: u32 = mem.read(fp, frame::rc_2);
-                    if v_11 == 0 {
-                        break 'if_end72;
-                    }
-                    return v_11;
-                }
-                return rc_2;
-            }
-            'if_end: {
-                if pTemp.is_null() {
-                    pTemp = pCell;
-                    break 'if_end;
-                }
-                let conv_4: u64 = (sz as i32) as i64 as u64;
-                mem.memcpy(pTemp, pCell, conv_4 as u64);
-            }
-            let x_2: u32 = iChild.swap_bytes();
-            mem.write(pTemp, 0, x_2);
-            let nOverflow_2: u8 = mem.read(pPage, MemPage::nOverflow);
-            mem.write(pPage, MemPage::nOverflow, nOverflow_2.wrapping_add(1));
-            let idxprom: u64 = nOverflow_2 as u64;
-            mem.write((pPage + 40) + (idxprom as i64).wrapping_mul(8), 0, pTemp);
-            mem.write((pPage + 28) + (idxprom as i64).wrapping_mul(2), 0, i as u16);
-        }
-        return 0;
     })
 }
 

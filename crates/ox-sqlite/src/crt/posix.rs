@@ -594,6 +594,16 @@ pub(super) mod foreign {
         Ok(())
     }
 
+    /// Gives back what is locked by the file when this goes. Closing the file is
+    /// not enough: a process that is made meanwhile, by another thread, has a
+    /// copy of it, and the lock with it.
+    struct Unlocks<'a>(&'a File);
+    impl Drop for Unlocks<'_> {
+        fn drop(&mut self) {
+            let _ = self.0.unlock();
+        }
+    }
+
     /// Does `f` with the file `p`, the library's journal: where that is refused,
     /// again, after `enter`. (Of any other file only once.)
     pub fn entered<T>(p: &Path, mut f: impl FnMut() -> Result<T>) -> Result<T> {
@@ -603,7 +613,10 @@ pub(super) mod foreign {
             // (a journal of a process that was killed as it took it over: who
             // does that has the database locked)
             if denied && p.as_os_str().as_bytes().ends_with(JOURNAL.as_bytes())
-                && File::open(database(p)).is_ok_and(|db| db.try_lock().is_ok() && unbar(p, &db))
+                && File::open(database(p)).is_ok_and(|db| {
+                    let _ends = Unlocks(&db);
+                    db.try_lock().is_ok() && unbar(p, &db)
+                })
             {
                 r = f();
                 continue;
@@ -1050,6 +1063,7 @@ pub(super) mod foreign {
             Err(e) => return Err(abi::errno_from_io(&e)),
         };
         // (of this library's processes one at a time)
+        let _ends = Unlocks(&journal);
         if journal.try_lock().is_err() || !journal.metadata().is_ok_and(|md| md.is_file() && is_same(at, &md)) {
             return Ok(true);
         }
@@ -1278,6 +1292,7 @@ pub(super) mod foreign {
         let (Ok(f), Ok(md), Ok(all)) = (File::open(p), journal.metadata(), std::fs::read_dir(p)) else { return false };
         let all: Vec<_> = all.filter_map(|e| Some(e.ok()?.path())).collect();
         let is_ours = |p: &PathBuf| p.file_name().and_then(|n| Name::parse(n.to_str()?)).is_some_and(|n| Some(&n.db) == ours);
+        let _ends = Unlocks(&f);
         if !f.metadata().is_ok_and(|md| md.is_dir()) || f.try_lock().is_err() || !all.iter().all(|e| is_same(e, &md) || is_ours(e)) {
             return false;
         }
@@ -1293,12 +1308,14 @@ pub(super) mod foreign {
     #[cold]
     pub fn make_way(at: &Path) -> Option<PathBuf> {
         let db = File::open(database(at)).ok()?;
+        let _ends = Unlocks(&db);
         if is_old(at) {
             db.try_lock().ok()?;
             old_goes(at);
             return Some(at.into());
         }
         let folder = File::open(at).ok()?;
+        let _ends = Unlocks(&folder);
         folder.try_lock().ok()?;
         if !is_same(at, &folder.metadata().ok()?) {
             return None;
@@ -1918,7 +1935,7 @@ pub(super) mod shared {
         /// system for nothing by it: the open file is the parent's too, and so
         /// each lock it got or gave back (ox-sqlite issue 213).
         fn is_copy(&self) -> bool {
-            self.process != std::process::id()
+            self.process != this_process()
         }
 
         /// Gives other processes what no instance needs of a range and this
@@ -2474,6 +2491,20 @@ pub(super) mod shared {
 
     static FIRST: OnceLock<Tables> = OnceLock::new();
 
+    #[cfg(test)]
+    thread_local! {
+        /// how often this thread has asked the system which process it is
+        pub static ASKED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    }
+
+    /// This process's number: a call of the system each time.
+    #[inline]
+    fn this_process() -> u32 {
+        #[cfg(test)]
+        ASKED.set(ASKED.get() + 1);
+        std::process::id()
+    }
+
     /// This process's tables. A child never touches its copy of the parent's:
     /// another thread may have had one locked at the fork, for ever then.
     fn tables() -> &'static Tables {
@@ -2907,7 +2938,7 @@ pub(super) mod shared {
         /// Whether this is a child's copy of its parent's: the locks are the
         /// parent's, who may be there no more (a daemon's).
         pub fn is_copy(&self) -> bool {
-            self.file.process.load(Ordering::Relaxed) != std::process::id()
+            self.file.process.load(Ordering::Relaxed) != this_process()
         }
 
         /// Whether this is a copy, and the process that opened the file has
@@ -3582,7 +3613,8 @@ fn record_lock(m: &mut M, fd: i32, cmd: i32, p: Ptr) -> Result<i32, i32> {
             #[cfg(not(target_os = "linux"))]
             false
         };
-        if used.is_copy() && (ty == abi::F_WRLCK || ty == abi::F_RDLCK && (used.is_let_go() || refused || orphan())) {
+        // (`is_copy` last: it asks the system)
+        if (ty == abi::F_WRLCK || ty == abi::F_RDLCK && (used.is_let_go() || refused || orphan())) && used.is_copy() {
             let db = used.database();
             if let Err(e) = take_over(m.core, db) {
                 break Err(e);

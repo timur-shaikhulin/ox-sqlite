@@ -459,9 +459,9 @@ pub fn sqlite3Reprepare(mem: &mut [u8], rt: &mut Runtime, p: Ptr) -> u32 {
         mod frame {
             pub const tmp: usize = 0;
             pub const pNew: usize = 328;
+            pub const END: usize = 336;
         }
         let fp = rt.alloca(mem, 336);
-        let tmp_addr: Ptr = fp;
         let pNew_addr: Ptr = fp + 328;
         let mut zSql: Ptr;
         let mut i: u64;
@@ -480,6 +480,7 @@ pub fn sqlite3Reprepare(mem: &mut [u8], rt: &mut Runtime, p: Ptr) -> u32 {
             match rc {
                 0 => {
                     let pA: Ptr = mem.read(fp, frame::pNew);
+                    let tmp_addr: Ptr = rt.local(frame::END - frame::tmp);
                     mem.memcpy(tmp_addr, pA, 328u64 as u64);
                     mem.memcpy(pA, p, 328u64 as u64);
                     mem.memcpy(p, tmp_addr, 328u64 as u64);
@@ -680,10 +681,9 @@ pub fn valueFromValueList(mem: &mut [u8], rt: &mut Runtime, pVal: Ptr, ppOut: Pt
         mod frame {
             pub const pMem: usize = 0;
             pub const iSerial: usize = 56;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 60);
-        let pMem_addr: Ptr = fp;
-        let iSerial_addr: Ptr = fp + 56;
         let mut rc: u32;
         let mut rc_2: u32;
         let mut iSerial: u32;
@@ -795,6 +795,7 @@ pub fn valueFromValueList(mem: &mut [u8], rt: &mut Runtime, pVal: Ptr, ppOut: Pt
             }
             return rc;
         }
+        let pMem_addr: Ptr = rt.local(frame::END - frame::pMem);
         mem.st_rec(pMem_addr, &[0u8; 56]);
         let pCur_3: Ptr = mem.read(pRhs, ValueList::pCsr);
         getCellInfo(mem, rt, pCur_3);
@@ -821,6 +822,7 @@ pub fn valueFromValueList(mem: &mut [u8], rt: &mut Runtime, pVal: Ptr, ppOut: Pt
                 }
                 zBuf = mem.read(fp, frame::pMem + sqlite3_value::z);
             }
+            let iSerial_addr: Ptr = rt.local(frame::END - frame::iSerial);
             let pOut: Ptr = mem.read(pRhs, ValueList::pOut);
             let arrayidx: Ptr = zBuf + 1;
             let v_5: u8 = mem.read(zBuf, 1);
@@ -3036,9 +3038,9 @@ pub fn sqlite3VdbeExpandSql(mem: &mut [u8], rt: &mut Runtime, p: Ptr, mut zRawSq
             pub const idx: usize = 4;
             pub const p: usize = 8;
             pub const pVar: usize = 40;
+            pub const END: usize = 96;
         }
         let fp = rt.alloca(mem, 96);
-        let tokenType_addr: Ptr = fp;
         let idx_addr: Ptr = fp + 4;
         let p_addr: Ptr = fp + 8;
         let pVar_addr: Ptr = fp + 40;
@@ -3130,6 +3132,7 @@ pub fn sqlite3VdbeExpandSql(mem: &mut [u8], rt: &mut Runtime, p: Ptr, mut zRawSq
             }
             idx = 1;
             'while_body18: loop {
+                let tokenType_addr: Ptr = rt.local(frame::END - frame::tokenType);
                 n = 0;
                 zSql = zRawSql;
                 'while_body_i: loop {
@@ -3389,9 +3392,9 @@ pub fn sqlite3_normalized_sql(mem: &mut [u8], rt: &mut Runtime, pStmt: Ptr) -> P
         mod frame {
             pub const tokenType: usize = 0;
             pub const eType: usize = 4;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let tokenType_addr: Ptr = fp;
         let eType_addr: Ptr = fp + 4;
         let mut p: Ptr;
         let mut mx: u32;
@@ -3430,6 +3433,7 @@ pub fn sqlite3_normalized_sql(mem: &mut [u8], rt: &mut Runtime, pStmt: Ptr) -> P
             db = mem.read(pStmt, Vdbe::db);
             zSql = mem.read(pStmt, Vdbe::zSql);
         }
+        let tokenType_addr: Ptr = rt.local(frame::END - frame::tokenType);
         mem.write(fp, frame::tokenType, 4294967295u32);
         let isInit: u32 = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::isInit);
         'sqlite3_str_new_exit_i: {
@@ -4200,9 +4204,9 @@ pub fn preupdateColumnDefault(mem: &mut [u8], rt: &mut Runtime, db: Ptr, p: Ptr,
     rt.framed(|rt| {
         mod frame {
             pub const pVal: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let pVal_addr: Ptr = fp;
         let mut pVal: Ptr;
         let mut rc: u32;
         let mut p_2: Ptr;
@@ -4251,6 +4255,7 @@ pub fn preupdateColumnDefault(mem: &mut [u8], rt: &mut Runtime, db: Ptr, p: Ptr,
             let pDflt: Ptr = mem.read((v - 16) + (iDflt_2 as i64).wrapping_mul(24), ExprList_item::pExpr);
             let enc: u8 = mem.read(db, sqlite3::enc);
             let affinity: u8 = mem.read(pCol, Column::affinity);
+            let pVal_addr: Ptr = rt.local(frame::END - frame::pVal);
             mem.write(fp, frame::pVal, Ptr::NULL);
             'if_end33: {
                 'sqlite3ValueFromExpr_exit: {
@@ -4739,11 +4744,11 @@ pub fn sqlite3_blob_open(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: Ptr, zT
             pub const zErr: usize = 0;
             pub const pParse: usize = 8;
             pub const pWalker: usize = 456;
+            pub const END: usize = 512;
         }
         let fp = rt.alloca(mem, 504);
         let zErr_addr: Ptr = fp;
         let pParse_addr: Ptr = fp + 8;
-        let pWalker_addr: Ptr = fp + 456;
         let mut rc_2: u32;
         let mut v_4: Ptr;
         let mut pBlob: Ptr;
@@ -5126,6 +5131,7 @@ pub fn sqlite3_blob_open(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zDb: Ptr, zT
                                                                         if pExpr.is_null() {
                                                                             break 'if_end120;
                                                                         }
+                                                                        let pWalker_addr: Ptr = rt.local(frame::END - frame::pWalker);
                                                                         mem.st_rec(pWalker_addr, &[0u8; 48]);
                                                                         mem.write(fp, frame::pWalker + Walker::xExprCallback, Ptr::func(f::blobColumnRef));
                                                                         mem.write(fp, frame::pWalker + 40, iCol);
@@ -5435,9 +5441,9 @@ pub fn sqlite3LocateTable(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, flags: 
     rt.framed(|rt| {
         mod frame {
             pub const zErr: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let zErr_addr: Ptr = fp;
         let mut rc: u32;
         let mut indvars: u64;
         let mut pEntry: Ptr;
@@ -5822,6 +5828,7 @@ pub fn sqlite3LocateTable(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, flags: 
                     }
                 }
                 let pModule: Ptr = mem.read(pMod, Module::pModule);
+                let zErr_addr: Ptr = rt.local(frame::END - frame::zErr);
                 mem.write(fp, frame::zErr, Ptr::NULL);
                 let db_2: Ptr = mem.read(pParse, Parse::db);
                 pEpoTab = mem.read(pMod, Module::pEpoTab);
@@ -6129,9 +6136,9 @@ pub fn sqlite3OpenTempDatabase(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr) ->
     rt.framed(|rt| {
         mod frame {
             pub const pBt: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let pBt_addr: Ptr = fp;
         let mut retval: u32;
         let mut pParse_2: Ptr;
         let mut pParse_3: Ptr;
@@ -6145,6 +6152,7 @@ pub fn sqlite3OpenTempDatabase(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr) ->
         if explain != 0 {
             return 0;
         }
+        let pBt_addr: Ptr = rt.local(frame::END - frame::pBt);
         let pVfs: Ptr = mem.read(db, sqlite3::pVfs);
         let rc: u32 = sqlite3BtreeOpen(mem, rt, pVfs, Ptr::NULL, db, pBt_addr, 0, 542);
         'cleanup16_sink_split: {
@@ -7200,9 +7208,9 @@ pub fn sqlite3_blob_reopen(mem: &mut [u8], rt: &mut Runtime, pBlob: Ptr, iRow: u
     rt.framed(|rt| {
         mod frame {
             pub const zErr: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let zErr_addr: Ptr = fp;
         let mut rc: u32;
         let mut rc_2: u32;
         if pBlob.is_null() {
@@ -7225,6 +7233,7 @@ pub fn sqlite3_blob_reopen(mem: &mut [u8], rt: &mut Runtime, pBlob: Ptr, iRow: u
                     rc = 4;
                     break 'if_then_i28;
                 }
+                let zErr_addr: Ptr = rt.local(frame::END - frame::zErr);
                 mem.write(pStmt, Vdbe::rc, 0u32);
                 rc = blobSeekToRow(mem, rt, pBlob, iRow, zErr_addr);
                 if rc == 0 {
@@ -7327,10 +7336,10 @@ pub fn patternCompare(mem: &mut [u8], rt: &mut Runtime, mut zPattern: Ptr, mut z
         mod frame {
             pub const pz: usize = 0;
             pub const zStop: usize = 8;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 11);
         let pz_addr: Ptr = fp;
-        let zStop_addr: Ptr = fp + 8;
         let mut zPattern_4: Ptr;
         let mut c_5: u32;
         let mut v: u8;
@@ -7596,6 +7605,7 @@ pub fn patternCompare(mem: &mut [u8], rt: &mut Runtime, mut zPattern: Ptr, mut z
                                     }
                                 }
                             }
+                            let zStop_addr: Ptr = rt.local(frame::END - frame::zStop);
                             let v_40: Ptr = mem.read(fp, frame::pz);
                             ny = mem.read(v_40, 0);
                             nx = if (matchOther == (ny as u32)) | (if if (ny as i8) < 0 { true } else { ny == matchAll } { true } else { ny == matchOne }) { 0 } else { ny };
@@ -8087,9 +8097,9 @@ pub fn sqlite3_load_extension(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zFile: 
     rt.framed(|rt| {
         mod frame {
             pub const zErrmsg: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let zErrmsg_addr: Ptr = fp;
         let mut rc: u32;
         let mut zEntry: Ptr;
         let mut pHdle: Ptr;
@@ -8114,6 +8124,7 @@ pub fn sqlite3_load_extension(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zFile: 
             call::v_Ptr(mem, rt, mutex_xMutexEnter, p_2);
         }
         let pVfs: Ptr = mem.read(db, sqlite3::pVfs);
+        let zErrmsg_addr: Ptr = rt.local(frame::END - frame::zErrmsg);
         mem.write(fp, frame::zErrmsg, Ptr::NULL);
         let nMsg: u64 = crt::c::strlen(mem, rt, zFile).cv();
         let tobool: bool = pzErrMsg.is_null();
@@ -9006,9 +9017,9 @@ pub fn sqlite3Prepare16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zSql: Ptr, nB
         mod frame {
             pub const pMem: usize = 0;
             pub const zTail: usize = 56;
+            pub const END: usize = 64;
         }
         let fp = rt.alloca(mem, 64);
-        let pMem_addr: Ptr = fp;
         let zTail_addr: Ptr = fp + 56;
         let mut rc_2: u32;
         let mut v_2: Ptr;
@@ -9094,6 +9105,7 @@ pub fn sqlite3Prepare16(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zSql: Ptr, nB
                                 let mutex_xMutexEnter: Ptr = mem.read(Ptr::global(g::sqlite3Config), Sqlite3Config::mutex_xMutexEnter);
                                 call::v_Ptr(mem, rt, mutex_xMutexEnter, p);
                             }
+                            let pMem_addr: Ptr = rt.local(frame::END - frame::pMem);
                             mem.st_rec(pMem_addr, &[0u8; 56]);
                             mem.write(fp, frame::pMem + sqlite3_value::db, db);
                             sqlite3VdbeMemSetStr(mem, rt, pMem_addr, zSql, nBytes_2, 2, Ptr::NULL);
@@ -10210,312 +10222,337 @@ pub fn sqlite3_declare_vtab(mem: &mut [u8], rt: &mut Runtime, db: Ptr, zCreateTa
 
 /// sqlite3.c:191510
 pub fn sqlite3GetToken(mem: &mut [u8], z: Ptr, tokenType: Ptr) -> u64 {
-    let mut i_11: u64;
-    let mut v: u8;
-    let mut i: u64;
-    let mut i_10: u64;
     let mut i_12: u64;
-    let mut i_6: u64;
-    let mut i_5: u64;
-    let mut v_3: u8;
-    let mut i_7: u64;
-    let mut n: u64;
-    let mut v_2: u8;
-    let mut i_4: u64;
-    let mut i_3: u64;
-    let mut cond: u32;
-    let mut i_2: u64;
-    let mut v_4: u8;
-    let mut i_9: u64;
+    let mut i_11: u64;
     let mut v_7: u8;
-    let mut v_6: u32;
-    let mut i_8: u64 = 0;
+    let mut i_10: u64;
+    let mut v_6: u8;
+    let mut i_9: u64;
+    let mut i_6: u64;
+    let mut cond: u32;
+    let mut i_5: u64;
+    let mut v: u8;
+    let mut i_4: u64;
+    let mut n: u64;
+    let mut i_3: u64;
+    let mut i_2: u64;
+    let mut i: u64;
+    let mut i_8: u64;
+    let mut v_5: u8;
+    let mut v_4: u32;
+    let mut i_7: u64 = 0;
     let mut Guard: bool;
-    let mut v_5: u32 = 0;
+    let mut v_3: u32 = 0;
     let v_8: u8 = mem.read(z, 0);
     let v_9: u8 = mem.read(Ptr::global(g::aiClass) + (v_8 as i64), 0);
-    'while_cond523_preheader: {
-        'sw_default: {
-            'sw_bb166: {
-                if (v_9 as i8) >= 15 {
-                    if (v_9 as i8) >= 22 {
-                        if (v_9 as i8) < 26 {
-                            if (v_9 as i8) < 24 {
-                                if (v_9 as i8) < 23 {
-                                    mem.write(tokenType, 0, 111u32);
-                                    return 1;
-                                }
-                                mem.write(tokenType, 0, 25u32);
-                                return 1;
-                            }
-                            if (v_9 as i8) < 25 {
-                                mem.write(tokenType, 0, 103u32);
-                                return 1;
-                            }
-                            mem.write(tokenType, 0, 115u32);
-                            return 1;
-                        }
-                        if (v_9 as i8) < 29 {
-                            if (v_9 as i8) >= 27 {
-                                if v_9 == 27 {
-                                    i_11 = 1;
-                                    break 'while_cond523_preheader;
-                                }
-                                break 'sw_default;
-                            }
-                            let v_12: u8 = mem.read(z, 1);
-                            if v_12.wrapping_add(198) >= 246 {
-                                break 'sw_bb166;
-                            }
-                            mem.write(tokenType, 0, 142u32);
-                            return 1;
-                        }
-                        if (v_9 as i8) < 30 {
-                            mem.write(tokenType, 0, 186u32);
-                            return 0;
-                        }
-                        if v_9 != 30 {
-                            break 'sw_default;
-                        }
-                        let v_10: u8 = mem.read(z, 1);
-                        if v_10 != 187 {
-                            i_11 = 1;
-                            break 'while_cond523_preheader;
-                        }
-                        let v_11: u8 = mem.read(z, 2);
-                        if v_11 != 191 {
-                            i_11 = 1;
-                            break 'while_cond523_preheader;
+    'sw_bb166: {
+        'while_cond523_preheader: {
+            match v_9 {
+                7 => {
+                    i_12 = 1;
+                    loop {
+                        let v_52: u8 = mem.read(z + (i_12 as i64), 0);
+                        let v_53: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_52 as i64), 0);
+                        let i_20: u64 = i_12.wrapping_add(1);
+                        if (v_53 & 1) != 0 {
+                            i_12 = i_20;
+                            continue;
                         }
                         mem.write(tokenType, 0, 184u32);
-                        return 3;
+                        return i_12;
                     }
-                    if (v_9 as i8) >= 18 {
-                        if (v_9 as i8) < 20 {
-                            if (v_9 as i8) < 19 {
-                                mem.write(tokenType, 0, 23u32);
-                                return 1;
+                }
+                11 => {
+                    let v_49: u8 = mem.read(z, 1);
+                    match v_49 {
+                        45 => {
+                            i_11 = 2;
+                            loop {
+                                let v_51: u8 = mem.read(z + (i_11 as i64), 0);
+                                match v_51 {
+                                    10 | 0 => {
+                                        mem.write(tokenType, 0, 185u32);
+                                        return i_11;
+                                    }
+                                    _ => {}
+                                }
+                                i_11 = i_11.wrapping_add(1);
                             }
-                            mem.write(tokenType, 0, 1u32);
-                            return 1;
                         }
-                        if (v_9 as i8) < 21 {
-                            mem.write(tokenType, 0, 107u32);
-                            return 1;
+                        62 => {
+                            mem.write(tokenType, 0, 113u32);
+                            let v_50: u8 = mem.read(z, 2);
+                            let conv_2: u64 = if v_50 == 62 { 3u64 } else { 2u64 };
+                            return conv_2;
                         }
-                        mem.write(tokenType, 0, 109u32);
-                        return 1;
+                        _ => {}
                     }
-                    if (v_9 as i8) < 16 {
-                        let v_15: u8 = mem.read(z, 1);
-                        if v_15 == 61 {
-                            mem.write(tokenType, 0, 53u32);
-                            return 2;
-                        }
-                        mem.write(tokenType, 0, 186u32);
-                        return 1;
-                    }
-                    if (v_9 as i8) >= 17 {
-                        mem.write(tokenType, 0, 22u32);
-                        return 1;
-                    }
-                    let v_13: u8 = mem.read(z, 1);
+                    mem.write(tokenType, 0, 108u32);
+                    return 1;
+                }
+                17 => {
+                    mem.write(tokenType, 0, 22u32);
+                    return 1;
+                }
+                18 => {
+                    mem.write(tokenType, 0, 23u32);
+                    return 1;
+                }
+                19 => {
+                    mem.write(tokenType, 0, 1u32);
+                    return 1;
+                }
+                20 => {
+                    mem.write(tokenType, 0, 107u32);
+                    return 1;
+                }
+                21 => {
+                    mem.write(tokenType, 0, 109u32);
+                    return 1;
+                }
+                16 => {
+                    let v_47: u8 = mem.read(z, 1);
                     'if_then45: {
-                        if v_13 != 42 {
+                        if v_47 != 42 {
                             break 'if_then45;
                         }
-                        let v_14: u8 = mem.read(z, 2);
-                        if v_14 == 0 {
+                        let v_48: u8 = mem.read(z, 2);
+                        if v_48 == 0 {
                             break 'if_then45;
                         }
-                        v = mem.read(z, 3);
+                        v_7 = mem.read(z, 3);
                         '_loopexit: {
-                            if if v_14 == 42 { v == 47 } else { false } {
-                                i = 4;
+                            if if v_48 == 42 { v_7 == 47 } else { false } {
+                                i_10 = 4;
                                 break '_loopexit;
                             }
-                            i = 3;
+                            i_10 = 3;
                             loop {
-                                if v == 0 {
+                                if v_7 == 0 {
                                     break '_loopexit;
                                 }
-                                let i_13: u64 = i.wrapping_add(1);
-                                let cmp: bool = v == 42;
-                                v = mem.read(z + (i_13 as i64), 0);
-                                if !(if cmp { v == 47 } else { false }) {
-                                    i = i_13;
+                                let i_19: u64 = i_10.wrapping_add(1);
+                                let cmp_2: bool = v_7 == 42;
+                                v_7 = mem.read(z + (i_19 as i64), 0);
+                                if !(if cmp_2 { v_7 == 47 } else { false }) {
+                                    i_10 = i_19;
                                     continue;
                                 }
-                                i = i.wrapping_add(2);
+                                i_10 = i_10.wrapping_add(2);
                                 break '_loopexit;
                             }
                         }
                         mem.write(tokenType, 0, 185u32);
-                        return i;
+                        return i_10;
                     }
                     mem.write(tokenType, 0, 110u32);
                     return 1;
                 }
-                if (v_9 as i8) < 8 {
-                    if (v_9 as i8) < 3 {
-                        if (v_9 as i8) >= 1 {
-                            if (v_9 as i8) >= 2 {
-                                i_11 = 1;
-                                break 'while_cond523_preheader;
-                            }
-                            let v_42: u8 = mem.read(z, 1);
-                            let v_43: u8 = mem.read(Ptr::global(g::aiClass) + (v_42 as i64), 0);
-                            if v_43 > 2 {
-                                i_11 = 1;
-                                break 'while_cond523_preheader;
-                            }
-                            i_10 = 2;
-                            loop {
-                                let v_44: u8 = mem.read(z + (i_10 as i64), 0);
-                                let idxprom: u64 = v_44 as u64;
-                                let v_45: u8 = mem.read(Ptr::global(g::aiClass) + (idxprom as i64), 0);
-                                i_11 = i_10.wrapping_add(1);
-                                if v_45 < 3 {
-                                    i_10 = i_11;
-                                    continue;
-                                }
-                                let v_46: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (idxprom as i64), 0);
-                                if (v_46 & 70) != 0 {
-                                    break 'while_cond523_preheader;
-                                }
-                                mem.write(tokenType, 0, 60u32);
-                                keywordCode(mem, z, i_10, tokenType);
-                                return i_10;
-                            }
+                22 => {
+                    mem.write(tokenType, 0, 111u32);
+                    return 1;
+                }
+                14 => {
+                    mem.write(tokenType, 0, 54u32);
+                    let v_46: u8 = mem.read(z, 1);
+                    let conv: u64 = if v_46 == 61 { 2u64 } else { 1u64 };
+                    return conv;
+                }
+                12 => {
+                    let v_45: u8 = mem.read(z, 1);
+                    match v_45 {
+                        61 => {
+                            mem.write(tokenType, 0, 56u32);
+                            return 2;
                         }
-                        if v_9 != 0 {
-                            break 'sw_default;
+                        62 => {
+                            mem.write(tokenType, 0, 53u32);
+                            return 2;
                         }
-                        let v_47: u8 = mem.read(z, 1);
-                        if v_47 != 39 {
-                            i_11 = 1;
-                            break 'while_cond523_preheader;
+                        60 => {
+                            mem.write(tokenType, 0, 105u32);
+                            return 2;
                         }
-                        mem.write(tokenType, 0, 155u32);
-                        i_12 = 2;
-                        loop {
-                            let v_50: u8 = mem.read(z + (i_12 as i64), 0);
-                            let v_51: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_50 as i64), 0);
-                            let i_19: u64 = i_12.wrapping_add(1);
-                            if (v_51 & 8) != 0 {
-                                i_12 = i_19;
-                                continue;
-                            }
-                            'if_end502: {
-                                if (v_50 == 39) & ((i_12 & 1) == 0) {
-                                    break 'if_end502;
-                                }
-                                mem.write(tokenType, 0, 186u32);
-                                loop {
-                                    let v_52: u8 = mem.read(z + (i_12 as i64), 0);
-                                    'while_body499: {
-                                        if (v_52 as i8) < 39 {
-                                            if v_52 == 0 {
-                                                break 'if_end502;
-                                            }
-                                            break 'while_body499;
-                                        }
-                                        if v_52 == 39 {
-                                            break 'if_end502;
-                                        }
-                                    }
-                                    i_12 = i_12.wrapping_add(1);
-                                }
-                            }
-                            let v_53: u8 = mem.read(z + (i_12 as i64), 0);
-                            let i_20: u64 = i_12.wrapping_add((v_53 != 0) as u64);
-                            return i_20;
-                        }
+                        _ => {}
                     }
-                    if (v_9 as i8) >= 6 {
-                        if (v_9 as i8) < 7 {
-                            mem.write(tokenType, 0, 157u32);
-                            i_6 = 1;
-                            loop {
-                                let v_27: u8 = mem.read(z + (i_6 as i64), 0);
-                                let i_15: u64 = i_6.wrapping_add(1);
-                                if v_27.wrapping_add(198) < 246 {
-                                    return i_6;
-                                }
-                                i_6 = i_15;
-                            }
+                    mem.write(tokenType, 0, 57u32);
+                    return 1;
+                }
+                13 => {
+                    let v_44: u8 = mem.read(z, 1);
+                    match v_44 {
+                        61 => {
+                            mem.write(tokenType, 0, 58u32);
+                            return 2;
                         }
-                        i_5 = 1;
-                        loop {
-                            let v_25: u8 = mem.read(z + (i_5 as i64), 0);
-                            let v_26: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_25 as i64), 0);
-                            let i_14: u64 = i_5.wrapping_add(1);
-                            if (v_26 & 1) != 0 {
-                                i_5 = i_14;
-                                continue;
-                            }
-                            mem.write(tokenType, 0, 184u32);
-                            return i_5;
+                        62 => {
+                            mem.write(tokenType, 0, 106u32);
+                            return 2;
                         }
+                        _ => {}
                     }
-                    if (v_9 as i8) < 4 {
+                    mem.write(tokenType, 0, 55u32);
+                    return 1;
+                }
+                15 => {
+                    let v_43: u8 = mem.read(z, 1);
+                    if v_43 == 61 {
+                        mem.write(tokenType, 0, 53u32);
+                        return 2;
+                    }
+                    mem.write(tokenType, 0, 186u32);
+                    return 1;
+                }
+                10 => {
+                    let v_42: u8 = mem.read(z, 1);
+                    if v_42 == 124 {
+                        mem.write(tokenType, 0, 112u32);
+                        return 2;
+                    }
+                    mem.write(tokenType, 0, 104u32);
+                    return 1;
+                }
+                23 => {
+                    mem.write(tokenType, 0, 25u32);
+                    return 1;
+                }
+                24 => {
+                    mem.write(tokenType, 0, 103u32);
+                    return 1;
+                }
+                25 => {
+                    mem.write(tokenType, 0, 115u32);
+                    return 1;
+                }
+                8 => {
+                    v_6 = mem.read(z, 1);
+                    i_9 = 1;
+                    while v_6 != 0 {
+                        'for_inc144: {
+                            if v_6 != v_8 {
+                                break 'for_inc144;
+                            }
+                            i_9 = i_9.wrapping_add(1);
+                            let v_41: u8 = mem.read(z + (i_9 as i64), 0);
+                            if v_41 == v_8 {
+                                break 'for_inc144;
+                            }
+                            if v_8 == 39 {
+                                mem.write(tokenType, 0, 118u32);
+                                return i_9;
+                            }
+                            mem.write(tokenType, 0, 60u32);
+                            return i_9;
+                        }
+                        i_9 = i_9.wrapping_add(1);
+                        v_6 = mem.read(z + (i_9 as i64), 0);
+                    }
+                    mem.write(tokenType, 0, 186u32);
+                    return i_9;
+                }
+                26 => {
+                    let v_30: u8 = mem.read(z, 1);
+                    if v_30.wrapping_add(198) >= 246 {
                         break 'sw_bb166;
                     }
+                    mem.write(tokenType, 0, 142u32);
+                    return 1;
+                }
+                3 => {
+                    break 'sw_bb166;
+                }
+                9 => {
+                    'for_end352: {
+                        if v_8 == 93 {
+                            i_6 = 1;
+                            cond = 60;
+                            break 'for_end352;
+                        }
+                        i_6 = 1;
+                        loop {
+                            let v_29: u8 = mem.read(z + (i_6 as i64), 0);
+                            if v_29 == 0 {
+                                cond = 186;
+                                break 'for_end352;
+                            }
+                            i_6 = i_6.wrapping_add(1);
+                            if v_29 == 93 {
+                                cond = 60;
+                                break 'for_end352;
+                            }
+                        }
+                    }
+                    mem.write(tokenType, 0, cond);
+                    return i_6;
+                }
+                6 => {
                     mem.write(tokenType, 0, 157u32);
-                    v_3 = mem.read(z, 1);
+                    i_5 = 1;
+                    loop {
+                        let v_28: u8 = mem.read(z + (i_5 as i64), 0);
+                        let i_18: u64 = i_5.wrapping_add(1);
+                        if v_28.wrapping_add(198) < 246 {
+                            return i_5;
+                        }
+                        i_5 = i_18;
+                    }
+                }
+                4 | 5 => {
+                    mem.write(tokenType, 0, 157u32);
+                    v = mem.read(z, 1);
                     'if_then432: {
-                        if v_3 == 0 {
-                            i_7 = 1;
+                        if v == 0 {
+                            i_4 = 1;
                             break 'if_then432;
                         }
                         n = 0;
-                        i_7 = 1;
+                        i_4 = 1;
                         'for_body373: loop {
-                            let v_28: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_3 as i64), 0);
+                            let v_24: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v as i64), 0);
                             'for_end429: {
                                 'for_inc427: {
-                                    if (v_28 & 70) != 0 {
+                                    if (v_24 & 70) != 0 {
                                         n = n.wrapping_add(1);
                                         break 'for_inc427;
                                     }
-                                    if !(if v_3 == 40 { (n as i64) > 0 } else { false }) {
-                                        if v_3 != 58 {
+                                    if !(if v == 40 { (n as i64) > 0 } else { false }) {
+                                        if v != 58 {
                                             break 'for_end429;
                                         }
-                                        let add: u64 = i_7.wrapping_add(1);
-                                        let v_29: u8 = mem.read(z + (add as i64), 0);
-                                        if v_29 == 58 {
-                                            i_7 = add;
+                                        let add: u64 = i_4.wrapping_add(1);
+                                        let v_25: u8 = mem.read(z + (add as i64), 0);
+                                        if v_25 == 58 {
+                                            i_4 = add;
                                             break 'for_inc427;
                                         }
                                         break 'for_end429;
                                     }
                                     'do_body: loop {
-                                        let i_16: u64 = i_7.wrapping_add(1);
-                                        let v_30: u8 = mem.read(z + (i_16 as i64), 0);
+                                        let i_16: u64 = i_4.wrapping_add(1);
+                                        let v_26: u8 = mem.read(z + (i_16 as i64), 0);
                                         'if_else410: {
-                                            if v_30 == 0 {
+                                            if v_26 == 0 {
                                                 break 'if_else410;
                                             }
-                                            let v_31: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_30 as i64), 0);
-                                            let cmp_2: bool = v_30 != 41;
-                                            if cmp_2 & ((v_31 & 1) == 0) {
-                                                i_7 = i_16;
+                                            let v_27: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_26 as i64), 0);
+                                            let cmp: bool = v_26 != 41;
+                                            if cmp & ((v_27 & 1) == 0) {
+                                                i_4 = i_16;
                                                 continue 'do_body;
                                             }
-                                            if cmp_2 {
+                                            if cmp {
                                                 break 'if_else410;
                                             }
-                                            let i_17: u64 = i_7.wrapping_add(2);
+                                            let i_17: u64 = i_4.wrapping_add(2);
                                             return i_17;
                                         }
                                         mem.write(tokenType, 0, 186u32);
                                         return i_16;
                                     }
                                 }
-                                i_7 = i_7.wrapping_add(1);
-                                v_3 = mem.read(z + (i_7 as i64), 0);
-                                if v_3 == 0 {
+                                i_4 = i_4.wrapping_add(1);
+                                v = mem.read(z + (i_4 as i64), 0);
+                                if v == 0 {
                                     break 'for_end429;
                                 }
                                 continue 'for_body373;
@@ -10523,335 +10560,256 @@ pub fn sqlite3GetToken(mem: &mut [u8], z: Ptr, tokenType: Ptr) -> u64 {
                             if n == 0 {
                                 break 'if_then432;
                             }
-                            return i_7;
+                            return i_4;
                         }
                     }
                     mem.write(tokenType, 0, 186u32);
-                    return i_7;
+                    return i_4;
                 }
-                if (v_9 as i8) < 11 {
-                    if (v_9 as i8) < 9 {
-                        v_2 = mem.read(z, 1);
-                        i_4 = 1;
-                        while v_2 != 0 {
-                            'for_inc144: {
-                                if v_2 != v_8 {
-                                    break 'for_inc144;
-                                }
-                                i_4 = i_4.wrapping_add(1);
-                                let v_24: u8 = mem.read(z + (i_4 as i64), 0);
-                                if v_24 == v_8 {
-                                    break 'for_inc144;
-                                }
-                                if v_8 == 39 {
-                                    mem.write(tokenType, 0, 118u32);
-                                    return i_4;
-                                }
-                                mem.write(tokenType, 0, 60u32);
-                                return i_4;
-                            }
-                            i_4 = i_4.wrapping_add(1);
-                            v_2 = mem.read(z + (i_4 as i64), 0);
-                        }
-                        mem.write(tokenType, 0, 186u32);
-                        return i_4;
-                    }
-                    if (v_9 as i8) >= 10 {
-                        let v_22: u8 = mem.read(z, 1);
-                        if v_22 == 124 {
-                            mem.write(tokenType, 0, 112u32);
-                            return 2;
-                        }
-                        mem.write(tokenType, 0, 104u32);
-                        return 1;
-                    }
-                    'for_end352: {
-                        if v_8 == 93 {
-                            i_3 = 1;
-                            cond = 60;
-                            break 'for_end352;
-                        }
-                        i_3 = 1;
-                        loop {
-                            let v_23: u8 = mem.read(z + (i_3 as i64), 0);
-                            if v_23 == 0 {
-                                cond = 186;
-                                break 'for_end352;
-                            }
-                            i_3 = i_3.wrapping_add(1);
-                            if v_23 == 93 {
-                                cond = 60;
-                                break 'for_end352;
-                            }
-                        }
-                    }
-                    mem.write(tokenType, 0, cond);
-                    return i_3;
-                }
-                if (v_9 as i8) >= 13 {
-                    if (v_9 as i8) >= 14 {
-                        mem.write(tokenType, 0, 54u32);
-                        let v_16: u8 = mem.read(z, 1);
-                        let conv: u64 = if v_16 == 61 { 2u64 } else { 1u64 };
-                        return conv;
-                    }
+                1 => {
                     let v_17: u8 = mem.read(z, 1);
-                    'if_else104: {
-                        if (v_17 as i8) < 62 {
-                            if v_17 != 61 {
-                                break 'if_else104;
-                            }
-                            mem.write(tokenType, 0, 58u32);
-                            return 2;
-                        }
-                        if v_17 != 62 {
-                            break 'if_else104;
-                        }
-                        mem.write(tokenType, 0, 106u32);
-                        return 2;
-                    }
-                    mem.write(tokenType, 0, 55u32);
-                    return 1;
-                }
-                if (v_9 as i8) >= 12 {
-                    let v_18: u8 = mem.read(z, 1);
-                    'if_else93: {
-                        if (v_18 as i8) < 61 {
-                            if v_18 != 60 {
-                                break 'if_else93;
-                            }
-                            mem.write(tokenType, 0, 105u32);
-                            return 2;
-                        }
-                        if (v_18 as i8) < 62 {
-                            mem.write(tokenType, 0, 56u32);
-                            return 2;
-                        }
-                        if v_18 != 62 {
-                            break 'if_else93;
-                        }
-                        mem.write(tokenType, 0, 53u32);
-                        return 2;
-                    }
-                    mem.write(tokenType, 0, 57u32);
-                    return 1;
-                }
-                let v_19: u8 = mem.read(z, 1);
-                'if_end30: {
-                    if (v_19 as i8) >= 62 {
-                        if v_19 != 62 {
-                            break 'if_end30;
-                        }
-                        mem.write(tokenType, 0, 113u32);
-                        let v_20: u8 = mem.read(z, 2);
-                        let conv_2: u64 = if v_20 == 62 { 3u64 } else { 2u64 };
-                        return conv_2;
-                    }
-                    if v_19 != 45 {
-                        break 'if_end30;
+                    let v_18: u8 = mem.read(Ptr::global(g::aiClass) + (v_17 as i64), 0);
+                    if v_18 > 2 {
+                        i_3 = 1;
+                        break 'while_cond523_preheader;
                     }
                     i_2 = 2;
-                    'for_cond9: loop {
-                        let v_21: u8 = mem.read(z + (i_2 as i64), 0);
-                        'for_end19: {
-                            'for_inc17: {
-                                if (v_21 as i8) < 10 {
-                                    if v_21 == 0 {
-                                        break 'for_end19;
-                                    }
-                                    break 'for_inc17;
-                                }
-                                if v_21 == 10 {
-                                    break 'for_end19;
-                                }
-                            }
-                            i_2 = i_2.wrapping_add(1);
-                            continue 'for_cond9;
+                    loop {
+                        let v_19: u8 = mem.read(z + (i_2 as i64), 0);
+                        let idxprom: u64 = v_19 as u64;
+                        let v_20: u8 = mem.read(Ptr::global(g::aiClass) + (idxprom as i64), 0);
+                        i_3 = i_2.wrapping_add(1);
+                        if v_20 < 3 {
+                            i_2 = i_3;
+                            continue;
                         }
-                        mem.write(tokenType, 0, 185u32);
+                        let v_21: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (idxprom as i64), 0);
+                        if (v_21 & 70) != 0 {
+                            break 'while_cond523_preheader;
+                        }
+                        mem.write(tokenType, 0, 60u32);
+                        keywordCode(mem, z, i_2, tokenType);
                         return i_2;
                     }
                 }
-                mem.write(tokenType, 0, 108u32);
-                return 1;
-            }
-            mem.write(tokenType, 0, 156u32);
-            v_4 = mem.read(z, 0);
-            'if_end328: {
-                'for_cond210_preheader: {
-                    if v_4 != 48 {
-                        break 'for_cond210_preheader;
+                0 => {
+                    let v_12: u8 = mem.read(z, 1);
+                    if v_12 != 39 {
+                        i_3 = 1;
+                        break 'while_cond523_preheader;
                     }
-                    let v_32: u8 = mem.read(z, 1);
-                    'land_lhs_true180: {
-                        if (v_32 as i8) < 120 {
-                            if v_32 == 88 {
-                                break 'land_lhs_true180;
-                            }
-                            break 'for_cond210_preheader;
-                        }
-                        if v_32 == 120 {
-                            break 'land_lhs_true180;
-                        }
-                        break 'for_cond210_preheader;
-                    }
-                    let v_33: u8 = mem.read(z, 2);
-                    let v_34: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_33 as i64), 0);
-                    if (v_34 & 8) == 0 {
-                        break 'for_cond210_preheader;
-                    }
-                    i_9 = 3;
+                    mem.write(tokenType, 0, 155u32);
+                    i = 2;
                     loop {
-                        v_7 = mem.read(z + (i_9 as i64), 0);
-                        let v_35: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_7 as i64), 0);
+                        let v_13: u8 = mem.read(z + (i as i64), 0);
+                        let v_14: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_13 as i64), 0);
+                        let i_13: u64 = i.wrapping_add(1);
+                        if (v_14 & 8) != 0 {
+                            i = i_13;
+                            continue;
+                        }
+                        'if_end502: {
+                            if (v_13 == 39) & ((i & 1) == 0) {
+                                break 'if_end502;
+                            }
+                            mem.write(tokenType, 0, 186u32);
+                            loop {
+                                let v_15: u8 = mem.read(z + (i as i64), 0);
+                                match v_15 {
+                                    0 | 39 => {
+                                        break 'if_end502;
+                                    }
+                                    _ => {}
+                                }
+                                i = i.wrapping_add(1);
+                            }
+                        }
+                        let v_16: u8 = mem.read(z + (i as i64), 0);
+                        let i_14: u64 = i.wrapping_add((v_16 != 0) as u64);
+                        return i_14;
+                    }
+                }
+                2 | 27 => {
+                    i_3 = 1;
+                    break 'while_cond523_preheader;
+                }
+                30 => {
+                    let v_10: u8 = mem.read(z, 1);
+                    if v_10 != 187 {
+                        i_3 = 1;
+                        break 'while_cond523_preheader;
+                    }
+                    let v_11: u8 = mem.read(z, 2);
+                    if v_11 != 191 {
+                        i_3 = 1;
+                        break 'while_cond523_preheader;
+                    }
+                    mem.write(tokenType, 0, 184u32);
+                    return 3;
+                }
+                29 => {
+                    mem.write(tokenType, 0, 186u32);
+                    return 0;
+                }
+                _ => {}
+            }
+            mem.write(tokenType, 0, 186u32);
+            return 1;
+        }
+        loop {
+            let v_22: u8 = mem.read(z + (i_3 as i64), 0);
+            let v_23: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_22 as i64), 0);
+            let i_15: u64 = i_3.wrapping_add(1);
+            if (v_23 & 70) != 0 {
+                i_3 = i_15;
+                continue;
+            }
+            mem.write(tokenType, 0, 60u32);
+            return i_3;
+        }
+    }
+    mem.write(tokenType, 0, 156u32);
+    let mut v_2: u8 = mem.read(z, 0);
+    'if_end328: {
+        'for_cond210_preheader: {
+            if v_2 != 48 {
+                break 'for_cond210_preheader;
+            }
+            let v_31: u8 = mem.read(z, 1);
+            match v_31 {
+                120 | 88 => {
+                    let v_32: u8 = mem.read(z, 2);
+                    let v_33: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_32 as i64), 0);
+                    if (v_33 & 8) == 0 {
+                        break 'for_cond210_preheader;
+                    }
+                    i_8 = 3;
+                    loop {
+                        v_5 = mem.read(z + (i_8 as i64), 0);
+                        let v_34: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_5 as i64), 0);
                         'for_inc206: {
-                            if (v_35 & 8) != 0 {
+                            if (v_34 & 8) != 0 {
                                 break 'for_inc206;
                             }
-                            if v_7 != 95 {
+                            if v_5 != 95 {
                                 break 'if_end328;
                             }
                             mem.write(tokenType, 0, 183u32);
                         }
-                        i_9 = i_9.wrapping_add(1);
+                        i_8 = i_8.wrapping_add(1);
                     }
                 }
-                v_6 = 156;
-                i_8 = 0;
-                loop {
-                    'for_inc228: {
-                        if v_4.wrapping_add(198) >= 246 {
+                _ => {}
+            }
+        }
+        v_4 = 156;
+        i_7 = 0;
+        loop {
+            'for_inc228: {
+                if v_2.wrapping_add(198) >= 246 {
+                    break 'for_inc228;
+                }
+                'if_end262: {
+                    match v_2 {
+                        95 => {
+                            mem.write(tokenType, 0, 183u32);
+                            v_4 = 183;
                             break 'for_inc228;
                         }
-                        'if_end262: {
-                            if (v_4 as i8) >= 95 {
-                                if v_4 != 95 {
-                                    i_9 = i_8;
-                                    break 'if_end262;
-                                }
-                                mem.write(tokenType, 0, 183u32);
-                                v_6 = 183;
-                                break 'for_inc228;
-                            }
-                            if v_4 != 46 {
-                                i_9 = i_8;
-                                break 'if_end262;
-                            }
-                            Guard = (v_6 == 156) ^ true;
-                            v_5 = 154;
-                            i_9 = i_8;
+                        46 => {
+                            Guard = (v_4 == 156) ^ true;
+                            v_3 = 154;
+                            i_8 = i_7;
                             loop {
                                 'for_cond241_sink_split: {
                                     if !Guard {
-                                        v_6 = v_5;
-                                        i_9 = i_8;
+                                        v_4 = v_3;
+                                        i_8 = i_7;
                                         break 'for_cond241_sink_split;
                                     }
                                     loop {
-                                        i_9 = i_9.wrapping_add(1);
-                                        let v_36: u8 = mem.read(z + (i_9 as i64), 0);
-                                        if v_36.wrapping_add(198) >= 246 {
+                                        i_8 = i_8.wrapping_add(1);
+                                        let v_35: u8 = mem.read(z + (i_8 as i64), 0);
+                                        if v_35.wrapping_add(198) >= 246 {
                                             continue;
                                         }
-                                        if v_36 == 95 {
-                                            v_6 = 183;
+                                        if v_35 == 95 {
+                                            v_4 = 183;
                                             break 'for_cond241_sink_split;
                                         }
                                         break 'if_end262;
                                     }
                                 }
-                                mem.write(tokenType, 0, v_6);
+                                mem.write(tokenType, 0, v_4);
                                 Guard = true;
                             }
                         }
-                        let arrayidx: Ptr = z + (i_9 as i64);
-                        v_7 = mem.read(arrayidx, 0);
-                        'land_lhs_true272: {
-                            if (v_7 as i8) < 101 {
-                                if v_7 == 69 {
-                                    break 'land_lhs_true272;
-                                }
-                                break 'if_end328;
+                        _ => {}
+                    }
+                    i_8 = i_7;
+                }
+                let arrayidx: Ptr = z + (i_8 as i64);
+                v_5 = mem.read(arrayidx, 0);
+                match v_5 {
+                    101 | 69 => {
+                        let v_36: u8 = mem.read(arrayidx, 1);
+                        'if_then300: {
+                            if v_36.wrapping_add(198) >= 246 {
+                                break 'if_then300;
                             }
-                            if v_7 == 101 {
-                                break 'land_lhs_true272;
+                            match v_36 {
+                                43 | 45 => {
+                                    let v_37: u8 = mem.read(arrayidx, 2);
+                                    if v_37.wrapping_add(198) < 246 {
+                                        break 'if_end328;
+                                    }
+                                    break 'if_then300;
+                                }
+                                _ => {}
                             }
                             break 'if_end328;
                         }
-                        let v_37: u8 = mem.read(arrayidx, 1);
-                        'if_then300: {
-                            if v_37.wrapping_add(198) >= 246 {
-                                break 'if_then300;
-                            }
-                            'land_lhs_true292: {
-                                if (v_37 as i8) < 45 {
-                                    if v_37 == 43 {
-                                        break 'land_lhs_true292;
-                                    }
-                                    break 'if_end328;
-                                }
-                                if v_37 == 45 {
-                                    break 'land_lhs_true292;
-                                }
-                                break 'if_end328;
-                            }
-                            let v_38: u8 = mem.read(arrayidx, 2);
-                            if v_38.wrapping_add(198) < 246 {
-                                break 'if_end328;
-                            }
-                        }
                         'if_end304: {
-                            if v_6 != 156 {
+                            if v_4 != 156 {
                                 break 'if_end304;
                             }
                             mem.write(tokenType, 0, 154u32);
                         }
-                        i_9 = i_9.wrapping_add(2);
+                        i_8 = i_8.wrapping_add(2);
                         loop {
-                            v_7 = mem.read(z + (i_9 as i64), 0);
+                            v_5 = mem.read(z + (i_8 as i64), 0);
                             'for_inc324: {
-                                if v_7.wrapping_add(198) >= 246 {
+                                if v_5.wrapping_add(198) >= 246 {
                                     break 'for_inc324;
                                 }
-                                if v_7 != 95 {
+                                if v_5 != 95 {
                                     break 'if_end328;
                                 }
                                 mem.write(tokenType, 0, 183u32);
                             }
-                            i_9 = i_9.wrapping_add(1);
+                            i_8 = i_8.wrapping_add(1);
                         }
                     }
-                    i_8 = i_8.wrapping_add(1);
-                    v_4 = mem.read(z + (i_8 as i64), 0);
+                    _ => {}
                 }
+                break 'if_end328;
             }
-            let v_39: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_7 as i64), 0);
-            if (v_39 & 70) == 0 {
-                return i_9;
-            }
-            mem.write(tokenType, 0, 186u32);
-            loop {
-                i_9 = i_9.wrapping_add(1);
-                let v_40: u8 = mem.read(z + (i_9 as i64), 0);
-                let v_41: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_40 as i64), 0);
-                if (v_41 & 70) == 0 {
-                    return i_9;
-                }
-            }
+            i_7 = i_7.wrapping_add(1);
+            v_2 = mem.read(z + (i_7 as i64), 0);
         }
-        mem.write(tokenType, 0, 186u32);
-        return 1;
     }
+    let v_38: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_5 as i64), 0);
+    if (v_38 & 70) == 0 {
+        return i_8;
+    }
+    mem.write(tokenType, 0, 186u32);
     loop {
-        let v_48: u8 = mem.read(z + (i_11 as i64), 0);
-        let v_49: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_48 as i64), 0);
-        let i_18: u64 = i_11.wrapping_add(1);
-        if (v_49 & 70) != 0 {
-            i_11 = i_18;
-            continue;
+        i_8 = i_8.wrapping_add(1);
+        let v_39: u8 = mem.read(z + (i_8 as i64), 0);
+        let v_40: u8 = mem.read(Ptr::global(g::sqlite3CtypeMap) + (v_39 as i64), 0);
+        if (v_40 & 70) == 0 {
+            return i_8;
         }
-        mem.write(tokenType, 0, 60u32);
-        return i_11;
     }
 }
 
@@ -10868,17 +10826,11 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
             pub const tokenType: usize = 48;
             pub const pEngine: usize = 56;
             pub const x: usize = 1288;
+            pub const END: usize = 1312;
         }
         let fp = rt.alloca(mem, 1304);
-        let p_addr: Ptr = fp;
-        let yyminorunion_addr: Ptr = fp + 16;
-        let t_addr: Ptr = fp + 32;
-        let t_addr_2: Ptr = fp + 36;
-        let t_addr_3: Ptr = fp + 40;
-        let t_addr_4: Ptr = fp + 44;
         let tokenType_addr: Ptr = fp + 48;
         let pEngine_addr: Ptr = fp + 56;
-        let x_addr: Ptr = fp + 1288;
         let mut n: u64;
         let mut z_3: Ptr;
         let mut z_2: Ptr;
@@ -10965,6 +10917,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                     match v_2 {
                                         165 => {
                                             z_3 = zSql + 6;
+                                            let t_addr_4: Ptr = rt.local(frame::END - frame::t_4);
                                             loop {
                                                 let call_3: u64 = sqlite3GetToken(mem, z_3, t_addr_4);
                                                 z_3 = z_3 + (call_3 as i64);
@@ -10991,6 +10944,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                                         break 'if_end77_sink_split;
                                                     }
                                                 }
+                                                let t_addr_3: Ptr = rt.local(frame::END - frame::t_3);
                                                 loop {
                                                     let call_4: u64 = sqlite3GetToken(mem, z_3, t_addr_3);
                                                     z_3 = z_3 + (call_4 as i64);
@@ -11023,6 +10977,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                                 break 'if_end77_sink_split;
                                             }
                                             z_2 = zSql + 4;
+                                            let t_addr_2: Ptr = rt.local(frame::END - frame::t_2);
                                             loop {
                                                 let call_2: u64 = sqlite3GetToken(mem, z_2, t_addr_2);
                                                 z_2 = z_2 + (call_2 as i64);
@@ -11054,6 +11009,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                                     break 'if_end_i234;
                                                 }
                                                 z = zSql + 6;
+                                                let t_addr: Ptr = rt.local(frame::END - frame::t);
                                                 loop {
                                                     let call_: u64 = sqlite3GetToken(mem, z, t_addr);
                                                     z = z + (call_ as i64);
@@ -11102,6 +11058,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                         _ => {}
                                     }
                                 }
+                                let x_addr: Ptr = rt.local(frame::END - frame::x);
                                 mem.write(fp, frame::x + Token::z, zSql);
                                 mem.write(fp, frame::x + Token::n, n as u32);
                                 va_call(mem, rt, &[Va::P(x_addr)], |mem, rt, va__| sqlite3ErrorMsg(mem, rt, pParse, Ptr::global(g::_str_694), va__));
@@ -11118,6 +11075,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                     mem.write(pParse, Parse::sLastToken_z, zSql);
                     let conv: u32 = n as u32;
                     mem.write(pParse, Parse::sLastToken_n, conv);
+                    let yyminorunion_addr: Ptr = rt.local(frame::END - frame::yyminorunion);
                     let pParse_2: Ptr = mem.read(fp, frame::pEngine + yyParser::pParse);
                     let yytos_5: Ptr = mem.read(fp, frame::pEngine + yyParser::yytos);
                     yyact = mem.read(yytos_5, yyStackEntry::stateno);
@@ -11250,6 +11208,7 @@ pub fn sqlite3RunParser(mem: &mut [u8], rt: &mut Runtime, pParse: Ptr, mut zSql:
                                 }
                                 mem.write(fp, frame::yyminorunion, zSql);
                                 mem.write(fp, frame::yyminorunion + 8, conv);
+                                let p_addr: Ptr = rt.local(frame::END - frame::p);
                                 mem.write(fp, frame::p, zSql);
                                 mem.write(fp, frame::p + 8, conv);
                                 let pParse_3: Ptr = mem.read(fp, frame::pEngine + yyParser::pParse);
@@ -11960,9 +11919,9 @@ pub fn sqlite3_vtab_rhs_value(mem: &mut [u8], rt: &mut Runtime, pIdxInfo: Ptr, i
     rt.framed(|rt| {
         mod frame {
             pub const pVal: usize = 0;
+            pub const END: usize = 16;
         }
         let fp = rt.alloca(mem, 8);
-        let pVal_addr: Ptr = fp;
         let mut pVal: Ptr;
         let mut rc: u32;
         let mut iTerm: u32;
@@ -11999,6 +11958,7 @@ pub fn sqlite3_vtab_rhs_value(mem: &mut [u8], rt: &mut Runtime, pIdxInfo: Ptr, i
                 let pExpr: Ptr = mem.read(a + (((iTerm as i32) as i64 as u64) as i64).wrapping_mul(56), WhereTerm::pExpr);
                 let pExpr_2: Ptr = mem.read(pExpr, Expr::pRight);
                 let enc: u8 = mem.read(db, sqlite3::enc);
+                let pVal_addr: Ptr = rt.local(frame::END - frame::pVal);
                 mem.write(fp, frame::pVal, Ptr::NULL);
                 'sqlite3ValueFromExpr_exit: {
                     if pExpr_2.is_null() {

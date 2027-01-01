@@ -24,7 +24,7 @@
    "verdict": "pass"
   },
   "crt": {
-   "result": "test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.92s",
+   "result": "test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s",
    "verdict": "pass"
   },
   "det": {
@@ -52,7 +52,7 @@
    "verdict": "pass"
   },
   "safe": {
-   "result": "20 passed, 0 failed",
+   "result": "22 passed, 0 failed",
    "verdict": "pass"
   },
   "safe_ext": {
@@ -141,12 +141,12 @@
   }
  },
  "images": {
-  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:87a82be8937feb181c012ba1387c6bf14979b07b05f8345c00f202cb5713ae50",
-  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:dcf65e9425b668af0d020ee583a881b0bbf1b7c54bd140fa450f566d22a9ade8"
+  "gates": "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:6af0facab4cc324cc331bbb4b22bccb595259b31563b1c87193e633b96d1be6d",
+  "oxlift": "ghcr.io/timur-shaikhulin/oxlift@sha256:c2197060baf55cbf6b01a9348a1b3efbdd4b56ff36df09d1886e4cb72cd4da46"
  },
  "measured": {
   "date": "2027-01-01",
-  "machine": "AMD EPYC 9V45 96-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure"
+  "machine": "Intel(R) Xeon(R) 6975P-C, 4 CPUs, Linux 7.0.0-1018-aws"
  },
  "platforms": [
   {
@@ -209,8 +209,8 @@
   }
  ],
  "size": {
-  "ox-rusqlite": "package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 45 s on 4 cores, peak 2.2 GB in one process",
-  "ox-sqlite": "package 3.1 MB (unpacked 26.8 MB; crates.io limit 10 MB); cold release build 42 s on 4 cores, peak 2.2 GB in one process"
+  "ox-rusqlite": "package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 47 s on 4 cores, peak 2.2 GB in one process",
+  "ox-sqlite": "package 3.1 MB (unpacked 27.3 MB; crates.io limit 10 MB); cold release build 43 s on 4 cores, peak 2.3 GB in one process"
  },
  "source": {
   "name": "sqlite",
@@ -218,16 +218,16 @@
  },
  "speed": [
   {
-   "c_seconds": 2.353,
-   "ratio": 1.55,
+   "c_seconds": 2.759,
+   "ratio": 1.41,
    "runs": 3,
-   "rust_seconds": 3.659,
+   "rust_seconds": 3.893,
    "suite": "speedtest1 --size 100 --memdb"
   },
   {
-   "c_seconds": 2.26,
-   "ratio": 1.35,
-   "rust_seconds": 3.049,
+   "c_seconds": 1.685,
+   "ratio": 1.39,
+   "rust_seconds": 2.346,
    "suite": "an application (insert, index, lookup, aggregate, json, update, fts, integrity)"
   }
  ]
