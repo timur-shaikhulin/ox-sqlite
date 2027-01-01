@@ -127,9 +127,12 @@ If your program is killed, or ends with a connection open (one in a `static`, or
 by `std::process::exit`), the folder stays until one of these crates opens the
 file and closes it again. It can also stay when two processes read a file, both
 opened read-only, and the one that ends last may not write to the folder of the
-database. Other SQLite programs get "disk I/O error" until then; no data is lost
-([#230](https://github.com/timur-shaikhulin/ox-sqlite/issues/230)). Close your connections before the program ends. To use the file with another program first, when no program has it
-open, in its folder:
+database. And it can stay after a connection was closed, if a read or a write of
+a file failed before (a full or a broken disk). Other SQLite programs get "disk
+I/O error" until then; no data is lost
+([#230](https://github.com/timur-shaikhulin/ox-sqlite/issues/230)). Close your
+connections before the program ends. To use the file with another program first,
+when no program has it open, in its folder:
 
 ```sh
 rmdir app.db-journal
