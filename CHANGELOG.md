@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Translated again: oxlift 0.2.34.
+
 ## 0.2.0 (2026-12-31)
 
 For 0.2.0. `ox-rusqlite` has the API of **rusqlite 0.44** (0.1 has that of 0.43).

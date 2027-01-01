@@ -8,8 +8,8 @@
 //! rusqlite's.
 //!
 //! **Use it when** you want SQLite in a program that builds without a C compiler
-//! (also for Alpine/musl and when cross-compiling; the linker Rust needs is
-//! enough), or where an error in the database engine must not corrupt your
+//! (also for musl, as on Alpine, for static builds and when cross-compiling; the
+//! linker Rust needs is enough), or where an error in the database engine must not corrupt your
 //! program's memory: at worst it ends the program, with a panic as a rule, or
 //! spoils the engine's own data, the database included.
 //!
@@ -24,6 +24,12 @@
 //!   calls of functions written in your program, cross between the engine and your
 //!   code, or where connections are opened and closed all the time.
 //! - you need extensions written in C, encryption, or raw pointers.
+//!
+//! **To check it yourself.** `#![forbid(unsafe_code)]` stands in both crates, neither
+//! has a build script, and no C source is among the default dependencies. They do not
+//! contain `libsqlite3-sys`, so an advisory of `cargo audit` for that crate is not
+//! about them; a CVE of SQLite itself can be, and they hold SQLite 3.55.0. They are not
+//! related to `oxisqlite`, a crate over another engine.
 //!
 //! **Install.** `cargo add ox-rusqlite`. A project that uses rusqlite 0.44 itself,
 //! not through another crate such as r2d2_sqlite, moves by one line of its
@@ -55,7 +61,7 @@
 //! million statements and queries of sqllogictest, each run with the optimizer on
 //! and off, and on 46,391 cases of SQLite's fuzz corpus. This crate passes the 304
 //! of rusqlite's own tests that can be run against it. The own tests of 68 open-source projects ran
-//! on 29 December 2026: 39,405 tests, 38,798 with the same result as
+//! on 31 December 2026: 39,408 tests, 38,800 with the same result as
 //! on C; most of the others open one file from two processes or read the files
 //! beside an open database. AI agents write the translator; a change is accepted
 //! only when the tests against C pass.
@@ -6318,6 +6324,7 @@ impl Connection {
                 }
                 self.interrupt.give(l, self.db);
                 let had = l.memory();
+                l.failed_call();
                 let r = prepare(l, &mut stmt, &mut tail);
                 if r & 0xff == l1::NOMEM {
                     self.refused_memory(l, had, true);
@@ -6360,6 +6367,9 @@ impl Connection {
         });
         let mut l = self.lib.borrow_mut();
         if r != l1::OK {
+            if r & 0xff == l1::NOMEM && l.failed_call() {
+                return Err(Error::UnwindingPanic);
+            }
             let error = library_error(r);
             let msg = error_message(&mut l, self.db, r);
             if error.code == ErrorCode::Unknown {
@@ -6689,6 +6699,10 @@ fn running(l: &mut Lib, db: l1::Db, is: impl Fn(&mut Lib, l1::Stmt) -> bool) -> 
 }
 
 fn error_of(l: &mut capi::Library, db: l1::Db, code: i32) -> Error {
+    // (a collation of the program's has panicked)
+    if code & 0xff == l1::NOMEM && l.failed_call() {
+        return Error::UnwindingPanic;
+    }
     error_from_code(code, error_message(l, db, code))
 }
 
@@ -7420,6 +7434,7 @@ impl<'conn> Statement<'conn> {
         let state = |l: &mut Lib| (l1::get_autocommit(l, self.conn.db), l1::total_changes(l, self.conn.db));
         let (before, had) = (if query { Some(state(l)) } else { None }, l.memory());
         l.set_begun(self.given.get());
+        l.failed_call();
         let r = l1::step(l, self.stmt);
         self.given.set(r == l1::ROW);
         // (a COMMIT of our own that follows can be waited for)
@@ -8852,7 +8867,9 @@ impl Connection {
                 cmp(&String::from_utf8_lossy(a), &String::from_utf8_lossy(b))
             });
             interrupt.give(l, db);
-            r.map_or(-1, |o| o as i32)
+            // (no order is right: the statement fails, or it would write by a
+            // wrong one)
+            r.map_or_else(|| { l.fail_call(db); 0 }, |o| o as i32)
         };
         let r = {
             let mut l = self.lib.borrow_mut();
