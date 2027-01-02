@@ -11598,10 +11598,21 @@ pub mod backup {
             let mut anew = false;
             if s.version.is_none_or(|v| v.all != version.all || v.others.zip(version.others).is_some_and(|(a, b)| a != b)) {
                 // The library's backup follows its source connection's own
-                // commits to a file, and starts again after others.
+                // commits to a file, and starts again after others. In memory
+                // after each that changed something: it says so itself.
                 let file = l1::db_filename(l, self.from.db, &self.from_name).is_some_and(|f| !l.filename_text(f).is_empty());
-                if !file || s.version.is_none_or(|v| v.others.is_none() || v.others != version.others) {
+                let again = match s.sink {
+                    _ if file => s.version.is_none_or(|v| v.others.is_none() || v.others != version.others),
+                    Some((_, b)) if s.version.is_some() && l1::backup_step(l, b, 0) == l1::OK => l1::backup_remaining(l, b) == l1::backup_pagecount(l, b),
+                    _ => true,
+                };
+                if again {
                     done = 0;
+                    if let (false, true, Some((_, b))) = (file, s.locked, s.sink) {
+                        // (past its first page, so that it can say so again. That
+                        // page is not read: `stale`)
+                        l1::backup_step(l, b, 1);
+                    }
                 }
                 stale = s.locked;
                 anew = !s.locked;
@@ -11977,10 +11988,16 @@ pub mod session {
             check(l1::session_attach(&mut l, self.s, cs.as_deref()))
         }
 
+        /// The databases its changes are read from: none without a change, as a
+        /// transaction around the call would keep what it has read locked.
+        fn read(&self) -> Vec<&CStr> {
+            if self.is_empty() { vec![] } else { vec![&self.name] }
+        }
+
         /// The changes recorded.
         pub fn changeset(&mut self) -> Result<Changeset> {
             let mut out = None;
-            check(self.conn.reading(&[&self.name], |l| l1::session_changeset(l, self.s, Some(&mut out))))?;
+            check(self.conn.reading(&self.read(), |l| l1::session_changeset(l, self.s, Some(&mut out))))?;
             Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
@@ -11993,7 +12010,7 @@ pub mod session {
         /// The changes recorded, as a patchset.
         pub fn patchset(&mut self) -> Result<Changeset> {
             let mut out = None;
-            check(self.conn.reading(&[&self.name], |l| l1::session_patchset(l, self.s, Some(&mut out))))?;
+            check(self.conn.reading(&self.read(), |l| l1::session_patchset(l, self.s, Some(&mut out))))?;
             Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
