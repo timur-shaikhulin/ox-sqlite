@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.4 (2027-01-02)
+
 - With an allocator that overwrites freed memory (zeroizing-alloc), opening the first
   connection took 8.2 GB of memory and several seconds, and each close some seconds more.
   It takes 135 MB and less than a tenth of a second now, and closing under 1 ms (#286).
