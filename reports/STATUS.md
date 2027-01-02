@@ -2,26 +2,26 @@
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 
-Measured 2027-01-02 on AMD EPYC 7763 64-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
+Measured 2027-01-02 on AMD EPYC 9V74 80-Core Processor, 4 CPUs, Linux 7.0.0-1020-azure.
 
 | Image | Digest |
 | --- | --- |
-| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:efb4d3a2028c0d775f390e87d7d45ad7b5e96ce497023be75e81b8a8dc0972d9` |
-| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:05a13e0282272d322c4a79916f66fa0ae1a8e672378e92a600b870a6e1da461b` |
+| gates | `ghcr.io/timur-shaikhulin/oxlift-gates@sha256:ea989a2946be78607c2da2b7a13b9ef6118644e75962eab24766f41328786e82` |
+| oxlift | `ghcr.io/timur-shaikhulin/oxlift@sha256:839b884490eedc726f30f2aa554aaff286660acd9911ebde3ea787079b15e061` |
 
 ## Speed against C
 
 | Workload | C at `-O2` | the translation | Time | Instructions |
 | --- | --- | --- | --- | --- |
-| speedtest1 --size 100 --memdb | 4.038 s | 5.799 s | 1.44× | not counted |
-| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.751 s | 3.848 s | 1.4× | not counted |
+| speedtest1 --size 100 --memdb | 3.316 s | 4.906 s | 1.48× | not counted |
+| an application (insert, index, lookup, aggregate, json, update, fts, integrity) | 2.821 s | 3.844 s | 1.36× | not counted |
 
 A run's times move with the machine by a tenth and more. This machine does not count instructions.
 
 ## Size
 
-- ox-rusqlite: package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 61 s on 4 cores, peak 2.2 GB in one process
-- ox-sqlite: package 3.1 MB (unpacked 27.3 MB; crates.io limit 10 MB); cold release build 56 s on 4 cores, peak 2.2 GB in one process
+- ox-rusqlite: package 0.3 MB (unpacked 1.2 MB; crates.io limit 10 MB); cold release build 52 s on 4 cores, peak 2.2 GB in one process
+- ox-sqlite: package 3.1 MB (unpacked 27.3 MB; crates.io limit 10 MB); cold release build 50 s on 4 cores, peak 2.2 GB in one process
 
 ## Platforms
 
@@ -45,7 +45,7 @@ A run's times move with the machine by a tenth and more. This machine does not c
 | `confidential` | pass | pass: nothing marked confidential |
 | `crate` | pass | 18 passed, 0 failed |
 | `crate_translate` | pass | translated: (ox-sqlite ox-rusqlite) |
-| `crt` | pass | test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.27s |
+| `crt` | pass | test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.18s |
 | `det` | pass | 2 passed, 0 failed |
 | `examples` | pass | 8 passed, 0 failed |
 | `gates_test` | pass | OK |
