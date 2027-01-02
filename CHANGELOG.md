@@ -10,6 +10,18 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- With an allocator that overwrites freed memory (zeroizing-alloc), opening the first
+  connection took 8.2 GB of memory and several seconds, and each close some seconds more.
+  It takes 135 MB and less than a tenth of a second now, and closing under 1 ms (#286).
+- With an allocator that writes the zeros of new memory itself (some versions of mimalloc),
+  a database in memory takes about half as much: with 600 MB in it 1.7 GB at most, 3.1 GB
+  before (mimalloc 0.1.48 with its feature `v3`). `VACUUM` gives most of it back.
+- Linux: a WAL database that is deleted while it is open can be written by who has it
+  open, as with SQLite in C. Each write waited for the whole busy timeout before and
+  failed. As in C, what is written then is lost when the last connection closes.
+- `Session::changeset` and its like keep no read lock if nothing was recorded (#289).
+- A backup in steps from a database in memory no longer begins again after a write that
+  changed nothing (#290).
 - Translated again: oxlift 0.2.37.
 
 ## 0.2.3 (2027-01-02)
