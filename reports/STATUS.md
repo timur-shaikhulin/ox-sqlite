@@ -1,4 +1,4 @@
-# Status: SQLite 3.55.0, crates 0.2.4
+# Status: SQLite 3.55.0, crates 0.2.5
 
 Written by the pipeline that made `crates/`, from `status.json` beside it; not edited by hand.
 

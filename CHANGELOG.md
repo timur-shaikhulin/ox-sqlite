@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.5 (2027-01-02)
+
 - A backup in steps no longer ends with "disk I/O error" after a rollback, or a statement
   that failed, on the source's own connection. In WAL mode one failed `INSERT` between two
   steps was enough once about 2 MB were copied (#298).
