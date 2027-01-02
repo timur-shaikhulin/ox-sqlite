@@ -15,4 +15,4 @@ oxlift = "ghcr.io/timur-shaikhulin/oxlift@sha256:05a13e0282272d322c4a79916f66fa0
 gates  = "ghcr.io/timur-shaikhulin/oxlift-gates@sha256:efb4d3a2028c0d775f390e87d7d45ad7b5e96ce497023be75e81b8a8dc0972d9"
 
 [crates]
-version = "0.2.2"      # written into each Cargo.toml by the translator
+version = "0.2.3"      # written into each Cargo.toml by the translator
