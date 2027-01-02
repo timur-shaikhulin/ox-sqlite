@@ -10,6 +10,12 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Reading values takes fewer instructions in `ox-rusqlite`: a row with a text of
+  10,000 bytes 63% fewer, with a short text 19%, with four columns 18%, with one
+  integer 6% (x86-64, counted with callgrind). It still takes two to three times those
+  of rusqlite with SQLite in C, for the long text eight times.
+- Linux, rollback journal: a read transaction takes 8% fewer instructions around a
+  lookup by key. In time that is too little to measure.
 - Translated again: oxlift 0.2.36.
 
 ## 0.2.2 (2027-01-01)
