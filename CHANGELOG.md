@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Translated again: oxlift 0.2.38.
+
 ## 0.2.4 (2027-01-02)
 
 - With an allocator that overwrites freed memory (zeroizing-alloc), opening the first
