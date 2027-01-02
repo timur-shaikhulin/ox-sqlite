@@ -469,8 +469,8 @@ Without a message of the compiler:
 | "disk I/O error" in the `sqlite3` tool, Python or another SQLite program, on Linux | Your program has the database open, or ended without closing it: a folder `app.db-journal` keeps others out. Close the connections; what to do about [a folder that stayed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#the-folder-can-stay-behind). |
 | "the source path is neither a regular file nor a symlink to a regular file", or another error in code that copies, lists or deletes the files beside an open database, on Linux | The same folder. Copy with `Connection::backup` or `VACUUM INTO`, or skip folders; with the feature `byte_range_locks` there is none. |
 | tests, or a debug build, several times slower than with rusqlite | The engine is compiled without optimization: `opt-level = 3` for it, as under "Install" above. In a release build see [Speed](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#speed). |
-| the first connection takes some 0.1 s and 100 to 300 MB of memory | The program's allocator is an old mimalloc, maybe by another crate: `cargo update -p mimalloc` ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
-| "out of memory" where there is enough | Memory starts small on Windows, on small machines and with an old mimalloc: make the statement again, or split it ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
+| the first connection takes some 0.1 s and 100 to 300 MB of memory | The program's allocator is an old mimalloc, maybe by another crate: `cargo update -p mimalloc`; or one that overwrites freed memory, such as zeroizing-alloc ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
+| "out of memory" where there is enough | Memory starts small on Windows, on small machines and with some allocators, such as an old mimalloc: make the statement again, or split it ([memory](https://github.com/timur-shaikhulin/ox-sqlite/blob/main/docs/limitations.md#memory)). |
 
 ## More
 

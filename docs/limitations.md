@@ -329,14 +329,18 @@ The engine works in a memory of its own, one for each instance.
   of addresses and uses only what it needs. A limit on addresses (`ulimit -v`)
   or `vm.overcommit_memory=2` counts all of it: then the connections of a file
   share an instance.
-- **With an old mimalloc, memory starts small and is real.** An allocator that
-  writes the zeros of a large block itself, as the crate mimalloc did to 0.1.48
-  at least, would make all 4 GiB real memory. On Linux that is noticed when the
-  first connection is opened (on macOS it is not): a connection starts with 128 MiB then, down to 32 MiB
-  the more there are, all of it in use from the start. It grows between calls,
-  with the same consequence for a large statement as on Windows, below. Take
-  mimalloc 0.1.52 or newer; `cargo tree -i mimalloc` shows whether a crate of
-  yours brings it. The system's allocator, jemalloc and snmalloc do not do that.
+- **With some allocators, memory starts small and is real.** So it is with a
+  `#[global_allocator]` that writes the zeros of a large block itself, as the
+  crate mimalloc did to 0.1.48 at least (noticed on Linux, not on macOS), and
+  with one that overwrites what is freed, such as zeroizing-alloc. All 4 GiB
+  would be real memory then. So a connection starts with 128 MiB, down to
+  32 MiB the more there are, all of it in use from the start: 128 connections
+  take some 4 GB. It grows between calls, with the same consequence for a large
+  statement as on Windows, below. A database in memory takes two to four times
+  its size. After a `DELETE` and `VACUUM` most of that is given back, at times
+  only by a call half a minute later. Take mimalloc 0.1.52 or newer;
+  `cargo tree -i mimalloc` shows whether a crate of yours brings it. The
+  system's allocator, jemalloc and snmalloc do not do that.
 - **On Windows memory starts small.** A connection to a file starts with
   256 MiB, the more there are the less, down to 32 MiB; one to a database in
   memory with 64 to 512 MiB. It grows between calls, not in one, so a single
@@ -359,12 +363,14 @@ The engine works in a memory of its own, one for each instance.
   the other name.
 - **A WAL database deleted and made anew** under the same name while a
   connection to it is open gets "disk I/O error" (`SQLITE_IOERR_LOCK`) until the
-  old connection is closed; SQLite goes on. Close the connections first, or
-  delete `app.db-wal` and `app.db-shm` together with the file ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
-- **A WAL database deleted while it is open** refuses later writes on Linux:
-  "database is locked", after the whole busy timeout, though nobody has a lock.
-  SQLite still writes to the deleted file. Nothing is lost that would have
-  stayed. Close the connections before you delete the files, in tests too.
+  old connection is closed, if `app.db-wal` and `app.db-shm` were left; SQLite
+  goes on. Close the connections first, or delete all three files together ([#216](https://github.com/timur-shaikhulin/ox-sqlite/issues/216)).
+- **A WAL database deleted while it is open** can refuse later writes on Linux:
+  "database is locked", after the whole busy timeout. So it is if the database
+  or its log has another hard link, or if another program has it open too.
+  Otherwise writes go on as in SQLite: into the deleted file, and they are lost
+  when the last connection closes. Close the connections before you delete the
+  files.
 - **WAL needs a folder that can be written**, as in SQLite: a file in WAL mode
   has a `-shm` file beside it, and where that cannot be made even a read fails
   (`SQLITE_READONLY`, or `SQLITE_CANTOPEN` if a log was left there).
