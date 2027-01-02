@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+## 0.2.3 (2027-01-02)
+
 - Reading values takes fewer instructions in `ox-rusqlite`: a row with a text of
   10,000 bytes 63% fewer, with a short text 19%, with four columns 18%, with one
   integer 6% (x86-64, counted with callgrind). It still takes two to three times those
