@@ -10,6 +10,8 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- Translated again: oxlift 0.2.36.
+
 ## 0.2.2 (2027-01-01)
 
 - Reading rows takes fewer instructions in `ox-rusqlite`: 15% fewer a row for one

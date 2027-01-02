@@ -9726,6 +9726,19 @@ mod capi {
         pub fn count_memory(on: bool) { crt::count_memory(on) }
     }
 
+    /// `Library::column_value`'s: a column's value by its type.
+    #[doc(hidden)]
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    pub enum ColumnValue<'a> {
+        Null,
+        Integer(i64),
+        Float(f64),
+        /// None: there was no memory to convert it.
+        Text(Option<&'a [u8]>),
+        /// Its bytes are asked for apart.
+        Blob,
+    }
+
     impl<'m> Library<'m> {
         /// The memory and the state, for a call of the engine. The library's own
         /// memory is grown first when more than half of it is in use: it cannot
@@ -10038,6 +10051,38 @@ mod capi {
         #[doc(hidden)]
         pub fn more_memory(&mut self, had: usize) -> bool {
             if let Buf::Own(v) = &mut self.buf { self.m.more_memory(v, had) } else { false }
+        }
+
+        /// A column's value by its type, for which the handle is looked at and
+        /// the column found once. A text is in UTF-8, converted if it was not, and
+        /// may have a NUL inside. Of a blob there is the type only: its length may
+        /// ask for memory first.
+        #[doc(hidden)]
+        pub fn column_value(&mut self, stmt: Handle<sqlite3_stmt>, i: i32) -> ColumnValue<'_> {
+            let (mem, m) = self.parts();
+            let (mut text, mut len) = (Ptr::NULL, 0);
+            let value = std::panic::AssertUnwindSafe(|| {
+                m.live_handle(mem, stmt.ptr);
+                let v = engine::sqlite3_column_value(mem, m, stmt.ptr, i);
+                match Datatype(engine::sqlite3_value_type(mem, m, v)) {
+                    Datatype::SQLITE_INTEGER => ColumnValue::Integer(engine::sqlite3_value_int64(mem, m, v)),
+                    Datatype::SQLITE_FLOAT => ColumnValue::Float(engine::sqlite3_value_double(mem, m, v)),
+                    Datatype::SQLITE_TEXT => {
+                        text = engine::sqlite3_value_text(mem, m, v);
+                        // (the text before its length: that alone converts too, but
+                        // not a UTF-16 text that was read as a blob before. And the
+                        // column's, not the value's: it takes note for the statement
+                        // if there was no memory)
+                        len = engine::sqlite3_column_bytes(mem, m, stmt.ptr, i);
+                        ColumnValue::Text(None)
+                    }
+                    Datatype::SQLITE_BLOB => ColumnValue::Blob,
+                    _ => ColumnValue::Null,
+                }
+            });
+            let value = match std::panic::catch_unwind(value) { Ok(r) => r, Err(e) => engine_fault(m, "sqlite3_column_value", e) };
+            let mem: &[u8] = mem;
+            if text.is_null() { value } else { ColumnValue::Text(Some(mem.bytes(text, len as usize))) }
         }
 
         /// The text of a row, which there was no memory to convert, is converted

@@ -7728,49 +7728,48 @@ impl<'conn> Statement<'conn> {
     /// Value `i` of the library's current row and its type; `None` for a text
     /// or blob longer than `most`. `buffer` is for its bytes.
     fn value_in(&self, l: &mut Lib, i: i32, mut buffer: Vec<u8>, most: usize) -> Option<(Value, i32)> {
-        let t = l1::column_type(l, self.stmt, i);
-        let v = if t == l1::INTEGER {
-            Value::Integer(l1::column_int64(l, self.stmt, i))
-        } else if t == l1::FLOAT {
-            Value::Real(l1::column_double(l, self.stmt, i))
-        } else if t == l1::TEXT || t == l1::BLOB {
-            if t == l1::TEXT {
-                // the text (converted to UTF-8 by the library), then its
-                // bytes: NULs inside kept. If the memory had no room for that
-                // the value is as it was, and there may be more now
-                let mut refused = false;
-                loop {
-                    let had = l.memory();
-                    if l1::column_text(l, self.stmt, i).is_some() {
-                        break;
-                    }
+        use capi::ColumnValue;
+        let mut refused = false;
+        let value = loop {
+            let had = l.memory();
+            break match l.column_value(self.stmt, i) {
+                ColumnValue::Null => Some((Value::Null, 0)),
+                ColumnValue::Integer(v) => Some((Value::Integer(v), l1::INTEGER)),
+                ColumnValue::Float(v) => Some((Value::Real(v), l1::FLOAT)),
+                // the text (converted to UTF-8 by the library), NULs inside kept
+                ColumnValue::Text(Some(text)) if text.len() > most => None,
+                ColumnValue::Text(Some(text)) => {
+                    buffer.clear();
+                    buffer.extend_from_slice(text);
+                    Some((Value::Blob(buffer), l1::TEXT))
+                }
+                // the memory had no room for that: the value is as it was, and
+                // there may be more now
+                ColumnValue::Text(None) => {
                     refused = true;
                     assert!(l.more_memory(had), "unexpected SQLITE_TEXT column type with NULL data");
+                    continue;
                 }
-                if refused {
-                    l.row_converted(self.stmt);
-                }
-            }
-            // (asked before the bytes: the library makes a `zeroblob` then, and
-            // if it has no room for one there is no value left)
-            if t == l1::BLOB || most < usize::MAX {
-                let n = l1::column_bytes(l, self.stmt, i) as usize;
-                if n > most {
-                    return None;
-                }
-                if t == l1::BLOB {
+                ColumnValue::Blob => {
+                    // (asked before the bytes: the library makes a `zeroblob`
+                    // then, and if it has no room for one there is no value left)
+                    let n = l1::column_bytes(l, self.stmt, i) as usize;
+                    if n > most {
+                        return None;
+                    }
                     l.make_room(n);
+                    buffer.clear();
+                    buffer.extend_from_slice(l1::column_blob(l, self.stmt, i).unwrap_or_default());
+                    // (a `zeroblob` there was no room for is NULL then)
+                    assert!(!buffer.is_empty() || l1::column_type(l, self.stmt, i) == l1::BLOB, "unexpected SQLITE_BLOB column type with NULL data");
+                    Some((Value::Blob(buffer), l1::BLOB))
                 }
-            }
-            buffer.clear();
-            buffer.extend_from_slice(l1::column_blob(l, self.stmt, i).unwrap_or_default());
-            // (a `zeroblob` there was no room for is NULL then)
-            assert!(!buffer.is_empty() || l1::column_type(l, self.stmt, i) == t, "unexpected SQLITE_BLOB column type with NULL data");
-            Value::Blob(buffer)
-        } else {
-            Value::Null
+            };
         };
-        Some((v, t))
+        if refused {
+            l.row_converted(self.stmt);
+        }
+        value
     }
 
     fn bind_parameter<P: ToSql>(&self, param: P, ndx: usize) -> Result<()> {
