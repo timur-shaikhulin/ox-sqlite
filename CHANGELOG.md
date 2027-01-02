@@ -10,6 +10,13 @@ SQLite 3.55.0.
 
 ## Unreleased
 
+- A backup in steps no longer ends with "disk I/O error" after a rollback, or a statement
+  that failed, on the source's own connection. In WAL mode one failed `INSERT` between two
+  steps was enough once about 2 MB were copied (#298).
+- A backup in steps inside a transaction that has read nothing goes on after its own
+  connection's writes, as with SQLite in C. It began again after each (#297).
+- A session whose table was dropped keeps no read lock when it is asked for its changes
+  again (#296).
 - Translated again: oxlift 0.2.38.
 
 ## 0.2.4 (2027-01-02)
