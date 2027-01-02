@@ -11051,8 +11051,11 @@ pub mod backup {
             }
         }
 
-        /// Whether the bytes at `at` are here.
-        fn read(&self, at: u64, to: &mut [u8]) -> bool {
+        /// Whether the bytes at `at` are here. To the one that writes them, those
+        /// of an earlier piece are zeros: it reads a page before it writes all
+        /// of it, which it does once more if the source's own connection has
+        /// changed it, or rolled a change back.
+        fn read(&self, at: u64, to: &mut [u8], writes: bool) -> bool {
             if at == 0 {
                 // (of any length, before the library knows the page size)
                 let n = self.first.len().min(to.len());
@@ -11066,14 +11069,19 @@ pub mod backup {
                 to.copy_from_slice(part);
                 true
             };
-            part(&self.piece, self.base, to) || part(&self.at_locks, LOCKS.start, to)
+            if part(&self.piece, self.base, to) || part(&self.at_locks, LOCKS.start, to) {
+                return true;
+            }
+            to.fill(0);
+            writes && at < self.base
         }
     }
 
-    /// `Pieces` opened as a file: how long it is depends on the side.
+    /// `Pieces` opened as a file, by the side that writes it or the one that
+    /// reads it.
     struct File {
         pieces: Arc<Mutex<Pieces>>,
-        size: fn(&Pieces) -> u64,
+        writes: bool,
     }
 
     fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -11084,7 +11092,7 @@ pub mod backup {
     const PIECES_VFS: &CStr = c"ox-backup-pieces";
 
     /// Opens `pieces` as a database in `l`.
-    fn open_pieces(l: &mut Lib, pieces: &Arc<Mutex<Pieces>>, size: fn(&Pieces) -> u64) -> Result<l1::Db> {
+    fn open_pieces(l: &mut Lib, pieces: &Arc<Mutex<Pieces>>, writes: bool) -> Result<l1::Db> {
         type File_ = Option<capi::Handle<capi::sqlite3_file>>;
         type Vfs = Option<capi::Handle<capi::sqlite3_vfs>>;
         // the files to be opened, by name
@@ -11107,7 +11115,7 @@ pub mod backup {
                         to.fill(0);
                         return l1::vfs::SHORT_READ;
                     };
-                    if lock(&file.pieces).read(at as u64, to) { l1::OK } else { l1::vfs::READ_ERROR }
+                    if lock(&file.pieces).read(at as u64, to, file.writes) { l1::OK } else { l1::vfs::READ_ERROR }
                 })),
                 xWrite: Some(Arc::new(move |_: &mut capi::Library, f: File_, bytes: &[u8], at: i64| {
                     if let Some(file) = f.and_then(|f| lock(&written).get(&f).map(|f| f.pieces.clone())) {
@@ -11119,7 +11127,10 @@ pub mod backup {
                 xSync: Some(Arc::new(|_: &mut capi::Library, _: File_, _: i32| l1::OK)),
                 xFileSize: Some(Arc::new(move |_: &mut capi::Library, f: File_, size: &mut i64| {
                     let files = lock(&sized);
-                    *size = f.and_then(|f| files.get(&f)).map_or(0, |f| (f.size)(&lock(&f.pieces))) as i64;
+                    *size = f.and_then(|f| files.get(&f)).map_or(0, |f| {
+                        let p = lock(&f.pieces);
+                        if f.writes { p.written } else { p.size }
+                    }) as i64;
                     l1::OK
                 })),
                 xLock: Some(Arc::new(|_: &mut capi::Library, _: File_, _: i32| l1::OK)),
@@ -11171,7 +11182,7 @@ pub mod backup {
             }
         }
         let name = NAMES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        lock(&TO_OPEN).insert(name, File { pieces: pieces.clone(), size });
+        lock(&TO_OPEN).insert(name, File { pieces: pieces.clone(), writes });
         let path = CString::new(name.to_string())?;
         let db = open_in(l, &path, None, OpenFlags::default().bits(), Some(PIECES_VFS));
         lock(&TO_OPEN).remove(&name);
@@ -11255,7 +11266,7 @@ pub mod backup {
             // (a database with a write-ahead log is read without shared
             // memory by a connection that locks it for itself)
             Some(pieces) => {
-                let image = open_pieces(l, pieces, |p| p.size)?;
+                let image = open_pieces(l, pieces, false)?;
                 (image, run(l, image, l1::LOCK_EXCLUSIVE))
             }
             None => {
@@ -11530,7 +11541,7 @@ pub mod backup {
             let first = self.first_page(l, s.page_size)?;
             let size = pages as u64 * s.page_size as u64;
             s.pieces = Arc::new(Mutex::new(Pieces { first, size, ..Default::default() }));
-            let beside = open_pieces(l, &s.pieces, |p| p.written).map_err(code_of)?;
+            let beside = open_pieces(l, &s.pieces, true).map_err(code_of)?;
             match l1::backup_init(l, beside, MAIN_DB, self.from.db, &self.from_name) {
                 Some(b) => s.sink = Some((beside, b)),
                 None => {
@@ -11556,7 +11567,7 @@ pub mod backup {
                 (old.piece, old.at_locks) = Default::default();
             }
             s.pieces = Arc::default();
-            let beside = open_pieces(l, &s.pieces, |p| p.written).map_err(code_of)?;
+            let beside = open_pieces(l, &s.pieces, true).map_err(code_of)?;
             let Some(b) = l1::backup_init(l, beside, MAIN_DB, self.from.db, &self.from_name) else {
                 let r = l1::errcode(l, beside);
                 l1::close(l, beside);
@@ -11601,14 +11612,17 @@ pub mod backup {
                 // commits to a file, and starts again after others. In memory
                 // after each that changed something: it says so itself.
                 let file = l1::db_filename(l, self.from.db, &self.from_name).is_some_and(|f| !l.filename_text(f).is_empty());
-                let again = match s.sink {
-                    _ if file => s.version.is_none_or(|v| v.others.is_none() || v.others != version.others),
-                    Some((_, b)) if s.version.is_some() && l1::backup_step(l, b, 0) == l1::OK => l1::backup_remaining(l, b) == l1::backup_pagecount(l, b),
+                // So it does of a file where the data version is not known, in
+                // a transaction that has read nothing.
+                let others = s.version.and_then(|v| v.others).zip(version.others).filter(|_| file);
+                let again = match (others, s.sink) {
+                    (Some((a, b)), _) => a != b,
+                    (_, Some((_, b))) if s.version.is_some() && l1::backup_step(l, b, 0) == l1::OK => l1::backup_remaining(l, b) == l1::backup_pagecount(l, b),
                     _ => true,
                 };
                 if again {
                     done = 0;
-                    if let (false, true, Some((_, b))) = (file, s.locked, s.sink) {
+                    if let (true, Some((_, b))) = (s.locked, s.sink) {
                         // (past its first page, so that it can say so again. That
                         // page is not read: `stale`)
                         l1::backup_step(l, b, 1);
@@ -11944,6 +11958,8 @@ pub mod session {
         s: l1::Session,
         /// the database it watches
         name: std::ffi::CString,
+        /// a table it has changes of is gone or is another: it gives no more
+        over: Cell<bool>,
     }
 
     impl Session<'_> {
@@ -11961,7 +11977,7 @@ pub mod session {
                 l1::session_create(&mut l, db.db, &name, &mut s)
             };
             check(r)?;
-            Ok(Session { conn: db, name: (*name).to_owned(), s: s.expect("a session") })
+            Ok(Session { conn: db, name: (*name).to_owned(), s: s.expect("a session"), over: Cell::new(false) })
         }
 
         /// Records only the tables `filter` accepts.
@@ -11988,16 +12004,23 @@ pub mod session {
             check(l1::session_attach(&mut l, self.s, cs.as_deref()))
         }
 
-        /// The databases its changes are read from: none without a change, as a
-        /// transaction around the call would keep what it has read locked.
+        /// The databases its changes are read from: none without a change, or
+        /// where it has ended, as a transaction around the call would keep what
+        /// it has read locked.
         fn read(&self) -> Vec<&CStr> {
-            if self.is_empty() { vec![] } else { vec![&self.name] }
+            if self.is_empty() || self.over.get() { vec![] } else { vec![&self.name] }
+        }
+
+        /// The result of a call that reads its changes.
+        fn ended(&self, r: i32) -> Result<()> {
+            self.over.set(self.over.get() || l1::error_code(r) == ErrorCode::SchemaChanged);
+            check(r)
         }
 
         /// The changes recorded.
         pub fn changeset(&mut self) -> Result<Changeset> {
             let mut out = None;
-            check(self.conn.reading(&self.read(), |l| l1::session_changeset(l, self.s, Some(&mut out))))?;
+            self.ended(self.conn.reading(&self.read(), |l| l1::session_changeset(l, self.s, Some(&mut out))))?;
             Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
@@ -12010,7 +12033,7 @@ pub mod session {
         /// The changes recorded, as a patchset.
         pub fn patchset(&mut self) -> Result<Changeset> {
             let mut out = None;
-            check(self.conn.reading(&self.read(), |l| l1::session_patchset(l, self.s, Some(&mut out))))?;
+            self.ended(self.conn.reading(&self.read(), |l| l1::session_patchset(l, self.s, Some(&mut out))))?;
             Ok(Changeset { cs: Arc::new(out.unwrap_or_default()) })
         }
 
@@ -12024,7 +12047,8 @@ pub mod session {
         pub fn diff<F: Name, T: Name>(&mut self, from: F, table: T) -> Result<()> {
             let (from, table) = (from.as_cstr()?, table.as_cstr()?);
             let mut err = None;
-            let r = self.conn.reading(&[&self.name, &from], |l| l1::session_diff(l, self.s, Some(&from), Some(&table), Some(&mut err)));
+            let read: &[&CStr] = if self.over.get() { &[] } else { &[&self.name, &from] };
+            let r = self.conn.reading(read, |l| l1::session_diff(l, self.s, Some(&from), Some(&table), Some(&mut err)));
             if r == l1::OK {
                 Ok(())
             } else {
